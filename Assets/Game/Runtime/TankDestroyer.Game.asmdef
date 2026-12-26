@@ -1,0 +1,13 @@
+{
+    "name": "TankDestroyer.Game",
+    "rootNamespace": "TankDestroyer.Game",
+    "references": [
+        "TankDestroyer.Core",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Unity.AI.Navigation",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "autoReferenced": true
+}

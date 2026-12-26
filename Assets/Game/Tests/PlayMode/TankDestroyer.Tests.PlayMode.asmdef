@@ -1,0 +1,20 @@
+{
+    "name": "TankDestroyer.Tests.PlayMode",
+    "rootNamespace": "TankDestroyer.Tests",
+    "references": [
+        "TankDestroyer.Core",
+        "TankDestroyer.Game",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.AI.Navigation",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

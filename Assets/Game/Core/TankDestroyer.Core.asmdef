@@ -1,0 +1,6 @@
+{
+    "name": "TankDestroyer.Core",
+    "rootNamespace": "TankDestroyer.Core",
+    "references": [],
+    "autoReferenced": true
+}
