@@ -1,0 +1,109 @@
+using System.Collections;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    public class TankChassisTests : PlayTest
+    {
+        static readonly Quaternion Slope20 = Quaternion.Euler(-20, 0, 0); // rises towards +Z
+
+        [UnityTest] public IEnumerator Settles_within_3_s()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(3);
+            Assert.AreEqual(14, tank.GroundedWheels); Assert.Less(Mathf.Abs(tank.SpeedKmh), .1f);
+            Assert.AreEqual(0, tank.transform.position.y, .05f);
+        }
+
+        [UnityTest] public IEnumerator Reaches_35_kmh_in_10_s()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(1);
+            tank.Input = new DriveInput { Throttle = 1 }; yield return Seconds(10);
+            Assert.GreaterOrEqual(tank.SpeedKmh, 35);
+        }
+
+        [UnityTest] public IEnumerator Never_exceeds_mode_limit()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(1);
+            tank.Input = new DriveInput { Throttle = 1 };
+            var top = 0f;
+            for (var i = 0; i < 1000; i++) { yield return new WaitForFixedUpdate(); top = Mathf.Max(top, tank.SpeedKmh); }
+            Assert.LessOrEqual(top, .75f * 55 + 1);
+        }
+
+        [UnityTest] public IEnumerator Pivots_90_deg_within_6_s()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(1);
+            var start = tank.transform.position;
+            tank.Input = new DriveInput { Steer = 1 };
+            yield return Until(() => Vector3.SignedAngle(Vector3.forward, tank.transform.forward, Vector3.up) >= 90, 6, "turn right by 90 deg");
+            Assert.Less(Flat(start, tank.transform.position), 1.5f);
+        }
+
+        [UnityTest] public IEnumerator Stops_turning_when_steering_is_released()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(1);
+            tank.Input = new DriveInput { Steer = 1 }; yield return Seconds(2);
+            tank.Input = default; yield return Seconds(1);
+            var yaw = tank.transform.eulerAngles.y; yield return Seconds(1);
+            Assert.AreEqual(0, Mathf.DeltaAngle(yaw, tank.transform.eulerAngles.y), .5f);
+        }
+
+        [UnityTest] public IEnumerator Holds_on_20_deg_slope()
+        {
+            Box("Slope", Vector3.zero, new Vector3(60, 1, 200), Slope20);
+            var tank = SpawnTank(new Vector3(0, .6f, 0)); tank.transform.rotation = Slope20; yield return Seconds(3);
+            var start = tank.transform.position; yield return Seconds(5);
+            Assert.Less(Vector3.Distance(start, tank.transform.position), .3f);
+        }
+
+        [UnityTest] public IEnumerator Climbs_20_deg_slope()
+        {
+            Box("Slope", Vector3.zero, new Vector3(60, 1, 200), Slope20);
+            var tank = SpawnTank(new Vector3(0, .6f, 0)); tank.transform.rotation = Slope20; yield return Seconds(2);
+            var y = tank.transform.position.y;
+            tank.Input = new DriveInput { Throttle = 1 };
+            yield return Until(() => tank.transform.position.y - y >= 3, 15, "climb 3 m");
+        }
+
+        [UnityTest] public IEnumerator Engine_off_ignores_throttle()
+        {
+            Ground(); var tank = SpawnTank(engineOn: false); yield return Seconds(2);
+            var start = tank.transform.position;
+            tank.Input = new DriveInput { Throttle = 1, Steer = 1 }; yield return Seconds(3);
+            Assert.Less(Flat(start, tank.transform.position), .1f);
+            Assert.AreEqual(0, Mathf.DeltaAngle(0, tank.transform.eulerAngles.y), .5f);
+        }
+
+        [UnityTest] public IEnumerator Electric_drive_turns_with_engine_off()
+        {
+            Ground(); var tank = SpawnTank(engineOn: false); tank.ElectricDrive = true; yield return Seconds(2);
+            var start = tank.transform.position;
+            tank.Input = new DriveInput { Throttle = 1, Steer = 1 }; yield return Seconds(3);
+            Assert.That(tank.transform.eulerAngles.y, Is.InRange(15f, 21f));
+            Assert.Less(Flat(start, tank.transform.position), .3f);
+        }
+
+        [UnityTest] public IEnumerator Brake_stops_from_top_speed_within_20_m()
+        {
+            Ground(); var tank = SpawnTank(); yield return Seconds(1);
+            tank.Input = new DriveInput { Throttle = 1 }; yield return Seconds(8);
+            var start = tank.transform.position;
+            tank.Input = new DriveInput { Brake = true };
+            yield return Until(() => tank.Stationary, 6, "standstill");
+            Assert.Less(Flat(start, tank.transform.position), 20);
+        }
+
+        [UnityTest] public IEnumerator Survives_ramp_jump()
+        {
+            Ground(); Box("Ramp", new Vector3(0, .9f, 50), new Vector3(10, 1, 20), Quaternion.Euler(-10, 0, 0));
+            var tank = SpawnTank(); yield return Seconds(1);
+            tank.Engine.ShiftMode(1); tank.Input = new DriveInput { Throttle = 1 };
+            yield return Until(() => tank.transform.position.z > 62, 20, "clear the ramp");
+            tank.Input = default; yield return Seconds(5);
+            Assert.Greater(tank.transform.up.y, .7f);
+        }
+    }
+}

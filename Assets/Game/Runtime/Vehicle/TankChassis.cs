@@ -1,0 +1,165 @@
+using TankDestroyer.Core;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>One rigid body on 14 ray springs, pushed by a separate force on each track.</summary>
+    [RequireComponent(typeof(Rigidbody), typeof(TankSockets))]
+    public sealed class TankChassis : MonoBehaviour
+    {
+        const float WheelRadius = .35f, RayHeight = .5f, StaticSag = .12f, BumpTravel = .3f;
+        const float SideGrip = .9f; // share of the wheel load usable sideways
+
+        public VehicleSpec Spec;
+        public DriveInput Input;
+        public bool ElectricDrive;
+
+        EngineModel _engine;
+        Rigidbody _body;
+        Wheel[] _wheels;
+        static readonly RaycastHit[] Hits = new RaycastHit[8];
+
+        struct Wheel
+        {
+            public Transform Visual;
+            public Vector3 RestLocal;
+            public bool Left, Grounded;
+            public Vector3 Point, Normal;
+            public float Load, Spin;
+        }
+
+        public EngineModel Engine => _engine ??= new EngineModel(Spec.Engine);
+        public float SpeedKmh { get; private set; }
+        public bool Stationary => Mathf.Abs(SpeedKmh) < 1f;
+        public int GroundedWheels { get; private set; }
+
+        void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+            _body.mass = Spec.MassKg;
+            _body.centerOfMass = new Vector3(0, .9f, 0);
+            _body.interpolation = RigidbodyInterpolation.Interpolate;
+            _body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            _body.linearDamping = 0;
+            _body.angularDamping = .5f;
+
+            var sockets = GetComponent<TankSockets>();
+            _wheels = new Wheel[sockets.WheelsLeft.Length + sockets.WheelsRight.Length];
+            for (var i = 0; i < _wheels.Length; i++)
+            {
+                var left = i < sockets.WheelsLeft.Length;
+                var visual = left ? sockets.WheelsLeft[i] : sockets.WheelsRight[i - sockets.WheelsLeft.Length];
+                var rest = transform.InverseTransformPoint(visual.position);
+                _wheels[i] = new Wheel { Visual = visual, Left = left, RestLocal = rest };
+            }
+        }
+
+        void FixedUpdate()
+        {
+            var dt = Time.fixedDeltaTime;
+            var load = Mathf.Clamp01(Mathf.Abs(Input.Throttle) + Mathf.Abs(Input.Steer));
+            Engine.Tick(dt, load);
+
+            SpeedKmh = Vector3.Dot(_body.linearVelocity, transform.forward) * 3.6f;
+            Suspend();
+            if (GroundedWheels > 0) Drive();
+        }
+
+        void Suspend()
+        {
+            GroundedWheels = 0;
+            var up = transform.up;
+            var spring = Spec.MassKg * 9.81f / _wheels.Length / StaticSag;
+            var damper = 1.5f * Mathf.Sqrt(spring * Spec.MassKg / _wheels.Length);
+            var restLength = RayHeight + WheelRadius + StaticSag;
+
+            for (var i = 0; i < _wheels.Length; i++)
+            {
+                ref var wheel = ref _wheels[i];
+                var origin = transform.TransformPoint(wheel.RestLocal) + up * RayHeight;
+                wheel.Grounded = CastDown(origin, -up, restLength, out var hit);
+                if (!wheel.Grounded) { wheel.Load = 0; continue; }
+
+                GroundedWheels++;
+                var compression = restLength - hit.distance;
+                var force = compression * spring + Mathf.Max(0, compression - BumpTravel) * spring * 4
+                            - Vector3.Dot(_body.GetPointVelocity(hit.point), up) * damper;
+                wheel.Load = Mathf.Max(0, force);
+                wheel.Point = hit.point;
+                wheel.Normal = hit.normal;
+                _body.AddForceAtPosition(up * wheel.Load, origin);
+                wheel.Visual.position = hit.point + up * WheelRadius;
+            }
+        }
+
+        void Drive()
+        {
+            var yaw = Vector3.Dot(_body.angularVelocity, transform.up) * Mathf.Rad2Deg;
+            var (left, right) = TrackForces.Compute(Input, SpeedKmh, yaw, Spec, Engine.PowerFactor, Engine.SpeedLimitFactor);
+            if (ElectricDrive && !Engine.IsOn)
+            {
+                var turn = TrackForces.SteerPerTrack(Mathf.Clamp(Input.Steer, -1, 1) * Spec.ElectricPivotDegPerSec, yaw, Spec);
+                left = turn;
+                right = -turn;
+            }
+
+            var normal = Vector3.zero;
+            var contact = Vector3.zero;
+            var totalLoad = 0f;
+            foreach (var wheel in _wheels)
+            {
+                if (!wheel.Grounded) continue;
+                normal += wheel.Normal;
+                contact += wheel.Point;
+                totalLoad += wheel.Load;
+            }
+            normal.Normalize();
+            contact /= GroundedWheels;
+            var forward = Vector3.ProjectOnPlane(transform.forward, normal).normalized;
+            var side = Vector3.Cross(normal, forward);
+
+            foreach (var wheel in _wheels)
+                if (wheel.Grounded)
+                    _body.AddForceAtPosition(forward * ((wheel.Left ? left : right) * 2 / _wheels.Length), wheel.Point);
+
+            // Tracks do not slide sideways, and a tank nobody is driving does not roll downhill.
+            var gravity = Physics.gravity * Spec.MassKg;
+            var sideForce = -Vector3.Dot(_body.linearVelocity, side) * Spec.MassKg * 6 - Vector3.Dot(gravity, side);
+            var hold = side * Mathf.Clamp(sideForce, -totalLoad * SideGrip, totalLoad * SideGrip);
+            var driven = Engine.IsOn && Mathf.Abs(Input.Throttle) > .01f && !Input.Brake;
+            if (!driven)
+            {
+                var push = -Vector3.Dot(gravity, forward);
+                if (Stationary) push -= Vector3.Dot(_body.linearVelocity, forward) * Spec.MassKg * 6;
+                hold += forward * Mathf.Clamp(push, -Spec.BrakeForceN, Spec.BrakeForceN);
+            }
+            _body.AddForceAtPosition(hold, contact);
+        }
+
+        void LateUpdate()
+        {
+            var yaw = Vector3.Dot(_body.angularVelocity, transform.up);
+            for (var i = 0; i < _wheels.Length; i++)
+            {
+                ref var wheel = ref _wheels[i];
+                var speed = SpeedKmh / 3.6f + yaw * (wheel.Left ? 1.5f : -1.5f);
+                wheel.Spin = Mathf.Repeat(wheel.Spin + speed * Time.deltaTime / WheelRadius * Mathf.Rad2Deg, 360);
+                wheel.Visual.localRotation = Quaternion.Euler(wheel.Spin, 0, 0);
+            }
+        }
+
+        bool CastDown(Vector3 origin, Vector3 direction, float length, out RaycastHit best)
+        {
+            best = default;
+            var found = false;
+            var count = Physics.RaycastNonAlloc(origin, direction, Hits, length, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (Hits[i].rigidbody == _body || found && Hits[i].distance >= best.distance) continue;
+                best = Hits[i];
+                found = true;
+            }
+            return found;
+        }
+    }
+}
