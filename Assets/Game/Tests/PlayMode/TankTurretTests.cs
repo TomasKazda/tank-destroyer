@@ -1,0 +1,124 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TankDestroyer.Game;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    public class HitCounter : MonoBehaviour, IHittable
+    {
+        public readonly List<HitInfo> Cannon = new();
+        public int MachineGun;
+        public void OnHit(in HitInfo hit) { if (hit.MachineGun) MachineGun++; else Cannon.Add(hit); }
+    }
+
+    public class TankTurretTests : PlayTest
+    {
+        TankTurret Gun(TankChassis tank, bool precise = true)
+        {
+            var turret = tank.GetComponent<TankTurret>();
+            if (precise) turret.SpreadFactor = 0;
+            return turret;
+        }
+
+        HitCounter Target(Vector3 center, Vector3 size) => Box("Target", center, size).AddComponent<HitCounter>();
+
+        static IEnumerator Aim(TankTurret turret, Vector3 point)
+        {
+            turret.Input = new GunInput { AimPoint = point };
+            yield return Until(() => turret.AimErrorDeg < .02f, 10, "gun on target");
+        }
+
+        static IEnumerator Shoot(TankTurret turret)
+        {
+            var input = turret.Input; input.FireCannon = true; turret.Input = input;
+            yield return new WaitForFixedUpdate();
+            input.FireCannon = false; turret.Input = input;
+        }
+
+        [UnityTest] public IEnumerator Hits_target_at_300_and_1000_m([Values(300f, 1000f)] float distance)
+        {
+            Ground(); var turret = Gun(SpawnTank());
+            var point = new Vector3(0, 3, distance);
+            var target = Target(point + Vector3.forward, new Vector3(6, 6, 2));
+            yield return Seconds(2); yield return Aim(turret, point); yield return Shoot(turret); yield return Seconds(2);
+            Assert.AreEqual(1, target.Cannon.Count);
+            Assert.Less(Vector3.Distance(point, target.Cannon[0].Point), .5f);
+        }
+
+        [UnityTest] public IEnumerator Fast_projectile_does_not_tunnel_through_thin_wall()
+        {
+            Ground(); var turret = Gun(SpawnTank());
+            var point = new Vector3(0, 2, 137);
+            var wall = Target(point, new Vector3(6, 4, .1f)); var behind = Target(point + Vector3.forward * 5, new Vector3(6, 4, 2));
+            yield return Seconds(2); yield return Aim(turret, point); yield return Shoot(turret); yield return Seconds(1);
+            Assert.AreEqual(1, wall.Cannon.Count); Assert.AreEqual(0, behind.Cannon.Count);
+        }
+
+        [UnityTest] public IEnumerator Cannot_fire_before_reload()
+        {
+            Ground(); var turret = Gun(SpawnTank()); var shots = 0; turret.CannonFired += () => shots++;
+            yield return Seconds(1);
+            turret.Input = new GunInput { AimPoint = new Vector3(0, 2, 200), FireCannon = true };
+            yield return Seconds(5); Assert.AreEqual(1, shots);
+            yield return Seconds(1.1f); Assert.AreEqual(2, shots);
+        }
+
+        [UnityTest] public IEnumerator Delay_factor_2_doubles_reload()
+        {
+            Ground(); var turret = Gun(SpawnTank()); turret.DelayFactor = 2; var shots = 0; turret.CannonFired += () => shots++;
+            yield return Seconds(1);
+            turret.Input = new GunInput { AimPoint = new Vector3(0, 2, 200), FireCannon = true };
+            yield return Seconds(11.5f); Assert.AreEqual(1, shots);
+            yield return Seconds(.7f); Assert.AreEqual(2, shots);
+        }
+
+        [UnityTest] public IEnumerator Turret_turns_slower_with_engine_off()
+        {
+            Ground(); var tank = SpawnTank(engineOn: false); var turret = Gun(tank); yield return Seconds(1);
+            turret.Input = new GunInput { AimPoint = new Vector3(300, 2, 0) };
+            var start = turret.TurretYaw; yield return Seconds(1);
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(start, turret.TurretYaw)), Is.InRange(8f, 9.5f));
+            tank.Engine.Toggle(); start = turret.TurretYaw; yield return Seconds(1);
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(start, turret.TurretYaw)), Is.InRange(34f, 37f));
+        }
+
+        [UnityTest] public IEnumerator Stays_on_target_while_hull_turns()
+        {
+            Ground(); var tank = SpawnTank(); var turret = Gun(tank); yield return Seconds(1);
+            yield return Aim(turret, new Vector3(0, 2, 300));
+            tank.Input = new DriveInput { Steer = .5f }; yield return Seconds(3);
+            Assert.Less(turret.AimErrorDeg, 1.5f);
+        }
+
+        [UnityTest] public IEnumerator Never_hits_own_tank()
+        {
+            Ground(); var tank = SpawnTank(); var own = tank.gameObject.AddComponent<HitCounter>(); var turret = Gun(tank);
+            yield return Seconds(1);
+            turret.Input = new GunInput { AimPoint = new Vector3(0, .5f, -8), FireCannon = true, FireMachineGun = true };
+            yield return Seconds(14);
+            Assert.AreEqual(0, own.Cannon.Count); Assert.AreEqual(0, own.MachineGun);
+        }
+
+        [UnityTest] public IEnumerator Machine_gun_fires_ten_rounds_a_second_within_range()
+        {
+            Ground(); var turret = Gun(SpawnTank());
+            var near = Target(new Vector3(0, 2, 100), new Vector3(8, 4, 1));
+            yield return Seconds(1); yield return Aim(turret, new Vector3(0, 2, 99.5f));
+            var input = turret.Input; input.FireMachineGun = true; turret.Input = input;
+            yield return Seconds(2); turret.Input = default;
+            Assert.That(near.MachineGun, Is.InRange(18, 22));
+        }
+
+        [UnityTest] public IEnumerator Shot_reports_who_fired()
+        {
+            Ground(); var turret = Gun(SpawnTank()); turret.OwnerId = 42;
+            var target = Target(new Vector3(0, 2, 101), new Vector3(6, 4, 2));
+            yield return Seconds(1); yield return Aim(turret, new Vector3(0, 2, 100)); yield return Shoot(turret); yield return Seconds(1);
+            Assert.AreEqual(42, target.Cannon[0].ShooterId);
+        }
+    }
+}

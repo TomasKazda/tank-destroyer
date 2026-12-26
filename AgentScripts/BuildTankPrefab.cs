@@ -86,6 +86,7 @@ public static class BuildTankPrefab
         sockets.WheelsLeft = Wheels("L", -1.5f);
         sockets.WheelsRight = Wheels("R", 1.5f);
         root.AddComponent<TankChassis>().Spec = spec;
+        root.AddComponent<TankTurret>().Weapons = Asset<WeaponSpec>(Data + "PlayerWeapons.asset");
 
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankPlaceholder.prefab");
         Object.DestroyImmediate(root);
