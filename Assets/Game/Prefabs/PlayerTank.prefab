@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1366447466701508957
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 479588106717377728, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 695758793895545925, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 738019129676174094, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 743176714798882232, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 1283291709890219316, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 1468279720527341394, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 1737104074246070736, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2061070887654953567, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134028211434233422, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2447824856932544627, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2464962335479293651, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_Name
+      value: PlayerTank
+      objectReference: {fileID: 0}
+    - target: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2812389758914640472, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2815220253757420174, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 2890792460148895647, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3059031034042147002, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3370526725566562982, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3555157398649746412, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3578879328544610387, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3654325270000612638, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3947787575978956659, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4011110325806736278, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4132911422219531607, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 4791222356533966148, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5491758272417070504, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5943753528293332149, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6048279362440141378, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599796600362277525, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6774210369783904231, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6901983104088536819, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7119547374132582485, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7182119751527157022, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7220889733622834242, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7287046843573965446, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7386237854486691405, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7594825098658472972, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7673466039846755982, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7725807559336621341, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7754513706107747998, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8008919266092421342, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8181196605712488657, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8363870136292797987, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8365398441304758103, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8309219570834135707}
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2412447753746864157}
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4061436792763942060}
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7640403183712211675}
+  m_SourcePrefab: {fileID: 100100000, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+--- !u!1 &3887667850050606844 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+  m_PrefabInstance: {fileID: 1366447466701508957}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8309219570834135707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d7014013b4706842a98c3da827ed36a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.CrewStation
+  _texts: {fileID: 4900000, guid: 809369ceef7ca874d969497a5af019dc, type: 3}
+--- !u!114 &2412447753746864157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f6d17d3cc7d10146801adf3d7e4929d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.CameraRig
+  _orbitSensitivity: 0.12
+  _sightSensitivity: 0.06
+--- !u!114 &4061436792763942060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aba0edd1ae7cfad4eba572d561a4bb38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.TankInput
+  _controls: {fileID: -944628639613478452, guid: 26415d0dd18230d4b825723e823d4b1f, type: 3}
+--- !u!114 &7640403183712211675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ebf7ed15c6f9044dba1090104d79a2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.TankCrew

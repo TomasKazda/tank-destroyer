@@ -59,6 +59,17 @@ namespace TankDestroyer.Tests
             return tank;
         }
 
+        /// <summary>The tank with the player's seat, controls and crew.</summary>
+        protected CrewStation SpawnPlayer(Vector3 position = default, float yaw = 0, bool engineOn = true)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/PlayerTank.prefab");
+            Assert.IsNotNull(prefab, "PlayerTank.prefab is missing");
+            var station = Track(Object.Instantiate(prefab, position + Vector3.up * .05f, Quaternion.Euler(0, yaw, 0)))
+                .GetComponent<CrewStation>();
+            if (engineOn) station.GetComponent<TankChassis>().Engine.Toggle();
+            return station;
+        }
+
         protected static IEnumerator Seconds(float seconds)
         {
             for (var i = Mathf.RoundToInt(seconds / Dt); i > 0; i--) yield return new WaitForFixedUpdate();

@@ -1,5 +1,6 @@
 using TankDestroyer.Game;
 using Unity.AI.Navigation;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -86,14 +87,16 @@ public static class BuildTestRange
         RenderSettings.fogStartDistance = 150;
         RenderSettings.fogEndDistance = 900;
 
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/TankPlaceholder.prefab");
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/PlayerTank.prefab");
         var tank = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         tank.name = "PlayerTank";
         tank.transform.position = new Vector3(0, .05f, -40);
 
         var camera = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
         camera.gameObject.AddComponent<AudioListener>();
-        camera.farClipPlane = 2000;
+        camera.farClipPlane = 2500;
+        var brain = camera.gameObject.AddComponent<CinemachineBrain>();
+        brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0);
         camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         camera.transform.SetPositionAndRotation(new Vector3(-9, 6, -54), Quaternion.Euler(18, 32, 0));
 

@@ -55,6 +55,29 @@ public static class BuildTankPrefab
         return t;
     }
 
+    /// <summary>The bare tank plus the player's seat, controls and crew, as a prefab variant.</summary>
+    static void BuildPlayer()
+    {
+        var bare = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "TankPlaceholder.prefab");
+        var tank = (GameObject)PrefabUtility.InstantiatePrefab(bare);
+        foreach (var part in tank.GetComponentsInChildren<Transform>(true)) part.tag = "Player";
+        Set(tank.AddComponent<CrewStation>(), "_texts", AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "texts.csv"));
+        tank.AddComponent<CameraRig>();
+        Set(tank.AddComponent<TankInput>(), "_controls",
+            AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/Game/Input/TankControls.inputactions"));
+        tank.AddComponent<TankCrew>();
+        PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + "PlayerTank.prefab");
+        Object.DestroyImmediate(tank);
+    }
+
+    static void Set(Component component, string field, Object value)
+    {
+        if (!value) throw new System.Exception($"{component.GetType().Name}.{field}: asset not found");
+        var so = new SerializedObject(component);
+        so.FindProperty(field).objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     public static string Run()
     {
         Directory.CreateDirectory(Prefabs);
@@ -90,8 +113,9 @@ public static class BuildTankPrefab
 
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankPlaceholder.prefab");
         Object.DestroyImmediate(root);
+        BuildPlayer();
         AssetDatabase.SaveAssets();
-        return "TankPlaceholder.prefab saved";
+        return "TankPlaceholder.prefab and PlayerTank.prefab saved";
 
         Transform[] Wheels(string side, float x)
         {

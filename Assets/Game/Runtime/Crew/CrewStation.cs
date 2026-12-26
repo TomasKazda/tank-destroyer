@@ -1,0 +1,45 @@
+using System;
+using TankDestroyer.Core;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    public enum NavigatorView { Map, Periscope }
+
+    /// <summary>Where the player sits, plus the orders shared by the whole crew.</summary>
+    [DefaultExecutionOrder(-200)]
+    public sealed class CrewStation : MonoBehaviour
+    {
+        [SerializeField] TextAsset _texts;
+        TankChassis _chassis;
+        TextTable _table;
+
+        public CrewRole Role { get; private set; } = CrewRole.Driver;
+        public NavigatorView View { get; private set; } = NavigatorView.Map;
+        public DriveOrders Orders { get; } = new();
+        public TextTable Texts => _table ??= TextTable.Parse(_texts.text);
+        public bool OnMap => Role == CrewRole.Navigator && View == NavigatorView.Map;
+        public bool OnPeriscope => Role == CrewRole.Navigator && View == NavigatorView.Periscope;
+
+        /// <summary>Old role, new role. Also raised when the navigator changes view.</summary>
+        public event Action<CrewRole, CrewRole> RoleChanged;
+
+        void Awake() => _chassis = GetComponent<TankChassis>();
+
+        public void SwitchTo(CrewRole role)
+        {
+            if (role == Role) return;
+            var old = Role;
+            if (old == CrewRole.Driver) Orders.LeaveDriverSeat(_chassis.transform.forward, _chassis.Input.Throttle);
+            Role = role;
+            RoleChanged?.Invoke(old, role);
+        }
+
+        public void ToggleNavigatorView()
+        {
+            if (Role != CrewRole.Navigator) return;
+            View = View == NavigatorView.Map ? NavigatorView.Periscope : NavigatorView.Map;
+            RoleChanged?.Invoke(Role, Role);
+        }
+    }
+}
