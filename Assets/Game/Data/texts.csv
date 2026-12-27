@@ -55,7 +55,7 @@ pause.title;Pauza
 pause.resume;Esc pokračovat ve hře
 help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
-help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | pravé tlačítko přiblížení | kolečko síla přiblížení
+help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | pravé tlačítko přiblížení | kolečko síla přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
 help.periscope;myš rozhlížení | levé tlačítko označí cíl | pravé tlačítko přiblížení | kolečko síla přiblížení | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet

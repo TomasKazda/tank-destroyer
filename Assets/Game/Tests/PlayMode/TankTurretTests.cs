@@ -130,6 +130,28 @@ namespace TankDestroyer.Tests
             Assert.That(near.MachineGun, Is.InRange(18, 22));
         }
 
+        [UnityTest] public IEnumerator Shell_carries_its_type_penetration_and_distance()
+        {
+            Ground(); var turret = Gun(SpawnTank()); var target = Target(new Vector3(0, 2, 501), new Vector3(6, 4, 2)); turret.SelectAmmo(AmmoType.Heat);
+            yield return Seconds(7); yield return Aim(turret, new Vector3(0, 2, 500)); yield return Shoot(turret); yield return Seconds(1);
+            var shot = target.Cannon[0].Shot; Assert.AreEqual(AmmoType.Heat, shot.Ammo); Assert.AreEqual(240, shot.PenetrationMm); Assert.AreEqual(500 - 6.5f, shot.Distance, 1);
+            Assert.AreEqual(7, turret.Ammo.Count(AmmoType.Heat));
+        }
+
+        [UnityTest] public IEnumerator Changing_ammunition_reloads_the_gun()
+        {
+            Ground(); var turret = Gun(SpawnTank()); yield return Seconds(1); Assert.AreEqual(0, turret.ReloadRemaining); turret.SelectAmmo(AmmoType.ArmorPiercing); Assert.AreEqual(0, turret.ReloadRemaining);
+            turret.SelectAmmo(AmmoType.HighExplosive); yield return new WaitForFixedUpdate(); Assert.AreEqual(6, turret.ReloadRemaining, .1f);
+        }
+
+        [UnityTest] public IEnumerator Nothing_flies_out_of_an_empty_gun()
+        {
+            Ground(); var turret = Gun(SpawnTank()); var target = Target(new Vector3(0, 2, 60), new Vector3(8, 4, 1)); var shots = 0; turret.CannonFired += () => shots++;
+            for (var i = 0; i < 20; i++) turret.Ammo.Lose(.9f); yield return Seconds(1); yield return Aim(turret, new Vector3(0, 2, 59.5f));
+            var input = turret.Input; input.FireCannon = input.FireMachineGun = true; turret.Input = input; yield return Seconds(2);
+            Assert.AreEqual(0, shots); Assert.AreEqual(0, target.Cannon.Count); Assert.AreEqual(0, target.MachineGun);
+        }
+
         [UnityTest] public IEnumerator Shot_reports_who_fired()
         {
             Ground(); var turret = Gun(SpawnTank()); turret.OwnerId = 42;

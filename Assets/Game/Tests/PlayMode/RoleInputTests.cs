@@ -53,6 +53,13 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); Assert.AreEqual(DriveMode.Quiet, engine.Mode);
         }
 
+        [UnityTest] public IEnumerator Q_and_E_change_ammunition_as_gunner()
+        {
+            Ground(); var s = SpawnPlayer(); var turret = s.GetComponent<TankTurret>(); var engine = s.GetComponent<TankChassis>().Engine; yield return Tap(Keys.digit2Key);
+            yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.Heat, turret.Ammo.Loaded); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.HighExplosive, turret.Ammo.Loaded);
+            yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); Assert.AreEqual(AmmoType.ArmorPiercing, turret.Ammo.Loaded); Assert.AreEqual(DriveMode.Normal, engine.Mode);
+        }
+
         [UnityTest] public IEnumerator Held_fire_button_does_not_fire_after_switching_to_gunner()
         {
             Ground(); var s = SpawnPlayer(); var shots = 0; s.GetComponent<TankTurret>().CannonFired += () => shots++; yield return Seconds(1);

@@ -53,6 +53,7 @@ namespace TankDestroyer.Core
         public int PartsPerPenetration = 2;
         public float MachineGunPenetration = .1f, PenetrationsToKnockOut = 3;
         public float DamagedEnginePower = .6f, DamagedTrackSpeed = .5f, DamagedTurretSpeed = .4f, DamagedCannonSpread = 2.5f, DamagedCannonReload = 1.5f;
+        [Tooltip("Share of the ammunition lost with a hit in the rack")] public float RackLoss = .3f;
 
         [Header("Add-ons")]
         public float EraAgainstChemical = .35f;

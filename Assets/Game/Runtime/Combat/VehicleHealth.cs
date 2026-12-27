@@ -58,6 +58,7 @@ namespace TankDestroyer.Game
             };
             Penetrations = 0;
             _chassis.SetMass(build.MassKg(Rules));
+            _turret.Rearm();
             ApplyParts();
             Equipped?.Invoke();
         }
@@ -95,7 +96,9 @@ namespace TankDestroyer.Game
                 if (armor.Outcome == HitOutcome.Penetrated) rackHit = HurtInside(hit, armor);
             }
             WasHit?.Invoke(new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
-            if (rackHit) AmmoRackHit?.Invoke();
+            if (!rackHit) return;
+            _turret.Ammo.Lose(Rules.RackLoss);
+            AmmoRackHit?.Invoke();
         }
 
         void HurtOutside(in HitInfo hit)

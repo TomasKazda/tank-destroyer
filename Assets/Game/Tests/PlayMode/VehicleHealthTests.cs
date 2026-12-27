@@ -111,6 +111,14 @@ namespace TankDestroyer.Tests
             Assert.Greater(hits, 200); Assert.AreEqual(hits, _reports.Count); Assert.IsTrue(_reports.All(r => System.Enum.IsDefined(typeof(ArmorZone), r.Zone) && r.Parts != null));
         }
 
+        [UnityTest] public IEnumerator Player_never_explodes_and_loses_part_of_the_ammo()
+        {
+            Ground(); yield return Tank(); var ammo = _tank.GetComponent<TankTurret>().Ammo; var hits = 0; _health.AmmoRackHit += () => hits++;
+            yield return Shell(new Vector3(0, 1.95f, -20), new Vector3(0, 1.95f, -1.8f));
+            Assert.AreEqual(1, hits); Assert.AreEqual(21, ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual(5, ammo.Count(AmmoType.Heat));
+            Assert.IsTrue(_tank && _tank.isActiveAndEnabled); _tank.Input = new DriveInput { Throttle = 1 }; yield return Seconds(3); Assert.Greater(_tank.SpeedKmh, 10);
+        }
+
         [UnityTest] public IEnumerator Heavier_build_accelerates_slower_and_is_slower()
         {
             Ground(); var times = new List<float>(); var tops = new List<float>();

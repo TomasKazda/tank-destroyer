@@ -22,9 +22,11 @@ namespace TankDestroyer.Game
         TankSockets _sockets;
         Rigidbody _body;
         LineRenderer _mgTracer;
+        AmmoRack _ammo;
         float _elevation, _nextMgRound, _mgTracerFor;
 
         public event Action CannonFired;
+        public AmmoRack Ammo => _ammo ??= new AmmoRack(Weapons.Stock);
         public float ReloadRemaining { get; private set; }
         /// <summary>Angle between the barrel and where it should point; 180 when nothing is aimed at.</summary>
         public float AimErrorDeg { get; private set; } = 180;
@@ -47,6 +49,21 @@ namespace TankDestroyer.Game
             _mgTracer.enabled = false;
         }
 
+        public void Rearm() => _ammo = null;
+
+        public void SelectAmmo(AmmoType type) => Reload(() => Ammo.Select(type));
+        public void CycleAmmo(int step) => Reload(() => Ammo.SelectNext(step));
+
+        /// <summary>Another shell has to be loaded from the start.</summary>
+        void Reload(Action change)
+        {
+            var before = Ammo.Loaded;
+            change();
+            if (Ammo.Loaded != before) ReloadRemaining = ReloadSeconds;
+        }
+
+        float ReloadSeconds => Weapons.ReloadSeconds * DelayFactor * DamageReload;
+
         void FixedUpdate()
         {
             var dt = Time.fixedDeltaTime;
@@ -54,12 +71,12 @@ namespace TankDestroyer.Game
             if (Input.AimPoint is { } point) TurnTo(point, dt);
             else AimErrorDeg = 180;
 
-            if (Input.FireCannon && CannonWorks && ReloadRemaining <= 0) FireCannon();
+            if (Input.FireCannon && CannonWorks && ReloadRemaining <= 0 && Ammo.Loaded is var shell && Ammo.TryUse(shell)) FireCannon(Shot(shell));
             _mgTracerFor -= dt;
             if (_mgTracerFor <= 0) _mgTracer.enabled = false;
             _nextMgRound -= dt; // keeps the fraction of a step, otherwise the rate of fire drops
             if (_nextMgRound > dt * .01f) return;
-            if (Input.FireMachineGun && MachineGunWorks) FireMachineGun();
+            if (Input.FireMachineGun && MachineGunWorks && Ammo.TryUse(AmmoType.MachineGun)) FireMachineGun();
             else _nextMgRound = 0;
         }
 
@@ -82,14 +99,14 @@ namespace TankDestroyer.Game
             AimErrorDeg = Vector3.Angle(_sockets.Gun.forward, wanted);
         }
 
-        void FireCannon()
+        void FireCannon(in Shot shot)
         {
-            ReloadRemaining = Weapons.ReloadSeconds * DelayFactor * DamageReload;
+            ReloadRemaining = ReloadSeconds;
             var direction = Scatter(Weapons.SpreadDeg * DamageSpread);
             var barrel = _sockets.Muzzle.position - _sockets.Gun.position;
             if (Ballistics.Raycast(_sockets.Gun.position, barrel.normalized, barrel.magnitude, _body, out var hit))
-                Ballistics.Report(hit, direction, Shot(AmmoType.ArmorPiercing), OwnerId); // the barrel already reaches into it
-            else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, Shot(AmmoType.ArmorPiercing));
+                Ballistics.Report(hit, direction, shot, OwnerId); // the barrel already reaches into it
+            else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, shot);
             CannonFired?.Invoke();
         }
 

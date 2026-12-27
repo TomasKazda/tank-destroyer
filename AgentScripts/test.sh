@@ -3,7 +3,7 @@
 # Použití: AgentScripts/test.sh editor|playmode [Filtr] [Filtr...]
 cd "$(dirname "$0")/.." || exit 2
 mode=$1; shift
-out=$(unity recompile --no-banner --non-interactive 2>&1) || { echo "$out" | grep -E "error|warning|Error" | sort -u | head -${MAX:-25}; echo "COMPILE FAILED"; exit 1; }
+out=$(unity recompile --no-banner --non-interactive 2>&1) || { echo "$out" | grep -E "^error|Error" | sort -u | head -${MAX:-25}; echo "COMPILE FAILED"; exit 1; }
 rm -f Temp/test-results.txt
 (IFS='|'; echo "$mode;$*") > Temp/test-request.txt
 [ "$mode" = playmode ] && unity command editor set_auto_tick --no-banner >/dev/null 2>&1

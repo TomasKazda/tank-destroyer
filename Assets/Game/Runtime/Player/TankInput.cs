@@ -19,6 +19,7 @@ namespace TankDestroyer.Game
         readonly HashSet<InputAction> _waitForRelease = new();
         CrewStation _station;
         TankChassis _chassis;
+        TankTurret _turret;
         CameraRig _rig;
         InputActionAsset _asset;
         InputActionMap _seat;
@@ -40,6 +41,7 @@ namespace TankDestroyer.Game
         {
             _station = GetComponent<CrewStation>();
             _chassis = GetComponent<TankChassis>();
+            _turret = GetComponent<TankTurret>();
             _rig = GetComponent<CameraRig>();
             _asset = Instantiate(_controls);
 
@@ -57,6 +59,8 @@ namespace TankDestroyer.Game
             On("Driver/ModeUp", () => _chassis.Engine.ShiftMode(1));
             On("Gunner/FireCannon", () => _cannonClicked = true);
             On("Gunner/FireMachineGun", () => _machineGunClicked = true);
+            On("Gunner/AmmoPrevious", () => _turret.CycleAmmo(-1));
+            On("Gunner/AmmoNext", () => _turret.CycleAmmo(1));
             On("Gunner/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Mark", () => MarkPressed?.Invoke());

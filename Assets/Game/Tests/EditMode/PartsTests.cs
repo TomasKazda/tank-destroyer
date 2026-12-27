@@ -45,12 +45,12 @@ namespace TankDestroyer.Tests
             CollectionAssert.AreEqual(new[] { LeftTrack }, Along(new Vector3(-3.2f, .8f, 0), Vector3.right, 2, outside: true));
             CollectionAssert.DoesNotContain(Along(new Vector3(-1.2f, .8f, 0), Vector3.right), RightTrack);
         }
-        [Test] public void Shot_into_the_turret_rear_reaches_the_ammunition() => Assert.AreEqual(AmmoRack, Along(new Vector3(0, 1.9f, -1.8f), Vector3.forward)[0]);
+        [Test] public void Shot_into_the_turret_rear_reaches_the_ammunition() => Assert.AreEqual(VehiclePart.AmmoRack, Along(new Vector3(0, 1.9f, -1.8f), Vector3.forward)[0]);
         [Test] public void Turret_parts_turn_with_the_turret()
         {
-            Assert.AreEqual(AmmoRack, Along(new Vector3(0, 1.9f, 1.8f), Vector3.back, yaw: 180)[0]);
-            CollectionAssert.DoesNotContain(Along(new Vector3(0, 1.9f, 1.8f), Vector3.back), AmmoRack);
-            Assert.AreEqual(AmmoRack, Along(new Vector3(-1.8f, 1.9f, 0), Vector3.right, yaw: 90)[0]);
+            Assert.AreEqual(VehiclePart.AmmoRack, Along(new Vector3(0, 1.9f, 1.8f), Vector3.back, yaw: 180)[0]);
+            CollectionAssert.DoesNotContain(Along(new Vector3(0, 1.9f, 1.8f), Vector3.back), VehiclePart.AmmoRack);
+            Assert.AreEqual(VehiclePart.AmmoRack, Along(new Vector3(-1.8f, 1.9f, 0), Vector3.right, yaw: 90)[0]);
         }
         [Test] public void Barrel_counts_as_the_cannon() => CollectionAssert.Contains(Along(new Vector3(-1, 1.95f, 4), Vector3.right, 2, outside: true), Cannon);
 
