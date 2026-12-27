@@ -1,6 +1,6 @@
-# Soubory ke stažení (čeká na souhlas)
+# Stažené soubory (odsouhlaseno a staženo 27. 12. 2026)
 
-Vše z [Poly Haven](https://polyhaven.com), licence CC0: volné použití i bez uvedení autora. Velikosti podle jejich katalogu 27. 12. 2026. Celkem 15 položek, asi 248 MB. Do hry půjde jen zmenšený výběr.
+Vše z [Poly Haven](https://polyhaven.com), licence CC0: volné použití i bez uvedení autora. Celkem 15 položek, 248,3 MB, kontrolní součty souhlasí s katalogem. Do hry šel jen zmenšený výběr, původ každého souboru je v `Assets/CREDITS.md`.
 
 | Soubor | Na co | Rozlišení | MB |
 |---|---|---|---|

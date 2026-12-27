@@ -163,7 +163,7 @@ def fir(o, name, wood_ratio, keep, grow):
 firs = load("fir_sapling_medium")
 twigs = {o.name: list(twig_axes(o)) for o in firs}
 for o, letter in zip(firs, "ABC"):
-    export(f"Fir_{letter}", [fir(o, f"Fir_{letter}_LOD0", .45, 1, 1.25), fir(o, f"Fir_{letter}_LOD1", .1, 3, 2.1)])
+    export(f"Fir_{letter}", [fir(o, f"Fir_{letter}_LOD0", .45, 1, 1.25), fir(o, f"Fir_{letter}_LOD1", .22, 3, 2.1), fir(o, f"Fir_{letter}_LOD2", .03, 13, 4.4)])
 T = f"{SRC}/fir_sapling_medium/textures/fir_sapling_medium_"
 with_alpha(T + "twigs_diff_1k.jpg", "FirTwigs_BaseColor.png", .035, .11)
 shutil.copy(T + "twigs_nor_gl_1k.jpg", f"{OUT}/Textures/FirTwigs_Normal.jpg")
@@ -172,7 +172,49 @@ shutil.copy(T + "branches_nor_gl_1k.jpg", f"{OUT}/Textures/FirBark_Normal.jpg")
 
 # --- grass: patches of several clumps -------------------------------------------------------
 grass = {o.name.replace("grass_medium_01_", "").replace("_LOD0", ""): o for o in load("grass_medium_01")}
-patches = []
+
+
+def blades(bm):
+    todo = set(bm.verts)
+    while todo:
+        stack, one = [todo.pop()], []
+        while stack:
+            v = stack.pop()
+            one.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w in todo:
+                    todo.remove(w)
+                    stack.append(w)
+        yield one
+
+
+def thinned(source, name, target):
+    """Fewer blades, each wider, so the tuft covers as much ground from afar."""
+    bm = bmesh.new()
+    bm.from_mesh(source)
+    all_blades = sorted(blades(bm), key=lambda b: -max((v.co - w.co).length for v in (b[0], b[-1]) for w in b))
+    total, kept = sum(len(f.verts) - 2 for f in bm.faces), 0
+    drop = []
+    for k, b in enumerate(all_blades):
+        size = sum(len(f.verts) - 2 for f in {f for v in b for f in v.link_faces})
+        if kept + size > target or k % 3 == 2:
+            drop += b
+            continue
+        kept += size
+        p = np.array([v.co for v in b])
+        middle, axes = p.mean(0), np.linalg.svd(p - p.mean(0), full_matrices=False)[2]
+        for v, q in zip(b, p):
+            v.co += Vector(axes[1] * ((q - middle) @ axes[1]) * (min(6, (total / target) ** .6) - 1))
+    bmesh.ops.delete(bm, geom=drop, context="VERTS")
+    data = bpy.data.meshes.new(name)
+    bm.to_mesh(data)
+    bm.free()
+    data.materials.append(material("Grass"))
+    data.normals_split_custom_set_from_vertices([(v.co * .25 + Vector((0, 0, 1))).normalized() for v in data.vertices])  # lit like the ground below
+    return new_object(name, data)
+
+
 for k, kinds in enumerate((["mid_a", "mid_b", "small_a", "mid_c", "small_b", "mid_b"], ["tall_a", "tall_b", "mid_b", "tall_c", "small_a", "tall_a"],
                            ["mid_c", "tall_c", "small_b", "mid_a", "tall_b", "small_a"])):
     bm = bmesh.new()
@@ -184,13 +226,11 @@ for k, kinds in enumerate((["mid_a", "mid_b", "small_a", "mid_c", "small_b", "mi
         bm.from_mesh(piece)
     for f in bm.faces:
         f.material_index, f.smooth = 0, True
-    data = bpy.data.meshes.new(f"Grass_{'ABC'[k]}")
+    data = bpy.data.meshes.new("patch")
     bm.to_mesh(data)
     bm.free()
-    data.materials.append(material("Grass"))
-    data.normals_split_custom_set_from_vertices([(v.co * .25 + Vector((0, 0, 1))).normalized() for v in data.vertices])  # lit like the ground below
-    patch = new_object(data.name, data)
-    export(patch.name, [patch])
+    letter = "ABC"[k]
+    export(f"Grass_{letter}", [thinned(data, f"Grass_{letter}_LOD{level}", target) for level, target in enumerate((800, 220, 56))])
 T = f"{SRC}/grass_medium_01/textures/grass_medium_01_"
 with_alpha(T + "diff_1k.jpg", "Grass_BaseColor.png", .02, .07)
 
@@ -283,14 +323,18 @@ def wall(along_x, length, start_height, end_height, openings):
             if z1 > z0:
                 place(a, a + HALF, 0, .38, z0, z1, 0)
         for side, (b0, b1) in enumerate(((-.018, 0), (.38, .398))):
-            z = 0
-            while z < top - .12:
-                run = z
-                while run < top - .12 and noise.noise((a * 1.1, run * 1.3, seed + side * 5)) + noise.noise((a * 5, run * 5, seed)) * .35 - (run - top + .8) * .25 * (run > top - .8) > -.02 and not (hole and hole[2] - .02 < run < hole[3]):
-                    run += .06
-                if run > z:
-                    place(a, a + HALF, b0, b1, z, min(run, top - .05), 1)
-                z = run + .06
+            for part in range(4):  # narrow strips give the plaster a ragged edge
+                left = a + part * HALF / 4
+                covered = lambda h: (noise.noise((left * 1.1, h * 1.3, seed + side * 5)) + noise.noise((left * 5, h * 5, seed)) * .35 + noise.noise((left * 17, h * 17, seed)) * .14
+                                     - .25 * max(0, h - top + .8) > .06 and not (hole and hole[2] - .02 < h < hole[3]))
+                z = 0
+                while z < top - .12:
+                    run = z
+                    while run < top - .12 and covered(run):
+                        run += .025
+                    if run > z:
+                        place(left, left + HALF / 4, b0, b1, z, min(run, top - .05), 1)
+                    z = run + .025
 
 
 wall(True, 7.5, 3.4, 1.0, [(2.5, 3.6, .95, 2.35)])

@@ -48,6 +48,11 @@ public static class ImportArt
         m.SetFloat("_AlphaToMask", cutout ? 1 : 0);
         m.renderQueue = cutout ? 2450 : 2000;
         m.SetOverrideTag("RenderType", cutout ? "TransparentCutout" : "Opaque");
+        // leaves in the shade would otherwise get a grey sheen from the sky
+        m.SetFloat("_SpecularHighlights", cutout ? 0 : 1);
+        m.SetFloat("_EnvironmentReflections", cutout ? 0 : 1);
+        Keyword(m, "_SPECULARHIGHLIGHTS_OFF", cutout);
+        Keyword(m, "_ENVIRONMENTREFLECTIONS_OFF", cutout);
         m.doubleSidedGI = cutout;
         m.enableInstancing = true;
         EditorUtility.SetDirty(m);
@@ -92,12 +97,12 @@ public static class ImportArt
                 mask == null ? null : Texture(World + "Textures/" + mask, false), smooth, tint, cutout);
         var twigs = Nature("FirTwigs", "FirTwigs_BaseColor.png", "FirTwigs_Normal.jpg", null, .12f, new Color(.95f, 1f, .82f), true);
         var bark = Nature("FirBark", "FirBark_BaseColor.jpg", "FirBark_Normal.jpg", null, .1f);
-        var grass = Nature("Grass", "Grass_BaseColor.png", null, null, .1f, new Color(1f, .93f, .66f), true);
+        var grass = Nature("Grass", "Grass_BaseColor.png", null, null, .1f, new Color(1f, .97f, .7f), true);
         var shrub = Nature("Shrub", "Shrub_BaseColor.png", "Shrub_Normal.jpg", null, .12f, new Color(.85f, .9f, .7f), true);
         var rock = Nature("Rock", "Rock_BaseColor.jpg", "Rock_Normal.jpg", null, .12f);
         var trunk = Nature("Trunk", "Trunk_BaseColor.jpg", "Trunk_Normal.jpg", null, .1f);
-        var brick = Nature("Brick", "Brick_BaseColor.jpg", "Brick_Normal.jpg", "Brick_Mask.png", .8f);
-        var plaster = Nature("Plaster", "Plaster_BaseColor.jpg", "Plaster_Normal.jpg", "Plaster_Mask.png", .8f);
+        var brick = Nature("Brick", "Brick_BaseColor.jpg", "Brick_Normal.jpg", "Brick_Mask.png", .5f, new Color(1f, .84f, .7f));
+        var plaster = Nature("Plaster", "Plaster_BaseColor.jpg", "Plaster_Normal.jpg", "Plaster_Mask.png", .8f, new Color(.74f, .69f, .59f));
         Nature("Cliff", "Cliff_BaseColor.jpg", "Cliff_Normal.jpg", "Cliff_Mask.png", .8f);
         foreach (var name in new[] { "Meadow", "ForestFloor", "Mud", "Track" })
         {

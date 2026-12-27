@@ -41,6 +41,8 @@ namespace TankDestroyer.Game
             yield return new WaitForSeconds(WarmUpSeconds);
 
             foreach (var point in new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
+            for (var ahead = 20; ahead <= 60 && station.Orders.Route.Count < 3; ahead += 10) // another map: just drive on
+                driver.TryAddWaypoint(tank.transform.TransformPoint(0, 0, ahead));
             var start = tank.transform.position;
             var roles = new[] { CrewRole.Navigator, CrewRole.Gunner, CrewRole.Driver }; // last, driving by hand cancels the route
             foreach (var role in roles)
