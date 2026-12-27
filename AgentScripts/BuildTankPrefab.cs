@@ -166,6 +166,7 @@ public static class BuildTankPrefab
     {
         Directory.CreateDirectory(Prefabs);
         var spec = Asset<VehicleSpec>(Data + "PlayerTank.asset");
+        Asset<CombatRules>(Data + "CombatRules.asset");
         var olive = Paint("M_Olive", new Color(.27f, .3f, .18f));
         var dark = Paint("M_Dark", new Color(.09f, .09f, .085f));
 
