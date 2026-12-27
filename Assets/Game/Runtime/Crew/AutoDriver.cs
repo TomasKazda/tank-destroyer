@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     public sealed class AutoDriver : MonoBehaviour
     {
         const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 1.5f;
-        const float CornerClearance = 2.5f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
+        const float CornerClearance = 2.5f, GoalClearance = 1.8f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
 
         readonly ProgressWatch _watch = new();
         CrewStation _station;
@@ -171,11 +171,19 @@ namespace TankDestroyer.Game
                 var probe = wanted + Quaternion.Euler(0, i * 22.5f, 0) * Vector3.forward * radius;
                 if (Ballistics.Raycast(probe + Vector3.up * 30, Vector3.down, 200, _body, out var ground)) probe = ground.point;
                 if (!NavMesh.SamplePosition(probe, out var hit, 1.5f, NavMesh.AllAreas) || !FindPath(from, hit.position)) continue;
-                place = hit.position;
+                place = AwayFromWalls(hit.position);
                 return true;
             }
             place = default;
             return false;
+        }
+
+        /// <summary>Leaves room to turn on the spot, the hull is longer than wide.</summary>
+        static Vector3 AwayFromWalls(Vector3 place)
+        {
+            if (!NavMesh.FindClosestEdge(place, out var edge, NavMesh.AllAreas) || edge.distance >= GoalClearance) return place;
+            var roomier = place + Flat(edge.normal) * (GoalClearance - edge.distance);
+            return NavMesh.Raycast(place, roomier, out var blocked, NavMesh.AllAreas) ? (place + blocked.position) / 2 : roomier;
         }
 
         bool FindPath(Vector3 from, Vector3 to) =>

@@ -1,0 +1,61 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using TankDestroyer.Core;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>
+    /// Started with -benchmark: the crew drives a route and shoots for a minute, the result goes to the log.
+    /// Without the switch it does nothing.
+    /// </summary>
+    public sealed class Benchmark : MonoBehaviour
+    {
+        const float WarmUpSeconds = 5, MeasureSeconds = 60;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void StartIfAsked()
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-benchmark") >= 0) new GameObject("Benchmark").AddComponent<Benchmark>();
+        }
+
+        IEnumerator Start()
+        {
+            Application.runInBackground = true;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+
+            var station = FindAnyObjectByType<CrewStation>();
+            var tank = station.GetComponent<TankChassis>();
+            var driver = station.GetComponent<AutoDriver>();
+            var gunner = station.GetComponent<AutoGunner>();
+            station.GetComponent<PauseController>().enabled = false; // the window may lose focus meanwhile
+            var shots = 0;
+            station.GetComponent<TankTurret>().CannonFired += () => shots++;
+            if (!tank.Engine.IsOn) tank.Engine.Toggle();
+            while (gunner.Mode != FireMode.FreeFire) gunner.CycleMode();
+            station.SwitchTo(CrewRole.Navigator);
+            yield return new WaitForSeconds(WarmUpSeconds);
+
+            foreach (var point in new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
+            var start = tank.transform.position;
+            var roles = new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator };
+            foreach (var role in roles)
+            {
+                station.SwitchTo(role);
+                var frames = new List<float>();
+                for (var time = 0f; time < MeasureSeconds / roles.Length; time += Time.unscaledDeltaTime)
+                {
+                    yield return null;
+                    frames.Add(Time.unscaledDeltaTime);
+                }
+                var (average, worst) = FrameStats.Summarize(frames);
+                Debug.Log($"[benchmark] {role}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}");
+            }
+            Debug.Log($"[benchmark] drove {Vector3.Distance(start, tank.transform.position):0} m from start, "
+                      + $"waypoints left {station.Orders.Route.Count}, shots {shots}, GPU {SystemInfo.graphicsDeviceName}");
+            Application.Quit();
+        }
+    }
+}

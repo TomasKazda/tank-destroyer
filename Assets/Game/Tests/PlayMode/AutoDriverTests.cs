@@ -38,6 +38,16 @@ namespace TankDestroyer.Tests
             Assert.IsTrue(Near(goal)); Assert.IsTrue(_tank.Stationary); Assert.AreEqual(0, wall.Touches);
         }
 
+        [UnityTest] public IEnumerator Passes_a_post_and_a_wall_end_without_touching()
+        {
+            SmallGround(); var post = Box("Post", new Vector3(6, 1, 50), new Vector3(.3f, 2, .3f)).AddComponent<TouchCounter>();
+            var wall = Box("Wall", new Vector3(40, 1.5f, 40), new Vector3(60, 3, 1)).AddComponent<TouchCounter>();
+            BuildNavMesh(); yield return Player(new Vector3(-29, 0, 28), 340);
+            _driver.TryAddWaypoint(new Vector3(60, 0, 80)); _driver.TryAddWaypoint(new Vector3(100, 0, -20));
+            yield return Until(() => Orders.Kind == DriveOrderKind.None, 90, "end of the route");
+            Assert.AreEqual(OrderEndReason.Completed, Orders.LastEnd); Assert.AreEqual(0, post.Touches); Assert.AreEqual(0, wall.Touches);
+        }
+
         [UnityTest] public IEnumerator Visits_waypoints_in_order()
         {
             SmallGround(); BuildNavMesh(); yield return Player();

@@ -6,8 +6,8 @@ namespace TankDestroyer.Core
     public static class RouteFollower
     {
         public const float ArriveRadius = 4f;
-        const float PivotAngle = 35f, FullSteerAngle = 20f;
-        const float Deceleration = 5f, CornerSpeed = 3.5f; // m/s2, m/s
+        const float PivotAngle = 25f, FullSteerAngle = 10f;
+        const float Deceleration = 5f, CornerSpeed = 3.5f, TurnRate = .3f; // m/s2, m/s, rad/s
 
         public static DriveInput Steer(Vector3 position, Vector3 forward, float speedKmh, Vector3 corner, bool isLast, float maxSpeedKmh)
         {
@@ -21,10 +21,12 @@ namespace TankDestroyer.Core
 
             var endSpeed = isLast ? 0 : CornerSpeed;
             var remaining = isLast ? distance - ArriveRadius / 2 : distance;
-            var wantedKmh = Mathf.Min(maxSpeedKmh, Mathf.Sqrt(endSpeed * endSpeed + 2 * Deceleration * remaining) * 3.6f);
+            var stopping = Mathf.Sqrt(endSpeed * endSpeed + 2 * Deceleration * remaining);
+            var turning = TurnRate * distance / Mathf.Max(.001f, 2 * Mathf.Sin(Mathf.Abs(angle) * Mathf.Deg2Rad)); // on an arc through the point
+            var wantedKmh = Mathf.Min(maxSpeedKmh, Mathf.Min(stopping, turning) * 3.6f);
             return new DriveInput
             {
-                Throttle = wantedKmh / maxSpeedKmh * Mathf.Cos(angle * Mathf.Deg2Rad),
+                Throttle = wantedKmh / maxSpeedKmh,
                 Steer = Mathf.Clamp(angle / FullSteerAngle, -1, 1),
                 Brake = isLast && speedKmh > wantedKmh + 3
             };
