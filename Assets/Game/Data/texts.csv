@@ -15,7 +15,14 @@ driver.engine_off;Motor stojí, X ho nastartuje
 driver.hold;Drží pozici, H ho uvolní
 driver.last_direction;Jede posledním směrem
 driver.defensive_turn;Natáčí čelo k hrozbě
-driver.repair;Probíhá oprava
+driver.repair;Oprava {0} {1} s
+driver.repair.then_route;, potom trasa
+driver.repair.then_follow;, potom sledování cíle
+driver.repair.stopping;Zastavuje kvůli opravě
+driver.broken;Stojí: {0} vyřazený, R ho opraví
+driver.broken.no_kit;Stojí: {0} vyřazený a sada chybí
+driver.route.broken;Trasa čeká: {0} vyřazený, R ho opraví
+driver.follow.broken;Sledování čeká: {0} vyřazený, R ho opraví
 driver.idle;Stojí, čeká na povel
 driver.route;Jede po trase
 driver.route.hold;Trasa čeká: držet pozici
@@ -53,7 +60,7 @@ hud.distance;{0:0} m
 hud.keys;F1 nápověda, Esc pauza
 pause.title;Pauza
 pause.resume;Esc pokračovat ve hře
-help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl
+help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | pravé tlačítko přiblížení | kolečko síla přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
@@ -61,3 +68,43 @@ help.periscope;myš rozhlížení | levé tlačítko označí cíl | pravé tla�
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
+repair.nothing;Nic není vyřazené
+repair.no_kit;Opravná sada chybí
+repair.interrupted;Průraz přerušil opravu
+repair.done;Opraveno: {0}
+part.engine;motor
+part.engine.of;motoru
+part.engine.damaged;motor poškozen
+part.engine.disabled;motor vyřazen
+part.lefttrack;levý pás
+part.lefttrack.of;levého pásu
+part.lefttrack.damaged;levý pás poškozen
+part.lefttrack.disabled;levý pás vyřazen
+part.righttrack;pravý pás
+part.righttrack.of;pravého pásu
+part.righttrack.damaged;pravý pás poškozen
+part.righttrack.disabled;pravý pás vyřazen
+part.turretdrive;pohon věže
+part.turretdrive.of;pohonu věže
+part.turretdrive.damaged;pohon věže poškozen
+part.turretdrive.disabled;pohon věže vyřazen
+part.cannon;kanón
+part.cannon.of;kanónu
+part.cannon.damaged;kanón poškozen
+part.cannon.disabled;kanón vyřazen
+part.machinegun;kulomet
+part.machinegun.of;kulometu
+part.machinegun.damaged;kulomet poškozen
+part.machinegun.disabled;kulomet vyřazen
+part.optics;optika
+part.optics.of;optiky
+part.optics.damaged;optika poškozena
+part.optics.disabled;optika vyřazena
+part.aps;aktivní ochrana
+part.aps.of;aktivní ochrany
+part.aps.damaged;aktivní ochrana poškozena
+part.aps.disabled;aktivní ochrana vyřazena
+part.ammorack;sklad munice
+part.ammorack.of;skladu munice
+part.ammorack.damaged;sklad munice poškozen
+part.ammorack.disabled;sklad munice vyřazen

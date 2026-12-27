@@ -184,7 +184,7 @@ namespace TankDestroyer.Game
                 _endUntil = Time.time + MessageSeconds;
             }
             var end = Time.time < _endUntil ? orders.LastEnd : OrderEndReason.None;
-            _driver.text = CrewStatus.DriverLine(_crew.Source, orders.Kind, end, _chassis.Engine.IsOn, Texts, orders.LastEndedKind);
+            _driver.text = CrewStatus.DriverLine(_crew.Source, orders.Kind, end, _chassis.Engine.IsOn, Texts, orders.LastEndedKind, _crew.RepairState);
 
             _gunnerLine.text = _station.Role == CrewRole.Gunner
                 ? Texts.Get("gunner.player")

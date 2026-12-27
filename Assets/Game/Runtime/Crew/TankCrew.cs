@@ -18,8 +18,10 @@ namespace TankDestroyer.Game
         TankChassis _chassis;
         TankTurret _turret;
         Rigidbody _chassisBody;
+        VehicleHealth _health;
         float _lastShotAt = float.NegativeInfinity;
 
+        public FieldRepair Repair { get; } = new();
         public ChassisSource Source { get; private set; }
         public bool UnderFire => Time.time - _lastShotAt < _station.Skills.UnderFireSeconds;
         public Vector3 ThreatPosition { get; private set; }
@@ -34,6 +36,7 @@ namespace TankDestroyer.Game
             _chassis = GetComponent<TankChassis>();
             _turret = GetComponent<TankTurret>();
             _chassisBody = GetComponent<Rigidbody>();
+            _health = GetComponent<VehicleHealth>();
         }
 
         void OnEnable()
@@ -42,6 +45,8 @@ namespace TankDestroyer.Game
             BattleRegistry.Active.Removed += OnTargetRemoved;
             _station.Marks.Unmarked += OnUnmarked;
             _input.FollowPressed += ToggleFollow;
+            _input.RepairPressed += StartRepair;
+            _health.WasHit += OnHit;
         }
 
         void OnDisable()
@@ -49,6 +54,8 @@ namespace TankDestroyer.Game
             if (BattleRegistry.Exists) BattleRegistry.Active.Removed -= OnTargetRemoved;
             _station.Marks.Unmarked -= OnUnmarked;
             _input.FollowPressed -= ToggleFollow;
+            _input.RepairPressed -= StartRepair;
+            _health.WasHit -= OnHit;
         }
 
         /// <summary>Follow the target marked last; the same order again cancels it.</summary>
@@ -60,6 +67,53 @@ namespace TankDestroyer.Game
                 orders.End(OrderEndReason.Cancelled);
             else if (marked is { } id) orders.Follow(id);
             else _station.Announce("follow.no_mark");
+        }
+
+        /// <summary>The most important disabled part. The tank stops first, driving straight on is forgotten.</summary>
+        public void StartRepair()
+        {
+            if (Repair.Requested) return;
+            if (FieldRepair.MostImportant(_health.Parts, _health.Kits) is { } part) StartRepair(part);
+            else _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? "repair.nothing" : "repair.no_kit");
+        }
+
+        public void StartRepair(VehiclePart part)
+        {
+            if (Repair.Start(part, _health.Parts, _health.Kits)) _station.Orders.ClearLastDirection();
+        }
+
+        void OnHit(HitReport hit)
+        {
+            if (hit.Armor.Outcome != HitOutcome.Penetrated || hit.Ammo == AmmoType.MachineGun || !Repair.Requested) return;
+            Repair.OnPenetrated();
+            _station.Announce("repair.interrupted");
+        }
+
+        void TickRepair()
+        {
+            if (Repair.Part is not { } part) return;
+            var driving = _station.Role == CrewRole.Driver && _chassis.Engine.IsOn && (_input.PlayerDrive.Throttle != 0 || _input.PlayerDrive.Steer != 0);
+            if (!Repair.Tick(Time.fixedDeltaTime, _chassis.Stationary, driving)) return;
+            _health.Parts.RepairToDamaged(part);
+            if (FieldRepair.NeedsKit(part)) _health.Kits--;
+            _station.Announce("repair.done", CrewStatus.PartName(part, null, _station.Texts));
+        }
+
+        /// <summary>What keeps the hull from moving, the engine last because it needs a kit.</summary>
+        public RepairView RepairState
+        {
+            get
+            {
+                var parts = _health.Parts;
+                VehiclePart? broken = !parts.Works(VehiclePart.LeftTrack) ? VehiclePart.LeftTrack
+                    : !parts.Works(VehiclePart.RightTrack) ? VehiclePart.RightTrack
+                    : !parts.Works(VehiclePart.Engine) ? VehiclePart.Engine : null;
+                return new RepairView
+                {
+                    Repairing = Repair.Part, Running = Repair.Running, SecondsLeft = Repair.SecondsLeft,
+                    Broken = broken, CanFix = broken is { } part && FieldRepair.CanRepair(part, parts, _health.Kits)
+                };
+            }
         }
 
         void OnTargetRemoved(int id)
@@ -99,8 +153,12 @@ namespace TankDestroyer.Game
             else if (_station.Role == CrewRole.Driver)
                 orders.ReportManualDrive(Time.fixedDeltaTime, _input.PlayerDrive.Throttle != 0 || _input.PlayerDrive.Steer != 0);
 
+            TickRepair();
+
             Source = ChassisArbiter.Resolve(new ChassisContext
             {
+                Repairing = Repair.Requested,
+                Broken = !_health.Parts.CanDrive,
                 PlayerRole = _station.Role,
                 EngineOn = _chassis.Engine.IsOn,
                 ElectricDrive = _chassis.ElectricDrive,

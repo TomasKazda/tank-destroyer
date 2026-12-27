@@ -1,11 +1,41 @@
+using System;
+
 namespace TankDestroyer.Core
 {
+    /// <summary>What is wrong with the hull and what is being done about it.</summary>
+    public struct RepairView
+    {
+        public VehiclePart? Repairing, Broken;
+        public bool Running, CanFix;
+        public float SecondsLeft;
+    }
+
     /// <summary>One line per crew member saying what they do and why.</summary>
     public static class CrewStatus
     {
         /// <param name="ended">What kind of order lastEnd belongs to.</param>
         public static string DriverLine(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn,
-            TextTable t, DriveOrderKind ended = DriveOrderKind.Route) => t.Get(DriverKey(source, order, lastEnd, engineOn, ended));
+            TextTable t, DriveOrderKind ended = DriveOrderKind.Route, RepairView repair = default)
+        {
+            if (source == ChassisSource.Repair && repair.Repairing is { } mended)
+            {
+                if (!repair.Running) return t.Get("driver.repair.stopping");
+                var then = order switch { DriveOrderKind.Route => "driver.repair.then_route", DriveOrderKind.Follow => "driver.repair.then_follow", _ => null };
+                return t.Get("driver.repair", PartName(mended, "of", t), (int)Math.Ceiling(repair.SecondsLeft)) + (then == null ? "" : t.Get(then));
+            }
+            var justCancelled = lastEnd == OrderEndReason.ManualDrive;
+            if (source is ChassisSource.Player or ChassisSource.Broken && repair.Broken is { } broken && !justCancelled)
+            {
+                var key = !repair.CanFix ? "driver.broken.no_kit"
+                    : order == DriveOrderKind.Route ? "driver.route.broken" : order == DriveOrderKind.Follow ? "driver.follow.broken" : "driver.broken";
+                return t.Get(key, PartName(broken, null, t));
+            }
+            return t.Get(DriverKey(source, order, lastEnd, engineOn, ended));
+        }
+
+        /// <param name="form">null = name, "of" = genitive, "damaged" and "disabled" = with its state.</param>
+        public static string PartName(VehiclePart part, string form, TextTable t) =>
+            t.Get("part." + part.ToString().ToLowerInvariant() + (form == null ? "" : "." + form));
 
         public static string GunnerLine(FireMode mode, bool hasTarget, bool reloading, TextTable t) => t.Get(
             mode == FireMode.HoldFire ? "gunner.hold_fire"
@@ -22,7 +52,8 @@ namespace TankDestroyer.Core
             };
             switch (source)
             {
-                case ChassisSource.Repair: return "driver.repair";
+                case ChassisSource.Repair: return "driver.repair.stopping";
+                case ChassisSource.Broken: return "driver.idle";
                 case ChassisSource.LastDirection: return "driver.last_direction";
                 case ChassisSource.DefensiveTurn when lastEnd == OrderEndReason.None: return "driver.defensive_turn";
                 case ChassisSource.HoldPosition: return waiting == null ? "driver.hold" : waiting + ".hold";

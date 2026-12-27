@@ -1,10 +1,10 @@
 namespace TankDestroyer.Core
 {
-    public enum ChassisSource { Repair, Player, EngineOff, HoldPosition, Order, LastDirection, DefensiveTurn, Idle }
+    public enum ChassisSource { Repair, Player, Broken, EngineOff, HoldPosition, Order, LastDirection, DefensiveTurn, Idle }
 
     public struct ChassisContext
     {
-        public bool Repairing, EngineOn, ElectricDrive, HoldPosition, HasLastDirection, Stationary, UnderFire;
+        public bool Repairing, Broken, EngineOn, ElectricDrive, HoldPosition, HasLastDirection, Stationary, UnderFire;
         public CrewRole PlayerRole;
         public DriveOrderKind Order;
     }
@@ -16,6 +16,7 @@ namespace TankDestroyer.Core
         {
             if (c.Repairing) return ChassisSource.Repair;
             if (c.PlayerRole == CrewRole.Driver) return ChassisSource.Player;
+            if (c.Broken) return ChassisSource.Broken; // orders wait for the repair
 
             var turnFront = c.UnderFire && c.Stationary && !c.HoldPosition;
             if (!c.EngineOn) return c.ElectricDrive && turnFront ? ChassisSource.DefensiveTurn : ChassisSource.EngineOff;

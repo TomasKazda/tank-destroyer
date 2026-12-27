@@ -33,7 +33,7 @@ namespace TankDestroyer.Game
         public Vector2 MapPan { get; private set; }
         public Vector2 Pointer { get; private set; }
 
-        public event Action FollowPressed, HoldPressed, FireModePressed, PausePressed, HelpPressed;
+        public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed;
         public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed;
         public event Action<Vector2> MapSelectPressed;
 
@@ -55,6 +55,7 @@ namespace TankDestroyer.Game
             On("Common/Hold", () => { _station.Orders.ToggleHold(); HoldPressed?.Invoke(); });
             On("Common/FireMode", () => FireModePressed?.Invoke());
             On("Common/Follow", () => FollowPressed?.Invoke());
+            On("Common/Repair", () => RepairPressed?.Invoke());
             On("Driver/ModeDown", () => _chassis.Engine.ShiftMode(-1));
             On("Driver/ModeUp", () => _chassis.Engine.ShiftMode(1));
             On("Gunner/FireCannon", () => _cannonClicked = true);

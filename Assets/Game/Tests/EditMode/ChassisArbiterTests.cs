@@ -52,6 +52,9 @@ namespace TankDestroyer.Tests
         [Test] public void Coasting_tank_under_fire_does_not_turn()
         { var c = Running(); c.UnderFire = true; c.Stationary = false; Expect(Idle, c); }
 
+        [Test] public void Broken_hull_keeps_orders_waiting()
+        { var c = Running(); c.Broken = true; c.Order = DriveOrderKind.Route; Expect(Broken, c); c.PlayerRole = CrewRole.Driver; Expect(Player, c); c.Repairing = true; Expect(Repair, c); }
+
         [Test] public void Nothing_to_do_is_idle() => Expect(Idle, Running());
     }
 }
