@@ -6,7 +6,7 @@ namespace TankDestroyer.Game
     /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
     public sealed class EnemyDriver
     {
-        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40;
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         readonly PathDriver _path;
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
-        float _goalAge;
+        float _goalAge, _halted, _moved;
         int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
@@ -53,6 +53,7 @@ namespace TankDestroyer.Game
                 if (!NoPosts(path) && !AtPost(path) && !Near(path[_next % path.Length])) return DriveTo(path[_next % path.Length], true, _spec.FightSpeed);
                 return state != EnemyState.Patrol && player is { } target ? Face(target) : new DriveInput { Brake = true };
             }
+            if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);
             if (state == EnemyState.Patrol || player == null) return Patrol(path);
             if (_spec.Style == EnemyStyle.KeepDistance) return Orbit(player.Value);
             if (state != EnemyState.Search) return Face(player.Value);
@@ -64,6 +65,23 @@ namespace TankDestroyer.Game
             if (NoPosts(path)) return new DriveInput { Brake = true };
             if (Near(path[_next % path.Length])) _next++;
             return DriveTo(path[_next % path.Length], path.Length == 1, _spec.PatrolSpeed);
+        }
+
+        /// <summary>Its task is the end of the path. It halts to shoot, but never for long.</summary>
+        DriveInput Advance(EnemyState state, Vector3? player, Vector3[] path)
+        {
+            if (NoPosts(path)) return new DriveInput { Brake = true };
+            var fights = state is EnemyState.Aim or EnemyState.Fire && player != null;
+            if (fights && _halted < HaltSeconds)
+            {
+                _halted += Time.fixedDeltaTime;
+                _moved = 0;
+                return Face(player.Value);
+            }
+            _moved += Time.fixedDeltaTime;
+            if (_moved > MoveSeconds) _halted = 0;
+            if (_next < path.Length - 1 && Near(path[_next])) _next++;
+            return DriveTo(path[_next], _next == path.Length - 1, _spec.PatrolSpeed);
         }
 
         /// <summary>From one point of a circle around the player to the next, so it is a moving target.</summary>

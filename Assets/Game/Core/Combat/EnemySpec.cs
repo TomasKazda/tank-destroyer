@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace TankDestroyer.Core
 {
-    /// <summary>Patrol: along its path, stops to shoot. KeepDistance: circles the player. ShootAndMove: from post to post. Fixed: a building.</summary>
-    public enum EnemyStyle { Patrol, KeepDistance, ShootAndMove, Fixed }
+    /// <summary>Patrol: along its path, stops to shoot. KeepDistance: circles the player. ShootAndMove: from post to post. Fixed: a building.
+    /// Advance: to the end of its path, stops for a few shots on the way.</summary>
+    public enum EnemyStyle { Patrol, KeepDistance, ShootAndMove, Fixed, Advance }
 
     /// <summary>How one kind of enemy behaves. Its armor, gun and engine are on the prefab like the player's.</summary>
     [CreateAssetMenu(menuName = "Tank Destroyer/Enemy Spec")]

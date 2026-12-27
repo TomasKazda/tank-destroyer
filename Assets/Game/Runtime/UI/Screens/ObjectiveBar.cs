@@ -1,0 +1,50 @@
+using TankDestroyer.Core;
+using TMPro;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>Upper left corner: what the mission wants and how it goes.</summary>
+    public sealed class ObjectiveBar : MonoBehaviour
+    {
+        MissionDirector _director;
+        CrewStation _station;
+        RectTransform _box;
+        TMP_Text _text;
+
+        public string Text => _text.text;
+
+        public void Init(CrewStation station)
+        {
+            _station = station;
+            _box = Ui.Box("Objective", transform, Vector2.up, new Vector2(24, -60), new Vector2(496, 60));
+            _text = Ui.Label(_box, new Vector2(16, -12), 470, 22, 100, Vector2.up, TextAlignmentOptions.TopLeft);
+            _text.lineSpacing = 8;
+            _text.text = "";
+            _box.gameObject.SetActive(false);
+        }
+
+        void LateUpdate()
+        {
+            if (!_director) _director = FindAnyObjectByType<MissionDirector>();
+            var shown = _director && _director.Mission;
+            _box.gameObject.SetActive(shown);
+            if (!shown) return;
+
+            var t = _station.Texts;
+            var bridge = _director.Mission.Goal == MissionGoal.HoldBridge;
+            _text.text = bridge
+                ? $"<b>{t.Get("objective.hold_bridge")}</b>\n{t.Get("objective.wave", _director.Wave, _director.Mission.Waves)}\n{t.Get(MainTankKey())}"
+                : $"<b>{t.Get("objective.destroy_site")}</b>\n{t.Get(_director.Site && _director.Site.Alive ? "objective.site_hidden" : "objective.site_destroyed")}";
+            _box.sizeDelta = new Vector2(496, bridge ? 112 : 82);
+        }
+
+        string MainTankKey()
+        {
+            var tank = _director.MainTank;
+            if (!tank) return _director.Result == MissionEnd.None ? "objective.main.not_yet" : "objective.main.out";
+            return !tank.Alive ? "objective.main.out" : !tank.Health.Parts.CanDrive ? "objective.main.immobile"
+                : tank.State == EnemyState.Retreat ? "objective.main.retreats" : "objective.main.comes";
+        }
+    }
+}

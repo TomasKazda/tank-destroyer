@@ -131,6 +131,16 @@ public static class BuildEnemies
             s.Kind = TargetKind.Tank; s.Style = EnemyStyle.Patrol; s.AimSeconds = 3; s.SpotRange = 350;
         }), 1.3f);
 
+        // Main tank of the bridge mission: the same tank, but it has somewhere to get to.
+        root = PrefabUtility.LoadPrefabContents(Prefabs + "EnemyTank.prefab");
+        root.name = "EnemyMainTank";
+        root.GetComponent<EnemyVehicle>().Spec = Asset<EnemySpec>("MainTankBehaviour", s =>
+        {
+            s.Kind = TargetKind.Tank; s.Style = EnemyStyle.Advance; s.AimSeconds = 3; s.SpotRange = 350; s.PatrolSpeed = .45f;
+        });
+        PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "EnemyMainTank.prefab");
+        PrefabUtility.UnloadPrefabContents(root);
+
         // Scout: fast, only a machine gun, tells the others.
         var scoutGun = Asset<WeaponSpec>("ScoutGun", w => { w.Stock = new[] { 1, 0, 0, 100000, 0 }; w.MgRange = 500; });
         root = Vehicle("EnemyScout", Asset<VehicleSpec>("Scout", s =>

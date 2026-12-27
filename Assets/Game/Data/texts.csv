@@ -198,3 +198,19 @@ mission.advice.noweapon;Příště: v panelu C zakaž střelci plýtvat municí 
 mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou R.
 mission.advice.bridgecrossed;Příště: dva zásahy do stejného pásu ho zastaví. Znehybněný tank stačí.
 mission.advice.withdrawn;Oprava po ústupu stojí polovinu, zkus to znovu.
+mission.wave;Přijíždí vlna {0} ze {1}
+mission.main_tank;Přijíždí hlavní tank
+objective.hold_bridge;Zabraň hlavnímu tanku přejet most
+objective.wave;Vlna {0} ze {1}
+objective.main.not_yet;Hlavní tank ještě nepřijel
+objective.main.comes;Hlavní tank se blíží
+objective.main.immobile;Hlavní tank stojí
+objective.main.retreats;Hlavní tank ustupuje
+objective.main.out;Hlavní tank je vyřazený
+objective.destroy_site;Znič skryté odpalovací stanoviště
+objective.site_hidden;Hledej ho periskopem: 3, potom Tab
+objective.site_destroyed;Stanoviště je zničené
+pause.withdraw;U ústup z mise
+pause.withdraw.sure;Opravdu ustoupit? U potvrdí, Esc pokračuje ve hře
+pause.menu;U zpět do menu
+pause.menu.sure;Opravdu odejít do menu? U potvrdí, Esc pokračuje ve hře

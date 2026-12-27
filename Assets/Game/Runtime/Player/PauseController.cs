@@ -13,6 +13,10 @@ namespace TankDestroyer.Game
         public bool IsPaused { get; private set; }
         /// <summary>Null on the driving range, which has nothing to choose.</summary>
         public BattleSetup Battle { get; private set; }
+        public MissionDirector Mission { get; private set; }
+        /// <summary>The first press asks, the second one leaves.</summary>
+        public bool AsksToLeave { get; private set; }
+        bool _locked;
 
         void Awake()
         {
@@ -26,6 +30,7 @@ namespace TankDestroyer.Game
             _input.PausePressed += Toggle;
             _input.NewBattlePressed += NewBattle;
             _input.MenuMoved += Choose;
+            _input.WithdrawPressed += Leave;
             if (!Application.isEditor) Application.focusChanged += OnFocusChanged; // clicking around the Editor must not pause
         }
 
@@ -34,6 +39,7 @@ namespace TankDestroyer.Game
             _input.PausePressed -= Toggle;
             _input.NewBattlePressed -= NewBattle;
             _input.MenuMoved -= Choose;
+            _input.WithdrawPressed -= Leave;
             Application.focusChanged -= OnFocusChanged;
             if (IsPaused) Time.timeScale = _runningTimeScale;
             IsPaused = false;
@@ -43,6 +49,28 @@ namespace TankDestroyer.Game
         void Choose(int step)
         {
             if (IsPaused && Battle) Battle.Choose(step);
+        }
+
+        /// <summary>Withdraws from the mission, or goes back to the menu from the combat range.</summary>
+        void Leave()
+        {
+            if (!IsPaused || !Mission && !Battle) return;
+            if (!AsksToLeave)
+            {
+                AsksToLeave = true;
+                return;
+            }
+            Resume();
+            if (Mission) Mission.Withdraw();
+            else GameSession.OpenMenu();
+        }
+
+        /// <summary>The mission is over, the player only watches.</summary>
+        public void Lock()
+        {
+            Resume();
+            _locked = true;
+            _input.SetSuspended(true);
         }
 
         void NewBattle()
@@ -60,7 +88,9 @@ namespace TankDestroyer.Game
 
         public void Pause()
         {
-            if (IsPaused) return;
+            if (IsPaused || _locked) return;
+            Mission = FindAnyObjectByType<MissionDirector>();
+            AsksToLeave = false;
             IsPaused = true;
             _runningTimeScale = Time.timeScale;
             Time.timeScale = 0;

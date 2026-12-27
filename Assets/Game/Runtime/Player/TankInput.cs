@@ -36,7 +36,7 @@ namespace TankDestroyer.Game
         public Vector2 MapPan { get; private set; }
         public Vector2 Pointer { get; private set; }
 
-        public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed, NewBattlePressed;
+        public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed, NewBattlePressed, WithdrawPressed;
         /// <summary>Up = -1, down = 1.</summary>
         public event Action<int> MenuMoved;
         public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed;
@@ -55,6 +55,7 @@ namespace TankDestroyer.Game
 
             On("System/Pause", () => PausePressed?.Invoke());
             On("System/NewBattle", () => NewBattlePressed?.Invoke());
+            On("System/Withdraw", () => WithdrawPressed?.Invoke());
             On("System/MenuUp", () => MenuMoved?.Invoke(-1));
             On("System/MenuDown", () => MenuMoved?.Invoke(1));
             On("System/Help", () => HelpPressed?.Invoke());

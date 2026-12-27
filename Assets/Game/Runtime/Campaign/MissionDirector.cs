@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using TankDestroyer.Core;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>Sets up a mission from its definition, sends the waves and notices the end. Ends exactly once.</summary>
+    [DefaultExecutionOrder(100)] // after the vehicles have acted
+    public sealed class MissionDirector : MonoBehaviour
+    {
+        const float SecondsAfterEnd = 4, DropHeight = .3f;
+
+        [Tooltip("Played when the scene is started directly")] public MissionDefinition Default;
+        public VehicleHealth Player;
+        public BridgeLine Line;
+
+        readonly Dictionary<EnemyVehicle, int> _waveOf = new();
+        WaveSchedule _waves;
+        CrewStation _station;
+        TankCrew _crew;
+        TankTurret _turret;
+        TankSockets _sockets;
+        Rigidbody _body;
+        bool _hadMainTank, _withdrawn;
+        float _started, _endedAt;
+
+        public MissionDefinition Mission { get; private set; }
+        public MissionEnd Result { get; private set; }
+        public MissionResult Report { get; private set; }
+        /// <summary>The player's tank at the end of the mission.</summary>
+        public VehicleCondition TankAfter { get; private set; }
+        /// <summary>The last seconds are over, the debriefing comes.</summary>
+        public bool Finished { get; private set; }
+        public EnemyVehicle Site { get; private set; }
+        public EnemyVehicle MainTank { get; private set; }
+        public int Wave => _waves?.Current ?? 0;
+        public event Action<MissionEnd> Ended;
+
+        void Start()
+        {
+            var chosen = GameSession.Mission ? GameSession.Mission : Default;
+            if (Mission || !chosen) return;
+            var place = Ground(chosen.PlayerStart, Player.GetComponent<Rigidbody>());
+            var turn = Quaternion.Euler(0, chosen.PlayerYaw, 0);
+            Player.transform.SetPositionAndRotation(place, turn);
+            Player.GetComponent<Rigidbody>().position = place;
+            Player.GetComponent<Rigidbody>().rotation = turn;
+            if (GameSession.Mission) Player.Restore(GameSession.Campaign.Tank);
+            Begin(chosen, Player, Line);
+        }
+
+        public void Begin(MissionDefinition mission, VehicleHealth player, BridgeLine line)
+        {
+            Mission = mission;
+            Player = player;
+            Line = line;
+            _station = player.GetComponent<CrewStation>();
+            _crew = player.GetComponent<TankCrew>();
+            _turret = player.GetComponent<TankTurret>();
+            _sockets = player.GetComponent<TankSockets>();
+            _body = player.GetComponent<Rigidbody>();
+            _waves = new WaveSchedule(mission.Waves, mission.WaveTimeout, mission.WavePause);
+            _started = Time.time;
+            Report = new MissionResult { Enemies = mission.Enemies.Length + (mission.SitePrefab ? 1 : 0) };
+            _turret.CannonFired += CountShot;
+            BattleRegistry.Active.TargetHit += CountHit;
+            BattleRegistry.Active.TargetKnockedOut += CountKnockOut;
+
+            if (mission.SitePrefab) Site = Spawn(mission.SitePrefab, new[] { mission.SitePlaces[Random.Range(0, mission.SitePlaces.Length)] });
+            SendWave(1);
+        }
+
+        void OnDestroy()
+        {
+            if (_turret) _turret.CannonFired -= CountShot;
+            if (!BattleRegistry.Exists) return;
+            BattleRegistry.Active.TargetHit -= CountHit;
+            BattleRegistry.Active.TargetKnockedOut -= CountKnockOut;
+        }
+
+        void CountShot() => Report.Shots++;
+        void CountKnockOut(IBattleTarget target) => Report.Knocked++;
+
+        void CountHit(IBattleTarget target, HitReport hit)
+        {
+            if (hit.ShooterId == _turret.OwnerId && hit.Ammo != AmmoType.MachineGun) Report.Hits++;
+        }
+
+        /// <summary>The player gives the mission up.</summary>
+        public void Withdraw() => _withdrawn = true;
+
+        void SendWave(int wave)
+        {
+            var main = false;
+            foreach (var group in Mission.Enemies)
+            {
+                if (group.Wave != wave) continue;
+                var enemy = Spawn(group.Prefab, group.Path);
+                _waveOf[enemy] = wave;
+                if (!group.MainTank) continue;
+                MainTank = enemy;
+                main = _hadMainTank = true;
+            }
+            if (wave == 1) return;
+            if (main) _station.Announce("mission.main_tank");
+            else _station.Announce("mission.wave", wave, Mission.Waves);
+        }
+
+        EnemyVehicle Spawn(GameObject prefab, Vector3[] path)
+        {
+            var way = path.Length > 1 ? Vector3.ProjectOnPlane(path[1] - path[0], Vector3.up) : Vector3.back;
+            var enemy = Instantiate(prefab, Ground(path[0], null), Quaternion.LookRotation(way), transform).GetComponent<EnemyVehicle>();
+            enemy.Path = path.Length > 1 ? path : Array.Empty<Vector3>();
+            return enemy;
+        }
+
+        static Vector3 Ground(Vector3 place, Rigidbody ignore) =>
+            Ballistics.Raycast(place + Vector3.up * 100, Vector3.down, 300, ignore, out var hit) ? hit.point + Vector3.up * DropHeight : place;
+
+        void FixedUpdate()
+        {
+            if (!Mission) return;
+            if (Result != MissionEnd.None)
+            {
+                if (!Finished && Time.time - _endedAt >= SecondsAfterEnd) Leave();
+                return;
+            }
+            if (_waves.Tick(Time.fixedDeltaTime, AliveInWave(_waves.Current))) SendWave(_waves.Current);
+            var end = MissionRules.Evaluate(Mission.Goal, Look());
+            if (end != MissionEnd.None) End(end);
+        }
+
+        int AliveInWave(int wave)
+        {
+            var alive = 0;
+            foreach (var (enemy, itsWave) in _waveOf)
+                if (enemy && enemy.Alive && itsWave == wave) alive++;
+            return alive;
+        }
+
+        MissionView Look()
+        {
+            var ammo = _turret.Ammo;
+            var view = new MissionView
+            {
+                Abandoned = _crew.Abandoned, Withdrawn = _withdrawn, Kits = Player.Kits,
+                EngineWorks = Player.Parts.Works(VehiclePart.Engine), CannonWorks = Player.Parts.CannonWorks,
+                Shells = ammo.Count(AmmoType.ArmorPiercing) + ammo.Count(AmmoType.Heat) + ammo.Count(AmmoType.HighExplosive)
+            };
+            if (Mission.Goal == MissionGoal.DestroySite)
+            {
+                view.SiteDestroyed = !Site || !Site.Alive;
+                if (view.SiteDestroyed) return view;
+                view.DistanceToSite = Vector3.Distance(_sockets.Gun.position, Site.AimPoint);
+                view.SiteInSight = view.DistanceToSite <= MissionRules.FireRange && BattleRegistry.ClearLine(_sockets.Gun.position, Site.AimPoint, Site, _body);
+                return view;
+            }
+            if (!_hadMainTank) return view;
+            view.MainTankOut = !MainTank || !MainTank.Alive;
+            if (!MainTank) return view;
+            view.MainTankImmobile = !MainTank.Health.Parts.CanDrive;
+            view.MainTankRetreats = MainTank.State == EnemyState.Retreat;
+            view.MainTankCrossed = Line && Line.Crossed(MainTank.transform.position);
+            return view;
+        }
+
+        void End(MissionEnd end)
+        {
+            Result = Report.End = end;
+            Report.Seconds = Time.time - _started;
+            _endedAt = Time.time;
+            TankAfter = Player.Capture();
+            _station.GetComponent<PauseController>().Lock();
+            Ended?.Invoke(end);
+        }
+
+        void Leave()
+        {
+            Finished = true;
+            GameSession.FinishMission(Report, TankAfter);
+        }
+    }
+}

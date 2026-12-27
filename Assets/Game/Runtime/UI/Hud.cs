@@ -29,6 +29,7 @@ namespace TankDestroyer.Game
         GameObject _hitBox, _messageBox, _endBox;
         RawImage _noise;
         VehicleHealth _health;
+        MissionDirector _director;
         bool _hadEnemies;
         int _shownEnds;
         float _endUntil, _messageUntil, _hitUntil;
@@ -45,6 +46,7 @@ namespace TankDestroyer.Game
         public AmmoBar Ammo { get; private set; }
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
+        public ObjectiveBar Objective { get; private set; }
         public PeriscopeView Periscope { get; private set; }
         public string PauseText => _pauseText.text;
         public string AimText => _aim.text;
@@ -181,6 +183,8 @@ namespace TankDestroyer.Game
             _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
             Ui.Fill(_gunMarker, Ui.Accent);
 
+            Objective = _root.AddComponent<ObjectiveBar>();
+            Objective.Init(_station);
             _help = Ui.Box("Help", _root.transform, Vector2.up, new Vector2(24, -60), new Vector2(496, 520)).gameObject;
             _helpText = Ui.Label(_help.transform, new Vector2(16, 14), 470, 21, 492);
             _helpText.alignment = TextAlignmentOptions.TopLeft;
@@ -243,7 +247,7 @@ namespace TankDestroyer.Game
             _hitBox.SetActive(_hit.text != "");
             _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
             _pauseScreen.SetActive(_pause.IsPaused);
-            if (_pause.IsPaused && _pause.Battle) _pauseText.text = Builds(_pause.Battle);
+            if (_pause.IsPaused) _pauseText.text = PauseMenu();
             if (HelpOpen) _helpText.text = HelpFor(_station);
         }
 
@@ -282,6 +286,12 @@ namespace TankDestroyer.Game
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
         void ShowBattle()
         {
+            if (!_director) _director = FindAnyObjectByType<MissionDirector>();
+            if (_director && _director.Mission)
+            {
+                _end.text = _director.Result == MissionEnd.None ? "" : Texts.Get("mission.end." + _director.Result.ToString().ToLowerInvariant());
+                return;
+            }
             var enemies = 0;
             var lightOnly = true;
             foreach (var target in BattleRegistry.Active.Targets)
@@ -317,6 +327,12 @@ namespace TankDestroyer.Game
             var view = camera.WorldToViewportPoint(_sockets.Gun.position + landing * distance);
             _gunMarker.gameObject.SetActive(view.z > 0);
             _gunMarker.anchorMin = _gunMarker.anchorMax = new Vector2(view.x, view.y);
+        }
+
+        string PauseMenu()
+        {
+            var leave = _pause.Mission ? _pause.AsksToLeave ? "pause.withdraw.sure" : "pause.withdraw" : _pause.Battle ? _pause.AsksToLeave ? "pause.menu.sure" : "pause.menu" : null;
+            return (_pause.Battle ? Builds(_pause.Battle) + "\n" : "") + (leave == null ? "" : Texts.Get(leave));
         }
 
         string Builds(BattleSetup battle)
