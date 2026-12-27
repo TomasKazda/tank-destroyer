@@ -214,3 +214,72 @@ pause.withdraw;U ústup z mise
 pause.withdraw.sure;Opravdu ustoupit? U potvrdí, Esc pokračuje ve hře
 pause.menu;U zpět do menu
 pause.menu.sure;Opravdu odejít do menu? U potvrdí, Esc pokračuje ve hře
+menu.title;Tank Destroyer
+menu.subtitle;Zkušební verze: dvě mise, jedna posádka, jeden tank
+menu.continue;Pokračovat
+menu.new_game;Nová hra
+menu.range;Zkušební bojiště
+menu.quit;Konec
+menu.lose_progress;Začít znovu od začátku?
+menu.lose_progress.detail;Přijdeš o splněné mise a peníze ({0}).
+menu.lose_progress.yes;Ano, začít znovu
+menu.lose_progress.no;Ne, vrátit se
+base.title;Základna
+base.money;Peníze {0}
+base.reward;Odměna {0}
+base.done;Splněno
+base.not_done;Zatím nesplněno
+base.repair_first;Tank je poškozený, nejdřív ho oprav.
+base.repair_first.detail;Oprava je vpravo. Potom můžeš vyrazit na další misi.
+base.repair_first.poor;Dílna opraví tank za to, co ti zbývá, třeba za nulu. Oprava je vpravo.
+base.ready;Tank je připravený.
+base.ready.detail;Vyber misi a vyraz.
+base.to_menu;Zpět do menu
+base.go;Vyrazit
+base.tank;Tvůj tank
+base.tank.build;Základní ocel, 45 t
+base.repair;Opravit za {0}
+base.repair.done;Opraveno
+base.repair.none;Tank nic nepotřebuje.
+base.repair.full;Oprava po splněné misi
+base.repair.half;Oprava po neúspěchu, poloviční cena
+base.repair.emergency;Oprava stojí {0}, dílna vezme jen to, co máš.
+base.ammo.free;Průbojná {0}, kulomet {1}: doplněno zdarma
+base.ammo.bought;Kumulativní {0} z {1}, tříštivá {2} z {3}
+base.refill;Doplnit munici za {0}
+base.refill.done;Munice je plná
+difficulty.easy;Lehká
+tank.undamaged;Bez poškození
+briefing.title;Zadání mise
+briefing.controls;Motor nastartuješ klávesou X, role přepínají klávesy 1, 2 a 3. Nápovědu k roli ukáže F1, pauzu a ústup z mise Esc.
+briefing.back;Zpět
+briefing.start;Začít misi
+debrief.success;Mise splněna
+debrief.failure;Mise se nepodařila
+debrief.goals;Cíle
+debrief.yes;ano
+debrief.no;ne
+debrief.of;{0} z {1}
+debrief.enemies;Vyřazení nepřátelé
+debrief.hits;Zásahy tvého kanónu
+debrief.time;Čas mise
+debrief.money;Peníze
+debrief.reward;Odměna
+debrief.repair;Oprava
+debrief.repair.half;Oprava, poloviční cena
+debrief.account;Na účtu
+debrief.damage;Poškození
+debrief.emergency;Dílna opraví tank za to, co ti zbývá, třeba za nulu.
+debrief.repair_and_retry;Opravit a zkusit znovu
+debrief.retry;Zkusit znovu
+debrief.to_base;Zpět na základnu
+mission.findanddestroy.title;Najdi a znič
+mission.findanddestroy.goal;Znič skryté odpalovací stanoviště
+mission.findanddestroy.hint1;Stanoviště se samo neukáže, hledej ho periskopem na východě.
+mission.findanddestroy.hint2;Bezpečnou trasu navrhne navigátor na mapě.
+mission.findanddestroy.hint3;Nejlépe ho zničí dvě tříštivé střely, stačí i čtyři průbojné.
+mission.holdthebridge.title;Uzavři průjezd
+mission.holdthebridge.goal;Zabraň hlavnímu tanku přejet most
+mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v poslední.
+mission.holdthebridge.hint2;Hlavní tank stačí zastavit, nemusíš ho zničit.
+mission.holdthebridge.hint3;Postav se za násep čelem k mostu a miř na pásy nebo na bok.
