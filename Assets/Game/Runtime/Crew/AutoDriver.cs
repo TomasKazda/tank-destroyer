@@ -8,8 +8,8 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankChassis))]
     public sealed class AutoDriver : MonoBehaviour
     {
-        const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 2.5f;
-        const float CornerClearance = 2f, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
+        const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 1.5f;
+        const float CornerClearance = 2.5f, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
 
         readonly ProgressWatch _watch = new();
         CrewStation _station;
@@ -89,7 +89,7 @@ namespace TankDestroyer.Game
                 _pathGoal = goal;
                 if (FindPath(transform.position, goal))
                 {
-                    _corners = _path.corners;
+                    _corners = KeepClear(_path.corners);
                     _corner = 1;
                 }
                 else _corners = System.Array.Empty<Vector3>(); // no way known, head straight for it
@@ -97,16 +97,24 @@ namespace TankDestroyer.Game
 
             while (_corner < _corners.Length - 1 && Flat(_corners[_corner] - transform.position).magnitude < CornerReached) _corner++;
             var final = _corner >= _corners.Length - 1;
-            var target = final ? goal : KeepClear(_corners[_corner]);
+            var target = final ? goal : _corners[_corner];
             return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh, target, final && stopThere, SpeedLimitKmh);
         }
 
-        /// <summary>Path corners touch the walls; the hull is long, so it takes them a bit wider.</summary>
-        static Vector3 KeepClear(Vector3 corner)
+        /// <summary>Path corners hug the walls. The hull is long, so it goes around the outside of each one.</summary>
+        static Vector3[] KeepClear(Vector3[] corners)
         {
-            if (!NavMesh.FindClosestEdge(corner, out var edge, NavMesh.AllAreas) || edge.distance >= CornerClearance) return corner;
-            var wider = corner + Flat(edge.normal) * (CornerClearance - edge.distance);
-            return NavMesh.Raycast(corner, wider, out var blocked, NavMesh.AllAreas) ? blocked.position : wider;
+            var wide = (Vector3[])corners.Clone();
+            for (var i = 1; i < corners.Length - 1; i++)
+            {
+                var outward = Flat(corners[i] - corners[i - 1]).normalized - Flat(corners[i + 1] - corners[i]).normalized;
+                if (outward.sqrMagnitude < .001f) continue;
+                var target = corners[i] + outward.normalized * CornerClearance;
+                wide[i] = NavMesh.Raycast(corners[i], target, out var blocked, NavMesh.AllAreas)
+                    ? (corners[i] + blocked.position) / 2
+                    : target;
+            }
+            return wide;
         }
 
         DriveInput KeepDirection()
