@@ -7,5 +7,6 @@ namespace TankDestroyer.Game
     {
         public Transform Turret, Gun, Muzzle, CoaxMuzzle, Periscope, CameraTarget;
         public Transform[] WheelsLeft, WheelsRight;
+        [Tooltip("The wheels stand on the track, this high above the ground")] public float TrackThickness;
     }
 }

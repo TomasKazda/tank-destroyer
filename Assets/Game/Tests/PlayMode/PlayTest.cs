@@ -12,6 +12,7 @@ namespace TankDestroyer.Tests
     public abstract class PlayTest
     {
         protected const float Dt = .02f;
+        protected virtual string BareTank => "TankPlaceholder";
         readonly List<GameObject> _spawned = new();
         float _maxDelta;
 
@@ -52,8 +53,8 @@ namespace TankDestroyer.Tests
 
         protected TankChassis SpawnTank(Vector3 position = default, float yaw = 0, bool engineOn = true)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/TankPlaceholder.prefab");
-            Assert.IsNotNull(prefab, "TankPlaceholder.prefab is missing");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Prefabs/{BareTank}.prefab");
+            Assert.IsNotNull(prefab, BareTank + ".prefab is missing");
             var tank = Track(Object.Instantiate(prefab, position + Vector3.up * .05f, Quaternion.Euler(0, yaw, 0)))
                 .GetComponent<TankChassis>();
             if (engineOn) tank.Engine.Toggle();

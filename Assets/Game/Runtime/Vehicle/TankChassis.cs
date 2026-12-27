@@ -15,6 +15,7 @@ namespace TankDestroyer.Game
 
         EngineModel _engine;
         Rigidbody _body;
+        float _trackThickness;
         Wheel[] _wheels;
         static readonly RaycastHit[] Hits = new RaycastHit[8];
 
@@ -43,12 +44,13 @@ namespace TankDestroyer.Game
             _body.angularDamping = .5f;
 
             var sockets = GetComponent<TankSockets>();
+            _trackThickness = sockets.TrackThickness;
             _wheels = new Wheel[sockets.WheelsLeft.Length + sockets.WheelsRight.Length];
             for (var i = 0; i < _wheels.Length; i++)
             {
                 var left = i < sockets.WheelsLeft.Length;
                 var visual = left ? sockets.WheelsLeft[i] : sockets.WheelsRight[i - sockets.WheelsLeft.Length];
-                var rest = transform.InverseTransformPoint(visual.position);
+                var rest = transform.InverseTransformPoint(visual.position) - Vector3.up * _trackThickness;
                 _wheels[i] = new Wheel { Visual = visual, Left = left, RestLocal = rest };
             }
         }
@@ -80,7 +82,12 @@ namespace TankDestroyer.Game
                 ref var wheel = ref _wheels[i];
                 var origin = transform.TransformPoint(wheel.RestLocal) + up * RayHeight;
                 wheel.Grounded = CastDown(origin, -up, restLength, out var hit);
-                if (!wheel.Grounded) { wheel.Load = 0; continue; }
+                if (!wheel.Grounded) // hangs at the end of its travel
+                {
+                    wheel.Load = 0;
+                    wheel.Visual.position = transform.TransformPoint(wheel.RestLocal) - up * (StaticSag - _trackThickness);
+                    continue;
+                }
 
                 GroundedWheels++;
                 var compression = restLength - hit.distance;
@@ -90,7 +97,7 @@ namespace TankDestroyer.Game
                 wheel.Point = hit.point;
                 wheel.Normal = hit.normal;
                 _body.AddForceAtPosition(up * wheel.Load, origin);
-                wheel.Visual.position = hit.point + up * WheelRadius;
+                wheel.Visual.position = hit.point + up * (WheelRadius + _trackThickness);
             }
         }
 
@@ -145,13 +152,16 @@ namespace TankDestroyer.Game
             _body.AddForceAtPosition(Vector3.ClampMagnitude(hold, Mathf.Max(0, spareGrip)), contact);
         }
 
+        /// <summary>How fast the track of one side runs, in m/s.</summary>
+        public float TrackSpeed(bool left) =>
+            SpeedKmh / 3.6f + Vector3.Dot(_body.angularVelocity, transform.up) * (left ? 1.5f : -1.5f);
+
         void LateUpdate()
         {
-            var yaw = Vector3.Dot(_body.angularVelocity, transform.up);
             for (var i = 0; i < _wheels.Length; i++)
             {
                 ref var wheel = ref _wheels[i];
-                var speed = SpeedKmh / 3.6f + yaw * (wheel.Left ? 1.5f : -1.5f);
+                var speed = TrackSpeed(wheel.Left);
                 wheel.Spin = Mathf.Repeat(wheel.Spin + speed * Time.deltaTime / WheelRadius * Mathf.Rad2Deg, 360);
                 wheel.Visual.localRotation = Quaternion.Euler(wheel.Spin, 0, 0);
             }

@@ -56,9 +56,9 @@ public static class BuildTankPrefab
     }
 
     /// <summary>The bare tank plus the player's seat, controls and crew, as a prefab variant.</summary>
-    static void BuildPlayer()
+    static void BuildPlayer(string bareName, string playerName)
     {
-        var bare = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "TankPlaceholder.prefab");
+        var bare = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + bareName + ".prefab");
         var tank = (GameObject)PrefabUtility.InstantiatePrefab(bare);
         foreach (var part in tank.GetComponentsInChildren<Transform>(true)) part.tag = "Player";
         var station = tank.AddComponent<CrewStation>();
@@ -75,8 +75,83 @@ public static class BuildTankPrefab
         tank.AddComponent<TankRecovery>();
         tank.AddComponent<PauseController>();
         tank.AddComponent<Hud>();
-        PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + "PlayerTank.prefab");
+        PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + playerName + ".prefab");
         Object.DestroyImmediate(tank);
+    }
+
+    /// <summary>The finished model with the same colliders, sockets and behaviour as the placeholder.</summary>
+    static void BuildDetailed(VehicleSpec spec)
+    {
+        const float thickness = .048f; // of the track under the wheels
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Tank/Tank.fbx");
+        var root = new GameObject("TankDetailed");
+        root.AddComponent<Rigidbody>().mass = spec.MassKg;
+        var sockets = root.AddComponent<TankSockets>();
+        var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
+        model.transform.localPosition = Vector3.up * thickness;
+        var parts = new System.Collections.Generic.Dictionary<string, Transform>();
+        foreach (var t in model.GetComponentsInChildren<Transform>(true)) parts[t.name] = t;
+
+        PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        bool Starts(string name, params string[] prefixes) => System.Array.Exists(prefixes, name.StartsWith);
+        foreach (var (name, part) in parts)
+            if (Starts(name, "Muzzle", "CoaxMuzzle", "Gun_")) part.SetParent(parts["Gun"], true);
+            else if (Starts(name, "Gun", "Periscope", "Turret_", "Armor_Turret", "Antennas", "Slat_", "APS_")) part.SetParent(parts["Turret"], true);
+            else if (part != model.transform && name != "Hull") part.SetParent(parts["Hull"], true);
+
+        sockets.TrackThickness = thickness;
+        sockets.Turret = parts["Turret"];
+        sockets.Gun = parts["Gun"];
+        sockets.Muzzle = parts["Muzzle"];
+        sockets.CoaxMuzzle = parts["CoaxMuzzle"];
+        sockets.Periscope = parts["Periscope"];
+        sockets.CameraTarget = parts["CameraTarget"];
+        sockets.WheelsLeft = new Transform[7];
+        sockets.WheelsRight = new Transform[7];
+        for (var i = 0; i < 7; i++)
+        {
+            sockets.WheelsLeft[i] = parts[$"Wheel_L_{i + 1:00}"];
+            sockets.WheelsRight[i] = parts[$"Wheel_R_{i + 1:00}"];
+        }
+
+        Solid(parts["Hull"], "HullLower", new Vector3(0, .8f - thickness, 0), new Vector3(2.4f, .7f, 6.4f));
+        Solid(parts["Hull"], "HullUpper", new Vector3(0, 1.3f - thickness, 0), new Vector3(3.6f, .4f, 7f));
+        Solid(parts["Turret"], "TurretBody", new Vector3(0, .42f - thickness, -.1f), new Vector3(2.4f, .84f, 3.4f));
+
+        var link = parts["TrackLink"];
+        foreach (var side in new[] { "L", "R" })
+        {
+            var track = parts["Track_" + side].gameObject.AddComponent<TankTrack>();
+            track.Left = side == "L";
+            track.Link = link.GetComponent<MeshFilter>().sharedMesh;
+            track.Material = link.GetComponent<Renderer>().sharedMaterial;
+            track.Front = parts["Idler_" + side];
+            track.Rear = parts["Sprocket_" + side];
+            track.Near = parts["Hull"].GetComponent<Renderer>();
+        }
+        link.gameObject.SetActive(false);
+
+        var levels = new[] { new System.Collections.Generic.List<Renderer>(), new(), new() };
+        foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.name == "TrackLink") continue;
+            if (r.name.StartsWith("Belt_")) { levels[1].Add(r); levels[2].Add(r); }
+            else levels[r.name.EndsWith("_LOD1") ? 1 : r.name.EndsWith("_LOD2") ? 2 : 0].Add(r);
+        }
+        var group = root.AddComponent<LODGroup>();
+        group.SetLODs(new[] { new LOD(.3f, levels[0].ToArray()), new LOD(.1f, levels[1].ToArray()), new LOD(.006f, levels[2].ToArray()) });
+        group.RecalculateBounds();
+
+        root.AddComponent<TankChassis>().Spec = spec;
+        root.AddComponent<TankTurret>().Weapons = Asset<WeaponSpec>(Data + "PlayerWeapons.asset");
+        PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankDetailed.prefab");
+        Object.DestroyImmediate(root);
+
+        static void Solid(Transform parent, string name, Vector3 center, Vector3 size)
+        {
+            var box = Empty(name, parent, center).gameObject.AddComponent<BoxCollider>();
+            box.size = size;
+        }
     }
 
     static void Set(Component component, string field, Object value)
@@ -122,9 +197,11 @@ public static class BuildTankPrefab
 
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankPlaceholder.prefab");
         Object.DestroyImmediate(root);
-        BuildPlayer();
+        BuildPlayer("TankPlaceholder", "PlayerTank");
+        BuildDetailed(spec);
+        BuildPlayer("TankDetailed", "PlayerTankDetailed");
         AssetDatabase.SaveAssets();
-        return "TankPlaceholder.prefab and PlayerTank.prefab saved";
+        return "placeholder, detailed and both player prefabs saved";
 
         Transform[] Wheels(string side, float x)
         {
