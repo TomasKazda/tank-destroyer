@@ -76,6 +76,12 @@ namespace TankDestroyer.Tests
             Assert.IsFalse(Crew.TurretRepair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
         }
 
+        [UnityTest] public IEnumerator Repair_menu_says_when_the_last_kit_is_taken()
+        {
+            yield return Screen(); Time.timeScale = 1; Health.Kits = 1; Health.Parts.Damage(VehiclePart.TurretDrive, 2); Crew.StartRepair(); Health.Parts.Damage(VehiclePart.Engine, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.Text.Contains("chybí sada")); Devices.Release(Keys.rKey); yield return Frame();
+            Assert.IsFalse(Crew.Repair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
+        }
+
         [UnityTest] public IEnumerator Pause_during_the_repair_menu_repairs_nothing()
         {
             yield return Screen(); Health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return HoldR(); yield return Tap(Keys.escapeKey); Assert.IsFalse(_hud.Repair.IsOpen); Assert.IsFalse(Crew.Repair.Requested);

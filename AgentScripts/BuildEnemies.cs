@@ -145,7 +145,7 @@ public static class BuildEnemies
         root.GetComponent<VehicleHealth>().Build = LightArmor(9000);
         Save(root, "EnemyScout", Asset<EnemySpec>("ScoutBehaviour", s =>
         {
-            s.Kind = TargetKind.Light; s.Style = EnemyStyle.KeepDistance; s.UsesMachineGun = s.SharesContacts = true; s.AimSeconds = 1.5f; s.SpotRange = 450; s.PatrolSpeed = .5f;
+            s.Kind = TargetKind.Light; s.Style = EnemyStyle.KeepDistance; s.UsesMachineGun = s.SharesContacts = true; s.AimSeconds = 1.5f; s.SpotRange = 450; s.PreferredDistance = 200; s.PatrolSpeed = .5f;
         }), 1.2f);
 
         // Missile carrier: a box of tubes on a light chassis.

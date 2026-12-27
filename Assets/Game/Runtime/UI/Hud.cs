@@ -265,6 +265,7 @@ namespace TankDestroyer.Game
                 : _station.Role == CrewRole.Gunner
                 ? Texts.Get("gunner.player")
                 : CrewStatus.GunnerLine(_gunner.Mode, _gunner.CurrentTarget.HasValue, _turret.ReloadRemaining > 0, Texts, _gunner.Block);
+            if (_crew.Abandoned) (_driver.text, _gunnerLine.text) = (Texts.Get("crew.abandoned"), "");
             _fireMode.text = Texts.Get(_gunner.Mode switch
             {
                 FireMode.HoldFire => "fire.hold", FireMode.FreeFire => "fire.free", _ => "fire.defend"

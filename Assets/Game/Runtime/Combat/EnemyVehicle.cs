@@ -54,7 +54,7 @@ namespace TankDestroyer.Game
         public Vector3 Velocity => _body.linearVelocity;
         public bool AimingAtPlayer => SeesPlayer && State is EnemyState.Aim or EnemyState.Fire;
         public bool Alive => State != EnemyState.Out;
-        public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.transform.TransformPoint(_aimsAt) : null;
+        public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.PlaceSeenFrom(_sockets.Gun.position, _aimsAt, _body) : null;
         static TankCrew Player => BattleRegistry.Active.Player;
 
         void Awake()

@@ -72,6 +72,36 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Enemies_do_not_see_farther_than_the_crew_with_its_periscope()
         { yield return Field(); foreach (var name in new[] { "EnemyTank", "EnemyScout", "EnemyMissileCarrier", "EnemyLauncher" }) Assert.LessOrEqual(Enemy(name, new Vector3(0, 0, -790)).Spec.SpotRange, 600, name); }
 
+        [UnityTest] public IEnumerator Short_R_never_takes_the_kit_the_engine_needs()
+        {
+            yield return Field(); Health.Kits = 1; foreach (var part in new[] { LeftTrack, Engine, TurretDrive, Optics }) Health.Parts.Damage(part, 2); Crew.StartRepair(); Assert.AreEqual(LeftTrack, Crew.Repair.Part); Assert.IsFalse(Crew.TurretRepair.Requested);
+            Health.Kits = 2; Crew.StartRepair(); Assert.AreEqual(TurretDrive, Crew.TurretRepair.Part);
+        }
+
+        [UnityTest] public IEnumerator Short_R_leaves_minor_parts_to_the_menu_unless_nothing_else_is_out()
+        { yield return Field(); Health.Parts.Damage(LeftTrack, 2); Health.Parts.Damage(MachineGun, 2); Crew.StartRepair(); Assert.IsFalse(Crew.TurretRepair.Requested); yield return Seconds(16); Assert.AreEqual(2, Health.Kits); Crew.StartRepair(); Assert.AreEqual(MachineGun, Crew.TurretRepair.Part); }
+
+        [UnityTest] public IEnumerator Hull_follows_the_gun_again_after_it_was_jammed()
+        {
+            foreach (var side in new[] { -1, 1 }) Box("Wall", new Vector3(side * 2.6f, 1.5f, 0), new Vector3(1, 3, 40)); yield return Field(CrewRole.Gunner); Time.timeScale = 8; yield return Frame(); Health.Parts.Damage(TurretDrive, 2); var rig = Station.GetComponent<CameraRig>(); rig.LookAt(new Vector3(100, 2, 0)); yield return Seconds(8);
+            Assert.AreEqual(ChassisSource.AimHull, Crew.Source); Assert.AreEqual(0, Tank.Input.Steer); rig.LookAt(new Vector3(-100, 2, 0)); yield return Seconds(.5f); Assert.Less(Tank.Input.Steer, -.5f);
+        }
+
+        [UnityTest] public IEnumerator Abandoned_tank_takes_no_orders_and_says_so()
+        {
+            yield return Field(CrewRole.Navigator); var said = new List<string>(); Health.Parts.Damage(Engine, 2); Health.Parts.Damage(Cannon, 2); for (var i = 0; i < 2; i++) Health.OnHit(new HitInfo { Point = Tank.transform.TransformPoint(1.5f, 1.3f, 3.5f), Normal = Tank.transform.forward, Direction = -Tank.transform.forward, Shot = new Shot { PenetrationMm = 300 } });
+            Assert.IsTrue(Crew.Abandoned); Station.Announced += said.Add; Crew.StartRepair(); Tank.Engine.Toggle(); yield return Seconds(1); yield return Frame(); Assert.IsEmpty(said); Assert.IsFalse(Tank.Engine.IsOn); Assert.AreEqual("Posádka tank opustila", Station.GetComponent<Hud>().DriverText); Assert.IsFalse(Crew.Repair.Requested);
+        }
+
+        [UnityTest] public IEnumerator Won_battle_cannot_be_lost_any_more()
+        {
+            yield return Field(CrewRole.Gunner); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 600)); yield return Seconds(1); for (var i = 0; i < 4; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); } Assert.IsFalse(enemy.Alive); Health.Parts.Damage(Engine, 2); Health.Parts.Damage(Cannon, 2);
+            for (var i = 0; i < 3; i++) Health.OnHit(new HitInfo { Point = Tank.transform.TransformPoint(1.5f, 1.3f, 3.5f), Normal = Tank.transform.forward, Direction = -Tank.transform.forward, Shot = new Shot { PenetrationMm = 300 } }); Assert.IsFalse(Crew.Abandoned);
+        }
+
+        [UnityTest] public IEnumerator Direction_and_a_stopped_engine_fit_in_one_message()
+        { yield return Field(CrewRole.Driver); Tank.Engine.Toggle(); var said = new List<string>(); Station.Announced += said.Add; var enemy = Enemy("EnemyTank", new Vector3(790, 0, 0)); yield return Seconds(1); Crew.ReportIncomingShot(enemy.Id, enemy.AimPoint); CollectionAssert.AreEqual(new[] { "Palba zprava, motor stojí" }, said); }
+
         [UnityTest] public IEnumerator Periscope_shows_mask_and_directions()
         {
             Ground(); yield return PlayerOnly(CrewRole.Navigator); var view = Station.GetComponent<Hud>().Periscope; yield return Frame(); Assert.IsFalse(view.IsOpen); Station.ToggleNavigatorView(); var rig = Station.GetComponent<CameraRig>(); rig.LookAt(Tank.transform.position + new Vector3(100, 2, 0)); yield return Frame(); Assert.IsTrue(view.IsOpen);

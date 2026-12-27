@@ -19,7 +19,7 @@ MonoBehaviour:
   AimSeconds: 1.5
   SpotRange: 450
   SpreadFactor: 2
-  PreferredDistance: 250
+  PreferredDistance: 200
   PatrolSpeed: 0.5
   FightSpeed: 0.8
   ShotsPerPost: 2

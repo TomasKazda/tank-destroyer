@@ -88,9 +88,6 @@ namespace TankDestroyer.Game
         public Vector3 Velocity => _chassisBody.linearVelocity;
         public Visibility Visibility => _signature.Current;
 
-        /// <summary>Everyone hears a missile coming, nobody hears how far its launcher is.</summary>
-        void ReportMissile(Vector3 from) => _station.Say(ContactReport.Missile(transform.position, transform.forward, from, _station.Texts));
-
         void OnIntercepted() => _station.Announce("aps.intercepted", _protection.Charges);
 
         /// <summary>Follow the target marked last; the same order again cancels it.</summary>
@@ -107,16 +104,30 @@ namespace TankDestroyer.Game
         /// <summary>The most important disabled part. The tank stops first, driving straight on is forgotten.</summary>
         public void StartRepair()
         {
-            foreach (var hull in new[] { true, false })
-                if (!Job(hull).Requested && FieldRepair.MostImportant(_health.Parts, FreeKits(hull), hull) is { } part) StartRepair(part);
+            if (Abandoned) return;
+            var parts = _health.Parts;
+            if (!Repair.Requested && FieldRepair.MostImportant(parts, FreeKits(true), true) is { } onHull) StartRepair(onHull);
+            if (!TurretRepair.Requested)
+            {
+                // The gunner helps with what the fight needs and never takes the kit the engine will want. The rest is for the menu.
+                var engineWaits = !parts.Works(VehiclePart.Engine) && Repair.Part != VehiclePart.Engine;
+                var kits = FreeKits(false) - (engineWaits ? 1 : 0);
+                if (FieldRepair.MostImportant(parts, kits, false) is { } onTurret
+                    && (!Repair.Requested || onTurret is VehiclePart.Cannon or VehiclePart.TurretDrive)) StartRepair(onTurret);
+            }
             if (!Repairing) _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? "repair.nothing" : "repair.no_kit");
         }
 
-        public void StartRepair(VehiclePart part)
+        /// <returns>False when it cannot be repaired, usually because the last kit is taken.</returns>
+        public bool StartRepair(VehiclePart part)
         {
             var hull = FieldRepair.OnHull(part);
-            if (!Abandoned && Job(hull).Start(part, _health.Parts, FreeKits(hull))) _station.Orders.ClearLastDirection();
+            if (Abandoned || !Job(hull).Start(part, _health.Parts, FreeKits(hull))) return false;
+            _station.Orders.ClearLastDirection();
+            return true;
         }
+
+        public int FreeKitsFor(VehiclePart part) => FreeKits(FieldRepair.OnHull(part));
 
         bool Repairing => Repair.Requested || TurretRepair.Requested;
         FieldRepair Job(bool hull) => hull ? Repair : TurretRepair;
@@ -135,7 +146,7 @@ namespace TankDestroyer.Game
                 _warned = false;
                 return;
             }
-            if (_warned) Abandon();
+            if (_warned && !BattleRegistry.Active.Won) Abandon();
             else _station.Announce("crew.helpless");
             _warned = true;
         }
@@ -145,6 +156,7 @@ namespace TankDestroyer.Game
         {
             Abandoned = true;
             Repair.Stop();
+            _gunner.StandDown();
             TurretRepair.Stop();
             if (_chassis.Engine.IsOn) _chassis.Engine.Toggle();
         }
@@ -207,9 +219,7 @@ namespace TankDestroyer.Game
         public void ReportIncomingShot(int shooterId, Vector3 from, bool machineGun = false, bool missile = false)
         {
             if (Abandoned) return;
-            if (missile) ReportMissile(from);
-            else SayDirection(shooterId, from);
-            if (!UnderFire && !_chassis.Engine.IsOn) _station.Announce("crew.under_fire_engine_off");
+            Say(missile ? ContactReport.Missile(transform.position, transform.forward, from, _station.Texts) : Direction(shooterId, from));
             _lastShotAt = _shooters[shooterId] = Time.time;
             // Nobody turns the side to a cannon because of a machine gun.
             if (machineGun && Time.time - _cannonAt < _station.Skills.RememberCannonSeconds) return;
@@ -219,12 +229,20 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>Somebody nobody has spotted shoots: at least the direction is known.</summary>
-        void SayDirection(int shooterId, Vector3 from)
+        string Direction(int shooterId, Vector3 from)
         {
             const float again = 8;
-            if (_navigator.IsSpotted(shooterId) || BattleRegistry.Active.Find(shooterId) == null || Time.time - _directionAt < again) return;
+            if (_navigator.IsSpotted(shooterId) || BattleRegistry.Active.Find(shooterId) == null || Time.time - _directionAt < again) return null;
             _directionAt = Time.time;
-            _station.Say(ContactReport.Fire(transform.position, transform.forward, from, _station.Texts));
+            return ContactReport.Fire(transform.position, transform.forward, from, _station.Texts);
+        }
+
+        /// <summary>One message for both, the screen has room for one.</summary>
+        void Say(string direction)
+        {
+            var remindEngine = !UnderFire && !_chassis.Engine.IsOn;
+            if (direction != null) _station.Say(remindEngine ? $"{direction}, {_station.Texts.Get("crew.engine_off")}" : direction);
+            else if (remindEngine) _station.Announce("crew.under_fire_engine_off");
         }
 
         void FixedUpdate()

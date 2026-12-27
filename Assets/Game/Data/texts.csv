@@ -169,12 +169,12 @@ pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
 pause.new_battle;N začne novou bitvu
 hud.magnification;{0}×
 hud.precise_aim;Přesně zaměřeno, platí {0} s
-gunner.turret_stuck;Věž jen ruční klikou, R ji opraví
-gunner.turret_stuck.choose;Věž jen ruční klikou, podrž R a vyber ji
-gunner.turret_stuck.no_kit;Věž jen ruční klikou, sada chybí
+gunner.turret_stuck;Věž se točí jen klikou, R ji opraví
+gunner.turret_stuck.choose;Věž se točí jen klikou, podrž R a vyber pohon věže
+gunner.turret_stuck.no_kit;Věž se točí jen klikou, sada chybí
 gunner.no_optics;Optika vyřazená, zaměřovač je silně rušený
 hit.ammo_lost;část munice zničena
-driver.aim_hull;Natáčí tank za kanónem
+driver.aim_hull;Natáčí tank, aby kanón mířil na cíl
 crew.helpless;Tank je bezbranný, další průraz ho vyřadí
 end.abandoned;Posádka opustila bezbranný tank
 fire.from.front;Palba zepředu
@@ -183,3 +183,5 @@ fire.from.back;Palba zezadu
 fire.from.left;Palba zleva
 periscope.hull;čelo
 periscope.gun;kanón
+crew.engine_off;motor stojí
+crew.abandoned;Posádka tank opustila

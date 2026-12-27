@@ -77,8 +77,7 @@ namespace TankDestroyer.Game
             Collect(); // a hit may have changed the list since the last frame
             if (_broken.Count == 0) return;
             var part = _broken[Wrapped];
-            if (FieldRepair.CanRepair(part, _health.Parts, _health.Kits)) _crew.StartRepair(part);
-            else _station.Announce("repair.no_kit");
+            if (!_crew.StartRepair(part)) _station.Announce("repair.no_kit");
         }
 
         int Wrapped => (_row % _broken.Count + _broken.Count) % _broken.Count;
@@ -97,7 +96,7 @@ namespace TankDestroyer.Game
             for (var i = 0; i < _broken.Count; i++)
             {
                 var part = _broken[i];
-                var note = !FieldRepair.NeedsKit(part) ? "repair.free" : _health.Kits > 0 ? "repair.with_kit" : "repair.missing_kit";
+                var note = !FieldRepair.NeedsKit(part) ? "repair.free" : _crew.FreeKitsFor(part) > 0 ? "repair.with_kit" : "repair.missing_kit";
                 var line = $"{Ui.Capital(CrewStatus.PartName(part, null, t))}<pos=50%>{t.Get(note)}";
                 lines.AppendLine(i == Wrapped ? Ui.Tint(line, Ui.Accent) : line);
             }

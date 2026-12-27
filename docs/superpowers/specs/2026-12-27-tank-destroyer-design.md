@@ -66,7 +66,7 @@ Pravidla automatické posádky:
 
 **Munice pro automatického střelce [Z]:** hráč u každého druhu určí, zda ho automat smí použít: „Ano“, „Jen na označené cíle“, nebo „Ne“. Podrobnosti [V]: nastavuje se v dílně i během mise. Bezplatná munice má výchozí „Ano“, kupovaná „Jen na označené cíle“. Když povolená munice dojde, automat nestřílí a ohlásí to.
 
-**Pozorovací přístroj [Z]:** navigátor přepíná mezi mapou a otočným periskopem, který se otáčí nezávisle na věži. Podrobnosti [V]: přístroj má přiblížení, změří vzdálenost a hráč s ním spatří nepřítele o polovinu dál než z ostatních rolí. Skrytý cíl odhalí, když ho chvíli drží ve středu obrazu. Automatický navigátor skryté cíle neodhaluje, jen hlásí běžně viditelné. Skrytý cíl se bez přístroje ukáže jen na vzdálenost do 150 m nebo krátce po vlastním výstřelu, takže misi lze dokončit i s vyřazenou optikou. Je-li optika poškozená, obraz je rušený; je-li vyřazená, přístroj nefunguje a zbývá mapa.
+**Pozorovací přístroj [Z]:** navigátor přepíná mezi mapou a otočným periskopem, který se otáčí nezávisle na věži. Podrobnosti [V]: přístroj má přiblížení, změří vzdálenost a hráč s ním spatří nepřítele o polovinu dál než z ostatních rolí. Skrytý cíl odhalí, když ho chvíli drží ve středu obrazu. Automatický navigátor skryté cíle neodhaluje, jen hlásí běžně viditelné. Skrytý cíl se bez přístroje ukáže jen na vzdálenost do 150 m nebo krátce po vlastním výstřelu, takže misi lze dokončit i s vyřazenou optikou. Cíl, který hráč podrží půl sekundy ve středu přístroje, posádka rozpozná až na 1500 m, 20 s ho sleduje a na mapě zůstane ještě minutu vyznačené poslední místo. Je-li optika poškozená, obraz je rušený; je-li vyřazená, přístroj nefunguje a zbývá mapa.
 
 **Výcvik posádky [Z]:** každá role má úrovně 1 až 3 a kupuje se za měnu.
 
@@ -94,7 +94,8 @@ Pravidla automatické posádky:
 | 4 | Zapnuté H (držet pozici) | stojí a sám se nenatáčí | čeká, vypnutím H pokračuje |
 | 5 | Trasa nebo sledování cíle | plní naposledy zadaný z obou povelů, ten starší se ruší | běží |
 | 6 | Po ruční jízdě bez dalšího povelu | drží poslední směr, před překážkou zastaví | žádný není |
-| 7 | Tank stojí a je pod palbou | natočí čelo k největší hrozbě | žádný není |
+| 7 | Věž má vyřazený pohon a střelec míří | natáčí tank tak, aby kanón mířil na cíl | žádný není |
+| 8 | Tank stojí a je pod palbou | natočí čelo k největší hrozbě | žádný není |
 
 - **Přepnutí role** samo nic neruší: trasa, sledování, H, režim palby i oprava trvají. Usednutí na místo řidiče automatiku jen pozastaví; když hráč nezačne jet a odejde, povel pokračuje.
 - **Klávesa R za jízdy** tank nejdřív zastaví, potom začne oprava. Jízda posledním směrem se tím ruší a po opravě se neobnoví.
@@ -212,7 +213,7 @@ Zásah skladu munice nikdy nezpůsobí výbuch hráčova tanku, jen ztrátu čá
 - Jízda opravu přeruší až po podržení klávesy půl sekundy, aby ji nezrušil omyl. Dosavadní postup zůstává.
 - Zásah bez průrazu opravu nepřeruší. Průraz ji zdrží o 5 s, práce ale pokračuje. (Změněno po zkoušce etapy 3, pod palbou nešlo nic dokončit.)
 - Řidič (pásy, motor) a střelec (věž, kanón, kulomet, optika, APS) opravují souběžně, každý jednu část. Každá část kromě pásů stojí jednu sadu.
-- S vyřazeným pohonem se věž otáčí jen ruční klikou, asi 2° za sekundu. Řidič proto natáčí za kanónem celý tank.
+- S vyřazeným pohonem se věž otáčí jen ruční klikou, asi 2° za sekundu, i během opravy pohonu. Řidič proto natáčí za kanónem celý tank.
 - Tank, který nemůže střílet ani jet, posádka po varování a dalším průrazu opustí a bitva končí. Platí stejné pravidlo jako pro nepřátele.
 - Sada se spotřebuje až dokončením, přerušením nikdy nepropadne.
 - Krátký stisk R opraví nejdůležitější vyřazenou část (pás, motor, kanón, věž, optika, ostatní), podržení R nabídne výběr.

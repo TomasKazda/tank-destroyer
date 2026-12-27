@@ -91,9 +91,15 @@ namespace TankDestroyer.Game
         void LookForHidden(float dt)
         {
             IBattleTarget centre = null;
+            var nearest = MarkWithinDeg;
             if (_station.OnPeriscope)
                 foreach (var target in BattleRegistry.Active.Targets)
-                    if (InCentre(target) && ClearTo(target, IdentifyRange)) centre = target;
+                {
+                    var angle = Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin);
+                    if (angle > nearest || !ClearTo(target, IdentifyRange)) continue;
+                    nearest = angle;
+                    centre = target;
+                }
             _heldFor = centre != null && centre.Id == _held ? _heldFor + dt : 0;
             _held = centre?.Id ?? -1;
             if (centre == null || _heldFor < (centre.Visibility.Hidden && !_revealed.Contains(centre.Id) ? Detection.RevealSeconds : IdentifySeconds)) return;
@@ -108,8 +114,6 @@ namespace TankDestroyer.Game
             var eye = _sockets.Periscope.position;
             return Vector3.Distance(eye, target.AimPoint) <= range && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);
         }
-
-        bool InCentre(IBattleTarget target) => Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin) <= MarkWithinDeg;
 
         /// <summary>Where a shell has to go to meet the precisely aimed target.</summary>
         public bool TryLead(Vector3 from, float muzzleSpeed, out Vector3 point, out float distance)

@@ -9,6 +9,8 @@ namespace TankDestroyer.Game
     {
         const float FollowEase = 15, NoseLength = 3.5f, StopGap = 4, MaxDrop = 4, Deceleration = 5;
 
+        const float DegreesPerUnit = 57.3f, TryAgainDeg = 10;
+
         readonly ProgressWatch _watch = new(), _turnWatch = new(5, 5); // the second one counts degrees
         static readonly RaycastHit[] Hits = new RaycastHit[16];
         CrewStation _station;
@@ -19,6 +21,7 @@ namespace TankDestroyer.Game
         Rigidbody _body;
         PathDriver _path;
         bool _turnGivenUp;
+        Vector3 _gaveUpOn;
 
         void Awake()
         {
@@ -143,14 +146,19 @@ namespace TankDestroyer.Game
             return false;
         }
 
-        /// <summary>Gives up when the hull is jammed, until the next attack.</summary>
+        /// <summary>Gives up when the hull is jammed, until the next attack or another direction.</summary>
         /// <param name="gunYaw">Angle of the gun to the hull when the gun should point there.</param>
         DriveInput TurnTo(Vector3 point, float gunYaw)
         {
             var way = Quaternion.Euler(0, -gunYaw, 0) * (point - transform.position);
             var angle = RouteFollower.AngleTo(transform.forward, way);
+            if (_turnGivenUp && Vector3.Angle(Flat(way), _gaveUpOn) > TryAgainDeg) _turnGivenUp = false; // another direction may be free
             var wants = !_turnGivenUp && Mathf.Abs(angle) >= 2;
-            if (_turnWatch.Tick(Time.fixedDeltaTime, Vector3.right * angle, wants)) _turnGivenUp = true;
+            if (_turnWatch.Tick(Time.fixedDeltaTime, transform.forward * DegreesPerUnit, wants)) // the hull itself has to turn, the goal may be moving too
+            {
+                _turnGivenUp = true;
+                _gaveUpOn = Flat(way);
+            }
             return wants && !_turnGivenUp ? RouteFollower.TurnTo(transform.forward, way) : default;
         }
 

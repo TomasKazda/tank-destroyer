@@ -39,6 +39,9 @@ namespace TankDestroyer.Game
         public event Action<IBattleTarget, HitReport> TargetHit;
         public event Action<IBattleTarget> TargetKnockedOut;
 
+        /// <summary>There were enemies and all of them are out.</summary>
+        public bool Won => Wrecks.Exists(wreck => wreck) && !_targets.Exists(target => target is EnemyVehicle);
+
         public void ReportHit(IBattleTarget target, HitReport hit) => TargetHit?.Invoke(target, hit);
         public void ReportKnockOut(IBattleTarget target)
         {
