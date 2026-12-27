@@ -28,7 +28,7 @@ namespace TankDestroyer.Game
         RectTransform _turretPicture;
         TMP_Text _damage, _supplies, _drive;
 
-        public string Text => _damage.text + "\n" + _supplies.text;
+        public string Text => _damage.text + "\n" + _supplies.text + "\n" + _drive.text;
 
         public void Init(CrewStation station)
         {
@@ -118,6 +118,7 @@ namespace TankDestroyer.Game
             _drive.text = $"<size=38>{texts.Get("hud.speed", Mathf.RoundToInt(Mathf.Abs(_chassis.SpeedKmh)))}</size>\n"
                           + $"{texts.Get(mode)}, {texts.Get("hud.heat", Mathf.RoundToInt(engine.Heat * 100))}\n"
                           + (!_health.Parts.CannonWorks ? Ui.Capital(CrewStatus.PartName(VehiclePart.Cannon, "disabled", texts))
+                              : _turret.Ammo.Count(_turret.Ammo.Loaded) == 0 ? texts.Get("hud.no_shells")
                               : _turret.ReloadRemaining > 0 ? texts.Get("hud.reload", _turret.ReloadRemaining) : texts.Get("hud.ready"));
         }
 

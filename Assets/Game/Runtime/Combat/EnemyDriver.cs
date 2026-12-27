@@ -6,7 +6,7 @@ namespace TankDestroyer.Game
     /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
     public sealed class EnemyDriver
     {
-        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30;
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -15,7 +15,7 @@ namespace TankDestroyer.Game
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
         float _goalAge;
-        int _next, _side = 1;
+        int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
         {
@@ -79,17 +79,24 @@ namespace TankDestroyer.Game
 
         DriveInput Retreat(Vector3 threat)
         {
-            if (_goal == null || Near(_goal.Value))
-                PickGoal(_transform.position + Quaternion.Euler(0, _goal == null ? 0 : 20 * _side, 0) * Flat(_transform.position - threat).normalized * RetreatStep);
+            if (_goal == null || Near(_goal.Value)) // straight away first, then ever more to the sides
+                PickGoal(_transform.position + Quaternion.Euler(0, RetreatTurnDeg * ((_failed + 1) / 2) * _side, 0) * Flat(_transform.position - threat).normalized * RetreatStep);
             return _goal is { } goal ? DriveTo(goal, false, 1) : new DriveInput { Brake = true };
         }
 
         void PickGoal(Vector3 wanted)
         {
+            if (_failed > 0 && _goalAge < RetrySeconds) return; // the search is expensive
             _goalAge = 0;
-            if (_path.FindReachable(_transform.position, wanted, out var place)) _goal = place;
+            if (_path.FindReachable(_transform.position, wanted, out var place))
+            {
+                _goal = place;
+                _failed = 0;
+            }
             else
             {
+                _failed = (_failed + 1) % 9;
+                if (_failed == 0) _failed = 1;
                 _goal = null;
                 _side = -_side;
             }

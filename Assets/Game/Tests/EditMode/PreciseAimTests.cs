@@ -18,6 +18,9 @@ namespace TankDestroyer.Tests
         [Test] public void A_glance_renews_it_and_two_targets_can_be_held() { var a = new PreciseAim(); Run(a, 2, 7); Run(a, 2, 8); Assert.IsTrue(a.Has(7) && a.Has(8)); Run(a, 10, null); Run(a, .1f, 7); Assert.AreEqual(20, a.SecondsLeft(7), .01f); Assert.Less(a.SecondsLeft(8), 11); }
         [Test] public void Forgotten_target_is_gone() { var a = new PreciseAim(); Run(a, 2, 7); a.Forget(7); Assert.IsFalse(a.Has(7)); a.Forget(99); }
 
+        [Test] public void Losing_the_last_target_leaves_the_other_one()
+        { var a = new PreciseAim(); Run(a, 2, 7); Run(a, 2, 8); Assert.AreEqual(8, a.Last); a.Forget(8); Assert.AreEqual(7, a.Last); a.Forget(7); Assert.IsNull(a.Last); }
+
         [Test] public void Magnification_is_real()
         {
             Assert.AreEqual(40, Magnifier.FieldOfView(1), .01f); Assert.AreEqual(Mathf.Tan(20 * Mathf.Deg2Rad) / 16, Mathf.Tan(Magnifier.FieldOfView(16) / 2 * Mathf.Deg2Rad), 1e-5f);

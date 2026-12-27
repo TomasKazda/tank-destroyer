@@ -83,7 +83,8 @@ namespace TankDestroyer.Game
         {
             if (Structure)
             {
-                StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo] + .001f);
+                StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo]);
+                if (StructureDamage > .999f) StructureDamage = 1; // rounding of the shares
                 WasHit?.Invoke(new HitReport { Armor = new ArmorResult { Outcome = hit.MachineGun ? HitOutcome.Stopped : HitOutcome.Penetrated }, Parts = Array.Empty<VehiclePart>(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
                 return;
             }

@@ -16,6 +16,7 @@ namespace TankDestroyer.Game
         Vector3 _pathGoal;
         float _repathIn;
         int _corner;
+        bool _reachable;
         Vector3[] _corners = System.Array.Empty<Vector3>();
 
         public PathDriver(TankChassis chassis)
@@ -33,13 +34,14 @@ namespace TankDestroyer.Game
             {
                 _repathIn = RepathSeconds;
                 _pathGoal = goal;
-                if (!FindPath(_transform.position, goal))
-                {
-                    drive = new DriveInput { Brake = true };
-                    return false;
-                }
-                _corners = KeepClear(_path.corners);
+                _reachable = FindPath(_transform.position, goal);
+                if (_reachable) _corners = KeepClear(_path.corners);
                 _corner = 1;
+            }
+            if (!_reachable)
+            {
+                drive = new DriveInput { Brake = true };
+                return false;
             }
 
             while (_corner < _corners.Length - 1 && Flat(_corners[_corner] - _transform.position).magnitude < CornerReached) _corner++;

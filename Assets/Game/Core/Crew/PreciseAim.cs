@@ -36,7 +36,10 @@ namespace TankDestroyer.Core
         public void Forget(int id)
         {
             _left.Remove(id);
-            if (Last == id) Last = null;
+            if (Last != id) return;
+            Last = null;
+            foreach (var other in _left.Keys)
+                if (Last is not { } best || _left[other] > _left[best]) Last = other;
         }
     }
 }
