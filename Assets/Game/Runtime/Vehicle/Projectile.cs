@@ -1,3 +1,4 @@
+using TankDestroyer.Core;
 using UnityEngine;
 
 namespace TankDestroyer.Game
@@ -12,10 +13,11 @@ namespace TankDestroyer.Game
 
         Rigidbody _ownBody;
         Vector3 _velocity;
+        Shot _shot;
         int _shooterId;
         float _age;
 
-        public static void Launch(Vector3 position, Vector3 velocity, Rigidbody ownBody, int shooterId)
+        public static void Launch(Vector3 position, Vector3 velocity, Rigidbody ownBody, int shooterId, in Shot shot)
         {
             var go = new GameObject("Shell");
             go.transform.position = position;
@@ -23,6 +25,7 @@ namespace TankDestroyer.Game
             shell._velocity = velocity;
             shell._ownBody = ownBody;
             shell._shooterId = shooterId;
+            shell._shot = shot;
 
             var trail = go.AddComponent<TrailRenderer>();
             trail.sharedMaterial = TracerMaterial;
@@ -40,11 +43,13 @@ namespace TankDestroyer.Game
             var direction = step.normalized;
             if (Ballistics.Raycast(transform.position, direction, step.magnitude, _ownBody, out var hit))
             {
-                Ballistics.Report(hit, direction, false, _shooterId);
+                _shot.Distance += hit.distance;
+                Ballistics.Report(hit, direction, _shot, _shooterId);
                 Destroy(gameObject);
                 return;
             }
             transform.position += step;
+            _shot.Distance += step.magnitude;
             _velocity += Physics.gravity * dt;
             _age += dt;
             if (_age > LifeSeconds) Destroy(gameObject);

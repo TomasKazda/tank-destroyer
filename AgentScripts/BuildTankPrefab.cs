@@ -80,7 +80,7 @@ public static class BuildTankPrefab
     }
 
     /// <summary>The finished model with the same colliders, sockets and behaviour as the placeholder.</summary>
-    static void BuildDetailed(VehicleSpec spec)
+    static void BuildDetailed(VehicleSpec spec, CombatRules rules)
     {
         const float thickness = .048f; // of the track under the wheels
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Tank/Tank.fbx");
@@ -144,6 +144,8 @@ public static class BuildTankPrefab
 
         root.AddComponent<TankChassis>().Spec = spec;
         root.AddComponent<TankTurret>().Weapons = Asset<WeaponSpec>(Data + "PlayerWeapons.asset");
+        Tracks(parts["Hull"], thickness);
+        root.AddComponent<VehicleHealth>().Rules = rules;
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankDetailed.prefab");
         Object.DestroyImmediate(root);
 
@@ -151,6 +153,17 @@ public static class BuildTankPrefab
         {
             var box = Empty(name, parent, center).gameObject.AddComponent<BoxCollider>();
             box.size = size;
+        }
+    }
+
+    /// <summary>Shells hit the tracks, the ground and walls do not: the wheels carry the tank.</summary>
+    static void Tracks(Transform hull, float lowered)
+    {
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var box = Empty(side < 0 ? "TrackHit_L" : "TrackHit_R", hull, new Vector3(side * 1.5f, .55f - lowered, 0)).gameObject.AddComponent<BoxCollider>();
+            box.size = new Vector3(.5f, .9f, 6.6f);
+            box.excludeLayers = ~0;
         }
     }
 
@@ -166,7 +179,7 @@ public static class BuildTankPrefab
     {
         Directory.CreateDirectory(Prefabs);
         var spec = Asset<VehicleSpec>(Data + "PlayerTank.asset");
-        Asset<CombatRules>(Data + "CombatRules.asset");
+        var rules = Asset<CombatRules>(Data + "CombatRules.asset");
         var olive = Paint("M_Olive", new Color(.27f, .3f, .18f));
         var dark = Paint("M_Dark", new Color(.09f, .09f, .085f));
 
@@ -196,10 +209,12 @@ public static class BuildTankPrefab
         root.AddComponent<TankChassis>().Spec = spec;
         root.AddComponent<TankTurret>().Weapons = Asset<WeaponSpec>(Data + "PlayerWeapons.asset");
 
+        Tracks(hull, 0);
+        root.AddComponent<VehicleHealth>().Rules = rules;
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankPlaceholder.prefab");
         Object.DestroyImmediate(root);
         BuildPlayer("TankPlaceholder", "PlayerTank");
-        BuildDetailed(spec);
+        BuildDetailed(spec, rules);
         BuildPlayer("TankDetailed", "PlayerTankDetailed");
         AssetDatabase.SaveAssets();
         return "placeholder, detailed and both player prefabs saved";

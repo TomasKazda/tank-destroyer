@@ -42,10 +42,17 @@ namespace TankDestroyer.Core
             new() { Level1 = 30, Level2 = 45, Level3 = 60, AreaM2 = 2 }
         };
 
-        [Header("Penetration")]
-        [Tooltip("AmmoType, millimetres")] public float[] Penetration = { 200, 240, 60, 12, 320 };
+        [Header("Impact")]
         public float BounceAboveDeg = 70, DudAboveDeg = 80;
         [Tooltip("Armor piercing only")] public float LossPer500M = .15f, LeastShare = .6f;
+
+        [Header("Behind the armor")]
+        [Tooltip("Metres")] public float ReachInside = 3;
+        public float ReachOutside = 2, BlastRadius = 1.2f;
+        [Tooltip("Penetration this many times over the armor disables parts at once")] public float Overmatch = 1.3f;
+        public int PartsPerPenetration = 2;
+        public float MachineGunPenetration = .1f, PenetrationsToKnockOut = 3;
+        public float DamagedEnginePower = .6f, DamagedTrackSpeed = .5f, DamagedTurretSpeed = .4f, DamagedCannonSpread = 2.5f, DamagedCannonReload = 1.5f;
 
         [Header("Add-ons")]
         public float EraAgainstChemical = .35f;
@@ -57,7 +64,6 @@ namespace TankDestroyer.Core
         public float ArmorKgPerM3 = 7850, EraKg = 250, SlatsKg = 150, ApsKg = 800, CamouflageKg = 200;
         [Tooltip("Armor and add-ons, vehicle levels 1 to 4")] public float[] CapacityKg = { 22000, 30000, 36000, 44000 };
 
-        public float PenetrationMm(AmmoType ammo) => Penetration[(int)ammo];
         public MaterialRule Of(ArmorMaterial material) => Materials[(int)material];
         public ZoneRule Of(ArmorZone zone) => Thicknesses[(int)zone];
     }

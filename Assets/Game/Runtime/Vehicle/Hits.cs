@@ -1,3 +1,4 @@
+using TankDestroyer.Core;
 using UnityEngine;
 
 namespace TankDestroyer.Game
@@ -5,8 +6,12 @@ namespace TankDestroyer.Game
     public struct HitInfo
     {
         public Vector3 Point, Normal, Direction;
-        public bool MachineGun;
+        public Shot Shot;
         public int ShooterId;
+        /// <summary>What exactly was hit, a hull and its turret are one body.</summary>
+        public Transform Part;
+
+        public bool MachineGun => Shot.Ammo == AmmoType.MachineGun;
     }
 
     public interface IHittable
@@ -33,10 +38,10 @@ namespace TankDestroyer.Game
             return found;
         }
 
-        public static void Report(in RaycastHit hit, Vector3 direction, bool machineGun, int shooterId) =>
+        public static void Report(in RaycastHit hit, Vector3 direction, in Shot shot, int shooterId) =>
             hit.collider.GetComponentInParent<IHittable>()?.OnHit(new HitInfo
             {
-                Point = hit.point, Normal = hit.normal, Direction = direction, MachineGun = machineGun, ShooterId = shooterId
+                Point = hit.point, Normal = hit.normal, Direction = direction, Shot = shot, ShooterId = shooterId, Part = hit.collider.transform
             });
     }
 }

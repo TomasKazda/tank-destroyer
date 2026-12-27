@@ -120,6 +120,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 3465158770991170523, guid: e273b8d91c6c9974cb0fb21a4a855357, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 3491330512746800869, guid: e273b8d91c6c9974cb0fb21a4a855357, type: 3}
       propertyPath: m_TagString
       value: Player
@@ -189,6 +193,10 @@ PrefabInstance:
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 5658466507771532394, guid: e273b8d91c6c9974cb0fb21a4a855357, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5854536703365498858, guid: e273b8d91c6c9974cb0fb21a4a855357, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}

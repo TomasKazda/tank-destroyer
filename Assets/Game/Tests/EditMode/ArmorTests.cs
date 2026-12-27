@@ -11,9 +11,10 @@ namespace TankDestroyer.Tests
         static readonly ArmorZone[] Zones = (ArmorZone[])Enum.GetValues(typeof(ArmorZone));
         static readonly ArmorMaterial[] Materials = (ArmorMaterial[])Enum.GetValues(typeof(ArmorMaterial));
         CombatRules _rules;
+        WeaponSpec _gun;
 
-        [SetUp] public void SetUp() => _rules = ScriptableObject.CreateInstance<CombatRules>();
-        [TearDown] public void TearDown() => UnityEngine.Object.DestroyImmediate(_rules);
+        [SetUp] public void SetUp() { _rules = ScriptableObject.CreateInstance<CombatRules>(); _gun = ScriptableObject.CreateInstance<WeaponSpec>(); }
+        [TearDown] public void TearDown() { UnityEngine.Object.DestroyImmediate(_rules); UnityEngine.Object.DestroyImmediate(_gun); }
 
         ArmorState Armor(ArmorMaterial material = ArmorMaterial.Steel, Action<VehicleBuild> change = null)
         {
@@ -22,7 +23,7 @@ namespace TankDestroyer.Tests
         }
 
         ArmorResult Hit(ArmorState armor, AmmoType ammo, float angle = 0, ArmorZone zone = HullFront, float distance = 0, int block = 0) =>
-            armor.Hit(new Shot { Ammo = ammo, PenetrationMm = _rules.PenetrationMm(ammo), Distance = distance }, new ZoneHit { Zone = zone, AngleDeg = angle, Block = block });
+            armor.Hit(new Shot { Ammo = ammo, PenetrationMm = _gun.PenetrationMm[(int)ammo], Distance = distance }, new ZoneHit { Zone = zone, AngleDeg = angle, Block = block });
 
         [TestCase(69.9f, HitOutcome.Stopped)] [TestCase(70.1f, HitOutcome.Bounced)]
         public void Armor_piercing_bounces_above_70(float angle, HitOutcome expected) => Assert.AreEqual(expected, Hit(Armor(), AmmoType.ArmorPiercing, angle).Outcome);

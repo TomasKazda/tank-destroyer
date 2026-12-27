@@ -12,10 +12,11 @@ namespace TankDestroyer.Game
         public VehicleSpec Spec;
         public DriveInput Input;
         public bool ElectricDrive;
+        [Tooltip("1 = undamaged, 0 = does not work")] public float PowerFactor = 1, SpeedFactor = 1;
 
         EngineModel _engine;
         Rigidbody _body;
-        float _trackThickness;
+        float _trackThickness, _massKg;
         Wheel[] _wheels;
         static readonly RaycastHit[] Hits = new RaycastHit[8];
 
@@ -29,14 +30,28 @@ namespace TankDestroyer.Game
         }
 
         public EngineModel Engine => _engine ??= new EngineModel(Spec.Engine);
+        /// <summary>The engine runs and is able to give power.</summary>
+        public bool Powered => Engine.IsOn && PowerFactor > 0;
         public float SpeedKmh { get; private set; }
         public bool Stationary => Mathf.Abs(SpeedKmh) < 1f;
         public int GroundedWheels { get; private set; }
 
+        public float MassKg => _massKg > 0 ? _massKg : Spec.MassKg;
+        /// <summary>What the engine and the weight allow at full throttle in the current mode.</summary>
+        public float TopSpeedKmh => Spec.MaxSpeedKmh * SpeedShare;
+        float SpeedShare => Engine.SpeedLimitFactor * SpeedFactor * Mathf.Min(1, Mathf.Sqrt(Spec.MassKg / MassKg));
+
+        /// <summary>The spec gives the weight the vehicle was designed for, armor changes it.</summary>
+        public void SetMass(float kg)
+        {
+            _massKg = kg;
+            GetComponent<Rigidbody>().mass = kg;
+        }
+
         void Awake()
         {
             _body = GetComponent<Rigidbody>();
-            _body.mass = Spec.MassKg;
+            _body.mass = MassKg;
             _body.centerOfMass = new Vector3(0, .9f, 0);
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode.Continuous;
@@ -67,15 +82,15 @@ namespace TankDestroyer.Game
             var unsupported = 1 - (float)GroundedWheels / _wheels.Length;
             var extraGravity = Physics.gravity * ((Spec.FallGravity - 1) * unsupported);
             _body.AddForce(extraGravity, ForceMode.Acceleration);
-            if (GroundedWheels > 0) Drive((Physics.gravity + extraGravity) * Spec.MassKg);
+            if (GroundedWheels > 0) Drive((Physics.gravity + extraGravity) * MassKg);
         }
 
         void Suspend()
         {
             GroundedWheels = 0;
             var up = transform.up;
-            var spring = Spec.MassKg * 9.81f / _wheels.Length / StaticSag;
-            var damper = 1.5f * Mathf.Sqrt(spring * Spec.MassKg / _wheels.Length);
+            var spring = MassKg * 9.81f / _wheels.Length / StaticSag;
+            var damper = 1.5f * Mathf.Sqrt(spring * MassKg / _wheels.Length);
             var restLength = RayHeight + WheelRadius + StaticSag;
 
             for (var i = 0; i < _wheels.Length; i++)
@@ -109,8 +124,10 @@ namespace TankDestroyer.Game
         void Drive(Vector3 gravity)
         {
             var yaw = Vector3.Dot(_body.angularVelocity, transform.up) * Mathf.Rad2Deg;
-            var (left, right) = TrackForces.Compute(Input, SpeedKmh, yaw, Spec, Engine.PowerFactor, Engine.SpeedLimitFactor);
-            if (ElectricDrive && !Engine.IsOn)
+            var tracksWork = SpeedFactor > 0;
+            var power = tracksWork ? Engine.PowerFactor * PowerFactor : 0;
+            var (left, right) = TrackForces.Compute(Input, SpeedKmh, yaw, Spec, power, SpeedShare);
+            if (ElectricDrive && !Powered && tracksWork)
             {
                 var turn = TrackForces.SteerPerTrack(Mathf.Clamp(Input.Steer, -1, 1) * Spec.ElectricPivotDegPerSec, yaw, Spec);
                 left = turn;
@@ -134,7 +151,7 @@ namespace TankDestroyer.Game
 
             var pull = gravity + transform.up * totalLoad; // what moves the hull if the tracks do nothing
             var fullGrip = totalLoad * Spec.TrackGrip;
-            var sideForce = Mathf.Clamp(-Vector3.Dot(_body.linearVelocity, side) * Spec.MassKg * 6 - Vector3.Dot(pull, side), -fullGrip, fullGrip);
+            var sideForce = Mathf.Clamp(-Vector3.Dot(_body.linearVelocity, side) * MassKg * 6 - Vector3.Dot(pull, side), -fullGrip, fullGrip);
             var alongGrip = Mathf.Sqrt(Mathf.Max(0, fullGrip * fullGrip - sideForce * sideForce));
 
             var spareGrip = alongGrip;
@@ -148,12 +165,12 @@ namespace TankDestroyer.Game
             }
 
             var hold = side * sideForce;
-            var driven = Engine.IsOn && Mathf.Abs(Input.Throttle) > .01f && !Input.Brake;
+            var driven = power > 0 && Mathf.Abs(Input.Throttle) > .01f && !Input.Brake;
             if (!driven)
             {
                 var limit = Mathf.Min(Spec.BrakeForceN, Mathf.Max(0, spareGrip));
                 var counter = -Vector3.Dot(pull, forward);
-                if (Stationary) counter -= Vector3.Dot(_body.linearVelocity, forward) * Spec.MassKg * 6;
+                if (Stationary) counter -= Vector3.Dot(_body.linearVelocity, forward) * MassKg * 6;
                 hold += forward * Mathf.Clamp(counter, -limit, limit);
             }
             _body.AddForceAtPosition(hold, contact);

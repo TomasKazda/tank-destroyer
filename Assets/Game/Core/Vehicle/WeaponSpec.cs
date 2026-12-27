@@ -6,6 +6,7 @@ namespace TankDestroyer.Core
     public sealed class WeaponSpec : ScriptableObject
     {
         public float MuzzleSpeed = 900, ReloadSeconds = 6, SpreadDeg = .05f;
+        [Tooltip("AmmoType, at the muzzle")] public float[] PenetrationMm = { 200, 240, 60, 12, 320 };
         public float MgRoundsPerSecond = 10, MgRange = 800, MgSpreadDeg = .25f;
     }
 }

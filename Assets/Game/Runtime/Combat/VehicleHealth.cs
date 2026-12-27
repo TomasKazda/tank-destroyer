@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using TankDestroyer.Core;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    public struct HitReport
+    {
+        public ArmorResult Armor;
+        public ArmorZone Zone;
+        /// <summary>Parts that got worse because of this hit.</summary>
+        public VehiclePart[] Parts;
+        public AmmoType Ammo;
+        public int ShooterId;
+    }
+
+    /// <summary>Armor and parts of one vehicle. Judges every hit and tells the hull and the turret what still works.</summary>
+    [RequireComponent(typeof(TankChassis), typeof(TankTurret), typeof(TankSockets))]
+    public sealed class VehicleHealth : MonoBehaviour, IHittable
+    {
+        public VehicleBuild Build = new();
+        public CombatRules Rules;
+        public int Kits = 2;
+        [Tooltip("Size compared to the tank the part layout was made for")] public Vector3 LayoutScale = Vector3.one;
+
+        readonly List<VehiclePart> _line = new(), _worse = new();
+        TankChassis _chassis;
+        TankTurret _turret;
+        TankSockets _sockets;
+
+        public ArmorState Armor { get; private set; }
+        public PartsState Parts { get; private set; }
+        public float Penetrations { get; private set; }
+        public event Action<HitReport> WasHit;
+        public event Action AmmoRackHit;
+        public event Action<VehiclePart> PartChanged;
+        public event Action Equipped;
+
+        void Awake()
+        {
+            _chassis = GetComponent<TankChassis>();
+            _turret = GetComponent<TankTurret>();
+            _sockets = GetComponent<TankSockets>();
+            Equip(Build);
+        }
+
+        /// <summary>A fresh vehicle with the given armor.</summary>
+        public void Equip(VehicleBuild build)
+        {
+            Build = build;
+            Armor = new ArmorState(build, Rules);
+            Parts = new PartsState(Rules);
+            Parts.Changed += part =>
+            {
+                ApplyParts();
+                PartChanged?.Invoke(part);
+            };
+            Penetrations = 0;
+            _chassis.SetMass(build.MassKg(Rules));
+            ApplyParts();
+            Equipped?.Invoke();
+        }
+
+        void ApplyParts()
+        {
+            _chassis.PowerFactor = Parts.EngineFactor;
+            _chassis.SpeedFactor = Parts.SpeedFactor;
+            _turret.TurnFactor = Parts.TurretFactor;
+            _turret.DamageSpread = Parts.SpreadFactor;
+            _turret.DamageReload = Parts.ReloadFactor;
+            _turret.CannonWorks = Parts.CannonWorks;
+            _turret.MachineGunWorks = Parts.Works(VehiclePart.MachineGun);
+        }
+
+        public void OnHit(in HitInfo hit)
+        {
+            var turret = hit.Part && hit.Part.IsChildOf(_sockets.Turret);
+            var frame = turret ? _sockets.Turret : transform;
+            var zone = PartLayout.ZoneOf(turret, frame.InverseTransformDirection(hit.Normal));
+            var armor = Armor.Hit(hit.Shot, new ZoneHit
+            {
+                Zone = zone, AngleDeg = Vector3.Angle(-hit.Direction, hit.Normal), Block = PartLayout.BlockOf(turret, zone, Scaled(frame.InverseTransformPoint(hit.Point)))
+            });
+
+            _worse.Clear();
+            var rackHit = false;
+            if (hit.MachineGun)
+            {
+                if (armor.Outcome == HitOutcome.Penetrated) Penetrations += Rules.MachineGunPenetration;
+            }
+            else
+            {
+                HurtOutside(hit);
+                if (armor.Outcome == HitOutcome.Penetrated) rackHit = HurtInside(hit, armor);
+            }
+            WasHit?.Invoke(new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
+            if (rackHit) AmmoRackHit?.Invoke();
+        }
+
+        void HurtOutside(in HitInfo hit)
+        {
+            const float throughTheTrack = .3f; // the shell may hit the track itself first
+            Line(hit.Point - hit.Direction * Rules.ReachOutside, hit.Direction, Rules.ReachOutside + throughTheTrack, true);
+            foreach (var part in _line) Hurt(part, 1);
+            if (hit.Shot.Ammo != AmmoType.HighExplosive) return;
+            PartLayout.Near(Scaled(transform.InverseTransformPoint(hit.Point)), Rules.BlastRadius, _turret.TurretYaw, _line);
+            foreach (var part in _line)
+                if (!_worse.Contains(part)) Hurt(part, 1);
+        }
+
+        /// <returns>True when the ammunition was hit.</returns>
+        bool HurtInside(in HitInfo hit, in ArmorResult armor)
+        {
+            Penetrations++;
+            Line(hit.Point, hit.Direction, Rules.ReachInside, false);
+            var steps = armor.PenetrationMm >= armor.EffectiveMm * Rules.Overmatch ? 2 : 1;
+            var count = Mathf.Min(_line.Count, Rules.PartsPerPenetration);
+            for (var i = 0; i < count; i++) Hurt(_line[i], steps);
+            return _line.IndexOf(VehiclePart.AmmoRack) is var place && place >= 0 && place < count;
+        }
+
+        void Hurt(VehiclePart part, int steps)
+        {
+            if (part == VehiclePart.Aps && !Build.Aps) return;
+            var before = Parts[part];
+            Parts.Damage(part, steps);
+            if (Parts[part] != before && !_worse.Contains(part)) _worse.Add(part);
+        }
+
+        void Line(Vector3 from, Vector3 direction, float length, bool outside)
+        {
+            var start = Scaled(transform.InverseTransformPoint(from));
+            var way = Scaled(transform.InverseTransformPoint(from + direction * length)) - start;
+            PartLayout.Along(start, way.normalized, way.magnitude, _turret.TurretYaw, outside, _line);
+        }
+
+        Vector3 Scaled(Vector3 local) => new(local.x / LayoutScale.x, local.y / LayoutScale.y, local.z / LayoutScale.z);
+    }
+}

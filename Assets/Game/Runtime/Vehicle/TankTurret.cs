@@ -14,6 +14,8 @@ namespace TankDestroyer.Game
         public WeaponSpec Weapons;
         public GunInput Input;
         [Tooltip("1 = player")] public float SpreadFactor = 1, DelayFactor = 1;
+        [Tooltip("1 = undamaged, 0 = does not work")] public float TurnFactor = 1, DamageSpread = 1, DamageReload = 1;
+        public bool CannonWorks = true, MachineGunWorks = true;
         public int OwnerId;
 
         TankChassis _chassis;
@@ -52,12 +54,12 @@ namespace TankDestroyer.Game
             if (Input.AimPoint is { } point) TurnTo(point, dt);
             else AimErrorDeg = 180;
 
-            if (Input.FireCannon && ReloadRemaining <= 0) FireCannon();
+            if (Input.FireCannon && CannonWorks && ReloadRemaining <= 0) FireCannon();
             _mgTracerFor -= dt;
             if (_mgTracerFor <= 0) _mgTracer.enabled = false;
             _nextMgRound -= dt; // keeps the fraction of a step, otherwise the rate of fire drops
             if (_nextMgRound > dt * .01f) return;
-            if (Input.FireMachineGun) FireMachineGun();
+            if (Input.FireMachineGun && MachineGunWorks) FireMachineGun();
             else _nextMgRound = 0;
         }
 
@@ -70,8 +72,8 @@ namespace TankDestroyer.Game
             var wanted = Quaternion.AngleAxis(-lift, Vector3.Cross(Vector3.up, flat).normalized) * toTarget.normalized;
 
             var local = transform.InverseTransformDirection(wanted);
-            var rate = _chassis.Engine.IsOn || _chassis.ElectricDrive ? _chassis.Spec.TurretDegPerSec : _chassis.Spec.TurretDegPerSecEngineOff;
-            TurretYaw = TurretMath.StepAngle(TurretYaw, Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, rate, dt);
+            var rate = _chassis.Powered || _chassis.ElectricDrive ? _chassis.Spec.TurretDegPerSec : _chassis.Spec.TurretDegPerSecEngineOff;
+            TurretYaw = TurretMath.StepAngle(TurretYaw, Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, rate * TurnFactor, dt);
             var elevation = TurretMath.ClampElevation(Mathf.Asin(Mathf.Clamp(local.y, -1, 1)) * Mathf.Rad2Deg, _chassis.Spec);
             _elevation = TurretMath.StepAngle(_elevation, elevation, rate, dt);
 
@@ -82,12 +84,12 @@ namespace TankDestroyer.Game
 
         void FireCannon()
         {
-            ReloadRemaining = Weapons.ReloadSeconds * DelayFactor;
-            var direction = Scatter(Weapons.SpreadDeg);
+            ReloadRemaining = Weapons.ReloadSeconds * DelayFactor * DamageReload;
+            var direction = Scatter(Weapons.SpreadDeg * DamageSpread);
             var barrel = _sockets.Muzzle.position - _sockets.Gun.position;
             if (Ballistics.Raycast(_sockets.Gun.position, barrel.normalized, barrel.magnitude, _body, out var hit))
-                Ballistics.Report(hit, direction, false, OwnerId); // the barrel already reaches into it
-            else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId);
+                Ballistics.Report(hit, direction, Shot(AmmoType.ArmorPiercing), OwnerId); // the barrel already reaches into it
+            else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, Shot(AmmoType.ArmorPiercing));
             CannonFired?.Invoke();
         }
 
@@ -97,13 +99,15 @@ namespace TankDestroyer.Game
             var direction = Scatter(Weapons.MgSpreadDeg);
             var from = _sockets.CoaxMuzzle.position;
             var found = Ballistics.Raycast(from, direction, Weapons.MgRange, _body, out var hit);
-            if (found) Ballistics.Report(hit, direction, true, OwnerId);
+            if (found) Ballistics.Report(hit, direction, Shot(AmmoType.MachineGun, hit.distance), OwnerId);
 
             _mgTracer.SetPosition(0, from);
             _mgTracer.SetPosition(1, found ? hit.point : from + direction * Weapons.MgRange);
             _mgTracer.enabled = true;
             _mgTracerFor = MgTracerSeconds;
         }
+
+        Shot Shot(AmmoType ammo, float distance = 0) => new() { Ammo = ammo, PenetrationMm = Weapons.PenetrationMm[(int)ammo], Distance = distance };
 
         Vector3 Scatter(float degrees)
         {

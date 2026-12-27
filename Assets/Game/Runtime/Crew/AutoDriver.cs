@@ -29,8 +29,6 @@ namespace TankDestroyer.Game
             _path = new PathDriver(_chassis);
         }
 
-        float SpeedLimitKmh => _chassis.Spec.MaxSpeedKmh * _chassis.Engine.SpeedLimitFactor;
-
         /// <summary>Adds the closest reachable place within 15 m. When there is none, the route stays as it was.</summary>
         public bool TryAddWaypoint(Vector3 world)
         {
@@ -104,7 +102,7 @@ namespace TankDestroyer.Game
 
         DriveInput DriveTo(Vector3 goal, bool stopThere)
         {
-            if (_path.TryDrive(goal, stopThere, SpeedLimitKmh, out var drive)) return drive;
+            if (_path.TryDrive(goal, stopThere, _chassis.TopSpeedKmh, out var drive)) return drive;
             _station.Orders.End(OrderEndReason.Blocked);
             return new DriveInput { Brake = true };
         }
@@ -119,7 +117,7 @@ namespace TankDestroyer.Game
             }
             var heading = _station.Orders.LastDirection.GetValueOrDefault(transform.forward);
             return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh,
-                transform.position + heading * 100, false, SpeedLimitKmh);
+                transform.position + heading * 100, false, _chassis.TopSpeedKmh);
         }
 
         /// <summary>As wide as the hull, so even a thin post counts. Slopes do not.</summary>
