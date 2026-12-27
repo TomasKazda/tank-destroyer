@@ -147,6 +147,7 @@ public static class BuildTankPrefab
         Tracks(parts["Hull"], thickness);
         root.AddComponent<VehicleHealth>().Rules = rules;
         root.AddComponent<VehicleSignature>();
+        root.AddComponent<ActiveProtection>();
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankDetailed.prefab");
         Object.DestroyImmediate(root);
 
@@ -213,6 +214,7 @@ public static class BuildTankPrefab
         Tracks(hull, 0);
         root.AddComponent<VehicleHealth>().Rules = rules;
         root.AddComponent<VehicleSignature>();
+        root.AddComponent<ActiveProtection>();
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankPlaceholder.prefab");
         Object.DestroyImmediate(root);
         BuildPlayer("TankPlaceholder", "PlayerTank");

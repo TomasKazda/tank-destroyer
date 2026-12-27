@@ -55,7 +55,11 @@ namespace TankDestroyer.Core
         public float DamagedEnginePower = .6f, DamagedTrackSpeed = .5f, DamagedTurretSpeed = .4f, DamagedCannonSpread = 2.5f, DamagedCannonReload = 1.5f;
         [Tooltip("Share of the ammunition lost with a hit in the rack")] public float RackLoss = .3f;
 
+        [Tooltip("AmmoType, shares of a building")] public float[] StructureDamage = { .25f, .34f, .6f, 0, 1 };
+
         [Header("Add-ons")]
+        public int ApsCharges = 3;
+        public float ApsRange = 30;
         public float EraAgainstChemical = .35f;
         public float EraAgainstKinetic = .85f, SlatsAgainstMissile = .6f;
         public int SlatHits = 3;

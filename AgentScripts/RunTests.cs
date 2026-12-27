@@ -25,7 +25,7 @@ public static class RunTests
             if (result.TestStatus == TestStatus.Passed) _passed++;
             else _failed.AppendLine($"FAIL {result.Test.FullName.Replace("TankDestroyer.Tests.", "")} [{result.TestStatus}]\n     "
                                     + (result.Message ?? "").Trim().Replace("\r", "").Replace("\n", "\n     ")
-                                    + "\n     " + string.Join("\n     ", (result.StackTrace + "\n" + result.Output).Split('\n').Take(8)));
+                                    + "\n     " + string.Join("\n     ", (result.StackTrace + "\n" + result.Output).Split('\n').Take(5)));
         }
 
         public void RunFinished(ITestResultAdaptor result)

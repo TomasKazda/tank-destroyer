@@ -26,6 +26,7 @@ namespace TankDestroyer.Game
         float _elevation, _lift, _nextMgRound, _mgTracerFor;
 
         public event Action CannonFired;
+        public AmmoType LastFired { get; private set; }
         public AmmoRack Ammo => _ammo ??= new AmmoRack(Weapons.Stock);
         public float ReloadRemaining { get; private set; }
         /// <summary>Angle between the barrel and where it should point; 180 when nothing is aimed at.</summary>
@@ -85,7 +86,7 @@ namespace TankDestroyer.Game
             var toTarget = point - _sockets.Gun.position;
             if (toTarget.sqrMagnitude < 1) return;
             var flat = Vector3.ProjectOnPlane(toTarget, Vector3.up);
-            _lift = TurretMath.DropCompensationDeg(toTarget.magnitude, Weapons.MuzzleSpeed);
+            _lift = Weapons.Guided ? 0 : TurretMath.DropCompensationDeg(toTarget.magnitude, Weapons.MuzzleSpeed);
             var wanted = Quaternion.AngleAxis(-_lift, Vector3.Cross(Vector3.up, flat).normalized) * toTarget.normalized;
 
             var local = transform.InverseTransformDirection(wanted);
@@ -102,10 +103,12 @@ namespace TankDestroyer.Game
         void FireCannon(in Shot shot)
         {
             ReloadRemaining = ReloadSeconds;
+            LastFired = shot.Ammo;
             var direction = Scatter(Weapons.SpreadDeg * DamageSpread);
             var barrel = _sockets.Muzzle.position - _sockets.Gun.position;
             if (Ballistics.Raycast(_sockets.Gun.position, barrel.normalized, barrel.magnitude, _body, out var hit))
                 Ballistics.Report(hit, direction, shot, OwnerId); // the barrel already reaches into it
+            else if (shot.Ammo == AmmoType.Missile) Missile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, shot);
             else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, shot);
             CannonFired?.Invoke();
         }

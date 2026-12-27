@@ -77,6 +77,7 @@ namespace TankDestroyer.Game
             Engine.Tick(dt, load);
 
             SpeedKmh = Vector3.Dot(_body.linearVelocity, transform.forward) * 3.6f;
+            if (_wheels.Length == 0) return; // a building
             Suspend();
 
             var unsupported = 1 - (float)GroundedWheels / _wheels.Length;

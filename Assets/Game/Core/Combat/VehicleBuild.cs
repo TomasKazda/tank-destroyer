@@ -8,6 +8,8 @@ namespace TankDestroyer.Core
     {
         public ArmorMaterial Material = ArmorMaterial.Steel;
         public int[] Thickness = { 1, 1, 1, 1, 1, 1, 1, 1 };
+        /// <summary>Weight without armor; 0 = a tank, see the rules.</summary>
+        public float BareKg;
         /// <summary>1 = tank. Anything thinner counts as a light vehicle, which a machine gun can hurt.</summary>
         public float ThicknessScale = 1;
         public bool[] Era = new bool[CombatRules.Zones], Slats = new bool[CombatRules.Zones];
@@ -31,7 +33,7 @@ namespace TankDestroyer.Core
             return kg;
         }
 
-        public float MassKg(CombatRules rules) => rules.BareVehicleKg + LoadKg(rules);
+        public float MassKg(CombatRules rules) => (BareKg > 0 ? BareKg : rules.BareVehicleKg) + LoadKg(rules);
 
         public bool Fits(CombatRules rules, int level) => LoadKg(rules) <= rules.CapacityKg[level - 1];
     }

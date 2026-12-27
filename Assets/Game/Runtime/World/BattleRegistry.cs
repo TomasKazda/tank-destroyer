@@ -32,6 +32,11 @@ namespace TankDestroyer.Game
         public IReadOnlyList<IBattleTarget> Targets => _targets;
         public TankCrew Player { get; set; }
         public event Action<int> Removed;
+        public event Action<IBattleTarget, HitReport> TargetHit;
+        public event Action<IBattleTarget> TargetKnockedOut;
+
+        public void ReportHit(IBattleTarget target, HitReport hit) => TargetHit?.Invoke(target, hit);
+        public void ReportKnockOut(IBattleTarget target) => TargetKnockedOut?.Invoke(target);
 
         public void Register(IBattleTarget target)
         {

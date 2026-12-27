@@ -19,6 +19,8 @@ namespace TankDestroyer.Game
         TankTurret _turret;
         Rigidbody _chassisBody;
         VehicleHealth _health;
+        VehicleSignature _signature;
+        ActiveProtection _protection;
         float _lastShotAt = float.NegativeInfinity;
 
         public FieldRepair Repair { get; } = new();
@@ -37,6 +39,8 @@ namespace TankDestroyer.Game
             _turret = GetComponent<TankTurret>();
             _chassisBody = GetComponent<Rigidbody>();
             _health = GetComponent<VehicleHealth>();
+            _signature = GetComponent<VehicleSignature>();
+            _protection = GetComponent<ActiveProtection>();
         }
 
         void OnEnable()
@@ -47,6 +51,7 @@ namespace TankDestroyer.Game
             _input.FollowPressed += ToggleFollow;
             _input.RepairPressed += StartRepair;
             _health.WasHit += OnHit;
+            _protection.Intercepted += OnIntercepted;
         }
 
         void OnDisable()
@@ -56,7 +61,18 @@ namespace TankDestroyer.Game
             _input.FollowPressed -= ToggleFollow;
             _input.RepairPressed -= StartRepair;
             _health.WasHit -= OnHit;
+            _protection.Intercepted -= OnIntercepted;
         }
+
+        public int OwnerId => _turret.OwnerId;
+        public Vector3 AimPoint => transform.position + transform.up * 1.3f;
+        public Vector3 Velocity => _chassisBody.linearVelocity;
+        public Visibility Visibility => _signature.Current;
+
+        /// <summary>Everyone hears a missile coming, nobody hears how far its launcher is.</summary>
+        public void ReportMissile(Vector3 from) => _station.Say(ContactReport.Missile(transform.position, transform.forward, from, _station.Texts));
+
+        void OnIntercepted() => _station.Announce("aps.intercepted", _protection.Charges);
 
         /// <summary>Follow the target marked last; the same order again cancels it.</summary>
         public void ToggleFollow()

@@ -32,6 +32,13 @@ namespace TankDestroyer.Core
             };
         }
 
+        /// <summary>On the spot, front towards the given direction.</summary>
+        public static DriveInput TurnTo(Vector3 forward, Vector3 way)
+        {
+            var angle = AngleTo(forward, way);
+            return new DriveInput { Steer = Mathf.Abs(angle) < 2 ? 0 : Mathf.Clamp(angle / 15, -1, 1) };
+        }
+
         /// <summary>Signed horizontal angle in degrees, positive to the right.</summary>
         public static float AngleTo(Vector3 forward, Vector3 way) =>
             Vector3.SignedAngle(Vector3.ProjectOnPlane(forward, Vector3.up), Vector3.ProjectOnPlane(way, Vector3.up), Vector3.up);

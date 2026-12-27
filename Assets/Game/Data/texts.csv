@@ -114,3 +114,8 @@ gunner.no_ammo;Nestřílí: nemá povolenou munici
 crew.saves_reserve;Střelec šetří rezervu, označ mu cíl
 crew.no_ammo;Střelec nemá povolenou munici
 navigator.no_optics;Optika vyřazená, zbývá mapa
+missile.from.front;Raketa zepředu
+missile.from.right;Raketa zprava
+missile.from.back;Raketa zezadu
+missile.from.left;Raketa zleva
+aps.intercepted;Raketa sestřelena, zbývá nábojů: {0}

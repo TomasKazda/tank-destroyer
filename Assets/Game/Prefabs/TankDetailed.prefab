@@ -5536,6 +5536,7 @@ GameObject:
   - component: {fileID: 7713906774131843908}
   - component: {fileID: 8915351482909332977}
   - component: {fileID: 8020000210526474459}
+  - component: {fileID: 3476485612862236}
   m_Layer: 0
   m_Name: TankDetailed
   m_TagString: Untagged
@@ -5774,6 +5775,7 @@ MonoBehaviour:
   Build:
     Material: 1
     Thickness: 0100000001000000010000000100000001000000010000000100000001000000i
+    BareKg: 0
     ThicknessScale: 1
     Era: 0000000000000000y
     Slats: 0000000000000000y
@@ -5781,6 +5783,7 @@ MonoBehaviour:
     Camouflage: 0
   Rules: {fileID: 11400000, guid: c468fd8bf77544f4aafbce4608f1abac, type: 2}
   Kits: 2
+  Structure: 0
   LayoutScale: {x: 1, y: 1, z: 1}
 --- !u!114 &8020000210526474459
 MonoBehaviour:
@@ -5795,6 +5798,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.VehicleSignature
   Hidden: 0
+--- !u!114 &3476485612862236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7450134613320047307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d93dab0f5d359e48b51ab0049b3e4df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.ActiveProtection
 --- !u!1 &7650992506225415291
 GameObject:
   m_ObjectHideFlags: 0

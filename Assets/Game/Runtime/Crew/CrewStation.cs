@@ -47,7 +47,8 @@ namespace TankDestroyer.Game
 
         bool OpticsWork => _health.Parts.Works(VehiclePart.Optics);
 
-        public void Announce(string textKey, params object[] args) => Announced?.Invoke(Texts.Get(textKey, args));
+        public void Announce(string textKey, params object[] args) => Say(Texts.Get(textKey, args));
+        public void Say(string text) => Announced?.Invoke(text);
 
         public void SwitchTo(CrewRole role)
         {

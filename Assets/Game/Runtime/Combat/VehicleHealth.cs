@@ -22,6 +22,7 @@ namespace TankDestroyer.Game
         public VehicleBuild Build = new();
         public CombatRules Rules;
         public int Kits = 2;
+        [Tooltip("A building has no zones and parts, hits just add up")] public bool Structure;
         [Tooltip("Size compared to the tank the part layout was made for")] public Vector3 LayoutScale = Vector3.one;
 
         readonly List<VehiclePart> _line = new(), _worse = new();
@@ -32,6 +33,8 @@ namespace TankDestroyer.Game
         public ArmorState Armor { get; private set; }
         public PartsState Parts { get; private set; }
         public float Penetrations { get; private set; }
+        /// <summary>Buildings only: 1 = destroyed.</summary>
+        public float StructureDamage { get; private set; }
         public event Action<HitReport> WasHit;
         public event Action AmmoRackHit;
         public event Action<VehiclePart> PartChanged;
@@ -56,7 +59,7 @@ namespace TankDestroyer.Game
                 ApplyParts();
                 PartChanged?.Invoke(part);
             };
-            Penetrations = 0;
+            Penetrations = StructureDamage = 0;
             _chassis.SetMass(build.MassKg(Rules));
             _turret.Rearm();
             ApplyParts();
@@ -76,6 +79,12 @@ namespace TankDestroyer.Game
 
         public void OnHit(in HitInfo hit)
         {
+            if (Structure)
+            {
+                StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo] + .001f);
+                WasHit?.Invoke(new HitReport { Armor = new ArmorResult { Outcome = hit.MachineGun ? HitOutcome.Stopped : HitOutcome.Penetrated }, Parts = Array.Empty<VehiclePart>(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
+                return;
+            }
             var turret = hit.Part && hit.Part.IsChildOf(_sockets.Turret);
             var frame = turret ? _sockets.Turret : transform;
             var zone = PartLayout.ZoneOf(turret, frame.InverseTransformDirection(hit.Normal));

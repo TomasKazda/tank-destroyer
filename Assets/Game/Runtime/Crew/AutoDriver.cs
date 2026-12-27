@@ -146,7 +146,7 @@ namespace TankDestroyer.Game
             var angle = RouteFollower.AngleTo(transform.forward, point - transform.position);
             var wants = !_turnGivenUp && Mathf.Abs(angle) >= 2;
             if (_turnWatch.Tick(Time.fixedDeltaTime, Vector3.right * angle, wants)) _turnGivenUp = true;
-            return new DriveInput { Steer = wants && !_turnGivenUp ? Mathf.Clamp(angle / 15, -1, 1) : 0 };
+            return wants && !_turnGivenUp ? RouteFollower.TurnTo(transform.forward, point - transform.position) : default;
         }
 
         static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);

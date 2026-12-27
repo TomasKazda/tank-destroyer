@@ -45,6 +45,7 @@ namespace TankDestroyer.Game
             {
                 _shot.Distance += hit.distance;
                 Ballistics.Report(hit, direction, _shot, _shooterId);
+                Flash.Show(hit.point, _shot.Ammo == AmmoType.HighExplosive ? 1.8f : .7f, new Color(1f, .8f, .45f, .9f));
                 Destroy(gameObject);
                 return;
             }

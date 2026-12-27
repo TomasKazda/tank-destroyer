@@ -1,0 +1,116 @@
+using TankDestroyer.Core;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
+    public sealed class EnemyDriver
+    {
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30;
+
+        readonly EnemySpec _spec;
+        readonly TankChassis _chassis;
+        readonly Transform _transform;
+        readonly PathDriver _path;
+        readonly ProgressWatch _watch = new();
+        Vector3? _goal;
+        float _goalAge;
+        int _next, _side = 1;
+
+        public EnemyDriver(EnemySpec spec, TankChassis chassis)
+        {
+            _spec = spec;
+            _chassis = chassis;
+            _transform = chassis.transform;
+            _path = new PathDriver(chassis);
+        }
+
+        /// <summary>ShootAndMove: time for another place.</summary>
+        public void NextPost() => _next++;
+
+        /// <summary>Standing at its post, ready to shoot.</summary>
+        public bool AtPost(Vector3[] posts) => _spec.Style != EnemyStyle.ShootAndMove || _chassis.Stationary && (NoPosts(posts) || Near(posts[_next % posts.Length]));
+
+        /// <param name="player">Last known place of the player.</param>
+        public DriveInput Compute(EnemyState state, Vector3? player, Vector3[] path)
+        {
+            var dt = Time.fixedDeltaTime;
+            _goalAge += dt;
+            var drive = _spec.Style == EnemyStyle.Fixed ? new DriveInput { Brake = true } : Decide(state, player, path);
+            var stuck = _watch.Tick(dt, _transform.position, Mathf.Abs(drive.Throttle) > .1f);
+            if (!stuck) return drive;
+            _goal = null; // try something else than the same wall
+            _side = -_side;
+            if (_spec.Style == EnemyStyle.Patrol) _next++;
+            return new DriveInput { Brake = true };
+        }
+
+        DriveInput Decide(EnemyState state, Vector3? player, Vector3[] path)
+        {
+            if (state == EnemyState.Retreat) return player is { } threat ? Retreat(threat) : new DriveInput { Brake = true };
+            if (_spec.Style == EnemyStyle.ShootAndMove)
+            {
+                if (!NoPosts(path) && !AtPost(path) && !Near(path[_next % path.Length])) return DriveTo(path[_next % path.Length], true, _spec.FightSpeed);
+                return state != EnemyState.Patrol && player is { } target ? Face(target) : new DriveInput { Brake = true };
+            }
+            if (state == EnemyState.Patrol || player == null) return Patrol(path);
+            if (_spec.Style == EnemyStyle.KeepDistance) return Orbit(player.Value);
+            if (state != EnemyState.Search) return Face(player.Value);
+            return Flat(player.Value - _transform.position).magnitude < SearchStop ? Face(player.Value) : DriveTo(player.Value, false, _spec.FightSpeed);
+        }
+
+        DriveInput Patrol(Vector3[] path)
+        {
+            if (NoPosts(path)) return new DriveInput { Brake = true };
+            if (Near(path[_next % path.Length])) _next++;
+            return DriveTo(path[_next % path.Length], path.Length == 1, _spec.PatrolSpeed);
+        }
+
+        /// <summary>From one point of a circle around the player to the next, so it is a moving target.</summary>
+        DriveInput Orbit(Vector3 player)
+        {
+            if (_goal == null || Near(_goal.Value) || _goalAge > NewGoalSeconds)
+            {
+                var spoke = Flat(_transform.position - player).normalized;
+                PickGoal(player + Quaternion.Euler(0, OrbitStepDeg * _side, 0) * spoke * _spec.PreferredDistance);
+            }
+            return _goal is { } goal ? DriveTo(goal, false, _spec.FightSpeed) : Face(player);
+        }
+
+        DriveInput Retreat(Vector3 threat)
+        {
+            if (_goal == null || Near(_goal.Value))
+                PickGoal(_transform.position + Quaternion.Euler(0, _goal == null ? 0 : 20 * _side, 0) * Flat(_transform.position - threat).normalized * RetreatStep);
+            return _goal is { } goal ? DriveTo(goal, false, 1) : new DriveInput { Brake = true };
+        }
+
+        void PickGoal(Vector3 wanted)
+        {
+            _goalAge = 0;
+            if (_path.FindReachable(_transform.position, wanted, out var place)) _goal = place;
+            else
+            {
+                _goal = null;
+                _side = -_side;
+            }
+        }
+
+        DriveInput DriveTo(Vector3 goal, bool stopThere, float share)
+        {
+            if (!_path.TryDrive(goal, stopThere, _chassis.TopSpeedKmh, out var drive)) _goal = null;
+            drive.Throttle *= share;
+            return drive;
+        }
+
+        DriveInput Face(Vector3 place)
+        {
+            var drive = RouteFollower.TurnTo(_transform.forward, place - _transform.position);
+            drive.Brake = true;
+            return drive;
+        }
+
+        static bool NoPosts(Vector3[] path) => path == null || path.Length == 0;
+        bool Near(Vector3 place) => Flat(place - _transform.position).magnitude < Reached;
+        static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
+    }
+}
