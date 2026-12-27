@@ -5,3 +5,4 @@ side.right;vpravo
 side.back;vzadu
 side.left;vlevo
 follow.no_mark;Nejdřív označ cíl
+map.unreachable;Tam se nedostaneme

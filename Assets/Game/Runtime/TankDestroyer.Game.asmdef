@@ -7,7 +7,9 @@
         "Unity.Cinemachine",
         "Unity.AI.Navigation",
         "UnityEngine.UI",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "autoReferenced": true
 }

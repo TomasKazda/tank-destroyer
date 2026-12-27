@@ -1,0 +1,119 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TankDestroyer.Game;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    public class NavigatorTests : InputTest
+    {
+        MapView _map;
+        IReadOnlyList<Vector3> Route => Station.Orders.Route;
+
+        IEnumerator Map()
+        {
+            BuildNavMesh(); yield return Player(CrewRole.Navigator); _map = Station.GetComponent<MapView>(); yield return null;
+            SetMode(FireMode.HoldFire); Assert.IsTrue(_map.IsOpen);
+        }
+
+        IEnumerator Click(Vector3 world, Vector2 offset = default)
+        { Devices.Set(Mouse.position, _map.WorldToScreen(world) + offset); yield return null; yield return Tap(Mouse.leftButton); }
+
+        void SmallGround() => Box("Ground", new Vector3(0, -.5f, 0), new Vector3(500, 1, 500));
+
+        [UnityTest] public IEnumerator Left_click_on_ground_adds_waypoint()
+        {
+            SmallGround(); yield return Map(); yield return Click(new Vector3(60, 0, 40));
+            Assert.AreEqual(1, Route.Count); Assert.Less(Flat(Route[0], new Vector3(60, 0, 40)), 2);
+        }
+
+        [UnityTest] public IEnumerator Left_click_on_enemy_marks_and_adds_no_waypoint()
+        {
+            SmallGround(); yield return Map(); var target = Target(new Vector3(50, 0, 50)); yield return Seconds(.5f);
+            yield return Click(target.AimPoint, new Vector2(13, 0));
+            Assert.IsTrue(Station.Marks.IsMarked(target.Id)); Assert.AreEqual(0, Route.Count);
+            yield return Click(target.AimPoint, new Vector2(60, 0)); Assert.AreEqual(1, Route.Count);
+        }
+
+        [UnityTest] public IEnumerator Right_click_removes_last_waypoint_and_space_clears_route()
+        {
+            SmallGround(); yield return Map();
+            yield return Click(new Vector3(60, 0, 40)); yield return Click(new Vector3(60, 0, 60)); yield return Click(new Vector3(-60, 0, 60));
+            Assert.AreEqual(3, Route.Count);
+            yield return Tap(Mouse.rightButton); Assert.AreEqual(2, Route.Count);
+            yield return Tap(Keys.spaceKey); Assert.AreEqual(0, Route.Count);
+        }
+
+        [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()
+        {
+            SmallGround(); Box("Wall", new Vector3(0, 4, 40), new Vector3(60, 8, 1)); yield return Map();
+            var hidden = Target(new Vector3(0, 0, 80)); var seen = Target(new Vector3(80, 0, 0)); yield return Seconds(.5f);
+            CollectionAssert.AreEquivalent(new[] { seen.Id }, _map.ShownEnemies);
+            Assert.AreEqual(0, _map.CameraMask & 1 << hidden.gameObject.layer, "the map camera must not draw enemies itself");
+        }
+
+        [UnityTest] public IEnumerator Map_is_closed_outside_the_navigator_seat()
+        {
+            SmallGround(); yield return Map();
+            yield return Tap(Keys.tabKey); Assert.IsFalse(_map.IsOpen); yield return Tap(Keys.tabKey); Assert.IsTrue(_map.IsOpen);
+            yield return Tap(Keys.digit1Key); Assert.IsFalse(_map.IsOpen);
+        }
+
+        [UnityTest] public IEnumerator Zoom_stays_between_150_and_600_m()
+        {
+            SmallGround(); yield return Map();
+            for (var i = 0; i < 15; i++) { Devices.Set(Mouse.scroll, new Vector2(0, 1)); yield return null; Devices.Set(Mouse.scroll, Vector2.zero); yield return null; }
+            Assert.AreEqual(150, _map.MetersPerView, .1f);
+            for (var i = 0; i < 15; i++) { Devices.Set(Mouse.scroll, new Vector2(0, -1)); yield return null; Devices.Set(Mouse.scroll, Vector2.zero); yield return null; }
+            Assert.AreEqual(600, _map.MetersPerView, .1f);
+        }
+
+        [UnityTest] public IEnumerator Refused_waypoint_shows_message()
+        {
+            SmallGround(); Box("Factory", new Vector3(80, 3, 0), new Vector3(60, 6, 60)); yield return Map();
+            string said = null; Station.Announced += text => said = text;
+            yield return Click(new Vector3(80, 0, 0)); Assert.AreEqual(0, Route.Count); Assert.AreEqual("Tam se nedostaneme", said);
+        }
+
+        IEnumerator Reports(CrewRole role, float distance, bool periscope, bool expected)
+        {
+            Ground(); yield return Player(role); if (periscope) Station.ToggleNavigatorView();
+            var reports = new List<string>(); Station.GetComponent<AutoNavigator>().Report += reports.Add;
+            Target(new Vector3(0, 0, distance)); yield return Seconds(1);
+            Assert.AreEqual(expected ? 1 : 0, reports.Count);
+        }
+
+        [UnityTest] public IEnumerator Level_1_reports_at_360_m() => Reports(CrewRole.Driver, 358, false, true);
+        [UnityTest] public IEnumerator Level_1_is_silent_at_380_m() => Reports(CrewRole.Driver, 380, false, false);
+        [UnityTest] public IEnumerator Periscope_spots_at_890_m() => Reports(CrewRole.Navigator, 890, true, true);
+        [UnityTest] public IEnumerator Periscope_does_not_spot_at_910_m() => Reports(CrewRole.Navigator, 910, true, false);
+        [UnityTest] public IEnumerator Periscope_does_not_see_far_behind_itself() => Reports(CrewRole.Navigator, -700, true, false);
+
+        [UnityTest] public IEnumerator Reports_again_only_after_20_s_out_of_sight()
+        {
+            Ground(); yield return Player(CrewRole.Driver); SetMode(FireMode.HoldFire); var count = 0; Station.GetComponent<AutoNavigator>().Report += _ => count++;
+            var target = Target(new Vector3(0, 0, 100)); yield return Seconds(1); Assert.AreEqual(1, count);
+            Vector3 there = target.transform.position, away = there + Vector3.down * 60;
+            target.transform.position = away; yield return Seconds(5); target.transform.position = there; yield return Seconds(1); Assert.AreEqual(1, count);
+            target.transform.position = away; yield return Seconds(21); target.transform.position = there; yield return Seconds(1); Assert.AreEqual(2, count);
+        }
+
+        [UnityTest] public IEnumerator Periscope_left_click_marks_target_under_crosshair()
+        {
+            Ground(); yield return Player(CrewRole.Navigator); Station.ToggleNavigatorView();
+            var near = Target(new Vector3(4, 0, 200)); var off = Target(new Vector3(-12, 0, 200)); yield return Seconds(1);
+            yield return Tap(Mouse.leftButton);
+            Assert.IsTrue(Station.Marks.IsMarked(near.Id)); Assert.IsFalse(Station.Marks.IsMarked(off.Id));
+        }
+
+        [UnityTest] public IEnumerator Periscope_measures_distance()
+        {
+            Ground(); yield return Player(CrewRole.Navigator); Station.ToggleNavigatorView(); Box("Wall", new Vector3(0, 5, 250.5f), new Vector3(20, 10, 1));
+            yield return Seconds(1); var eye = Station.GetComponent<TankSockets>().Periscope.position.z;
+            Assert.AreEqual(250 - eye, Station.GetComponent<CameraRig>().MeasuredDistance.Value, 1);
+        }
+    }
+}

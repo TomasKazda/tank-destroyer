@@ -28,6 +28,7 @@ namespace TankDestroyer.Game
         void Awake()
         {
             Id = BattleRegistry.NewId();
+            foreach (var part in GetComponentsInChildren<Transform>()) part.gameObject.layer = LayerMask.NameToLayer("Enemy");
             _body = gameObject.AddComponent<Rigidbody>();
             _body.isKinematic = true;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
