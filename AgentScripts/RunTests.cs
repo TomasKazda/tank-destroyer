@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
@@ -23,7 +24,8 @@ public static class RunTests
             _total++;
             if (result.TestStatus == TestStatus.Passed) _passed++;
             else _failed.AppendLine($"FAIL {result.Test.FullName.Replace("TankDestroyer.Tests.", "")} [{result.TestStatus}]\n     "
-                                    + (result.Message ?? "").Trim().Replace("\r", "").Replace("\n", "\n     "));
+                                    + (result.Message ?? "").Trim().Replace("\r", "").Replace("\n", "\n     ")
+                                    + "\n     " + string.Join("\n     ", (result.StackTrace + "\n" + result.Output).Split('\n').Take(8)));
         }
 
         public void RunFinished(ITestResultAdaptor result)
