@@ -30,6 +30,8 @@ namespace TankDestroyer.Game
         }
 
         public EngineModel Engine => _engine ??= new EngineModel(Spec.Engine);
+        /// <summary>Neither the engine nor a track is out.</summary>
+        public bool CanMove => PowerFactor > 0 && SpeedFactor > 0;
         /// <summary>The engine runs and is able to give power.</summary>
         public bool Powered => Engine.IsOn && PowerFactor > 0;
         public float SpeedKmh { get; private set; }

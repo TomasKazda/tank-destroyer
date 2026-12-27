@@ -9,6 +9,8 @@ namespace TankDestroyer.Game
     {
         int Id { get; }
         TargetKind Kind { get; }
+        /// <summary>Whether machine gun fire from there does anything.</summary>
+        bool MachineGunHurts(Vector3 from, float penetrationMm);
         Visibility Visibility { get; }
         Vector3 AimPoint { get; }
         Vector3 Velocity { get; }
@@ -31,12 +33,19 @@ namespace TankDestroyer.Game
 
         public IReadOnlyList<IBattleTarget> Targets => _targets;
         public TankCrew Player { get; set; }
+        /// <summary>Knocked out vehicles that stand in the way.</summary>
+        public List<Transform> Wrecks { get; } = new();
         public event Action<int> Removed;
         public event Action<IBattleTarget, HitReport> TargetHit;
         public event Action<IBattleTarget> TargetKnockedOut;
 
         public void ReportHit(IBattleTarget target, HitReport hit) => TargetHit?.Invoke(target, hit);
-        public void ReportKnockOut(IBattleTarget target) => TargetKnockedOut?.Invoke(target);
+        public void ReportKnockOut(IBattleTarget target)
+        {
+            Wrecks.RemoveAll(old => !old);
+            if (target is Component wreck) Wrecks.Add(wreck.transform);
+            TargetKnockedOut?.Invoke(target);
+        }
 
         public void Register(IBattleTarget target)
         {

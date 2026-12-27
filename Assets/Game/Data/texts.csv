@@ -170,3 +170,7 @@ pause.new_battle;N začne novou bitvu
 hud.magnification;{0}×
 hud.precise_aim;Přesně zaměřeno, platí {0} s
 gunner.turret_stuck;Nemíří: věž se neotáčí, R ji opraví
+gunner.turret_stuck.choose;Nemíří: věž se neotáčí, podrž R a vyber ji
+gunner.turret_stuck.no_kit;Nemíří: věž se neotáčí a sada chybí
+gunner.no_optics;Optika vyřazená, zaměřovač je silně rušený
+hit.ammo_lost;část munice zničena

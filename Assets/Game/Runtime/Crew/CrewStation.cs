@@ -42,7 +42,9 @@ namespace TankDestroyer.Game
 
         void OnPartChanged(VehiclePart part)
         {
-            if (part == VehiclePart.Optics && !OpticsWork && OnPeriscope) ToggleNavigatorView();
+            if (part != VehiclePart.Optics || OpticsWork) return;
+            if (OnPeriscope) ToggleNavigatorView();
+            else if (Role == CrewRole.Gunner) Announce("gunner.no_optics");
         }
 
         bool OpticsWork => _health.Parts.Works(VehiclePart.Optics);

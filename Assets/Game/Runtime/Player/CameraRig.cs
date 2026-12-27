@@ -14,12 +14,14 @@ namespace TankDestroyer.Game
     [DefaultExecutionOrder(-140)]
     public sealed class CameraRig : MonoBehaviour
     {
-        const float SightRange = 2000, EmptyAimDistance = 1000;
+        const float SightRange = 2000, EmptyAimDistance = 1000, NearLeadDeg = 1.5f;
 
         [SerializeField] float _orbitSensitivity = .12f, _sightSensitivity = .06f;
 
         readonly Sight _gunSight = new(), _periscope = new();
         CrewStation _station;
+        AutoNavigator _navigator;
+        TankTurret _turret;
         TankInput _input;
         TankSockets _sockets;
         Rigidbody _body;
@@ -77,6 +79,8 @@ namespace TankDestroyer.Game
         {
             _station = GetComponent<CrewStation>();
             _input = GetComponent<TankInput>();
+            _navigator = GetComponent<AutoNavigator>();
+            _turret = GetComponent<TankTurret>();
             _sockets = GetComponent<TankSockets>();
             _body = GetComponent<Rigidbody>();
             _gunSight.Steps = () => Magnifier.Gunner(_station.Skills.GunnerZoomLevel);
@@ -179,8 +183,11 @@ namespace TankDestroyer.Game
 
             var hitSomething = Ballistics.Raycast(position, Current.Direction, SightRange, _body, out var hit);
             MeasuredDistance = hitSomething ? hit.distance : null;
-            if (_station.Role == CrewRole.Gunner)
-                AimPoint = hitSomething ? hit.point : position + Current.Direction * EmptyAimDistance;
+            if (_station.Role != CrewRole.Gunner) return;
+            // Leading a precisely aimed target the cross rests on the ground or the sky behind it; the gun is raised for the target.
+            if (_navigator.TryLead(position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance) && Vector3.Angle(Current.Direction, lead - position) < NearLeadDeg)
+                AimPoint = position + Current.Direction * distance;
+            else AimPoint = hitSomething ? hit.point : position + Current.Direction * EmptyAimDistance;
         }
     }
 }

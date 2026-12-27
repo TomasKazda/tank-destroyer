@@ -69,7 +69,8 @@ namespace TankDestroyer.Game
             {
                 var distance = Vector3.Distance(transform.position, t.AimPoint);
                 var marked = _station.Marks.IsMarked(t.Id);
-                var ammo = _turret.Ammo.BestFor(t.Kind, marked, distance, _turret.MachineGunWorks);
+                var ammo = _turret.Ammo.BestFor(t.Kind, marked, distance,
+                    _turret.MachineGunWorks && t.MachineGunHurts(_sockets.Gun.position, _turret.Weapons.PenetrationMm[(int)AmmoType.MachineGun]));
                 if (ammo is { } shell && shell != AmmoType.MachineGun && !_health.Parts.CannonWorks)
                 {
                     ammo = null;
@@ -94,7 +95,9 @@ namespace TankDestroyer.Game
             var eye = _sockets.Gun.position;
             var flight = Vector3.Distance(eye, target.AimPoint) / _turret.Weapons.MuzzleSpeed;
             var aim = target.AimPoint + target.Velocity * flight;
-            if (!_health.Parts.Works(VehiclePart.TurretDrive) && _turret.AimErrorDeg > MachineGunWithinDeg) SetBlock(GunnerBlock.TurretStuck);
+            if (!_health.Parts.Works(VehiclePart.TurretDrive) && _turret.AimErrorDeg > MachineGunWithinDeg) SetBlock(
+                _health.Kits <= 0 ? GunnerBlock.TurretStuckForGood
+                : FieldRepair.MostImportant(_health.Parts, _health.Kits) == VehiclePart.TurretDrive ? GunnerBlock.TurretStuck : GunnerBlock.TurretStuckChoose);
             var view = _views.Find(v => v.Id == chosen);
             var machineGun = view.Ammo == AmmoType.MachineGun;
             if (!machineGun) Load(view.Ammo.Value, view.Marked);

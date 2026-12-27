@@ -22,7 +22,7 @@ namespace TankDestroyer.Game
         VehicleSignature _signature;
         AutoNavigator _navigator;
         ActiveProtection _protection;
-        float _lastShotAt = float.NegativeInfinity;
+        float _lastShotAt = float.NegativeInfinity, _cannonAt = float.NegativeInfinity;
 
         public FieldRepair Repair { get; } = new();
         public ChassisSource Source { get; private set; }
@@ -156,10 +156,13 @@ namespace TankDestroyer.Game
             return !Ballistics.Raycast(eye, way.normalized, way.magnitude, ignore, out var hit) || hit.rigidbody == _chassisBody;
         }
 
-        public void ReportIncomingShot(int shooterId, Vector3 from)
+        public void ReportIncomingShot(int shooterId, Vector3 from, bool machineGun = false)
         {
             if (!UnderFire && !_chassis.Engine.IsOn) _station.Announce("crew.under_fire_engine_off");
             _lastShotAt = _shooters[shooterId] = Time.time;
+            // Nobody turns the side to a cannon because of a machine gun.
+            if (machineGun && Time.time - _cannonAt < _station.Skills.RememberCannonSeconds) return;
+            if (!machineGun) _cannonAt = Time.time;
             ThreatId = shooterId;
             ThreatPosition = from;
         }

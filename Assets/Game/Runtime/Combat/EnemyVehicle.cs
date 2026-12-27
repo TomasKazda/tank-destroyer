@@ -1,5 +1,6 @@
 using TankDestroyer.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace TankDestroyer.Game
 {
@@ -36,6 +37,17 @@ namespace TankDestroyer.Game
 
         public TargetKind Kind => Spec.Kind;
         public Visibility Visibility => _signature.Current;
+
+        public bool MachineGunHurts(Vector3 from, float penetrationMm)
+        {
+            var way = transform.InverseTransformDirection(Vector3.ProjectOnPlane(from - transform.position, transform.up));
+            var side = way.x < 0 ? Vector3.left : Vector3.right;
+            var end = way.z < 0 ? Vector3.back : Vector3.forward;
+            return Hurts(side) || Hurts(end);
+
+            bool Hurts(Vector3 normal) => Health.Armor.MachineGunHurts(PartLayout.ZoneOf(false, normal), Vector3.Angle(normal, way), penetrationMm);
+        }
+
         public Vector3 AimPoint => transform.position + transform.up * _aimHeight;
         public Vector3 Velocity => _body.linearVelocity;
         public bool AimingAtPlayer => SeesPlayer && State is EnemyState.Aim or EnemyState.Fire;
@@ -167,7 +179,7 @@ namespace TankDestroyer.Game
             _machineGunReportIn -= dt;
             if (_machineGunReportIn > 0) return;
             _machineGunReportIn = MachineGunReportSeconds;
-            Player.ReportIncomingShot(Id, AimPoint);
+            Player.ReportIncomingShot(Id, AimPoint, true);
         }
 
         /// <summary>The wreck stays where it is, as an obstacle and as cover.</summary>
@@ -180,6 +192,13 @@ namespace TankDestroyer.Game
             burnt.SetColor("_BaseColor", new Color(.06f, .06f, .06f));
             foreach (var part in GetComponentsInChildren<Renderer>()) part.SetPropertyBlock(burnt);
             Flash.Show(AimPoint, _exploded || Spec.Kind == TargetKind.Structure ? 6 : 2.5f, new Color(1f, .6f, .2f, .9f));
+            if (Spec.Style != EnemyStyle.Fixed) // the launcher's banks are in the navigation from the start
+            {
+                var obstacle = gameObject.AddComponent<NavMeshObstacle>();
+                obstacle.center = Vector3.up;
+                obstacle.size = Vector3.Scale(new Vector3(3.6f, 2, 7), Health.LayoutScale);
+                obstacle.carving = true;
+            }
             BattleRegistry.Active.ReportKnockOut(this);
             enabled = false;
         }

@@ -95,6 +95,17 @@ namespace TankDestroyer.Game
 
         bool InCentre(IBattleTarget target) => Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin) <= MarkWithinDeg;
 
+        /// <summary>Where a shell has to go to meet the precisely aimed target.</summary>
+        public bool TryLead(Vector3 from, float muzzleSpeed, out Vector3 point, out float distance)
+        {
+            point = default;
+            distance = 0;
+            if (PreciseAim.Last is not { } id || !IsSpotted(id) || BattleRegistry.Active.Find(id) is not { } target) return false;
+            distance = Vector3.Distance(from, target.AimPoint);
+            point = target.AimPoint + target.Velocity * (distance / muzzleSpeed);
+            return true;
+        }
+
         void MarkUnderCrosshair()
         {
             if (UnderCrosshair(false) is { } target) _station.Marks.Toggle(target.Id);
@@ -122,7 +133,8 @@ namespace TankDestroyer.Game
             var eye = _sockets.Periscope.position;
             var way = target.AimPoint - eye;
             var range = Range;
-            if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
+            if (PreciseAim.Has(target.Id)) range = BaseSpotRange * PeriscopeFactor; // the crew keeps an eye on what the periscope has shown it
+            else if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
             var visibility = target.Visibility;
             visibility.Hidden &= !revealed;
             return way.magnitude <= Detection.Range(range, visibility) && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);

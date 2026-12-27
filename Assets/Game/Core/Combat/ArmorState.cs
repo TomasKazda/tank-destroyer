@@ -50,6 +50,11 @@ namespace TankDestroyer.Core
             return result;
         }
 
+        /// <summary>Whether a machine gun gets through the unworn zone at this angle. Changes nothing.</summary>
+        public bool MachineGunHurts(ArmorZone zone, float angleDeg, float penetrationMm) =>
+            _build.Light && angleDeg <= _rules.BounceAboveDeg
+            && penetrationMm > _build.ThicknessMm(_rules, zone) * _rules.Of(_build.Material).AgainstKinetic / Mathf.Cos(angleDeg * Mathf.Deg2Rad);
+
         void AddOns(AmmoType ammo, bool chemical, int zone, int block, ref ArmorResult result)
         {
             if (ammo is AmmoType.MachineGun or AmmoType.HighExplosive) return;

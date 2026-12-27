@@ -39,6 +39,7 @@ namespace TankDestroyer.Game
         public string MessageText => _message.text;
         public string HitText => _hit.text;
         public string EndText => _end.text;
+        public float NoiseStrength => NoiseVisible ? _noise.color.a : 0;
         public bool NoiseVisible => _noise.gameObject.activeSelf;
         public DamagePanel Damage { get; private set; }
         public AmmoBar Ammo { get; private set; }
@@ -289,8 +290,9 @@ namespace TankDestroyer.Game
 
         void ShowOptics()
         {
-            var disturbed = _rig.InOptics && _health.Parts[VehiclePart.Optics] == PartStatus.Damaged;
+            var disturbed = _rig.InOptics && _health.Parts[VehiclePart.Optics] != PartStatus.Ok;
             _noise.gameObject.SetActive(disturbed);
+            _noise.color = new Color(1, 1, 1, _health.Parts.Works(VehiclePart.Optics) ? .6f : .95f);
             if (disturbed) _noise.uvRect = new Rect(Random.value, Random.value, Screen.width / 384f, Screen.height / 384f);
             _crosshair.SetActive(_rig.InOptics);
             ShowPreciseAim();
@@ -331,10 +333,9 @@ namespace TankDestroyer.Game
             _aim.text = _station.OnPeriscope && id is { } held ? Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held))) : "";
 
             LeadPoint = null;
-            if (_station.Role == CrewRole.Gunner && id is { } known && _navigator.IsSpotted(known) && BattleRegistry.Active.Find(known) is { } target)
+            if (_station.Role == CrewRole.Gunner && _navigator.TryLead(_sockets.Gun.position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance))
             {
-                var distance = Vector3.Distance(_sockets.Gun.position, target.AimPoint);
-                LeadPoint = target.AimPoint + target.Velocity * (distance / _turret.Weapons.MuzzleSpeed);
+                LeadPoint = lead;
                 _lead.text = Texts.Get("hud.distance", distance);
             }
             var camera = Camera.main;

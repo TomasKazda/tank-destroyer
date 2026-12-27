@@ -14,6 +14,7 @@ namespace TankDestroyer.Game
             if (hit.Armor.SlatsHit) text.Append(", ").Append(t.Get("hit.slats"));
             foreach (var part in hit.Parts)
                 text.Append(", ").Append(CrewStatus.PartName(part, parts.Works(part) ? "damaged" : "disabled", t));
+            if (hit.AmmoLost) text.Append(", ").Append(t.Get("hit.ammo_lost"));
             return text.ToString();
         }
 

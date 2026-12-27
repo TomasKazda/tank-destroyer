@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         const float ClickRadius = 14, CameraHeight = 140;
 
         static readonly Color Own = new(.55f, .85f, 1f), RouteColor = new(.55f, .85f, 1f, .8f),
-            Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f);
+            Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f), Wreck = new(.12f, .12f, .12f);
 
         readonly List<int> _shown = new();
         CrewStation _station;
@@ -157,6 +157,9 @@ namespace TankDestroyer.Game
                 _overlay.Diamond(next, 7 * PixelScale, RouteColor);
                 previous = next;
             }
+
+            foreach (var wreck in BattleRegistry.Active.Wrecks)
+                if (wreck) _overlay.Diamond(WorldToScreen(wreck.position), 7 * PixelScale, Wreck);
 
             _shown.Clear();
             foreach (var target in BattleRegistry.Active.Targets)

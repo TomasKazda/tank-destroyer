@@ -28,8 +28,8 @@ namespace TankDestroyer.Game
         /// <summary>ShootAndMove: time for another place.</summary>
         public void NextPost() => _next++;
 
-        /// <summary>Standing at its post, ready to shoot.</summary>
-        public bool AtPost(Vector3[] posts) => _spec.Style != EnemyStyle.ShootAndMove || _chassis.Stationary && (NoPosts(posts) || Near(posts[_next % posts.Length]));
+        /// <summary>Standing at its post, ready to shoot. One that cannot move shoots from where it is.</summary>
+        public bool AtPost(Vector3[] posts) => _spec.Style != EnemyStyle.ShootAndMove || !_chassis.CanMove || _chassis.Stationary && (NoPosts(posts) || Near(posts[_next % posts.Length]));
 
         /// <param name="player">Last known place of the player.</param>
         public DriveInput Compute(EnemyState state, Vector3? player, Vector3[] path)

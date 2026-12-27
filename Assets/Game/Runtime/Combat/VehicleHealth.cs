@@ -12,6 +12,8 @@ namespace TankDestroyer.Game
         /// <summary>Parts that got worse because of this hit.</summary>
         public VehiclePart[] Parts;
         public AmmoType Ammo;
+        /// <summary>The rack was hit, a share of the ammunition is gone.</summary>
+        public bool AmmoLost;
         public int ShooterId;
     }
 
@@ -104,7 +106,7 @@ namespace TankDestroyer.Game
                 HurtOutside(hit);
                 if (armor.Outcome == HitOutcome.Penetrated) rackHit = HurtInside(hit, armor);
             }
-            WasHit?.Invoke(new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
+            WasHit?.Invoke(new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, AmmoLost = rackHit, ShooterId = hit.ShooterId });
             if (!rackHit) return;
             _turret.Ammo.Lose(Rules.RackLoss);
             AmmoRackHit?.Invoke();
