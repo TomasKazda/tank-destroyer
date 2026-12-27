@@ -51,11 +51,25 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>A fresh vehicle with the given armor.</summary>
-        public void Equip(VehicleBuild build)
+        public void Equip(VehicleBuild build) => Equip(build, null);
+
+        /// <summary>The same vehicle as when it was captured, damage and all. Add-ons are new.</summary>
+        public void Restore(VehicleCondition condition) => Equip(Build, condition);
+
+        public VehicleCondition Capture()
+        {
+            var condition = VehicleCondition.Fresh(_turret.Weapons.Stock);
+            for (var i = 0; i < condition.Zones.Length; i++) condition.Zones[i] = Armor.Condition((ArmorZone)i);
+            for (var i = 0; i < condition.Parts.Length; i++) condition.Parts[i] = Parts[(VehiclePart)i];
+            for (var i = 0; i < condition.Ammo.Length; i++) condition.Ammo[i] = _turret.Ammo.Count((AmmoType)i);
+            return condition;
+        }
+
+        void Equip(VehicleBuild build, VehicleCondition condition)
         {
             Build = build;
-            Armor = new ArmorState(build, Rules);
-            Parts = new PartsState(Rules);
+            Armor = new ArmorState(build, Rules, condition?.Zones);
+            Parts = new PartsState(Rules, condition?.Parts);
             Parts.Changed += part =>
             {
                 ApplyParts();
@@ -63,7 +77,7 @@ namespace TankDestroyer.Game
             };
             Penetrations = StructureDamage = 0;
             _chassis.SetMass(build.MassKg(Rules));
-            _turret.Rearm();
+            _turret.Rearm(condition?.Ammo);
             ApplyParts();
             Equipped?.Invoke();
         }

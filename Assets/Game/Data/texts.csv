@@ -186,3 +186,15 @@ periscope.gun;kanón
 crew.engine_off;motor stojí
 crew.abandoned;Posádka tank opustila
 hud.no_shells;Bez střel
+mission.end.success;Cíl splněn
+mission.end.nomovement;Motor je vyřazený a opravná sada chybí, k cíli už tank nedojede.
+mission.end.noweapon;Tank už nemá čím cíl zničit.
+mission.end.abandoned;Tank nemohl střílet ani jet, posádka ho opustila.
+mission.end.bridgecrossed;Hlavní tank přejel most.
+mission.end.withdrawn;Stáhli jste se z mise.
+mission.advice.success;Tank před další misí oprav na základně.
+mission.advice.nomovement;Příště: šetři sady na motor a kryj záď, pásy jdou opravit bez sady.
+mission.advice.noweapon;Příště: v panelu C zakaž střelci plýtvat municí a kryj čelo věže.
+mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou R.
+mission.advice.bridgecrossed;Příště: dva zásahy do stejného pásu ho zastaví. Znehybněný tank stačí.
+mission.advice.withdrawn;Oprava po ústupu stojí polovinu, zkus to znovu.

@@ -50,7 +50,8 @@ namespace TankDestroyer.Game
             _mgTracer.enabled = false;
         }
 
-        public void Rearm() => _ammo = null;
+        /// <param name="stock">By AmmoType; null = the full load of the weapon.</param>
+        public void Rearm(int[] stock = null) => _ammo = new AmmoRack(stock ?? Weapons.Stock);
 
         public void SelectAmmo(AmmoType type) => Reload(() => Ammo.Select(type));
         public void CycleAmmo(int step) => Reload(() => Ammo.SelectNext(step));

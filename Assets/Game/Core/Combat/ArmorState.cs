@@ -11,13 +11,14 @@ namespace TankDestroyer.Core
         readonly bool[] _era = new bool[CombatRules.Zones * CombatRules.BlocksPerZone];
         readonly int[] _slats = new int[CombatRules.Zones];
 
-        public ArmorState(VehicleBuild build, CombatRules rules)
+        /// <param name="condition">Wear from earlier, by zone; null = new armor.</param>
+        public ArmorState(VehicleBuild build, CombatRules rules, float[] condition = null)
         {
             _build = build;
             _rules = rules;
             for (var zone = 0; zone < CombatRules.Zones; zone++)
             {
-                _condition[zone] = 1;
+                _condition[zone] = condition?[zone] ?? 1;
                 _slats[zone] = build.Slats[zone] ? rules.SlatHits : 0;
                 for (var block = 0; block < CombatRules.BlocksPerZone; block++) _era[BlockIndex(zone, block)] = build.Era[zone];
             }

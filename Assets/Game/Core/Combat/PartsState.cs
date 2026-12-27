@@ -11,7 +11,12 @@ namespace TankDestroyer.Core
         readonly PartStatus[] _status = new PartStatus[Enum.GetValues(typeof(VehiclePart)).Length];
         readonly CombatRules _rules;
 
-        public PartsState(CombatRules rules) => _rules = rules;
+        /// <param name="status">Damage from earlier, by part; null = everything works.</param>
+        public PartsState(CombatRules rules, PartStatus[] status = null)
+        {
+            _rules = rules;
+            status?.CopyTo(_status, 0);
+        }
 
         public PartStatus this[VehiclePart part] => _status[(int)part];
         public event Action<VehiclePart> Changed;
