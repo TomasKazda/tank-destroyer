@@ -40,7 +40,7 @@ namespace TankDestroyer.Core
             new(VehiclePart.Optics, true, true, new Vector3(-.5f, .55f, 1.7f), new Vector3(.4f, .3f, .3f)), // gun sight
             new(VehiclePart.Aps, true, true, new Vector3(-1.3f, .6f, .3f), new Vector3(.3f, .4f, .8f)),
             new(VehiclePart.Aps, true, true, new Vector3(1.3f, .6f, .3f), new Vector3(.3f, .4f, .8f)),
-            new(VehiclePart.AmmoRack, true, false, new Vector3(0, .4f, -1.6f), new Vector3(1.8f, .6f, .36f)) // out of reach from the front
+            new(VehiclePart.AmmoRack, true, false, new Vector3(0, .4f, -1.6f), new Vector3(1.8f, .6f, .36f))
         };
 
         /// <summary>The normal is in hull or turret coordinates. Whatever hits the bottom counts as the roof, both are thin.</summary>

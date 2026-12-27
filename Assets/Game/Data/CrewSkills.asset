@@ -28,6 +28,10 @@ MonoBehaviour:
   - 0.6
   - 0.75
   - 0.9
+  FollowGap: 60
+  UnderFireSeconds: 5
+  RememberShooterSeconds: 10
+  GunnerZoomLevel: 0
   DriverLevel: 1
   GunnerLevel: 1
   NavigatorLevel: 1

@@ -34,10 +34,10 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(Detection.Range(600, Station.GetComponent<VehicleSignature>().Current), Detection.Range(600, enemy.Visibility), .1f);
         }
 
-        [UnityTest] public IEnumerator Three_penetrations_put_the_enemy_out()
+        [UnityTest] public IEnumerator Four_penetrations_put_the_enemy_out()
         {
             yield return Field(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 600)); yield return Seconds(1); var id = enemy.Id; Station.Marks.Toggle(id);
-            for (var i = 0; i < 3; i++) { Assert.IsTrue(enemy.Alive); ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
+            for (var i = 0; i < 4; i++) { Assert.IsTrue(enemy.Alive); ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
             Assert.IsFalse(enemy.Alive); Assert.AreEqual(EnemyState.Out, enemy.State); Assert.IsNull(BattleRegistry.Active.Find(id)); Assert.IsFalse(Station.Marks.IsMarked(id)); Assert.IsTrue(enemy.gameObject.activeInHierarchy, "the wreck stays");
             yield return Seconds(3); Assert.IsTrue(enemy.GetComponent<TankChassis>().Stationary); ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f);
         }
@@ -63,7 +63,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Machine_gun_can_finish_a_scout_but_not_a_tank()
         {
             yield return Field(); var scout = Enemy("EnemyScout", new Vector3(0, 0, 700)); var tank = Enemy("EnemyTank", new Vector3(30, 0, 700)); yield return Seconds(1);
-            for (var i = 0; i < 30; i++) foreach (var e in new[] { scout, tank })
+            for (var i = 0; i < 40; i++) foreach (var e in new[] { scout, tank })
             {
                 var side = e.transform.TransformPoint(5, .9f, .5f); if (!e.Alive || !Ballistics.Raycast(side, -e.transform.right, 8, null, out var hit)) continue;
                 Ballistics.Report(hit, -e.transform.right, new Shot { Ammo = AmmoType.MachineGun, PenetrationMm = 12 }, 0);

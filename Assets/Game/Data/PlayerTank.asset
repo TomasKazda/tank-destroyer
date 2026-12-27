@@ -23,6 +23,8 @@ MonoBehaviour:
   TurretDegPerSecEngineOff: 9
   GunMinDeg: -8
   GunMaxDeg: 20
+  TrackGrip: 0.7
+  FallGravity: 1.5
   Engine:
     QuietSpeed: 0.35
     NormalSpeed: 0.75

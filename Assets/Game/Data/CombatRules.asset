@@ -61,16 +61,31 @@ MonoBehaviour:
     Level2: 45
     Level3: 60
     AreaM2: 2
-  Penetration:
-  - 200
-  - 240
-  - 60
-  - 12
-  - 320
   BounceAboveDeg: 70
   DudAboveDeg: 80
   LossPer500M: 0.15
   LeastShare: 0.6
+  ReachInside: 5
+  ReachOutside: 2
+  BlastRadius: 1.2
+  Overmatch: 1.3
+  PartsPerPenetration: 2
+  MachineGunPenetration: 0.1
+  PenetrationsToKnockOut: 4
+  DamagedEnginePower: 0.6
+  DamagedTrackSpeed: 0.5
+  DamagedTurretSpeed: 0.4
+  DamagedCannonSpread: 2.5
+  DamagedCannonReload: 1.5
+  RackLoss: 0.3
+  StructureDamage:
+  - 0.25
+  - 0.34
+  - 0.6
+  - 0
+  - 1
+  ApsCharges: 3
+  ApsRange: 30
   EraAgainstChemical: 0.35
   EraAgainstKinetic: 0.85
   SlatsAgainstMissile: 0.6

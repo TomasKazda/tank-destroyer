@@ -34,7 +34,7 @@ namespace TankDestroyer.Tests
             yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Seconds(1);
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: zastaveno", _hud.HitText);
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: průraz", _hud.HitText);
-            for (var i = 0; i < 2; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
+            for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
             yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
         }
 

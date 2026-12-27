@@ -227,7 +227,7 @@ Rozhoduje, co mise ještě potřebuje [V]: nehybný tank s funkčním kanónem m
 **Vyřazení nepřítele [V]:** nepřátelé používají stejné zóny a části, ale v poli se neopravují. Nepřítel je vyřazený, když nastane jedno z toho:
 - má vyřazenou hlavní zbraň a zároveň nemůže jet,
 - průraz zasáhne sklad munice (nepřátelské vozidlo může vybuchnout),
-- utrpí tři průrazy, potom posádka vozidlo opustí.
+- utrpí čtyři průrazy, potom posádka vozidlo opustí. (Původně tři. Zvýšeno v etapě 3 podle simulace, viz `docs/etapa-3-boj/zkouska.md`.)
 
 Nepřítel jen bez hlavní zbraně ustupuje. Nepřítel, který jen nemůže jet, dál střílí.
 

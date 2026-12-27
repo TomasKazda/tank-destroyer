@@ -150,7 +150,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Periscope_measures_distance()
         {
             Ground(); yield return Player(CrewRole.Navigator); Station.ToggleNavigatorView(); Box("Wall", new Vector3(0, 5, 250.5f), new Vector3(20, 10, 1));
-            yield return Seconds(1); var eye = Station.GetComponent<TankSockets>().Periscope.position.z;
+            yield return Seconds(1); yield return Frame(); var eye = Station.GetComponent<TankSockets>().Periscope.position.z;
             Assert.AreEqual(250 - eye, Station.GetComponent<CameraRig>().MeasuredDistance.Value, 1);
         }
     }
