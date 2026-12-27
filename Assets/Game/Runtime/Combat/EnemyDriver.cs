@@ -6,7 +6,7 @@ namespace TankDestroyer.Game
     /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
     public sealed class EnemyDriver
     {
-        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12;
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         readonly PathDriver _path;
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
-        float _goalAge, _halted, _moved;
+        float _goalAge, _halted, _moved, _idle;
         int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
@@ -51,6 +51,12 @@ namespace TankDestroyer.Game
             if (_spec.Style == EnemyStyle.ShootAndMove)
             {
                 if (!NoPosts(path) && !AtPost(path) && !Near(path[_next % path.Length])) return DriveTo(path[_next % path.Length], true, _spec.FightSpeed);
+                _idle = state == EnemyState.Patrol ? _idle + Time.fixedDeltaTime : 0; // nothing to shoot at from here
+                if (_idle > BoredSeconds)
+                {
+                    _idle = 0;
+                    _next++;
+                }
                 return state != EnemyState.Patrol && player is { } target ? Face(target) : new DriveInput { Brake = true };
             }
             if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);

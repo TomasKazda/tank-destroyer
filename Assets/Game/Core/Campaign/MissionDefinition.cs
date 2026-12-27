@@ -11,6 +11,7 @@ namespace TankDestroyer.Core
         public GameObject Prefab;
         [Tooltip("The first point is where it starts")] public Vector3[] Path;
         [Tooltip("1 = there from the beginning")] public int Wave = 1;
+        [Tooltip("2 = shoots half as often")] public float ReloadFactor = 1;
         [Tooltip("Must not cross the bridge")] public bool MainTank;
     }
 

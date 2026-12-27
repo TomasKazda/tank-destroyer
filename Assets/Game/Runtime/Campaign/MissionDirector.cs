@@ -99,6 +99,7 @@ namespace TankDestroyer.Game
                 if (group.Wave != wave) continue;
                 var enemy = Spawn(group.Prefab, group.Path);
                 _waveOf[enemy] = wave;
+                enemy.GetComponent<TankTurret>().DelayFactor = group.ReloadFactor;
                 if (!group.MainTank) continue;
                 MainTank = enemy;
                 main = _hadMainTank = true;

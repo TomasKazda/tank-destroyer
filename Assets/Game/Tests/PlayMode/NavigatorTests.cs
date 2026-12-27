@@ -62,13 +62,13 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.digit1Key); Assert.IsFalse(_map.IsOpen);
         }
 
-        [UnityTest] public IEnumerator Zoom_stays_between_150_and_600_m()
+        [UnityTest] public IEnumerator Zoom_stays_between_150_and_1200_m()
         {
             SmallGround(); yield return Map();
             for (var i = 0; i < 15; i++) { Devices.Set(Mouse.scroll, new Vector2(0, 1)); yield return null; Devices.Set(Mouse.scroll, Vector2.zero); yield return null; }
             Assert.AreEqual(150, _map.MetersPerView, .1f);
             for (var i = 0; i < 15; i++) { Devices.Set(Mouse.scroll, new Vector2(0, -1)); yield return null; Devices.Set(Mouse.scroll, Vector2.zero); yield return null; }
-            Assert.AreEqual(600, _map.MetersPerView, .1f);
+            Assert.AreEqual(1200, _map.MetersPerView, .1f);
         }
 
         [UnityTest] public IEnumerator Refused_waypoint_shows_message()

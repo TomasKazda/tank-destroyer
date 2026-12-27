@@ -1,0 +1,16 @@
+{
+    "name": "TankDestroyer.Editor",
+    "rootNamespace": "TankDestroyer.Editor",
+    "references": [
+        "TankDestroyer.Core",
+        "TankDestroyer.Game",
+        "Unity.AI.Navigation",
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

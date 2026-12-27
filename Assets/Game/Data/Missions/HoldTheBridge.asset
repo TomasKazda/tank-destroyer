@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1066ab231cd56a54290ddd2298a7e5c6, type: 3}
+  m_Name: HoldTheBridge
+  m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.MissionDefinition
+  TextKey: mission.holdthebridge
+  Goal: 1
+  PlayerStart: {x: 80, y: 0.69730103, z: -80}
+  PlayerYaw: 0
+  Enemies:
+  - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
+    Path:
+    - {x: -380, y: 0.3141265, z: 520}
+    - {x: -180, y: 0.828355, z: 330}
+    - {x: 40, y: 0.94697946, z: 160}
+    - {x: 40, y: 0.95541817, z: 30}
+    - {x: -20, y: 0.9595126, z: -150}
+    Wave: 1
+    ReloadFactor: 1
+    MainTank: 0
+  - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
+    Path:
+    - {x: 400, y: 0.88848305, z: 500}
+    - {x: 150, y: 0.79955167, z: 250}
+    - {x: 40, y: 0.94697946, z: 160}
+    - {x: 40, y: 0.95541817, z: 30}
+    - {x: 60, y: 1.5743903, z: -170}
+    Wave: 2
+    ReloadFactor: 1
+    MainTank: 0
+  - Prefab: {fileID: 9037596437364604065, guid: 5235c674f8712994b9b0aaf34d29f168, type: 3}
+    Path:
+    - {x: 420, y: 0.45194852, z: 540}
+    - {x: 250, y: 16.527248, z: 330}
+    - {x: 330, y: 7.1047926, z: 290}
+    Wave: 2
+    ReloadFactor: 2.5
+    MainTank: 0
+  - Prefab: {fileID: 1038819273257831841, guid: f91be3ee8fa935e4789f77bbd9d81643, type: 3}
+    Path:
+    - {x: -380, y: 0.3141265, z: 520}
+    - {x: -180, y: 0.828355, z: 330}
+    - {x: 40, y: 0.94697946, z: 160}
+    - {x: 40, y: 0.95541817, z: 30}
+    - {x: 40, y: 0.3835523, z: -50}
+    Wave: 3
+    ReloadFactor: 1
+    MainTank: 1
+  SitePrefab: {fileID: 0}
+  SitePlaces: []
+  SafeRoute: []
+  Reward: 1000
+  WaveTimeout: 150
+  WavePause: 8

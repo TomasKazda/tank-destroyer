@@ -1,0 +1,99 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TankDestroyer.Game;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    /// <summary>The rough mission map and both missions on it.</summary>
+    public class MissionMapTests : InputTest
+    {
+        MissionDirector _director; TankChassis _tank; CrewStation _station;
+        static MissionDefinition Definition(string name) { var m = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"); Assert.IsNotNull(m, name); return m; }
+
+        IEnumerator Load(string mission)
+        {
+            GameSession.Reset(); GameSession.NewGame(AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset"), new[] { 30, 8, 8, 1500, 0 }); SetMission(Definition(mission));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Game/Scenes/Mission.unity", new LoadSceneParameters(LoadSceneMode.Single)); _director = Object.FindAnyObjectByType<MissionDirector>(); _station = Object.FindAnyObjectByType<CrewStation>(); _tank = _station.GetComponent<TankChassis>(); yield return Seconds(1);
+        }
+        static void SetMission(MissionDefinition m) => typeof(GameSession).GetProperty("Mission").SetValue(null, m);
+        static IEnumerator Leave() { GameSession.Reset(); SceneManager.CreateScene("Empty" + Time.frameCount); yield return SceneManager.UnloadSceneAsync("Mission"); }
+
+        static Vector3[] Way(Vector3 from, Vector3 to)
+        {
+            var path = new NavMeshPath(); Assert.IsTrue(NavMesh.SamplePosition(from, out var a, 8, NavMesh.AllAreas), $"start {from}"); Assert.IsTrue(NavMesh.SamplePosition(to, out var b, 8, NavMesh.AllAreas), $"goal {to}");
+            NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path); Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, $"{from} to {to}"); return path.corners;
+        }
+        static float Length(IReadOnlyList<Vector3> way) => Enumerable.Range(1, way.Count - 1).Sum(i => Vector3.Distance(way[i - 1], way[i]));
+        static bool Clear(Vector3 a, Vector3 b) => !Physics.Linecast(a, b, ~LayerMask.GetMask("Enemy"), QueryTriggerInteraction.Ignore);
+
+        [UnityTest] public IEnumerator Every_site_can_be_reached_and_shot_at()
+        {
+            yield return Load("FindAndDestroy"); var m = _director.Mission; Assert.AreEqual(3, m.SitePlaces.Length); Object.Destroy(_director.Site.gameObject); yield return null;
+            foreach (var site in m.SitePlaces)
+            {
+                Assert.That(Flat(site, m.PlayerStart), Is.InRange(750f, 1100f)); var spots = 0;
+                for (var i = 0; i < 48; i++) { var at = site + Quaternion.Euler(0, i * 7.5f, 0) * Vector3.forward * (200 + 60 * (i % 4)); if (NavMesh.SamplePosition(at, out var hit, 6, NavMesh.AllAreas) && Clear(hit.position + Vector3.up * 2, site + Vector3.up * 1.4f)) { Way(m.PlayerStart, hit.position); spots++; } }
+                Assert.Greater(spots, 5, $"places to shoot from at {site}");
+            }
+            yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator River_is_crossed_only_over_the_bridge()
+        {
+            yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position; var way = Way(new Vector3(-400, 0, -200), new Vector3(-400, 0, 400)); Assert.IsTrue(way.Any(p => Flat(p, bridge) < 60), "over the bridge"); Assert.Greater(Length(way), 900); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Tank_in_the_river_is_put_back()
+        {
+            yield return Load("HoldTheBridge"); yield return Seconds(4); var body = _tank.GetComponent<Rigidbody>(); var water = Object.FindObjectsByType<Water>(); Assert.Greater(water.Length, 0); var start = body.position; var river = Water.PlaceIn(-300); _tank.transform.position = body.position = river + Vector3.up; yield return Seconds(1.5f); Assert.IsTrue(Water.Covers(body.position), $"{body.position}");
+            yield return Until(() => Flat(body.position, start) < 30, 12, "back on land"); for (var i = 0; i < 20; i++) { yield return Seconds(.1f); Assert.Greater(_tank.transform.up.y, .95f, "not spinning"); Assert.Less(body.linearVelocity.magnitude, 4); } yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Safe_route_is_longer_and_out_of_sight()
+        {
+            yield return Load("FindAndDestroy"); var m = _director.Mission; var points = new List<Vector3> { m.PlayerStart }; foreach (var p in m.SafeRoute) points.AddRange(Way(points[^1], p).Skip(1)); var safe = Length(points); var direct = Length(Way(m.PlayerStart, m.SafeRoute[^1])); Assert.Greater(safe, direct * 1.15f, $"{safe:0} and {direct:0} m");
+            for (var i = 1; i < points.Count; i++) for (var t = 0f; t < 1; t += 5 / Mathf.Max(5, Vector3.Distance(points[i - 1], points[i])))
+            {
+                var at = Vector3.Lerp(points[i - 1], points[i], t) + Vector3.up * 1.5f;
+                foreach (var site in m.SitePlaces) { var d = Flat(at, site); Assert.Greater(d, 250, "never at the site itself"); Assert.IsTrue(d > 550 || !Clear(at, site + Vector3.up * 2.3f), $"seen at {at} from {site}, {d:0} m"); }
+            }
+            yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Every_wave_comes_over_the_bridge([Values("HoldTheBridge")] string name)
+        {
+            yield return Load(name); var m = _director.Mission; Assert.AreEqual(3, m.Waves); Assert.AreEqual(4, m.Enemies.Length); Assert.IsTrue(m.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
+            foreach (var group in m.Enemies)
+            {
+                Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.ReloadFactor > 1) { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }
+                Assert.IsTrue(bridge.Crossed(group.Path[^1]), group.Prefab.name); for (var i = 1; i < group.Path.Length; i++) Way(group.Path[i - 1], group.Path[i]); Assert.Greater(Flat(group.Path[0], m.PlayerStart), 400);
+            }
+            Assert.Greater(m.Enemies.Select(e => Mathf.Sign(e.Path[0].x - bridge.transform.position.x)).Distinct().Count(), 1, "two directions"); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Main_tank_gets_across_when_nobody_stops_it()
+        {
+            yield return Load("HoldTheBridge"); var m = Object.Instantiate(_director.Mission); var main = m.Enemies.Single(e => e.MainTank); main.Wave = 1; m.Enemies = new[] { main }; yield return Leave(); GameSession.NewGame(ScriptableObject.CreateInstance<EconomyRules>(), new[] { 30, 8, 8, 1500, 0 }); SetMission(m);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Game/Scenes/Mission.unity", new LoadSceneParameters(LoadSceneMode.Single)); _director = Object.FindAnyObjectByType<MissionDirector>(); _station = Object.FindAnyObjectByType<CrewStation>(); yield return Seconds(.2f); _station.GetComponent<Rigidbody>().position = new Vector3(-520, 6, -500);
+            var start = Time.fixedTime; yield return Until(() => _director.Result != MissionEnd.None, 300, "crossing"); Assert.AreEqual(MissionEnd.BridgeCrossed, _director.Result); Assert.That(Time.fixedTime - start, Is.InRange(80f, 240f)); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Nobody_sees_the_player_at_the_start([Values("FindAndDestroy", "HoldTheBridge")] string name)
+        { yield return Load(name); for (var i = 0; i < 10; i++) { yield return Seconds(1); foreach (var e in Object.FindObjectsByType<EnemyVehicle>()) Assert.IsFalse(e.SeesPlayer, e.name); } Assert.AreEqual(MissionEnd.None, _director.Result); Assert.Greater(_tank.transform.up.y, .98f); yield return Leave(); }
+
+        [UnityTest] public IEnumerator Damage_comes_along_into_the_mission()
+        {
+            GameSession.Reset(); var state = new CampaignState(ScriptableObject.CreateInstance<EconomyRules>(), new[] { 30, 8, 8, 1500, 0 }); state.Tank.Ammo[1] = 3; typeof(GameSession).GetProperty("Campaign").SetValue(null, state); SetMission(Definition("FindAndDestroy"));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Game/Scenes/Mission.unity", new LoadSceneParameters(LoadSceneMode.Single)); yield return Seconds(.5f); Assert.AreEqual(3, Object.FindAnyObjectByType<CrewStation>().GetComponent<TankTurret>().Ammo.Count(AmmoType.Heat)); yield return Leave();
+        }
+    }
+}

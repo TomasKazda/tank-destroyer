@@ -3,18 +3,18 @@ using UnityEngine;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Puts an overturned or fallen tank back where it last stood safely, so the player is never stuck.</summary>
+    /// <summary>Puts an overturned, fallen or sunk tank back where it last stood safely, so the player is never stuck.</summary>
     [RequireComponent(typeof(TankChassis), typeof(CrewStation))]
     public sealed class TankRecovery : MonoBehaviour
     {
-        const float RememberEvery = 1, OverturnedSeconds = 4, FallDepth = 30, DropHeight = .3f;
+        const float RememberEvery = 1, OverturnedSeconds = 4, FallDepth = 30, InWaterSeconds = 2, DropHeight = .3f;
         const int Remembered = 4; // the oldest place is used, the newest may already be the brink
 
         readonly Queue<Pose> _safe = new();
         TankChassis _chassis;
         CrewStation _station;
         Rigidbody _body;
-        float _rememberIn, _overturnedFor;
+        float _rememberIn, _overturnedFor, _inWaterFor;
 
         void Awake()
         {
@@ -28,7 +28,8 @@ namespace TankDestroyer.Game
             var dt = Time.fixedDeltaTime;
             var upright = transform.up.y;
             _rememberIn -= dt;
-            if (_rememberIn <= 0 && upright > .85f && _chassis.GroundedWheels >= 12)
+            var inWater = Water.Covers(_body.position);
+            if (_rememberIn <= 0 && !inWater && upright > .85f && _chassis.GroundedWheels >= 12)
             {
                 _rememberIn = RememberEvery;
                 _safe.Enqueue(new Pose(_body.position, Quaternion.Euler(0, _body.rotation.eulerAngles.y, 0)));
@@ -36,14 +37,17 @@ namespace TankDestroyer.Game
             }
 
             _overturnedFor = upright < .3f ? _overturnedFor + dt : 0;
+            _inWaterFor = inWater ? _inWaterFor + dt : 0;
             if (_safe.Count == 0) return;
             var place = _safe.Peek();
-            if (_overturnedFor < OverturnedSeconds && _body.position.y > place.position.y - FallDepth) return;
+            if (_overturnedFor < OverturnedSeconds && _inWaterFor < InWaterSeconds && _body.position.y > place.position.y - FallDepth) return;
 
-            _body.position = place.position + Vector3.up * DropHeight;
+            var position = place.position + Vector3.up * DropHeight;
+            transform.SetPositionAndRotation(position, place.rotation); // at once, or this step's track forces still act at the old place
+            _body.position = position;
             _body.rotation = place.rotation;
             _body.linearVelocity = _body.angularVelocity = Vector3.zero;
-            _overturnedFor = 0;
+            _overturnedFor = _inWaterFor = 0;
             _station.Orders.ClearLastDirection();
             _station.Announce("recovery.done");
         }

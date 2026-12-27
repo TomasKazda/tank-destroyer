@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1066ab231cd56a54290ddd2298a7e5c6, type: 3}
+  m_Name: FindAndDestroy
+  m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.MissionDefinition
+  TextKey: mission.findanddestroy
+  Goal: 0
+  PlayerStart: {x: -540, y: 0.51381296, z: -300}
+  PlayerYaw: 75
+  Enemies:
+  - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
+    Path:
+    - {x: -120, y: 0.5892077, z: -130}
+    - {x: 60, y: 0.2559163, z: -100}
+    - {x: 180, y: 0.66093385, z: -250}
+    - {x: -60, y: 0.93600523, z: -170}
+    Wave: 1
+    ReloadFactor: 1
+    MainTank: 0
+  SitePrefab: {fileID: 510976108252885794, guid: bf9d6e6a1d2e2c444ab879ec1ec40de7, type: 3}
+  SitePlaces:
+  - {x: 520, y: 0.9180225, z: -500}
+  - {x: 500, y: 0.5052612, z: -200}
+  - {x: 330, y: 0.7792661, z: -80}
+  SafeRoute:
+  - {x: -430, y: 0.45230994, z: -470}
+  - {x: -250, y: 0.6979096, z: -500}
+  - {x: -100, y: 0.86785626, z: -430}
+  - {x: -20, y: 5.518048, z: -300}
+  Reward: 1000
+  WaveTimeout: 150
+  WavePause: 8

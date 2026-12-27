@@ -10,7 +10,7 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(AutoNavigator), typeof(AutoDriver))]
     public sealed class MapView : MonoBehaviour
     {
-        const float MinMeters = 150, MaxMeters = 600, ZoomStep = 1.25f, PanViewsPerSecond = .7f;
+        const float MinMeters = 150, MaxMeters = 1200, ZoomStep = 1.25f, PanViewsPerSecond = .7f;
         const float ClickRadius = 14, CameraHeight = 140;
 
         static readonly Color Own = new(.55f, .85f, 1f), RouteColor = new(.55f, .85f, 1f, .8f),
