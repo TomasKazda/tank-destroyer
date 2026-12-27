@@ -794,6 +794,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "AcceptRoute",
+                    "type": "Button",
+                    "id": "8782a81b-20de-4f0d-aa6b-d12d6340d331",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -904,6 +913,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Zoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a9717479-d9d4-4b5e-96c4-992a33684d03",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "AcceptRoute",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

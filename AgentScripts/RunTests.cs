@@ -13,6 +13,7 @@ public static class RunTests
     {
         public TestRunnerApi Api;
         readonly StringBuilder _failed = new();
+        readonly StringBuilder _slow = new();
         int _passed, _total;
 
         public void RunStarted(ITestAdaptor tests) { }
@@ -22,6 +23,7 @@ public static class RunTests
         {
             if (result.HasChildren || result.Test.IsSuite) return;
             _total++;
+            if (result.Duration > 2) _slow.Append($" {result.Test.Name} {result.Duration:0.0}");
             if (result.TestStatus == TestStatus.Passed) _passed++;
             else _failed.AppendLine($"FAIL {result.Test.FullName.Replace("TankDestroyer.Tests.", "")} [{result.TestStatus}]\n     "
                                     + (result.Message ?? "").Trim().Replace("\r", "").Replace("\n", "\n     ")
@@ -31,6 +33,7 @@ public static class RunTests
         public void RunFinished(ITestResultAdaptor result)
         {
             File.WriteAllText(Results + ".new", $"{_failed}{_passed}/{_total} passed in {result.Duration:0} s\n");
+            File.WriteAllText("Temp/test-slow.txt", _slow.ToString());
             File.Move(Results + ".new", Results);
             Api.UnregisterCallbacks(this);
         }

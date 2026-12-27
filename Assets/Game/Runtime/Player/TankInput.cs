@@ -39,7 +39,7 @@ namespace TankDestroyer.Game
         public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed, NewBattlePressed, WithdrawPressed;
         /// <summary>Up = -1, down = 1.</summary>
         public event Action<int> MenuMoved;
-        public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed;
+        public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed, MapAcceptPressed;
         public event Action CrewPanelPressed, RepairHeld, RepairReleased, RepairAborted;
         public event Action<Vector2> MapSelectPressed;
         /// <summary>Arrow keys, up = +y.</summary>
@@ -83,6 +83,7 @@ namespace TankDestroyer.Game
             On("Periscope/Mark", () => MarkPressed?.Invoke());
             On("Map/Select", () => MapSelectPressed?.Invoke(_asset["Map/Point"].ReadValue<Vector2>()));
             On("Map/RemoveLast", () => MapRemoveLastPressed?.Invoke());
+            On("Map/AcceptRoute", () => MapAcceptPressed?.Invoke());
             On("Map/ClearRoute", () => MapClearPressed?.Invoke());
         }
 

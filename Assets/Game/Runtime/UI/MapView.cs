@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         const float ClickRadius = 14, CameraHeight = 140;
 
         static readonly Color Own = new(.55f, .85f, 1f), RouteColor = new(.55f, .85f, 1f, .8f),
-            Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f), Wreck = new(.12f, .12f, .12f);
+            Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f), Wreck = new(.12f, .12f, .12f), SafeColor = new(.6f, 1f, .6f, .9f);
 
         readonly List<int> _shown = new(), _remembered = new();
         CrewStation _station;
@@ -27,6 +27,8 @@ namespace TankDestroyer.Game
         MapOverlay _overlay;
         MapProjection _projection = new() { MetersPerView = 300 };
 
+        /// <summary>The navigator's safe way is drawn.</summary>
+        public bool ShowsOffer { get; private set; }
         public bool IsOpen => _root.activeSelf;
         public float MetersPerView => _projection.MetersPerView;
         public IReadOnlyList<int> ShownEnemies => _shown;
@@ -162,6 +164,7 @@ namespace TankDestroyer.Game
                 previous = next;
             }
 
+            DrawOffer(tank);
             foreach (var wreck in BattleRegistry.Active.Wrecks)
                 if (wreck) _overlay.Diamond(WorldToScreen(wreck.position), 7 * PixelScale, Wreck);
 
@@ -185,6 +188,24 @@ namespace TankDestroyer.Game
                 _overlay.Diamond(at, 10 * PixelScale, Enemy);
             }
             _overlay.Arrow(tank, new Vector2(transform.forward.x, transform.forward.z), 14 * PixelScale, Own);
+        }
+
+        void DrawOffer(Vector2 tank)
+        {
+            const float dash = 14, gap = 10;
+            ShowsOffer = TryGetComponent<RouteOffer>(out var offer) && offer.Points.Count > 0;
+            if (!ShowsOffer) return;
+            var from = tank;
+            foreach (var point in offer.Points)
+            {
+                var to = WorldToScreen(point);
+                var way = (to - from).normalized;
+                var length = Vector2.Distance(from, to);
+                for (var at = 0f; at < length; at += (dash + gap) * PixelScale)
+                    _overlay.Line(from + way * at, from + way * Mathf.Min(length, at + dash * PixelScale), 3 * PixelScale, SafeColor);
+                from = to;
+            }
+            _overlay.Diamond(from, 7 * PixelScale, SafeColor);
         }
 
         void MatchTextureToScreen()
