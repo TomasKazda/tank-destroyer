@@ -8,7 +8,6 @@ namespace TankDestroyer.Game
     public sealed class TankChassis : MonoBehaviour
     {
         const float WheelRadius = .35f, RayHeight = .5f, StaticSag = .12f, BumpTravel = .3f;
-        const float SideGrip = .9f; // share of the wheel load usable sideways
 
         public VehicleSpec Spec;
         public DriveInput Input;
@@ -63,6 +62,9 @@ namespace TankDestroyer.Game
             SpeedKmh = Vector3.Dot(_body.linearVelocity, transform.forward) * 3.6f;
             Suspend();
             if (GroundedWheels > 0) Drive();
+
+            var unsupported = 1 - (float)GroundedWheels / _wheels.Length;
+            _body.AddForce(Physics.gravity * ((Spec.FallGravity - 1) * unsupported), ForceMode.Acceleration);
         }
 
         void Suspend()
@@ -118,22 +120,29 @@ namespace TankDestroyer.Game
             var forward = Vector3.ProjectOnPlane(transform.forward, normal).normalized;
             var side = Vector3.Cross(normal, forward);
 
+            var spareGrip = totalLoad * Spec.TrackGrip;
             foreach (var wheel in _wheels)
-                if (wheel.Grounded)
-                    _body.AddForceAtPosition(forward * ((wheel.Left ? left : right) * 2 / _wheels.Length), wheel.Point);
+            {
+                if (!wheel.Grounded) continue;
+                var grip = wheel.Load * Spec.TrackGrip;
+                var push = Mathf.Clamp((wheel.Left ? left : right) * 2 / _wheels.Length, -grip, grip);
+                spareGrip -= Mathf.Abs(push);
+                _body.AddForceAtPosition(forward * push, wheel.Point);
+            }
 
-            // Tracks do not slide sideways, and a tank nobody is driving does not roll downhill.
+            // Tracks do not slide sideways, and a tank nobody is driving does not roll downhill,
+            // as long as the weight resting on them is enough for that.
             var gravity = Physics.gravity * Spec.MassKg;
             var sideForce = -Vector3.Dot(_body.linearVelocity, side) * Spec.MassKg * 6 - Vector3.Dot(gravity, side);
-            var hold = side * Mathf.Clamp(sideForce, -totalLoad * SideGrip, totalLoad * SideGrip);
+            var hold = side * sideForce;
             var driven = Engine.IsOn && Mathf.Abs(Input.Throttle) > .01f && !Input.Brake;
             if (!driven)
             {
-                var push = -Vector3.Dot(gravity, forward);
-                if (Stationary) push -= Vector3.Dot(_body.linearVelocity, forward) * Spec.MassKg * 6;
-                hold += forward * Mathf.Clamp(push, -Spec.BrakeForceN, Spec.BrakeForceN);
+                var counter = -Vector3.Dot(gravity, forward);
+                if (Stationary) counter -= Vector3.Dot(_body.linearVelocity, forward) * Spec.MassKg * 6;
+                hold += forward * Mathf.Clamp(counter, -Spec.BrakeForceN, Spec.BrakeForceN);
             }
-            _body.AddForceAtPosition(hold, contact);
+            _body.AddForceAtPosition(Vector3.ClampMagnitude(hold, Mathf.Max(0, spareGrip)), contact);
         }
 
         void LateUpdate()

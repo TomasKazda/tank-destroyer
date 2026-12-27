@@ -96,6 +96,22 @@ namespace TankDestroyer.Tests
             Assert.Less(Flat(start, tank.transform.position), 20);
         }
 
+        [UnityTest] public IEnumerator Slides_down_a_slope_too_steep_for_the_tracks([Values(0, 90)] int heading)
+        {
+            var slope = Quaternion.Euler(50, 0, 0); Box("Slope", Vector3.zero, new Vector3(200, 1, 400), slope);
+            var tank = SpawnTank(); var body = tank.GetComponent<Rigidbody>();
+            tank.transform.SetPositionAndRotation(slope * new Vector3(0, .55f, -100), slope * Quaternion.Euler(0, heading, 0));
+            body.position = tank.transform.position; body.rotation = tank.transform.rotation; yield return Seconds(2);
+            Assert.Greater(body.linearVelocity.magnitude, 5);
+        }
+
+        [UnityTest] public IEnumerator Falls_5_m_with_weight()
+        {
+            Ground(); var tank = SpawnTank(new Vector3(0, 5, 0)); var steps = 0;
+            while (tank.GroundedWheels == 0 && steps++ < 100) yield return new WaitForFixedUpdate();
+            Assert.That(steps * Dt, Is.InRange(.7f, .85f));
+        }
+
         [UnityTest] public IEnumerator Survives_ramp_jump()
         {
             Ground(); Box("Ramp", new Vector3(0, .9f, 50), new Vector3(10, 1, 20), Quaternion.Euler(-10, 0, 0));
