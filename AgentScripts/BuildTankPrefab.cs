@@ -72,6 +72,8 @@ public static class BuildTankPrefab
         tank.AddComponent<AutoGunner>();
         tank.AddComponent<TankCrew>();
         tank.AddComponent<MapView>();
+        tank.AddComponent<PauseController>();
+        tank.AddComponent<Hud>();
         PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + "PlayerTank.prefab");
         Object.DestroyImmediate(tank);
     }

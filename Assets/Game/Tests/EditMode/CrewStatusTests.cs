@@ -1,0 +1,52 @@
+using System;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+
+namespace TankDestroyer.Tests
+{
+    public class CrewStatusTests
+    {
+        static TextTable _texts;
+        static TextTable Texts => _texts ??= TextTable.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Data/texts.csv").text);
+
+        static string Driver(ChassisSource source, DriveOrderKind order = DriveOrderKind.None, OrderEndReason end = OrderEndReason.None, bool engineOn = true) =>
+            CrewStatus.DriverLine(source, order, end, engineOn, Texts);
+
+        [Test] public void Route_waits_on_hold() => Assert.AreEqual("Trasa čeká: držet pozici", Driver(ChassisSource.HoldPosition, DriveOrderKind.Route));
+        [Test] public void Follow_waits_on_hold() => Assert.AreEqual("Sledování čeká: držet pozici", Driver(ChassisSource.HoldPosition, DriveOrderKind.Follow));
+        [Test] public void Route_waits_for_engine() => Assert.AreEqual("Trasa čeká: motor stojí, X ho nastartuje", Driver(ChassisSource.EngineOff, DriveOrderKind.Route, engineOn: false));
+        [Test] public void Route_cancelled_by_hand() => Assert.AreEqual("Trasa zrušena ruční jízdou", Driver(ChassisSource.Player, end: OrderEndReason.ManualDrive));
+        [Test] public void Follow_cancelled_by_hand() => Assert.AreEqual("Sledování zrušeno ruční jízdou",
+            CrewStatus.DriverLine(ChassisSource.Player, DriveOrderKind.None, OrderEndReason.ManualDrive, true, Texts, DriveOrderKind.Follow));
+        [Test] public void Blocked() => Assert.AreEqual("Cesta je zablokovaná", Driver(ChassisSource.Idle, end: OrderEndReason.Blocked));
+        [Test] public void Player_is_told_about_a_stopped_engine() => Assert.AreEqual("Motor stojí, X ho nastartuje", Driver(ChassisSource.Player, engineOn: false));
+
+        [Test] public void Hold_fire() => Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts));
+        [Test] public void Defend_without_target() => Assert.AreEqual("Hlídá okolí", CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts));
+
+        [Test] public void Every_combination_has_a_text()
+        {
+            foreach (ChassisSource source in Enum.GetValues(typeof(ChassisSource)))
+            foreach (DriveOrderKind order in Enum.GetValues(typeof(DriveOrderKind)))
+            foreach (OrderEndReason end in Enum.GetValues(typeof(OrderEndReason)))
+            foreach (var engineOn in new[] { true, false })
+                Check(Driver(source, order, end, engineOn), $"{source} {order} {end}");
+            foreach (FireMode mode in Enum.GetValues(typeof(FireMode)))
+            foreach (var target in new[] { true, false })
+            foreach (var reloading in new[] { true, false })
+                Check(CrewStatus.GunnerLine(mode, target, reloading, Texts), $"{mode} {target} {reloading}");
+        }
+
+        static void Check(string text, string what) { Assert.IsNotEmpty(text, what); StringAssert.DoesNotContain("#", text, what); }
+
+        [Test] public void Font_can_show_every_character()
+        {
+            var font = TMP_Settings.defaultFontAsset; Assert.IsNotNull(font, "TMP Essentials are not imported");
+            foreach (var key in Texts.Keys)
+                Assert.IsTrue(font.HasCharacters(Texts.Get(key), out uint[] missing, true, true), $"{key}: {(missing == null ? "" : string.Join(",", missing))}");
+        }
+    }
+}

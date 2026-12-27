@@ -6,3 +6,55 @@ side.back;vzadu
 side.left;vlevo
 follow.no_mark;Nejdřív označ cíl
 map.unreachable;Tam se nedostaneme
+role.driver;Řidič
+role.gunner;Střelec
+role.navigator;Navigátor
+driver.player;Řídíš ty
+driver.player.waits;Řídíš ty, povel čeká
+driver.engine_off;Motor stojí, X ho nastartuje
+driver.hold;Drží pozici, H ho uvolní
+driver.last_direction;Jede posledním směrem
+driver.defensive_turn;Natáčí čelo k hrozbě
+driver.repair;Probíhá oprava
+driver.idle;Stojí, čeká na povel
+driver.route;Jede po trase
+driver.route.hold;Trasa čeká: držet pozici
+driver.route.engine_off;Trasa čeká: motor stojí, X ho nastartuje
+driver.follow;Sleduje označený cíl
+driver.follow.hold;Sledování čeká: držet pozici
+driver.follow.engine_off;Sledování čeká: motor stojí, X ho nastartuje
+end.route.manual;Trasa zrušena ruční jízdou
+end.follow.manual;Sledování zrušeno ruční jízdou
+end.completed;Dojel na místo
+end.blocked;Cesta je zablokovaná
+end.target_lost;Cíl zmizel z dohledu
+end.target_destroyed;Sledovaný cíl je vyřazený
+end.unmarked;Označení cíle zrušeno
+end.cancelled;Povel zrušen
+gunner.player;Střílíš ty
+gunner.hold_fire;Nestřílí: zakázaná palba
+gunner.watching;Hlídá okolí
+gunner.searching;Hledá cíle
+gunner.aiming;Míří na cíl
+gunner.reloading;Má cíl, nabíjí
+fire.hold;Palba zakázaná
+fire.defend;Bránit tank
+fire.free;Volná palba
+mode.quiet;Tichý chod
+mode.normal;Normální
+mode.power;Výkon
+engine.off;Motor vypnutý
+engine.overheated;Motor přehřátý
+hud.speed;{0} km/h
+hud.heat;Teplota motoru {0} %
+hud.ready;Nabito
+hud.reload;Nabíjení {0:0.0} s
+hud.distance;{0:0} m
+hud.keys;F1 nápověda, Esc pauza
+pause.title;Pauza
+pause.resume;Esc pokračovat ve hře
+help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl
+help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
+help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | pravé tlačítko přiblížení | kolečko síla přiblížení
+help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
+help.periscope;myš rozhlížení | levé tlačítko označí cíl | pravé tlačítko přiblížení | kolečko síla přiblížení | Tab mapa

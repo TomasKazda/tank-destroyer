@@ -1,0 +1,51 @@
+namespace TankDestroyer.Core
+{
+    /// <summary>One line per crew member saying what they do and why.</summary>
+    public static class CrewStatus
+    {
+        /// <param name="ended">What kind of order lastEnd belongs to.</param>
+        public static string DriverLine(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn,
+            TextTable t, DriveOrderKind ended = DriveOrderKind.Route) => t.Get(DriverKey(source, order, lastEnd, engineOn, ended));
+
+        public static string GunnerLine(FireMode mode, bool hasTarget, bool reloading, TextTable t) => t.Get(
+            mode == FireMode.HoldFire ? "gunner.hold_fire"
+            : hasTarget ? reloading ? "gunner.reloading" : "gunner.aiming"
+            : mode == FireMode.FreeFire ? "gunner.searching" : "gunner.watching");
+
+        static string DriverKey(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn, DriveOrderKind ended)
+        {
+            var waiting = order switch
+            {
+                DriveOrderKind.Route => "driver.route",
+                DriveOrderKind.Follow => "driver.follow",
+                _ => null
+            };
+            switch (source)
+            {
+                case ChassisSource.Repair: return "driver.repair";
+                case ChassisSource.LastDirection: return "driver.last_direction";
+                case ChassisSource.DefensiveTurn: return "driver.defensive_turn";
+                case ChassisSource.HoldPosition: return waiting == null ? "driver.hold" : waiting + ".hold";
+                case ChassisSource.EngineOff: return waiting == null ? "driver.engine_off" : waiting + ".engine_off";
+                case ChassisSource.Order when waiting != null: return waiting;
+                case ChassisSource.Player:
+                    if (!engineOn) return "driver.engine_off";
+                    if (lastEnd == OrderEndReason.ManualDrive) return EndKey(lastEnd, ended);
+                    return waiting == null ? "driver.player" : "driver.player.waits";
+                default: return EndKey(lastEnd, ended);
+            }
+        }
+
+        static string EndKey(OrderEndReason reason, DriveOrderKind ended) => reason switch
+        {
+            OrderEndReason.ManualDrive => ended == DriveOrderKind.Follow ? "end.follow.manual" : "end.route.manual",
+            OrderEndReason.Completed => "end.completed",
+            OrderEndReason.Blocked => "end.blocked",
+            OrderEndReason.TargetLost => "end.target_lost",
+            OrderEndReason.TargetDestroyed => "end.target_destroyed",
+            OrderEndReason.Unmarked => "end.unmarked",
+            OrderEndReason.Cancelled => "end.cancelled",
+            _ => "driver.idle"
+        };
+    }
+}

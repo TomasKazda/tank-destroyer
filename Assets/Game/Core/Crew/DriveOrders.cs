@@ -21,6 +21,7 @@ namespace TankDestroyer.Core
         public bool HoldPosition { get; private set; }
         public Vector3? LastDirection { get; private set; }
         public OrderEndReason LastEnd { get; private set; }
+        public DriveOrderKind LastEndedKind { get; private set; }
 
         public void AddWaypoint(Vector3 point)
         {
@@ -56,6 +57,7 @@ namespace TankDestroyer.Core
         /// <summary>Ends the active order. HoldPosition is a separate switch and stays as it is.</summary>
         public void End(OrderEndReason reason)
         {
+            LastEndedKind = Kind;
             Clear();
             LastEnd = reason;
         }

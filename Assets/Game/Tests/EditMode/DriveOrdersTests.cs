@@ -11,6 +11,13 @@ namespace TankDestroyer.Tests
 
         [SetUp] public void SetUp() => _orders = new DriveOrders();
 
+        [Test] public void Remembers_what_kind_of_order_ended()
+        {
+            var orders = new DriveOrders();
+            orders.Follow(3); orders.End(OrderEndReason.TargetLost); Assert.AreEqual(DriveOrderKind.Follow, orders.LastEndedKind);
+            orders.AddWaypoint(Vector3.one); orders.ClearRoute(); Assert.AreEqual(DriveOrderKind.Route, orders.LastEndedKind);
+        }
+
         [Test] public void New_order_replaces_the_older_one()
         {
             _orders.AddWaypoint(A); _orders.Follow(7);
