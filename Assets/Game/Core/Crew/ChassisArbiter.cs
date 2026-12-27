@@ -1,10 +1,10 @@
 namespace TankDestroyer.Core
 {
-    public enum ChassisSource { Repair, Player, Broken, EngineOff, HoldPosition, Order, LastDirection, DefensiveTurn, Idle }
+    public enum ChassisSource { Repair, Player, Broken, EngineOff, HoldPosition, Order, LastDirection, AimHull, DefensiveTurn, Idle }
 
     public struct ChassisContext
     {
-        public bool Repairing, Broken, EngineOn, ElectricDrive, HoldPosition, HasLastDirection, Stationary, UnderFire;
+        public bool Repairing, Broken, EngineOn, ElectricDrive, HoldPosition, HasLastDirection, Stationary, UnderFire, GunNeedsHull;
         public CrewRole PlayerRole;
         public DriveOrderKind Order;
     }
@@ -23,6 +23,7 @@ namespace TankDestroyer.Core
             if (c.HoldPosition) return ChassisSource.HoldPosition;
             if (c.Order != DriveOrderKind.None) return ChassisSource.Order;
             if (c.HasLastDirection) return ChassisSource.LastDirection;
+            if (c.GunNeedsHull && c.Stationary) return ChassisSource.AimHull; // the hand crank alone is too slow
             return turnFront ? ChassisSource.DefensiveTurn : ChassisSource.Idle;
         }
     }

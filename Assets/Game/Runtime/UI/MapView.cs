@@ -16,7 +16,7 @@ namespace TankDestroyer.Game
         static readonly Color Own = new(.55f, .85f, 1f), RouteColor = new(.55f, .85f, 1f, .8f),
             Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f), Wreck = new(.12f, .12f, .12f);
 
-        readonly List<int> _shown = new();
+        readonly List<int> _shown = new(), _remembered = new();
         CrewStation _station;
         TankInput _input;
         AutoNavigator _navigator;
@@ -30,6 +30,8 @@ namespace TankDestroyer.Game
         public bool IsOpen => _root.activeSelf;
         public float MetersPerView => _projection.MetersPerView;
         public IReadOnlyList<int> ShownEnemies => _shown;
+        /// <summary>Drawn faintly where they were last seen.</summary>
+        public IReadOnlyList<int> RememberedEnemies => _remembered;
         public int CameraMask => _camera.cullingMask;
 
         static Vector2 ScreenSize => new(Screen.width, Screen.height);
@@ -120,10 +122,12 @@ namespace TankDestroyer.Game
         {
             int? best = null;
             var nearest = ClickRadius * PixelScale;
-            foreach (var id in _shown)
+            foreach (var target in BattleRegistry.Active.Targets)
             {
-                if (BattleRegistry.Active.Find(id) is not { } target) continue;
-                var distance = Vector2.Distance(pixel, WorldToScreen(target.AimPoint));
+                var id = target.Id;
+                var seen = _shown.Contains(id);
+                if (!seen && !_remembered.Contains(id)) continue;
+                var distance = Vector2.Distance(pixel, WorldToScreen(seen ? target.AimPoint : _navigator.LastSeen(id).Value));
                 if (distance > nearest) continue;
                 nearest = distance;
                 best = id;
@@ -160,6 +164,15 @@ namespace TankDestroyer.Game
 
             foreach (var wreck in BattleRegistry.Active.Wrecks)
                 if (wreck) _overlay.Diamond(WorldToScreen(wreck.position), 7 * PixelScale, Wreck);
+
+            _remembered.Clear();
+            foreach (var target in BattleRegistry.Active.Targets)
+            {
+                if (!_navigator.Remembers(target.Id) || _navigator.LastSeen(target.Id) is not { } place) continue;
+                _remembered.Add(target.Id);
+                if (_station.Marks.IsMarked(target.Id)) _overlay.Diamond(WorldToScreen(place), 13 * PixelScale, new Color(Marked.r, Marked.g, Marked.b, .45f));
+                _overlay.Diamond(WorldToScreen(place), 9 * PixelScale, new Color(Enemy.r, Enemy.g, Enemy.b, .45f));
+            }
 
             _shown.Clear();
             foreach (var target in BattleRegistry.Active.Targets)

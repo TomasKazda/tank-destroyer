@@ -12,7 +12,7 @@ namespace TankDestroyer.Core
         [Tooltip("Falling with plain gravity looks weightless at this scale")] public float FallGravity = 1.5f;
         public EngineTuning Engine = new();
 
-        /// <summary>Full power on a flat road; MassKg is what the engine was made for.</summary>
-        public float TopSpeedAt(float massKg) => MaxSpeedKmh * Mathf.Min(1, Mathf.Sqrt(MassKg / massKg));
+        /// <summary>Full power on a flat road; MassKg is what the engine was made for. Lighter vehicles gain up to 15 %.</summary>
+        public float TopSpeedAt(float massKg) => MaxSpeedKmh * Mathf.Min(1.15f, Mathf.Sqrt(MassKg / massKg));
     }
 }

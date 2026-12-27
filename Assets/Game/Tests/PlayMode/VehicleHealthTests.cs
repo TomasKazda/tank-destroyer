@@ -71,7 +71,7 @@ namespace TankDestroyer.Tests
         {
             Ground(); yield return Tank(); var turret = _tank.GetComponent<TankTurret>(); var shots = 0; turret.CannonFired += () => shots++;
             _health.Parts.Damage(VehiclePart.TurretDrive, 2); turret.Input = new GunInput { AimPoint = new Vector3(300, 60, 0) };
-            yield return Seconds(3); Assert.AreEqual(0, turret.TurretYaw, .1f); Assert.Greater(turret.GetComponent<TankSockets>().Gun.forward.y, .1f);
+            yield return Seconds(3); Assert.AreEqual(36 * .06f * 3, turret.TurretYaw, .3f); Assert.Greater(turret.GetComponent<TankSockets>().Gun.forward.y, .1f);
             _health.Parts.Damage(VehiclePart.Cannon, 1); var fire = new GunInput { AimPoint = new Vector3(0, 2, 300), FireCannon = true }; turret.Input = fire;
             yield return Seconds(8.8f); Assert.AreEqual(1, shots); yield return Seconds(.5f); Assert.AreEqual(2, shots); // 9 s instead of 6
             _health.Parts.Damage(VehiclePart.Cannon, 1); yield return Seconds(12); Assert.AreEqual(2, shots);

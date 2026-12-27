@@ -70,7 +70,7 @@ crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
 repair.nothing;Nic není vyřazené
 repair.no_kit;Opravná sada chybí
-repair.interrupted;Průraz přerušil opravu
+repair.delayed;Průraz zdržel opravu
 repair.done;Opraveno: {0}
 part.engine;motor
 part.engine.of;motoru
@@ -169,8 +169,17 @@ pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
 pause.new_battle;N začne novou bitvu
 hud.magnification;{0}×
 hud.precise_aim;Přesně zaměřeno, platí {0} s
-gunner.turret_stuck;Nemíří: věž se neotáčí, R ji opraví
-gunner.turret_stuck.choose;Nemíří: věž se neotáčí, podrž R a vyber ji
-gunner.turret_stuck.no_kit;Nemíří: věž se neotáčí a sada chybí
+gunner.turret_stuck;Věž jen ruční klikou, R ji opraví
+gunner.turret_stuck.choose;Věž jen ruční klikou, podrž R a vyber ji
+gunner.turret_stuck.no_kit;Věž jen ruční klikou, sada chybí
 gunner.no_optics;Optika vyřazená, zaměřovač je silně rušený
 hit.ammo_lost;část munice zničena
+driver.aim_hull;Natáčí tank za kanónem
+crew.helpless;Tank je bezbranný, další průraz ho vyřadí
+end.abandoned;Posádka opustila bezbranný tank
+fire.from.front;Palba zepředu
+fire.from.right;Palba zprava
+fire.from.back;Palba zezadu
+fire.from.left;Palba zleva
+periscope.hull;čelo
+periscope.gun;kanón

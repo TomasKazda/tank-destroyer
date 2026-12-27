@@ -66,14 +66,14 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Holding_R_offers_a_choice_and_release_confirms()
         {
             yield return Screen(); Health.Parts.Damage(VehiclePart.LeftTrack, 2); Health.Parts.Damage(VehiclePart.Optics, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.IsOpen); Assert.IsFalse(Crew.Repair.Requested);
-            StringAssert.Contains("Levý pás", _hud.Repair.Text); yield return Tap(Keys.downArrowKey); Devices.Release(Keys.rKey); yield return Frame(); Assert.IsFalse(_hud.Repair.IsOpen); Assert.AreEqual(VehiclePart.Optics, Crew.Repair.Part);
+            StringAssert.Contains("Levý pás", _hud.Repair.Text); yield return Tap(Keys.downArrowKey); Devices.Release(Keys.rKey); yield return Frame(); Assert.IsFalse(_hud.Repair.IsOpen); Assert.AreEqual(VehiclePart.Optics, Crew.TurretRepair.Part); Assert.IsFalse(Crew.Repair.Requested);
         }
 
         [UnityTest] public IEnumerator Repair_menu_explains_a_missing_kit()
         {
             yield return Screen(); Health.Kits = 0; Health.Parts.Damage(VehiclePart.Optics, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.Text.Contains("chybí sada")); // StringAssert compares by culture and Czech "ch" is one letter
             Devices.Release(Keys.rKey); yield return Frame();
-            Assert.IsFalse(Crew.Repair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
+            Assert.IsFalse(Crew.TurretRepair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
         }
 
         [UnityTest] public IEnumerator Pause_during_the_repair_menu_repairs_nothing()

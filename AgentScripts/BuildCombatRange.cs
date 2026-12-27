@@ -196,7 +196,7 @@ public static class BuildCombatRange
         var presets = new[]
         {
             Preset("1_Basic", "build.basic", 1, ArmorMaterial.Steel, 1, 1),
-            Preset("2_Alloy", "build.alloy", 3, ArmorMaterial.Alloy, 3, 3),
+            Preset("2_Alloy", "build.alloy", 3, ArmorMaterial.Alloy, 3, 1),
             Preset("3_Steel", "build.steel", 3, ArmorMaterial.Steel, 3, 2),
             Preset("4_Composite", "build.composite", 3, ArmorMaterial.Composite, 2, 1),
             Preset("5_SteelEra", "build.steel_era", 2, ArmorMaterial.Steel, 1, 1, b =>

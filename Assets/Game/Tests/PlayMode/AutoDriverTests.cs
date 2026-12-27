@@ -163,13 +163,6 @@ namespace TankDestroyer.Tests
             yield return Until(() => Vector3.Angle(_tank.transform.forward, Vector3.right) < 10, 8, "front to the threat");
         }
 
-        [UnityTest] public IEnumerator Stuck_turret_is_aimed_by_turning_the_hull()
-        {
-            SmallGround(); yield return Player(); _tank.GetComponent<TankTurret>().Input = new GunInput { AimPoint = new Vector3(100, 2, 0) }; _station.GetComponent<CameraRig>().LookAt(new Vector3(200, 2, 0)); yield return Seconds(4); var gun = _station.GetComponent<TankSockets>().Gun;
-            Assert.Less(Vector3.Angle(gun.forward, Vector3.right), 5); _station.GetComponent<VehicleHealth>().Parts.Damage(VehiclePart.TurretDrive, 2); _station.SwitchTo(CrewRole.Navigator); _station.GetComponent<TankCrew>().ReportIncomingShot(5, new Vector3(0, 1, -100));
-            yield return Until(() => Vector3.Angle(Vector3.ProjectOnPlane(gun.forward, Vector3.up), Vector3.back) < 4, 8, "gun at the threat");
-        }
-
         [UnityTest] public IEnumerator Turning_the_front_gives_up_against_a_wall()
         {
             SmallGround(); foreach (var side in new[] { -1, 1 }) Box("Wall", new Vector3(side * 2.6f, 1.5f, 0), new Vector3(1, 3, 40));

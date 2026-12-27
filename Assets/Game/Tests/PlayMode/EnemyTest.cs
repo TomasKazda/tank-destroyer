@@ -31,6 +31,9 @@ namespace TankDestroyer.Tests
             yield return Player(role); SetMode(FireMode.HoldFire); Health = Station.GetComponent<VehicleHealth>(); Crew = Station.GetComponent<TankCrew>(); if (build != null) Health.Equip(build);
         }
 
+        /// <summary>An enemy that sees as far as the test needs.</summary>
+        protected static EnemyVehicle Eyes(EnemyVehicle enemy, float metres) { enemy.Spec = Object.Instantiate(enemy.Spec); enemy.Spec.SpotRange = metres; return enemy; }
+
         /// <summary>A shell straight at a place on the enemy, given in its own coordinates.</summary>
         protected static void ShootAt(Component enemy, Vector3 from, Vector3 to, AmmoType ammo = AmmoType.ArmorPiercing, float mm = 200)
         {

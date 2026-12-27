@@ -36,8 +36,8 @@ namespace TankDestroyer.Tests
             Assert.IsTrue(_repair.Start(LeftTrack, _parts, 0)); Assert.AreEqual(9, _repair.SecondsLeft, .3f); // what was done stays done
         }
 
-        [Test] public void Penetration_throws_the_work_away()
-        { _parts.Damage(LeftTrack, 2); _repair.Start(LeftTrack, _parts, 0); Run(10); _repair.OnPenetrated(); Assert.IsFalse(_repair.Requested); _repair.Start(LeftTrack, _parts, 0); Assert.AreEqual(15, _repair.SecondsLeft, .01f); }
+        [Test] public void Penetration_costs_5_s_of_work_and_the_repair_goes_on()
+        { _parts.Damage(LeftTrack, 2); _repair.Start(LeftTrack, _parts, 0); Run(10); _repair.OnPenetrated(); Assert.IsTrue(_repair.Requested); Assert.AreEqual(10, _repair.SecondsLeft, .15f); _repair.OnPenetrated(); _repair.OnPenetrated(); Assert.AreEqual(15, _repair.SecondsLeft, .01f); }
 
         [Test] public void Second_repair_of_the_same_part_starts_from_zero()
         { _parts.Damage(LeftTrack, 2); _repair.Start(LeftTrack, _parts, 0); Run(15.1f); _repair.Start(LeftTrack, _parts, 0); Assert.AreEqual(15, _repair.SecondsLeft, .01f); }

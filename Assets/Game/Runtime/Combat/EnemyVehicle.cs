@@ -11,6 +11,7 @@ namespace TankDestroyer.Game
     public sealed class EnemyVehicle : MonoBehaviour, IBattleTarget, IMissileGuide
     {
         const float ScanSeconds = .2f, TellRange = 600, RememberTold = 5, OverturnedSeconds = 4, MachineGunReportSeconds = 1;
+        static readonly Vector3 TankCrewCentre = new(0, 1.3f, 0);
         const float FireWithinDeg = .3f, WideFireWithinDeg = .8f;
 
         public EnemySpec Spec;
@@ -27,6 +28,7 @@ namespace TankDestroyer.Game
         float _seenAt = float.NegativeInfinity, _toldAt = float.NegativeInfinity;
         int _shotsHere;
         bool _exploded;
+        Vector3 _aimsAt = TankCrewCentre;
 
         public int Id { get; private set; }
         public VehicleHealth Health { get; private set; }
@@ -52,7 +54,7 @@ namespace TankDestroyer.Game
         public Vector3 Velocity => _body.linearVelocity;
         public bool AimingAtPlayer => SeesPlayer && State is EnemyState.Aim or EnemyState.Fire;
         public bool Alive => State != EnemyState.Out;
-        public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.AimPoint : null;
+        public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.transform.TransformPoint(_aimsAt) : null;
         static TankCrew Player => BattleRegistry.Active.Player;
 
         void Awake()
@@ -64,6 +66,7 @@ namespace TankDestroyer.Game
             _signature = GetComponent<VehicleSignature>();
             _body = GetComponent<Rigidbody>();
             Health = GetComponent<VehicleHealth>();
+            _aimsAt = TankCrew.RandomPlace();
             _driver = new EnemyDriver(Spec, _chassis);
             _turret.OwnerId = Id;
             _turret.SpreadFactor = Spec.SpreadFactor;
@@ -105,8 +108,8 @@ namespace TankDestroyer.Game
         void OnFired()
         {
             if (!Player) return;
-            Player.ReportIncomingShot(Id, AimPoint);
-            if (_turret.LastFired == AmmoType.Missile) Player.ReportMissile(AimPoint);
+            Player.ReportIncomingShot(Id, AimPoint, missile: _turret.LastFired == AmmoType.Missile);
+            _aimsAt = TankCrew.RandomPlace(); // always the same spot would always break the same parts
             if (Spec.Style == EnemyStyle.ShootAndMove && ++_shotsHere >= Spec.ShotsPerPost)
             {
                 _shotsHere = 0;
@@ -149,7 +152,7 @@ namespace TankDestroyer.Game
             if (_nextScanIn > 0) return;
             _nextScanIn = ScanSeconds;
             var eye = _sockets.Periscope.position;
-            SeesPlayer = Player && Vector3.Distance(eye, Player.AimPoint) <= Detection.Range(Spec.SpotRange, Player.Visibility) && Player.CanBeSeenFrom(eye, _body);
+            SeesPlayer = Player && !Player.Abandoned && Vector3.Distance(eye, Player.AimPoint) <= Detection.Range(Spec.SpotRange, Player.Visibility) && Player.CanBeSeenFrom(eye, _body);
             if (!SeesPlayer) return;
             _seenAt = Time.time;
             KnownPlace = Player.transform.position;
@@ -165,7 +168,7 @@ namespace TankDestroyer.Game
             if (!SeesPlayer) return new GunInput { AimPoint = place + Vector3.up };
 
             var eye = _sockets.Gun.position;
-            var target = Player.AimPoint;
+            var target = Spec.UsesMachineGun ? Player.AimPoint : Player.PlaceSeenFrom(eye, _aimsAt, _body);
             var guided = _turret.Weapons.Guided;
             if (!Spec.UsesMachineGun && !guided) target += Player.Velocity * (Vector3.Distance(eye, target) / _turret.Weapons.MuzzleSpeed);
             var fire = State == EnemyState.Fire && _driver.AtPost(Path) && Player.CanBeSeenFrom(eye, _body)

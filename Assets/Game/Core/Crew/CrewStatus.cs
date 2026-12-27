@@ -64,6 +64,7 @@ namespace TankDestroyer.Core
                 case ChassisSource.Repair: return "driver.repair.stopping";
                 case ChassisSource.Broken: return "driver.idle";
                 case ChassisSource.LastDirection: return "driver.last_direction";
+                case ChassisSource.AimHull: return "driver.aim_hull";
                 case ChassisSource.DefensiveTurn when lastEnd == OrderEndReason.None: return "driver.defensive_turn";
                 case ChassisSource.HoldPosition: return waiting == null ? "driver.hold" : waiting + ".hold";
                 case ChassisSource.EngineOff: return waiting == null ? "driver.engine_off" : waiting + ".engine_off";

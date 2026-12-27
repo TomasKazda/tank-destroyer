@@ -45,6 +45,7 @@ namespace TankDestroyer.Game
         public AmmoBar Ammo { get; private set; }
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
+        public PeriscopeView Periscope { get; private set; }
         public string PauseText => _pauseText.text;
         public string AimText => _aim.text;
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
@@ -133,6 +134,9 @@ namespace TankDestroyer.Game
             scaler.matchWidthOrHeight = 1;
 
             _noise = Noise(_root.transform);
+            Periscope = _root.AddComponent<PeriscopeView>();
+            Periscope.Init(_station);
+            _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
             var left = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
             _roles = Ui.Label(left, new Vector2(20, 122), 580, 28);
             _driver = Ui.Label(left, new Vector2(20, 82), 580, 24);
@@ -256,7 +260,9 @@ namespace TankDestroyer.Game
             var end = Time.time < _endUntil ? orders.LastEnd : OrderEndReason.None;
             _driver.text = CrewStatus.DriverLine(_crew.Source, orders.Kind, end, _chassis.Engine.IsOn, Texts, orders.LastEndedKind, _crew.RepairState);
 
-            _gunnerLine.text = _station.Role == CrewRole.Gunner
+            _gunnerLine.text = _crew.TurretRepair.Part is { } mended && _crew.Source == ChassisSource.Repair && _crew.Repair.Requested
+                ? Texts.Get("driver.repair", CrewStatus.PartName(mended, "of", Texts), Mathf.CeilToInt(_crew.TurretRepair.SecondsLeft))
+                : _station.Role == CrewRole.Gunner
                 ? Texts.Get("gunner.player")
                 : CrewStatus.GunnerLine(_gunner.Mode, _gunner.CurrentTarget.HasValue, _turret.ReloadRemaining > 0, Texts, _gunner.Block);
             _fireMode.text = Texts.Get(_gunner.Mode switch
@@ -284,7 +290,7 @@ namespace TankDestroyer.Game
                 lightOnly &= target.Kind == TargetKind.Light;
             }
             _hadEnemies |= enemies > 0;
-            var reason = !_hadEnemies ? null : enemies == 0 ? "end.won" : DeadEnd.Reason(_health.Parts, _health.Kits, _turret.Ammo, lightOnly);
+            var reason = _crew.Abandoned ? "end.abandoned" : !_hadEnemies ? null : enemies == 0 ? "end.won" : DeadEnd.Reason(_health.Parts, _health.Kits, _turret.Ammo, lightOnly);
             _end.text = reason == null ? "" : $"{Texts.Get(reason)}\n{Texts.Get("end.new_battle")}";
         }
 

@@ -51,7 +51,7 @@ public static class SimulateDuels
             if (result.Outcome != HitOutcome.Penetrated) return false;
             Penetrations++;
             PartLayout.Along(point, way, rules.ReachInside, turretYaw, false, _line);
-            Rack |= Impact.Inside(rules, result, _line, Parts.Damage);
+            Rack |= Impact.Inside(rules, result, _line, Parts.Works, Parts.Damage);
             return true;
         }
 
@@ -117,7 +117,7 @@ public static class SimulateDuels
         {
             var build = AssetDatabase.LoadAssetAtPath<BuildPreset>($"Assets/Game/Data/Builds/{name}.asset").Build;
             var shell = Fight(build, rules, AmmoType.ArmorPiercing, gun.PenetrationMm[(int)AmmoType.ArmorPiercing], rules.PenetrationsToKnockOut, new System.Random(1));
-            var missile = Fight(build, rules, AmmoType.Missile, 320, rules.PenetrationsToKnockOut, new System.Random(2));
+            var missile = Fight(build, rules, AmmoType.Missile, 240, rules.PenetrationsToKnockOut, new System.Random(2));
             var mass = build.MassKg(rules);
             text.AppendLine($"| {name} | {mass / 1000:0.0} t | {tank.TopSpeedAt(mass):0} km/h | {shell.per10:0.0} | {shell.hits:0.0} | {missile.per10:0.0} | {missile.hits:0.0} |");
         }

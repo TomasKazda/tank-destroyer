@@ -5,7 +5,7 @@ namespace TankDestroyer.Core
     /// <summary>Mends one disabled part of a standing tank. Part 6 of the design.</summary>
     public sealed class FieldRepair
     {
-        public const float TrackSeconds = 15, PartSeconds = 25, CancelSeconds = .5f;
+        public const float TrackSeconds = 15, PartSeconds = 25, CancelSeconds = .5f, PenetrationSetback = 5;
 
         static readonly VehiclePart[] ByImportance =
         {
@@ -33,12 +33,17 @@ namespace TankDestroyer.Core
         public static bool CanRepair(VehiclePart part, PartsState parts, int kits) =>
             Array.IndexOf(ByImportance, part) >= 0 && !parts.Works(part) && (!NeedsKit(part) || kits > 0);
 
-        public static VehiclePart? MostImportant(PartsState parts, int kits)
+        public static VehiclePart? MostImportant(PartsState parts, int kits) => MostImportant(parts, kits, true) ?? MostImportant(parts, kits, false);
+
+        /// <param name="hull">Tracks and engine are the driver's job, the rest is the gunner's.</param>
+        public static VehiclePart? MostImportant(PartsState parts, int kits, bool hull)
         {
             foreach (var part in ByImportance)
-                if (CanRepair(part, parts, kits)) return part;
+                if (OnHull(part) == hull && CanRepair(part, parts, kits)) return part;
             return null;
         }
+
+        public static bool OnHull(VehiclePart part) => IsTrack(part) || part == VehiclePart.Engine;
 
         /// <summary>Work done before an interruption counts.</summary>
         public bool Start(VehiclePart part, PartsState parts, int kits)
@@ -69,13 +74,13 @@ namespace TankDestroyer.Core
             return true;
         }
 
+        /// <summary>Some of the work is lost, but it goes on.</summary>
         public void OnPenetrated()
         {
-            if (Part is { } part) _done[(int)part] = 0;
-            Stop();
+            if (Part is { } part) _done[(int)part] = Math.Max(0, _done[(int)part] - PenetrationSetback);
         }
 
-        void Stop()
+        public void Stop()
         {
             Part = null;
             Running = false;

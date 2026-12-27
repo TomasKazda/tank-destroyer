@@ -97,7 +97,7 @@ namespace TankDestroyer.Game
             var aim = target.AimPoint + target.Velocity * flight;
             if (!_health.Parts.Works(VehiclePart.TurretDrive) && _turret.AimErrorDeg > MachineGunWithinDeg) SetBlock(
                 _health.Kits <= 0 ? GunnerBlock.TurretStuckForGood
-                : FieldRepair.MostImportant(_health.Parts, _health.Kits) == VehiclePart.TurretDrive ? GunnerBlock.TurretStuck : GunnerBlock.TurretStuckChoose);
+                : FieldRepair.MostImportant(_health.Parts, _health.Kits - (_health.Parts.Works(VehiclePart.Engine) ? 0 : 1), false) == VehiclePart.TurretDrive ? GunnerBlock.TurretStuck : GunnerBlock.TurretStuckChoose);
             var view = _views.Find(v => v.Id == chosen);
             var machineGun = view.Ammo == AmmoType.MachineGun;
             if (!machineGun) Load(view.Ammo.Value, view.Marked);

@@ -18,6 +18,9 @@ namespace TankDestroyer.Core
         public static string Missile(Vector3 from, Vector3 forward, Vector3 launcher, TextTable texts) =>
             texts.Get("missile.from." + Side(forward, launcher - from));
 
+        public static string Fire(Vector3 from, Vector3 forward, Vector3 shooter, TextTable texts) =>
+            texts.Get("fire.from." + Side(forward, shooter - from));
+
         static string Side(Vector3 forward, Vector3 way)
         {
             var angle = RouteFollower.AngleTo(forward, way);

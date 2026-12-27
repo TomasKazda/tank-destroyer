@@ -68,13 +68,14 @@ MonoBehaviour:
   ReachInside: 5
   ReachOutside: 2
   BlastRadius: 1.2
-  Overmatch: 1.3
+  Overmatch: 2.5
   PartsPerPenetration: 2
   MachineGunPenetration: 0.1
   PenetrationsToKnockOut: 4
   DamagedEnginePower: 0.6
   DamagedTrackSpeed: 0.5
   DamagedTurretSpeed: 0.4
+  HandCrankSpeed: 0.06
   DamagedCannonSpread: 2.5
   DamagedCannonReload: 1.5
   RackLoss: 0.3

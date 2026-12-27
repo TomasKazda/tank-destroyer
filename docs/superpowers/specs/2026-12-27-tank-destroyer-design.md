@@ -210,7 +210,10 @@ Zásah skladu munice nikdy nezpůsobí výbuch hráčova tanku, jen ztrátu čá
 
 - Během opravy lze otáčet věží a střílet, pokud se neopravuje právě tato část. Podvozek stojí a automatické natáčení čela je pozastavené.
 - Jízda opravu přeruší až po podržení klávesy půl sekundy, aby ji nezrušil omyl. Dosavadní postup zůstává.
-- Zásah bez průrazu opravu nepřeruší. Průraz ji přeruší a postup vynuluje.
+- Zásah bez průrazu opravu nepřeruší. Průraz ji zdrží o 5 s, práce ale pokračuje. (Změněno po zkoušce etapy 3, pod palbou nešlo nic dokončit.)
+- Řidič (pásy, motor) a střelec (věž, kanón, kulomet, optika, APS) opravují souběžně, každý jednu část. Každá část kromě pásů stojí jednu sadu.
+- S vyřazeným pohonem se věž otáčí jen ruční klikou, asi 2° za sekundu. Řidič proto natáčí za kanónem celý tank.
+- Tank, který nemůže střílet ani jet, posádka po varování a dalším průrazu opustí a bitva končí. Platí stejné pravidlo jako pro nepřátele.
 - Sada se spotřebuje až dokončením, přerušením nikdy nepropadne.
 - Krátký stisk R opraví nejdůležitější vyřazenou část (pás, motor, kanón, věž, optika, ostatní), podržení R nabídne výběr.
 

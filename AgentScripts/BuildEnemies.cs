@@ -107,7 +107,7 @@ public static class BuildEnemies
         var rubber = Paint("M_Dark", new Color(.09f, .09f, .085f));
 
         // Tank: the player's model and chassis, a weaker gun.
-        var tankGun = Asset<WeaponSpec>("EnemyTankGun", w => { w.PenetrationMm = new[] { 140f, 240, 60, 12, 320 }; w.ReloadSeconds = 12; w.Stock = new[] { 30, 0, 0, 1500, 0 }; });
+        var tankGun = Asset<WeaponSpec>("EnemyTankGun", w => { w.PenetrationMm = new[] { 120f, 240, 60, 12, 240 }; w.ReloadSeconds = 12; w.Stock = new[] { 30, 0, 0, 1500, 0 }; });
         var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "TankDetailed.prefab"));
         root.name = "EnemyTank";
         Material Sand(string source)
@@ -128,7 +128,7 @@ public static class BuildEnemies
         root.GetComponent<TankTurret>().Weapons = tankGun;
         Save(root, "EnemyTank", Asset<EnemySpec>("EnemyTankBehaviour", s =>
         {
-            s.Kind = TargetKind.Tank; s.Style = EnemyStyle.Patrol; s.AimSeconds = 3; s.SpotRange = 500;
+            s.Kind = TargetKind.Tank; s.Style = EnemyStyle.Patrol; s.AimSeconds = 3; s.SpotRange = 350;
         }), 1.3f);
 
         // Scout: fast, only a machine gun, tells the others.
@@ -145,13 +145,13 @@ public static class BuildEnemies
         root.GetComponent<VehicleHealth>().Build = LightArmor(9000);
         Save(root, "EnemyScout", Asset<EnemySpec>("ScoutBehaviour", s =>
         {
-            s.Kind = TargetKind.Light; s.Style = EnemyStyle.KeepDistance; s.UsesMachineGun = s.SharesContacts = true; s.AimSeconds = 1.5f; s.SpotRange = 600; s.PatrolSpeed = .5f;
+            s.Kind = TargetKind.Light; s.Style = EnemyStyle.KeepDistance; s.UsesMachineGun = s.SharesContacts = true; s.AimSeconds = 1.5f; s.SpotRange = 450; s.PatrolSpeed = .5f;
         }), 1.2f);
 
         // Missile carrier: a box of tubes on a light chassis.
         WeaponSpec Missiles(string name, float reload) => Asset<WeaponSpec>(name, w =>
         {
-            w.Guided = true; w.MuzzleSpeed = 120; w.ReloadSeconds = reload; w.SpreadDeg = .1f; w.Stock = new[] { 0, 0, 0, 0, 8 };
+            w.Guided = true; w.PenetrationMm = new[] { 200f, 240, 60, 12, 240 }; w.MuzzleSpeed = 120; w.ReloadSeconds = reload; w.SpreadDeg = .1f; w.Stock = new[] { 0, 0, 0, 0, 8 };
         });
         root = Vehicle("EnemyMissileCarrier", Asset<VehicleSpec>("MissileCarrier", s =>
         {
@@ -166,7 +166,7 @@ public static class BuildEnemies
         root.GetComponent<VehicleHealth>().Build = LightArmor(12000);
         Save(root, "EnemyMissileCarrier", Asset<EnemySpec>("MissileCarrierBehaviour", s =>
         {
-            s.Kind = TargetKind.Light; s.Style = EnemyStyle.ShootAndMove; s.AimSeconds = 4; s.SpotRange = 800; s.SpreadFactor = 1;
+            s.Kind = TargetKind.Light; s.Style = EnemyStyle.ShootAndMove; s.AimSeconds = 4; s.SpotRange = 500; s.SpreadFactor = 1;
         }), 1.3f);
 
         // Launcher: a dug-in site, hidden until found.
@@ -184,7 +184,7 @@ public static class BuildEnemies
         root.GetComponent<VehicleSignature>().Hidden = true;
         Save(root, "EnemyLauncher", Asset<EnemySpec>("LauncherBehaviour", s =>
         {
-            s.Kind = TargetKind.Structure; s.Style = EnemyStyle.Fixed; s.AimSeconds = 4; s.SpotRange = 900; s.SpreadFactor = 1;
+            s.Kind = TargetKind.Structure; s.Style = EnemyStyle.Fixed; s.AimSeconds = 4; s.SpotRange = 550; s.SpreadFactor = 1;
         }), 1.2f);
 
         AssetDatabase.SaveAssets();

@@ -14,6 +14,7 @@ namespace TankDestroyer.Tests
         VehicleHealth _health; TankCrew _crew; Hud _hud; readonly List<string> _said = new();
         DriveOrders Orders => Station.Orders;
         FieldRepair Repair => _crew.Repair;
+        FieldRepair Turret_ => _crew.TurretRepair;
 
         IEnumerator Field(CrewRole role = CrewRole.Navigator)
         {
@@ -34,15 +35,15 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Manual_drive_cancels_repair_and_follow_with_a_reason()
         {
             yield return Field(CrewRole.Driver); var target = Target(new Vector3(0, 0, 150)); yield return Seconds(.5f); Station.Marks.Toggle(target.Id); _crew.ToggleFollow();
-            _health.Parts.Damage(Optics, 2); yield return Tap(Keys.rKey); yield return Seconds(3); Assert.IsTrue(Repair.Running);
-            yield return Hold(Keys.wKey); yield return Seconds(1); Assert.IsFalse(Repair.Requested); Assert.AreEqual(OrderEndReason.ManualDrive, Orders.LastEnd); yield return null;
+            _health.Parts.Damage(Optics, 2); yield return Tap(Keys.rKey); yield return Seconds(3); Assert.IsTrue(Turret_.Running);
+            yield return Hold(Keys.wKey); yield return Seconds(1); Assert.IsFalse(Turret_.Requested); Assert.AreEqual(OrderEndReason.ManualDrive, Orders.LastEnd); yield return null;
             Assert.AreEqual("Sledování zrušeno ruční jízdou", _hud.DriverText); Assert.AreEqual(2, _health.Kits); Assert.Greater(Tank.SpeedKmh, 2);
         }
 
         [UnityTest] public IEnumerator R_while_moving_stops_first()
         {
             yield return Field(CrewRole.Gunner); Orders.LeaveDriverSeat(Vector3.forward, 1); yield return Seconds(4); Assert.Greater(Tank.SpeedKmh, 10); _health.Parts.Damage(Optics, 2);
-            yield return Tap(Keys.rKey); Assert.IsTrue(Repair.Requested); Assert.IsNull(Orders.LastDirection); yield return Until(() => Repair.Running, 8, "stop and start repairing"); Assert.IsTrue(Tank.Stationary);
+            yield return Tap(Keys.rKey); Assert.IsTrue(Turret_.Requested); Assert.IsNull(Orders.LastDirection); yield return Until(() => Turret_.Running, 8, "stop and start repairing"); Assert.IsTrue(Tank.Stationary);
             yield return Seconds(26); Assert.AreEqual(PartStatus.Damaged, _health.Parts[Optics]); Assert.AreEqual(1, _health.Kits); Assert.IsTrue(Tank.Stationary);
         }
 
@@ -65,12 +66,11 @@ namespace TankDestroyer.Tests
             yield return Hold(Keys.wKey); yield return Seconds(26); Assert.AreEqual(PartStatus.Damaged, _health.Parts[Engine]); Assert.IsFalse(Tank.Engine.IsOn);
         }
 
-        [UnityTest] public IEnumerator Penetration_interrupts_and_a_stopped_shell_does_not()
+        [UnityTest] public IEnumerator Penetration_delays_and_a_stopped_shell_does_not()
         {
             yield return Field(CrewRole.Gunner); _health.Parts.Damage(LeftTrack, 2); _crew.StartRepair(); yield return Seconds(5);
             HitInfo Front(float mm) => new() { Point = Tank.transform.TransformPoint(0, 1.3f, 3.5f), Normal = Tank.transform.forward, Direction = -Tank.transform.forward, Shot = new Shot { PenetrationMm = mm } };
-            _health.OnHit(Front(50)); Assert.IsTrue(Repair.Requested); _health.OnHit(Front(300)); Assert.IsFalse(Repair.Requested); CollectionAssert.Contains(_said, "Průraz přerušil opravu");
-            _crew.StartRepair(); Assert.AreEqual(15, Repair.SecondsLeft, .1f);
+            _health.OnHit(Front(50)); Assert.AreEqual(10, Repair.SecondsLeft, .2f); _health.OnHit(Front(300)); Assert.IsTrue(Repair.Requested); CollectionAssert.Contains(_said, "Průraz zdržel opravu"); Assert.AreEqual(15, Repair.SecondsLeft, .2f);
         }
 
         [UnityTest] public IEnumerator Crew_says_why_nothing_is_repaired()

@@ -17,11 +17,20 @@ namespace TankDestroyer.Tests
 
         [Test] public void Compared_presets_fit_level_3_and_weigh_as_planned()
         {
-            foreach (var (name, kg) in new[] { ("2_Alloy", 19000), ("3_Steel", 32000), ("4_Composite", 27000) }) { var p = Preset(name); Assert.AreEqual(3, p.Level); Assert.AreEqual(kg, p.Build.LoadKg(Rules), 1000, name); }
+            foreach (var (name, kg) in new[] { ("2_Alloy", 13000), ("3_Steel", 32000), ("4_Composite", 27000) }) { var p = Preset(name); Assert.AreEqual(3, p.Level); Assert.AreEqual(kg, p.Build.LoadKg(Rules), 1000, name); }
         }
 
         [Test] public void Alloy_is_the_lightest_and_steel_the_heaviest() =>
             Assert.That(new[] { "2_Alloy", "4_Composite", "3_Steel" }.Select(n => Preset(n).Build.MassKg(Rules)), Is.Ordered);
+
+        [Test] public void Alloy_is_clearly_faster_than_steel()
+        { var tank = AssetDatabase.LoadAssetAtPath<VehicleSpec>("Assets/Game/Data/PlayerTank.asset"); Assert.Greater(tank.TopSpeedAt(Preset("2_Alloy").Build.MassKg(Rules)), tank.TopSpeedAt(Preset("3_Steel").Build.MassKg(Rules)) + 8); }
+
+        [Test] public void Enemy_shells_stay_in_the_front_and_go_through_the_side()
+        {
+            var gun = AssetDatabase.LoadAssetAtPath<WeaponSpec>("Assets/Game/Data/Enemies/EnemyTankGun.asset"); HitOutcome At(string preset, ArmorZone zone) => new ArmorState(Preset(preset).Build, Rules).Hit(new Shot { Ammo = AmmoType.ArmorPiercing, PenetrationMm = gun.PenetrationMm[0], Distance = 200 }, new ZoneHit { Zone = zone }).Outcome;
+            foreach (var name in new[] { "1_Basic", "3_Steel", "4_Composite" }) { Assert.AreEqual(HitOutcome.Stopped, At(name, ArmorZone.HullFront), name); Assert.AreEqual(HitOutcome.Penetrated, At(name, ArmorZone.HullLeft), name); }
+        }
 
         [Test] public void Copy_does_not_change_the_preset()
         { var p = Preset("5_SteelEra"); var copy = p.Build.Copy(); Assert.IsTrue(copy.Era[0]); copy.Era[0] = false; copy.Thickness[0] = 9; copy.Camouflage = true; Assert.IsTrue(p.Build.Era[0]); Assert.AreEqual(1, p.Build.Thickness[0]); Assert.IsFalse(p.Build.Camouflage); }

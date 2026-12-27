@@ -12,10 +12,11 @@ namespace TankDestroyer.Game
     {
         public const float BaseSpotRange = 600f, PeriscopeFactor = 1.5f;
         const float ScanSeconds = .2f, ReportAgainSeconds = 20, MarkWithinDeg = 1.5f;
+        const float IdentifyRange = 1500, IdentifySeconds = .5f, TrackSeconds = 20, RememberSeconds = 60;
 
         readonly HashSet<int> _spotted = new(), _revealed = new();
         readonly Dictionary<int, Vector3> _lastSeen = new();
-        readonly Dictionary<int, float> _seenAt = new();
+        readonly Dictionary<int, float> _seenAt = new(), _trackedUntil = new();
         CrewStation _station;
         TankSockets _sockets;
         TankInput _input;
@@ -30,6 +31,8 @@ namespace TankDestroyer.Game
         public PreciseAim PreciseAim { get; } = new();
 
         public bool IsSpotted(int id) => _spotted.Contains(id);
+        /// <summary>Out of sight now, but its last place is worth showing.</summary>
+        public bool Remembers(int id) => !IsSpotted(id) && _seenAt.TryGetValue(id, out var at) && Time.time - at < RememberSeconds;
         public Vector3? LastSeen(int id) => _lastSeen.TryGetValue(id, out var place) ? place : null;
 
         float Range => _station.Role == CrewRole.Navigator
@@ -70,7 +73,7 @@ namespace TankDestroyer.Game
             {
                 if (!CanSee(target))
                 {
-                    _revealed.Remove(target.Id);
+                    if (_revealed.Remove(target.Id)) _trackedUntil.Remove(target.Id); // out of sight, a hidden one has to be found again
                     continue;
                 }
                 _spotted.Add(target.Id);
@@ -81,16 +84,29 @@ namespace TankDestroyer.Game
             }
         }
 
-        /// <summary>Only the player with the periscope finds hidden targets, by keeping one in the middle for a while.</summary>
+        /// <summary>
+        /// What the player keeps in the middle of the periscope is identified at any distance and watched for a while.
+        /// Hidden targets take longer and nobody else finds them.
+        /// </summary>
         void LookForHidden(float dt)
         {
-            var id = -1;
+            IBattleTarget centre = null;
             if (_station.OnPeriscope)
                 foreach (var target in BattleRegistry.Active.Targets)
-                    if (target.Visibility.Hidden && !_revealed.Contains(target.Id) && InCentre(target) && CanSee(target, true)) id = target.Id;
-            _heldFor = id >= 0 && id == _held ? _heldFor + dt : 0;
-            _held = id;
-            if (_heldFor >= Detection.RevealSeconds) _revealed.Add(id);
+                    if (InCentre(target) && ClearTo(target, IdentifyRange)) centre = target;
+            _heldFor = centre != null && centre.Id == _held ? _heldFor + dt : 0;
+            _held = centre?.Id ?? -1;
+            if (centre == null || _heldFor < (centre.Visibility.Hidden && !_revealed.Contains(centre.Id) ? Detection.RevealSeconds : IdentifySeconds)) return;
+            if (centre.Visibility.Hidden) _revealed.Add(centre.Id);
+            _trackedUntil[centre.Id] = Time.time + TrackSeconds;
+        }
+
+        bool Tracked(int id) => PreciseAim.Has(id) || _trackedUntil.TryGetValue(id, out var until) && Time.time < until;
+
+        bool ClearTo(IBattleTarget target, float range)
+        {
+            var eye = _sockets.Periscope.position;
+            return Vector3.Distance(eye, target.AimPoint) <= range && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);
         }
 
         bool InCentre(IBattleTarget target) => Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin) <= MarkWithinDeg;
@@ -126,18 +142,15 @@ namespace TankDestroyer.Game
             return best;
         }
 
-        bool CanSee(IBattleTarget target) => CanSee(target, _revealed.Contains(target.Id));
-
-        bool CanSee(IBattleTarget target, bool revealed)
+        bool CanSee(IBattleTarget target)
         {
-            var eye = _sockets.Periscope.position;
-            var way = target.AimPoint - eye;
+            if (Tracked(target.Id)) return ClearTo(target, IdentifyRange); // the crew keeps an eye on what the periscope has shown it
             var range = Range;
-            if (PreciseAim.Has(target.Id)) range = BaseSpotRange * PeriscopeFactor; // the crew keeps an eye on what the periscope has shown it
-            else if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
+            var way = target.AimPoint - _sockets.Periscope.position;
+            if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
             var visibility = target.Visibility;
-            visibility.Hidden &= !revealed;
-            return way.magnitude <= Detection.Range(range, visibility) && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);
+            visibility.Hidden &= !_revealed.Contains(target.Id);
+            return ClearTo(target, Detection.Range(range, visibility));
         }
     }
 }

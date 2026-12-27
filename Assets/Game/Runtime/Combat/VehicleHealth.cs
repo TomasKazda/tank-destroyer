@@ -128,7 +128,7 @@ namespace TankDestroyer.Game
         {
             Penetrations++;
             Line(hit.Point, hit.Direction, Rules.ReachInside, false);
-            return Impact.Inside(Rules, armor, _line, Hurt);
+            return Impact.Inside(Rules, armor, _line, Parts.Works, Hurt);
         }
 
         void Hurt(VehiclePart part, int steps)

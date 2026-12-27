@@ -17,7 +17,7 @@ MonoBehaviour:
   UsesMachineGun: 1
   SharesContacts: 1
   AimSeconds: 1.5
-  SpotRange: 600
+  SpotRange: 450
   SpreadFactor: 2
   PreferredDistance: 250
   PatrolSpeed: 0.5

@@ -17,11 +17,11 @@ MonoBehaviour:
   SpreadDeg: 0.05
   Guided: 0
   PenetrationMm:
-  - 140
+  - 120
   - 240
   - 60
   - 12
-  - 320
+  - 240
   Stock: 1e0000000000000000000000dc05000000000000i
   MgRoundsPerSecond: 10
   MgRange: 800

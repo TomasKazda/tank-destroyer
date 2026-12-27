@@ -49,10 +49,10 @@ namespace TankDestroyer.Core
         [Header("Behind the armor")]
         [Tooltip("Metres")] public float ReachInside = 5;
         public float ReachOutside = 2, BlastRadius = 1.2f;
-        [Tooltip("Penetration this many times over the armor disables parts at once")] public float Overmatch = 1.3f;
+        [Tooltip("Penetration this many times over the armor disables parts at once")] public float Overmatch = 2.5f;
         public int PartsPerPenetration = 2;
         public float MachineGunPenetration = .1f, PenetrationsToKnockOut = 4;
-        public float DamagedEnginePower = .6f, DamagedTrackSpeed = .5f, DamagedTurretSpeed = .4f, DamagedCannonSpread = 2.5f, DamagedCannonReload = 1.5f;
+        public float DamagedEnginePower = .6f, DamagedTrackSpeed = .5f, DamagedTurretSpeed = .4f, HandCrankSpeed = .06f, DamagedCannonSpread = 2.5f, DamagedCannonReload = 1.5f;
         [Tooltip("Share of the ammunition lost with a hit in the rack")] public float RackLoss = .3f;
 
         [Tooltip("AmmoType, shares of a building")] public float[] StructureDamage = { .25f, .34f, .6f, 0, 1 };

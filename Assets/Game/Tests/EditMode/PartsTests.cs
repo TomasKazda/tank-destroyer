@@ -54,13 +54,22 @@ namespace TankDestroyer.Tests
         }
         [Test] public void Barrel_counts_as_the_cannon() => CollectionAssert.Contains(Along(new Vector3(-1, 1.95f, 4), Vector3.right, 2, outside: true), Cannon);
 
-        [TestCase(200, Disabled)] [TestCase(110, Damaged)]
+        [TestCase(300, Disabled)] [TestCase(200, Damaged)]
         public void Second_part_on_the_way_is_never_disabled_at_once(float mm, PartStatus first)
         {
             var armor = new ArmorResult { Outcome = HitOutcome.Penetrated, PenetrationMm = mm, EffectiveMm = 100 }; var line = new List<VehiclePart> { TurretDrive, Engine, Cannon };
-            Assert.IsFalse(Impact.Inside(_rules, armor, line, _parts.Damage)); Assert.AreEqual(first, _parts[TurretDrive]); Assert.AreEqual(Damaged, _parts[Engine]); Assert.AreEqual(Ok, _parts[Cannon]);
-            Assert.IsTrue(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, VehiclePart.AmmoRack }, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, Engine, VehiclePart.AmmoRack }, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart>(), _parts.Damage));
+            Assert.IsFalse(Impact.Inside(_rules, armor, line, _parts.Works, _parts.Damage)); Assert.AreEqual(first, _parts[TurretDrive]); Assert.AreEqual(Damaged, _parts[Engine]); Assert.AreEqual(Ok, _parts[Cannon]);
+            Assert.IsTrue(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, VehiclePart.AmmoRack }, _ => true, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, Engine, VehiclePart.AmmoRack }, _ => true, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart>(), _ => true, _parts.Damage));
         }
+
+        [Test] public void Shell_goes_on_through_parts_that_are_already_out()
+        {
+            _parts.Damage(Engine, 2); _parts.Damage(TurretDrive, 2); var armor = new ArmorResult { Outcome = HitOutcome.Penetrated, PenetrationMm = 300, EffectiveMm = 30 };
+            Assert.IsTrue(Impact.Inside(_rules, armor, new List<VehiclePart> { Engine, TurretDrive, Cannon, VehiclePart.AmmoRack }, _parts.Works, _parts.Damage)); Assert.AreEqual(Disabled, _parts[Cannon]);
+        }
+
+        [Test] public void Tank_is_helpless_without_gun_and_movement()
+        { _parts.Damage(Engine, 2); _parts.Damage(TurretDrive, 2); Assert.IsFalse(KnockOut.Helpless(_parts)); _parts.Damage(Cannon, 2); Assert.IsTrue(KnockOut.Helpless(_parts)); }
 
         [Test] public void Damage_stops_at_disabled()
         { _parts.Damage(Engine, 1); Assert.AreEqual(Damaged, _parts[Engine]); _parts.Damage(Engine, 5); _parts.Damage(Engine, 1); Assert.AreEqual(Disabled, _parts[Engine]); }
@@ -78,7 +87,7 @@ namespace TankDestroyer.Tests
         {
             _parts.Damage(Engine, 1); Assert.AreEqual(.6f, _parts.EngineFactor); Assert.IsTrue(_parts.CanDrive);
             _parts.Damage(LeftTrack, 1); Assert.AreEqual(.5f, _parts.SpeedFactor); _parts.Damage(LeftTrack, 1); Assert.IsFalse(_parts.CanDrive);
-            _parts.Damage(TurretDrive, 1); Assert.AreEqual(.4f, _parts.TurretFactor); _parts.Damage(TurretDrive, 1); Assert.AreEqual(0, _parts.TurretFactor);
+            _parts.Damage(TurretDrive, 1); Assert.AreEqual(.4f, _parts.TurretFactor); _parts.Damage(TurretDrive, 1); Assert.AreEqual(.06f, _parts.TurretFactor); // the hand crank
             _parts.Damage(Cannon, 1); Assert.AreEqual(2.5f, _parts.SpreadFactor); Assert.AreEqual(1.5f, _parts.ReloadFactor); Assert.IsTrue(_parts.CannonWorks);
             _parts.Damage(Cannon, 1); Assert.IsFalse(_parts.CannonWorks);
         }

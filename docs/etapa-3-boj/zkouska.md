@@ -30,13 +30,13 @@ Spusť `Builds/Etapa3/TankDestroyer.exe`. Motor startuje klávesou X, nápovědu
 
 | Sestava | Hmotnost | Nejvyšší rychlost | Tank: průrazů na 10 zásahů | Tank: zásahů do vyřazení | Raketa: průrazů na 10 | Raketa: zásahů do vyřazení |
 |---|---|---|---|---|---|---|
-| 1_Basic | 45,0 t | 55 km/h | 5,1 | 7,6 | 9,7 | 3,4 |
-| 2_Alloy | 44,2 t | 55 km/h | 6,9 | 4,9 | 9,7 | 3,4 |
-| 3_Steel | 57,1 t | 49 km/h | 2,2 | 16,4 | 9,3 | 3,5 |
-| 4_Composite | 51,6 t | 51 km/h | 3,4 | 11,3 | 5,7 | 6,7 |
-| 5_SteelEra | 45,9 t | 54 km/h | 4,3 | 8,7 | 6,8 | 4,4 |
+| 1_Basic | 45,0 t | 55 km/h | 3,9 | 10,0 | 9,6 | 3,4 |
+| 2_Alloy | 38,4 t | 60 km/h | 5,2 | 7,2 | 9,6 | 3,4 |
+| 3_Steel | 57,1 t | 49 km/h | 1,5 | 19,2 | 6,9 | 5,4 |
+| 4_Composite | 51,6 t | 51 km/h | 3,1 | 12,7 | 4,3 | 9,0 |
+| 5_SteelEra | 45,9 t | 54 km/h | 3,5 | 11,1 | 6,2 | 4,7 |
 
-Nejlepší proti tanku je ocel, proti raketě kompozit, nejrychlejší je slitina. Žádná sestava nevyhrává všechno. Slitina o plné tloušťce váží stejně jako základní ocel a chrání o něco hůř, její výhoda se projeví až proti těžším sestavám.
+Nejlepší proti tanku je ocel, proti raketě kompozit, nejrychlejší je slitina. Žádná sestava nevyhrává všechno. Slitina je o 11 km/h rychlejší než ocel, její boky ale chrání nejméně.
 
 Jak končí nepřátelský tank (základní ocel) při střelbě hráče:
 
@@ -55,7 +55,7 @@ Jak končí nepřátelský tank (základní ocel) při střelbě hráče:
 - Druhá část v cestě se jen poškodí, nikdy nevyřadí rovnou.
 - Nepřátelský tank nabíjí 12 s a raketomety mají po osmi raketách.
 
-V šesti celých bitvách, které odehrála posádka bez hráče, bez krytí a úskoků, skončila jedna úplným vítězstvím, v ostatních nepřátelé tank ochromili. Jestli je obtížnost správná pro člověka, ukáže až tahle zkouška.
+Hodnoty po první zkoušce s hráčem jsou v [zpětné vazbě](zpetna-vazba.md).
 
 ## Zatím chybí
 

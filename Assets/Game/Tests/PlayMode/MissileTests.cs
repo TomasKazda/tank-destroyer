@@ -13,7 +13,7 @@ namespace TankDestroyer.Tests
     {
         readonly List<HitReport> _hits = new();
 
-        IEnumerator Missiles(string enemy, Vector3 at, VehicleBuild build = null) { yield return Field(build: build); _hits.Clear(); Health.WasHit += _hits.Add; Launcher = Enemy(enemy, at, Quaternion.LookRotation(-at).eulerAngles.y); }
+        IEnumerator Missiles(string enemy, Vector3 at, VehicleBuild build = null) { yield return Field(build: build); _hits.Clear(); Health.WasHit += _hits.Add; Launcher = Eyes(Enemy(enemy, at, Quaternion.LookRotation(-at).eulerAngles.y), 1200); }
         EnemyVehicle Launcher;
 
         /// <summary>One missile flying at the player from the given place, guided by nobody.</summary>

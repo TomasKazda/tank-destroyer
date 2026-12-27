@@ -37,7 +37,7 @@ namespace TankDestroyer.Core
 
         public float EngineFactor => Factor(VehiclePart.Engine, _rules.DamagedEnginePower);
         public float SpeedFactor => Math.Min(Factor(VehiclePart.LeftTrack, _rules.DamagedTrackSpeed), Factor(VehiclePart.RightTrack, _rules.DamagedTrackSpeed));
-        public float TurretFactor => Factor(VehiclePart.TurretDrive, _rules.DamagedTurretSpeed);
+        public float TurretFactor => Works(VehiclePart.TurretDrive) ? Factor(VehiclePart.TurretDrive, _rules.DamagedTurretSpeed) : _rules.HandCrankSpeed;
         public float SpreadFactor => this[VehiclePart.Cannon] == PartStatus.Ok ? 1 : _rules.DamagedCannonSpread;
         public float ReloadFactor => this[VehiclePart.Cannon] == PartStatus.Ok ? 1 : _rules.DamagedCannonReload;
 

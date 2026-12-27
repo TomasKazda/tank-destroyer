@@ -82,7 +82,7 @@ namespace TankDestroyer.Tests
         {
             Ground(); yield return Player(role); if (periscope) Station.ToggleNavigatorView();
             var reports = new List<string>(); Station.GetComponent<AutoNavigator>().Report += reports.Add;
-            Target(new Vector3(0, 0, distance)); yield return Seconds(1);
+            Target(new Vector3(periscope ? 60 : 0, 0, distance)); yield return Seconds(1); // beside the centre, what is in it gets identified at any distance
             Assert.AreEqual(expected ? 1 : 0, reports.Count);
         }
 

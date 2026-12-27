@@ -22,9 +22,14 @@ namespace TankDestroyer.Game
         VehicleSignature _signature;
         AutoNavigator _navigator;
         ActiveProtection _protection;
-        float _lastShotAt = float.NegativeInfinity, _cannonAt = float.NegativeInfinity;
+        bool _warned;
+        float _lastShotAt = float.NegativeInfinity, _cannonAt = float.NegativeInfinity, _directionAt = float.NegativeInfinity;
 
         public FieldRepair Repair { get; } = new();
+        /// <summary>The gunner's job, runs beside the driver's.</summary>
+        public FieldRepair TurretRepair { get; } = new();
+        /// <summary>The battle is lost, the tank stands where it is.</summary>
+        public bool Abandoned { get; private set; }
         public ChassisSource Source { get; private set; }
         public bool UnderFire => Time.time - _lastShotAt < _station.Skills.UnderFireSeconds;
         public Vector3 ThreatPosition { get; private set; }
@@ -68,11 +73,23 @@ namespace TankDestroyer.Game
 
         public int OwnerId => _turret.OwnerId;
         public Vector3 AimPoint => transform.position + transform.up * 1.3f;
+        /// <summary>A random place on the tank, in its own coordinates: hull, tracks or turret.</summary>
+        public static Vector3 RandomPlace() => UnityEngine.Random.value < .65f
+            ? new Vector3(UnityEngine.Random.Range(-1.6f, 1.6f), UnityEngine.Random.Range(.45f, 1.4f), UnityEngine.Random.Range(-3f, 3f))
+            : new Vector3(UnityEngine.Random.Range(-1.1f, 1.1f), UnityEngine.Random.Range(1.6f, 2.25f), UnityEngine.Random.Range(-1.6f, 1.4f));
+
+        /// <summary>That place in the world, or the middle of the tank when something covers it.</summary>
+        public Vector3 PlaceSeenFrom(Vector3 eye, Vector3 local, Rigidbody ignore)
+        {
+            var place = transform.TransformPoint(local);
+            return Ballistics.Raycast(eye, (place - eye).normalized, Vector3.Distance(eye, place), ignore, out var hit) && hit.rigidbody != _chassisBody ? AimPoint : place;
+        }
+
         public Vector3 Velocity => _chassisBody.linearVelocity;
         public Visibility Visibility => _signature.Current;
 
         /// <summary>Everyone hears a missile coming, nobody hears how far its launcher is.</summary>
-        public void ReportMissile(Vector3 from) => _station.Say(ContactReport.Missile(transform.position, transform.forward, from, _station.Texts));
+        void ReportMissile(Vector3 from) => _station.Say(ContactReport.Missile(transform.position, transform.forward, from, _station.Texts));
 
         void OnIntercepted() => _station.Announce("aps.intercepted", _protection.Charges);
 
@@ -90,32 +107,63 @@ namespace TankDestroyer.Game
         /// <summary>The most important disabled part. The tank stops first, driving straight on is forgotten.</summary>
         public void StartRepair()
         {
-            if (Repair.Requested) return;
-            if (FieldRepair.MostImportant(_health.Parts, _health.Kits) is { } part) StartRepair(part);
-            else _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? "repair.nothing" : "repair.no_kit");
+            foreach (var hull in new[] { true, false })
+                if (!Job(hull).Requested && FieldRepair.MostImportant(_health.Parts, FreeKits(hull), hull) is { } part) StartRepair(part);
+            if (!Repairing) _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? "repair.nothing" : "repair.no_kit");
         }
 
         public void StartRepair(VehiclePart part)
         {
-            if (Repair.Start(part, _health.Parts, _health.Kits)) _station.Orders.ClearLastDirection();
+            var hull = FieldRepair.OnHull(part);
+            if (!Abandoned && Job(hull).Start(part, _health.Parts, FreeKits(hull))) _station.Orders.ClearLastDirection();
         }
+
+        bool Repairing => Repair.Requested || TurretRepair.Requested;
+        FieldRepair Job(bool hull) => hull ? Repair : TurretRepair;
+
+        /// <summary>Kits not yet promised to the other job.</summary>
+        int FreeKits(bool hull) => _health.Kits - (Job(!hull).Part is { } other && FieldRepair.NeedsKit(other) ? 1 : 0);
 
         void OnHit(HitReport hit)
         {
-            if (hit.Armor.Outcome != HitOutcome.Penetrated || hit.Ammo == AmmoType.MachineGun || !Repair.Requested) return;
+            if (hit.Armor.Outcome != HitOutcome.Penetrated || hit.Ammo == AmmoType.MachineGun || Abandoned) return;
+            if (Repairing) _station.Announce("repair.delayed");
             Repair.OnPenetrated();
-            _station.Announce("repair.interrupted");
+            TurretRepair.OnPenetrated();
+            if (!KnockOut.Helpless(_health.Parts))
+            {
+                _warned = false;
+                return;
+            }
+            if (_warned) Abandon();
+            else _station.Announce("crew.helpless");
+            _warned = true;
         }
 
-        void TickRepair()
+        /// <summary>The same end as for enemies: a tank that can neither shoot nor move is given up.</summary>
+        void Abandon()
         {
-            if (Repair.Part is not { } part) return;
+            Abandoned = true;
+            Repair.Stop();
+            TurretRepair.Stop();
+            if (_chassis.Engine.IsOn) _chassis.Engine.Toggle();
+        }
+
+        void TickRepair(FieldRepair job)
+        {
+            if (job.Part is not { } part) return;
             var driving = _station.Role == CrewRole.Driver && _chassis.Engine.IsOn && (_input.PlayerDrive.Throttle != 0 || _input.PlayerDrive.Steer != 0);
-            if (!Repair.Tick(Time.fixedDeltaTime, _chassis.Stationary, driving)) return;
+            if (!job.Tick(Time.fixedDeltaTime, _chassis.Stationary, driving)) return;
             _health.Parts.RepairToDamaged(part);
             if (FieldRepair.NeedsKit(part)) _health.Kits--;
             _station.Announce("repair.done", CrewStatus.PartName(part, null, _station.Texts));
         }
+
+        /// <summary>With the turret drive out the hull has to carry the gun there; null = no need.</summary>
+        public Vector3? GunAim =>
+            _health.Parts.Works(VehiclePart.TurretDrive) || !_health.Parts.CannonWorks || _station.Orders.HoldPosition ? null
+            : _station.Role == CrewRole.Gunner ? _input.PlayerGun.AimPoint
+            : _gunner.CurrentTarget is { } id ? BattleRegistry.Active.Find(id)?.AimPoint : null;
 
         /// <summary>What keeps the hull from moving, the engine last because it needs a kit.</summary>
         public RepairView RepairState
@@ -128,7 +176,7 @@ namespace TankDestroyer.Game
                     : !parts.Works(VehiclePart.Engine) ? VehiclePart.Engine : null;
                 return new RepairView
                 {
-                    Repairing = Repair.Part, Running = Repair.Running, SecondsLeft = Repair.SecondsLeft,
+                    Repairing = Repair.Part ?? TurretRepair.Part, Running = _chassis.Stationary, SecondsLeft = Repair.Requested ? Repair.SecondsLeft : TurretRepair.SecondsLeft,
                     Broken = broken, CanFix = broken is { } part && FieldRepair.CanRepair(part, parts, _health.Kits)
                 };
             }
@@ -156,8 +204,11 @@ namespace TankDestroyer.Game
             return !Ballistics.Raycast(eye, way.normalized, way.magnitude, ignore, out var hit) || hit.rigidbody == _chassisBody;
         }
 
-        public void ReportIncomingShot(int shooterId, Vector3 from, bool machineGun = false)
+        public void ReportIncomingShot(int shooterId, Vector3 from, bool machineGun = false, bool missile = false)
         {
+            if (Abandoned) return;
+            if (missile) ReportMissile(from);
+            else SayDirection(shooterId, from);
             if (!UnderFire && !_chassis.Engine.IsOn) _station.Announce("crew.under_fire_engine_off");
             _lastShotAt = _shooters[shooterId] = Time.time;
             // Nobody turns the side to a cannon because of a machine gun.
@@ -167,18 +218,37 @@ namespace TankDestroyer.Game
             ThreatPosition = from;
         }
 
+        /// <summary>Somebody nobody has spotted shoots: at least the direction is known.</summary>
+        void SayDirection(int shooterId, Vector3 from)
+        {
+            const float again = 8;
+            if (_navigator.IsSpotted(shooterId) || BattleRegistry.Active.Find(shooterId) == null || Time.time - _directionAt < again) return;
+            _directionAt = Time.time;
+            _station.Say(ContactReport.Fire(transform.position, transform.forward, from, _station.Texts));
+        }
+
         void FixedUpdate()
         {
+            if (Abandoned)
+            {
+                if (_chassis.Engine.IsOn) _chassis.Engine.Toggle(); // nobody is left to start it
+                _chassis.Input = new DriveInput { Brake = true };
+                _turret.Input = default;
+                return;
+            }
+            _warned &= KnockOut.Helpless(_health.Parts);
             var orders = _station.Orders;
             if (!_chassis.Engine.IsOn) orders.ClearLastDirection(); // starting it later must not send the tank off
             else if (_station.Role == CrewRole.Driver)
                 orders.ReportManualDrive(Time.fixedDeltaTime, _input.PlayerDrive.Throttle != 0 || _input.PlayerDrive.Steer != 0);
 
-            TickRepair();
+            TickRepair(Repair);
+            TickRepair(TurretRepair);
 
             Source = ChassisArbiter.Resolve(new ChassisContext
             {
-                Repairing = Repair.Requested,
+                Repairing = Repairing,
+                GunNeedsHull = GunAim != null,
                 Broken = !_health.Parts.CanDrive,
                 PlayerRole = _station.Role,
                 EngineOn = _chassis.Engine.IsOn,

@@ -14,7 +14,6 @@ namespace TankDestroyer.Game
         CrewStation _station;
         TankChassis _chassis;
         TankCrew _crew;
-        VehicleHealth _health;
         TankTurret _turret;
         AutoNavigator _navigator;
         Rigidbody _body;
@@ -26,7 +25,6 @@ namespace TankDestroyer.Game
             _station = GetComponent<CrewStation>();
             _chassis = GetComponent<TankChassis>();
             _crew = GetComponent<TankCrew>();
-            _health = GetComponent<VehicleHealth>();
             _turret = GetComponent<TankTurret>();
             _navigator = GetComponent<AutoNavigator>();
             _body = GetComponent<Rigidbody>();
@@ -50,11 +48,12 @@ namespace TankDestroyer.Game
                 ChassisSource.Order when _station.Orders.Kind == DriveOrderKind.Route => FollowRoute(),
                 ChassisSource.Order => FollowTarget(),
                 ChassisSource.LastDirection => KeepDirection(),
-                ChassisSource.DefensiveTurn => TurnTo(_crew.ThreatPosition),
+                ChassisSource.DefensiveTurn => TurnTo(_crew.ThreatPosition, 0),
+                ChassisSource.AimHull => TurnTo(_crew.GunAim ?? _crew.ThreatPosition, _turret.TurretYaw), // the hull carries the gun
                 _ => new DriveInput { Brake = true }
             };
 
-            if (source != ChassisSource.DefensiveTurn) _turnGivenUp = false;
+            if (source is not (ChassisSource.DefensiveTurn or ChassisSource.AimHull)) _turnGivenUp = false;
             var turning = Mathf.Abs(_body.angularVelocity.y) * Mathf.Rad2Deg > 3;
             var wants = source is ChassisSource.Order or ChassisSource.LastDirection
                         && !turning && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
@@ -145,10 +144,10 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>Gives up when the hull is jammed, until the next attack.</summary>
-        DriveInput TurnTo(Vector3 point)
+        /// <param name="gunYaw">Angle of the gun to the hull when the gun should point there.</param>
+        DriveInput TurnTo(Vector3 point, float gunYaw)
         {
-            var way = point - transform.position;
-            if (!_health.Parts.Works(VehiclePart.TurretDrive)) way = Quaternion.Euler(0, -_turret.TurretYaw, 0) * way; // the gun has to face the threat, the hull carries it
+            var way = Quaternion.Euler(0, -gunYaw, 0) * (point - transform.position);
             var angle = RouteFollower.AngleTo(transform.forward, way);
             var wants = !_turnGivenUp && Mathf.Abs(angle) >= 2;
             if (_turnWatch.Tick(Time.fixedDeltaTime, Vector3.right * angle, wants)) _turnGivenUp = true;
