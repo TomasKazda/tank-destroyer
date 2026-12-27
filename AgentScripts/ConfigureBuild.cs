@@ -6,7 +6,7 @@ public static class ConfigureBuild
 {
     public static string Run()
     {
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Game/Scenes/TestRange.unity", true) };
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Game/Scenes/CombatRange.unity", true) };
         var quality = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
         quality.shadowDistance = 150;
         quality.shadowCascadeCount = 4;

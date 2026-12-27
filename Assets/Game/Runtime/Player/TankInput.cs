@@ -36,7 +36,9 @@ namespace TankDestroyer.Game
         public Vector2 MapPan { get; private set; }
         public Vector2 Pointer { get; private set; }
 
-        public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed;
+        public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed, NewBattlePressed;
+        /// <summary>Up = -1, down = 1.</summary>
+        public event Action<int> MenuMoved;
         public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed;
         public event Action CrewPanelPressed, RepairHeld, RepairReleased, RepairAborted;
         public event Action<Vector2> MapSelectPressed;
@@ -52,6 +54,9 @@ namespace TankDestroyer.Game
             _asset = Instantiate(_controls);
 
             On("System/Pause", () => PausePressed?.Invoke());
+            On("System/NewBattle", () => NewBattlePressed?.Invoke());
+            On("System/MenuUp", () => MenuMoved?.Invoke(-1));
+            On("System/MenuDown", () => MenuMoved?.Invoke(1));
             On("System/Help", () => HelpPressed?.Invoke());
             On("Common/Role1", () => _station.SwitchTo(CrewRole.Driver));
             On("Common/Role2", () => _station.SwitchTo(CrewRole.Gunner));

@@ -158,3 +158,12 @@ end.won;Bojiště vyčištěno
 end.no_engine;Motor je vyřazený a sada chybí, tank už nepojede
 end.no_weapon;Nezbývá, čím nepřátele vyřadit
 end.new_battle;Esc, potom N: nová bitva
+build.basic;Základní ocel
+build.alloy;Slitina
+build.steel;Ocel
+build.composite;Kompozit
+build.steel_era;Ocel s reaktivními bloky a mříží
+build.composite_aps;Kompozit s aktivní ochranou a maskováním
+pause.builds;Pancíř pro novou bitvu (šipky)
+pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
+pause.new_battle;N začne novou bitvu

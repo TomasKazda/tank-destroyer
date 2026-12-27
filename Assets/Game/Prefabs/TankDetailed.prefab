@@ -5537,6 +5537,7 @@ GameObject:
   - component: {fileID: 8915351482909332977}
   - component: {fileID: 8020000210526474459}
   - component: {fileID: 3476485612862236}
+  - component: {fileID: 9033556442835866417}
   m_Layer: 0
   m_Name: TankDetailed
   m_TagString: Untagged
@@ -5810,6 +5811,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d93dab0f5d359e48b51ab0049b3e4df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.ActiveProtection
+--- !u!114 &9033556442835866417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7450134613320047307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc2fa625d79da9e4382c5b054c8798cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.AddOnVisuals
 --- !u!1 &7650992506225415291
 GameObject:
   m_ObjectHideFlags: 0

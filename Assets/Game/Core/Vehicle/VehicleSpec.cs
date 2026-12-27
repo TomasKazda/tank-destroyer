@@ -11,5 +11,8 @@ namespace TankDestroyer.Core
         [Tooltip("Share of the weight the tracks can push with; .7 holds up to 35 degrees")] public float TrackGrip = .7f;
         [Tooltip("Falling with plain gravity looks weightless at this scale")] public float FallGravity = 1.5f;
         public EngineTuning Engine = new();
+
+        /// <summary>Full power on a flat road; MassKg is what the engine was made for.</summary>
+        public float TopSpeedAt(float massKg) => MaxSpeedKmh * Mathf.Min(1, Mathf.Sqrt(MassKg / massKg));
     }
 }

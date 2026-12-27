@@ -39,7 +39,7 @@ namespace TankDestroyer.Game
         public float MassKg => _massKg > 0 ? _massKg : Spec.MassKg;
         /// <summary>What the engine and the weight allow at full throttle in the current mode.</summary>
         public float TopSpeedKmh => Spec.MaxSpeedKmh * SpeedShare;
-        float SpeedShare => Engine.SpeedLimitFactor * SpeedFactor * Mathf.Min(1, Mathf.Sqrt(Spec.MassKg / MassKg));
+        float SpeedShare => Engine.SpeedLimitFactor * SpeedFactor * Spec.TopSpeedAt(MassKg) / Spec.MaxSpeedKmh;
 
         /// <summary>The spec gives the weight the vehicle was designed for, armor changes it.</summary>
         public void SetMass(float kg)

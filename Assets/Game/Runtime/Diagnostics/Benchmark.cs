@@ -40,7 +40,9 @@ namespace TankDestroyer.Game
             station.SwitchTo(CrewRole.Navigator);
             yield return new WaitForSeconds(WarmUpSeconds);
 
-            foreach (var point in new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
+            foreach (var point in FindAnyObjectByType<BattleSetup>()
+                         ? new[] { new Vector3(-90, 0, -200), new Vector3(-90, 0, 0), new Vector3(60, 0, 130) } // into the middle of the enemies
+                         : new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
             for (var ahead = 20; ahead <= 60 && station.Orders.Route.Count < 3; ahead += 10) // another map: just drive on
                 driver.TryAddWaypoint(tank.transform.TransformPoint(0, 0, ahead));
             var start = tank.transform.position;

@@ -15,6 +15,15 @@ namespace TankDestroyer.Core
         public bool[] Era = new bool[CombatRules.Zones], Slats = new bool[CombatRules.Zones];
         public bool Aps, Camouflage;
 
+        public VehicleBuild Copy()
+        {
+            var copy = (VehicleBuild)MemberwiseClone();
+            copy.Thickness = (int[])Thickness.Clone();
+            copy.Era = (bool[])Era.Clone();
+            copy.Slats = (bool[])Slats.Clone();
+            return copy;
+        }
+
         public bool Light => ThicknessScale < 1;
 
         public float ThicknessMm(CombatRules rules, ArmorZone zone) => rules.Of(zone).Thickness(Thickness[(int)zone]) * ThicknessScale;

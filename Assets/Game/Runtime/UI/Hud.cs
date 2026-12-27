@@ -31,6 +31,7 @@ namespace TankDestroyer.Game
         bool _hadEnemies;
         int _shownEnds;
         float _endUntil, _messageUntil, _hitUntil;
+        TMP_Text _pauseText;
 
         public string DriverText => _driver.text;
         public string GunnerText => _gunnerLine.text;
@@ -42,6 +43,7 @@ namespace TankDestroyer.Game
         public AmmoBar Ammo { get; private set; }
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
+        public string PauseText => _pauseText.text;
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -170,8 +172,11 @@ namespace TankDestroyer.Game
             var cover = Ui.Rect("Pause", _root.transform, Vector2.zero, Vector2.zero, Vector2.zero);
             cover.anchorMax = Vector2.one;
             Ui.Fill(cover, new Color(0, 0, 0, .7f));
-            Ui.Label(cover, new Vector2(0, 40), 900, 72, 90, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.title");
-            Ui.Label(cover, new Vector2(0, -40), 900, 28, 40, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.resume");
+            Ui.Label(cover, new Vector2(0, 260), 900, 72, 90, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.title");
+            Ui.Label(cover, new Vector2(0, 180), 900, 28, 40, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.resume");
+            _pauseText = Ui.Label(cover, new Vector2(0, -60), 1100, 26, 400, new Vector2(.5f, .5f), TextAlignmentOptions.Top);
+            _pauseText.lineSpacing = 16;
+            _pauseText.text = "";
             _pauseScreen = cover.gameObject;
             _pauseScreen.SetActive(false);
         }
@@ -220,6 +225,7 @@ namespace TankDestroyer.Game
             _hitBox.SetActive(_hit.text != "");
             _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
             _pauseScreen.SetActive(_pause.IsPaused);
+            if (_pause.IsPaused && _pause.Battle) _pauseText.text = Builds(_pause.Battle);
             if (HelpOpen) _helpText.text = HelpFor(_station);
         }
 
@@ -288,6 +294,19 @@ namespace TankDestroyer.Game
             var view = camera.WorldToViewportPoint(_sockets.Gun.position + landing * distance);
             _gunMarker.gameObject.SetActive(view.z > 0);
             _gunMarker.anchorMin = _gunMarker.anchorMax = new Vector2(view.x, view.y);
+        }
+
+        string Builds(BattleSetup battle)
+        {
+            var lines = new System.Text.StringBuilder(Texts.Get("pause.builds")).Append('\n');
+            for (var i = 0; i < battle.Presets.Length; i++)
+            {
+                var preset = battle.Presets[i];
+                var mass = preset.Build.MassKg(_health.Rules);
+                var line = $"{Texts.Get(preset.TextKey)}, {Texts.Get("pause.build_numbers", mass / 1000, _chassis.Spec.TopSpeedAt(mass))}";
+                lines.AppendLine(i == BattleSetup.Selected ? Ui.Tint($"→ {line} ←", Ui.Accent) : line);
+            }
+            return lines.Append('\n').Append(Texts.Get("pause.new_battle")).ToString();
         }
 
         static string HelpFor(CrewStation station)

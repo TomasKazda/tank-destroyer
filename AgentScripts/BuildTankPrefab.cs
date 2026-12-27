@@ -148,6 +148,7 @@ public static class BuildTankPrefab
         root.AddComponent<VehicleHealth>().Rules = rules;
         root.AddComponent<VehicleSignature>();
         root.AddComponent<ActiveProtection>();
+        root.AddComponent<AddOnVisuals>();
         PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "TankDetailed.prefab");
         Object.DestroyImmediate(root);
 
