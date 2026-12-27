@@ -62,9 +62,9 @@ pause.title;Pauza
 pause.resume;Esc pokračovat ve hře
 help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
-help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | pravé tlačítko přiblížení | kolečko síla přiblížení
+help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
-help.periscope;myš rozhlížení | levé tlačítko označí cíl | pravé tlačítko přiblížení | kolečko síla přiblížení | Tab mapa
+help.periscope;myš rozhlížení | levé tlačítko označí cíl | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený označený cíl se přesně zaměří | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
@@ -167,3 +167,5 @@ build.composite_aps;Kompozit s aktivní ochranou a maskováním
 pause.builds;Pancíř pro novou bitvu (šipky)
 pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
 pause.new_battle;N začne novou bitvu
+hud.magnification;{0}×
+hud.precise_aim;Přesně zaměřeno, platí {0} s

@@ -23,7 +23,8 @@ namespace TankDestroyer.Game
         PauseController _pause;
 
         GameObject _root, _help, _pauseScreen, _crosshair;
-        RectTransform _gunMarker;
+        RectTransform _gunMarker, _leadMarker;
+        TMP_Text _aim, _lead;
         TMP_Text _roles, _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText;
         GameObject _hitBox, _messageBox, _endBox;
         RawImage _noise;
@@ -44,6 +45,10 @@ namespace TankDestroyer.Game
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
         public string PauseText => _pauseText.text;
+        public string AimText => _aim.text;
+        /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
+        public Vector3? LeadPoint { get; private set; }
+        public string LeadText => _lead.text;
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -158,6 +163,14 @@ namespace TankDestroyer.Game
                      })
                 Ui.Fill(Ui.Rect("Line", _crosshair.transform, new Vector2(.5f, .5f), position, size), Ui.Bright);
             _distance = Ui.Label(_crosshair.transform, new Vector2(150, -44), 200, 24, 32, new Vector2(.5f, .5f));
+            _aim = Ui.Label(_crosshair.transform, new Vector2(150, -76), 360, 22, 32, new Vector2(.5f, .5f));
+            _aim.rectTransform.pivot = new Vector2(.28f, .5f); // same left edge as the distance
+            _aim.color = Ui.Accent;
+            _leadMarker = Ui.Rect("LeadMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(26, 26));
+            _leadMarker.pivot = new Vector2(.5f, .5f);
+            foreach (var (position, size) in new[] { (new Vector2(0, 12), new Vector2(26, 2)), (new Vector2(0, -12), new Vector2(26, 2)), (new Vector2(-12, 0), new Vector2(2, 26)), (new Vector2(12, 0), new Vector2(2, 26)) })
+                Ui.Fill(Ui.Rect("Side", _leadMarker, new Vector2(.5f, .5f), position, size), Color.white);
+            _lead = Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
             _gunMarker = Ui.Rect("GunMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
             _gunMarker.pivot = new Vector2(.5f, .5f);
             _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
@@ -280,11 +293,12 @@ namespace TankDestroyer.Game
             _noise.gameObject.SetActive(disturbed);
             if (disturbed) _noise.uvRect = new Rect(Random.value, Random.value, Screen.width / 384f, Screen.height / 384f);
             _crosshair.SetActive(_rig.InOptics);
+            ShowPreciseAim();
             var aiming = _station.Role == CrewRole.Gunner;
             var camera = Camera.main;
             _gunMarker.gameObject.SetActive(aiming && camera);
             if (!_rig.InOptics) return;
-            _distance.text = _rig.MeasuredDistance is { } metres ? Texts.Get("hud.distance", metres) : "";
+            _distance.text = (_rig.MeasuredDistance is { } metres ? Texts.Get("hud.distance", metres) + ", " : "") + Texts.Get("hud.magnification", _rig.Magnification);
             if (!aiming || !camera) return;
 
             // Where a shot would land now. It meets the cross once the turret has caught up.
@@ -307,6 +321,26 @@ namespace TankDestroyer.Game
                 lines.AppendLine(i == BattleSetup.Selected ? Ui.Tint($"→ {line} ←", Ui.Accent) : line);
             }
             return lines.Append('\n').Append(Texts.Get("pause.new_battle")).ToString();
+        }
+
+        /// <summary>In the periscope how the aim is doing, at the gun where to point for a hit.</summary>
+        void ShowPreciseAim()
+        {
+            var aimed = _navigator.PreciseAim;
+            var id = aimed.Last;
+            _aim.text = _station.OnPeriscope && id is { } held ? Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held))) : "";
+
+            LeadPoint = null;
+            if (_station.Role == CrewRole.Gunner && id is { } known && _navigator.IsSpotted(known) && BattleRegistry.Active.Find(known) is { } target)
+            {
+                var distance = Vector3.Distance(_sockets.Gun.position, target.AimPoint);
+                LeadPoint = target.AimPoint + target.Velocity * (distance / _turret.Weapons.MuzzleSpeed);
+                _lead.text = Texts.Get("hud.distance", distance);
+            }
+            var camera = Camera.main;
+            var view = LeadPoint is { } point && camera ? camera.WorldToViewportPoint(point) : Vector3.back;
+            _leadMarker.gameObject.SetActive(view.z > 0);
+            _leadMarker.anchorMin = _leadMarker.anchorMax = new Vector2(view.x, view.y);
         }
 
         static string HelpFor(CrewStation station)

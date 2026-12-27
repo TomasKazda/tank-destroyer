@@ -1,3 +1,4 @@
+using System;
 using TankDestroyer.Core;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
@@ -14,7 +15,6 @@ namespace TankDestroyer.Game
     public sealed class CameraRig : MonoBehaviour
     {
         const float SightRange = 2000, EmptyAimDistance = 1000;
-        static readonly float[] Fov = { 40, 12, 5 };
 
         [SerializeField] float _orbitSensitivity = .12f, _sightSensitivity = .06f;
 
@@ -31,9 +31,21 @@ namespace TankDestroyer.Game
         sealed class Sight
         {
             public float Yaw, Pitch;
-            public bool Magnified;
-            public int Step = 1;
-            public float FieldOfView => Fov[Magnified ? Step : 0];
+            public Func<int[]> Steps;
+            int _step, _favourite = 1;
+
+            public int Magnification => Steps()[Mathf.Min(_step, Steps().Length - 1)];
+            public float FieldOfView => Magnifier.FieldOfView(Magnification);
+
+            public void Zoom(int steps)
+            {
+                _step = Mathf.Clamp(Mathf.Min(_step, Steps().Length - 1) + steps, 0, Steps().Length - 1);
+                if (_step > 0) _favourite = _step;
+            }
+
+            /// <summary>Between the naked eye and the magnification used last.</summary>
+            public void Toggle() => _step = _step > 0 ? 0 : _favourite;
+
             public Vector3 Direction => Quaternion.Euler(-Pitch, Yaw, 0) * Vector3.forward;
 
             public void PointAt(Vector3 direction)
@@ -44,12 +56,13 @@ namespace TankDestroyer.Game
 
             public void Turn(Vector2 look, float sensitivity)
             {
-                var scale = sensitivity * FieldOfView / Fov[0];
+                var scale = sensitivity * FieldOfView / Magnifier.FieldOfView(1);
                 Yaw = Mathf.Repeat(Yaw + look.x * scale, 360);
                 Pitch = Mathf.Clamp(Pitch + look.y * scale, -30, 40);
             }
         }
 
+        public int Magnification => Current.Magnification;
         public float FieldOfView => InOptics ? Current.FieldOfView : _chase.Lens.FieldOfView;
         /// <summary>What the gun sight's cross rests on.</summary>
         public Vector3 AimPoint { get; private set; }
@@ -66,6 +79,8 @@ namespace TankDestroyer.Game
             _input = GetComponent<TankInput>();
             _sockets = GetComponent<TankSockets>();
             _body = GetComponent<Rigidbody>();
+            _gunSight.Steps = () => Magnifier.Gunner(_station.Skills.GunnerZoomLevel);
+            _periscope.Steps = () => Magnifier.Periscope;
             _renderers = GetComponentsInChildren<Renderer>(true);
 
             _chase = NewCamera("ChaseCamera", 60);
@@ -82,7 +97,7 @@ namespace TankDestroyer.Game
             walls.IgnoreTag = "Player";
             walls.MinimumDistanceFromTarget = 2.5f;
 
-            _optics = NewCamera("OpticsCamera", Fov[0]);
+            _optics = NewCamera("OpticsCamera", Magnifier.FieldOfView(1));
         }
 
         static CinemachineCamera NewCamera(string name, float fov)
@@ -125,7 +140,7 @@ namespace TankDestroyer.Game
             PlaceOptics();
         }
 
-        void ToggleMagnification() => Current.Magnified = !Current.Magnified;
+        void ToggleMagnification() => Current.Toggle();
 
         void OnRoleChanged(CrewRole from, CrewRole to)
         {
@@ -142,7 +157,7 @@ namespace TankDestroyer.Game
             if (InOptics)
             {
                 Current.Turn(_input.Look, _sightSensitivity);
-                if (_input.Zoom != 0 && Current.Magnified) Current.Step = Mathf.Clamp(Current.Step + _input.Zoom, 1, Fov.Length - 1);
+                if (_input.Zoom != 0) Current.Zoom(_input.Zoom);
                 PlaceOptics();
             }
             else if (_station.Role == CrewRole.Driver)

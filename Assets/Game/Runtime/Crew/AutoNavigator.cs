@@ -27,6 +27,8 @@ namespace TankDestroyer.Game
         /// <summary>Contact report for the player, once per sighting.</summary>
         public event Action<string> Report;
 
+        public PreciseAim PreciseAim { get; } = new();
+
         public bool IsSpotted(int id) => _spotted.Contains(id);
         public Vector3? LastSeen(int id) => _lastSeen.TryGetValue(id, out var place) ? place : null;
 
@@ -43,12 +45,22 @@ namespace TankDestroyer.Game
             _body = GetComponent<Rigidbody>();
         }
 
-        void OnEnable() => _input.MarkPressed += MarkUnderCrosshair;
-        void OnDisable() => _input.MarkPressed -= MarkUnderCrosshair;
+        void OnEnable()
+        {
+            _input.MarkPressed += MarkUnderCrosshair;
+            _station.Marks.Unmarked += PreciseAim.Forget;
+        }
+
+        void OnDisable()
+        {
+            _input.MarkPressed -= MarkUnderCrosshair;
+            _station.Marks.Unmarked -= PreciseAim.Forget;
+        }
 
         void FixedUpdate()
         {
             LookForHidden(Time.fixedDeltaTime);
+            PreciseAim.Tick(Time.fixedDeltaTime, _station.OnPeriscope ? UnderCrosshair(true)?.Id : null);
             _nextScanIn -= Time.fixedDeltaTime;
             if (_nextScanIn > 0) return;
             _nextScanIn = ScanSeconds;
@@ -85,16 +97,22 @@ namespace TankDestroyer.Game
 
         void MarkUnderCrosshair()
         {
+            if (UnderCrosshair(false) is { } target) _station.Marks.Toggle(target.Id);
+        }
+
+        /// <summary>The spotted target closest to the middle of the periscope.</summary>
+        IBattleTarget UnderCrosshair(bool markedOnly)
+        {
             IBattleTarget best = null;
             var nearest = MarkWithinDeg;
             foreach (var target in BattleRegistry.Active.Targets)
             {
                 var angle = Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin);
-                if (!IsSpotted(target.Id) || angle > nearest) continue;
+                if (!IsSpotted(target.Id) || angle > nearest || markedOnly && !_station.Marks.IsMarked(target.Id)) continue;
                 nearest = angle;
                 best = target;
             }
-            if (best != null) _station.Marks.Toggle(best.Id);
+            return best;
         }
 
         bool CanSee(IBattleTarget target) => CanSee(target, _revealed.Contains(target.Id));

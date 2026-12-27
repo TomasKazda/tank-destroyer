@@ -76,6 +76,19 @@ public static class BuildCombatRange
         return mesh;
     }
 
+    // x, z, width, depth, yaw
+    static readonly float[][] Belts = { new[] { -100f, -290, 70, 14, 10 }, new[] { 110f, -240, 80, 14, -15 }, new[] { -230f, 170, 80, 16, 60 }, new[] { 130f, 320, 90, 16, 0 }, new[] { 300f, 60, 70, 16, 80 }, new[] { 0f, 130, 60, 12, 0 } };
+
+    static bool InBelt(float x, float z)
+    {
+        foreach (var b in Belts)
+        {
+            var local = Quaternion.Euler(0, -b[4], 0) * new Vector3(x - b[0], 0, z - b[1]);
+            if (Mathf.Abs(local.x) < b[2] / 2 && Mathf.Abs(local.z) < b[3] / 2) return true;
+        }
+        return false;
+    }
+
     // dirt roads: start - village - back rows
     static readonly Vector2[][] Roads =
     {
@@ -112,6 +125,7 @@ public static class BuildCombatRange
             var line = Mathf.Abs(Mathf.Repeat(y, 3) - 1.5f) > 1.5f - Mathf.Max(.02f, Mathf.Abs(slope) * .5f);
             if (line && y > 1.5f) color *= .8f;
             color = Color.Lerp(new Color(.5f, .42f, .3f), color, Mathf.Clamp01((ToRoad(new Vector2(x, z)) + patch * 1.5f - 3) / 1.5f));
+            if (InBelt(x, z)) color = Color.Lerp(color, new Color(.13f, .2f, .09f), .75f);
             pixels[i] = color;
         }
         var texture = new Texture2D(size, size, TextureFormat.RGB24, false);
@@ -219,12 +233,7 @@ public static class BuildCombatRange
         foreach (var (x, z, yaw) in new[] { (-260f, 20f, 20f), (-330, 120, -15), (120, 200, 5), (250, 170, 80), (-90, 130, 30), (60, -170, 12), (-20, -230, -8), (330, -160, 40) })
             Box("Bank", world, On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw); // cover for a hull
 
-        Bushes(world, -100, -290, 70, 14, 10, random);
-        Bushes(world, 110, -240, 80, 14, -15, random);
-        Bushes(world, -230, 170, 80, 16, 60, random);
-        Bushes(world, 130, 320, 90, 16, 0, random);
-        Bushes(world, 300, 60, 70, 16, 80, random);
-        Bushes(world, 0, 130, 60, 12, 0, random);
+        foreach (var b in Belts) Bushes(world, b[0], b[1], b[2], b[3], b[4], random);
 
         var launcher = Enemy("EnemyLauncher", new Vector2(150, 316)); // its banks belong to the navigation
         launcher.Path = System.Array.Empty<Vector3>();

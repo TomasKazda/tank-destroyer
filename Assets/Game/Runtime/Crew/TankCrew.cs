@@ -20,6 +20,7 @@ namespace TankDestroyer.Game
         Rigidbody _chassisBody;
         VehicleHealth _health;
         VehicleSignature _signature;
+        AutoNavigator _navigator;
         ActiveProtection _protection;
         float _lastShotAt = float.NegativeInfinity;
 
@@ -39,6 +40,7 @@ namespace TankDestroyer.Game
             _turret = GetComponent<TankTurret>();
             _chassisBody = GetComponent<Rigidbody>();
             _health = GetComponent<VehicleHealth>();
+            _navigator = GetComponent<AutoNavigator>();
             _signature = GetComponent<VehicleSignature>();
             _protection = GetComponent<ActiveProtection>();
         }
@@ -193,10 +195,12 @@ namespace TankDestroyer.Game
                 _turret.Input = _input.TakeGun();
                 return;
             }
-            var skills = _station.Skills;
-            _turret.SpreadFactor = CrewSkills.At(skills.GunnerSpread, skills.GunnerLevel);
-            _turret.DelayFactor = CrewSkills.At(skills.GunnerDelay, skills.GunnerLevel);
             _turret.Input = _gunner.Compute();
+            var skills = _station.Skills;
+            var spread = CrewSkills.At(skills.GunnerSpread, skills.GunnerLevel);
+            var precise = _gunner.CurrentTarget is { } target && _navigator.PreciseAim.Has(target); // the navigator's periscope helps
+            _turret.SpreadFactor = precise ? 1 + (spread - 1) / 2 : spread;
+            _turret.DelayFactor = precise ? 1 : CrewSkills.At(skills.GunnerDelay, skills.GunnerLevel);
         }
     }
 }

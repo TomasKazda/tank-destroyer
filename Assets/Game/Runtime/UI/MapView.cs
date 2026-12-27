@@ -164,6 +164,7 @@ namespace TankDestroyer.Game
                 if (!_navigator.IsSpotted(target.Id)) continue;
                 _shown.Add(target.Id);
                 var at = WorldToScreen(target.AimPoint);
+                if (_navigator.PreciseAim.Has(target.Id)) _overlay.Diamond(at, 20 * PixelScale, Color.white);
                 if (_station.Marks.IsMarked(target.Id)) _overlay.Diamond(at, 15 * PixelScale, Marked);
                 _overlay.Diamond(at, 10 * PixelScale, Enemy);
             }

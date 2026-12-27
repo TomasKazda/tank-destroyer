@@ -25,7 +25,7 @@ namespace TankDestroyer.Game
         InputActionMap _seat;
         const float HoldSeconds = .35f;
 
-        float _repairHeld;
+        float _repairHeld, _wheel, _wheelIdle;
         bool _suspended, _cannonClicked, _machineGunClicked;
 
         public DriveInput PlayerDrive { get; private set; }
@@ -162,7 +162,7 @@ namespace TankDestroyer.Game
             if (_seat == null) return;
 
             Look = _station.OnMap ? Vector2.zero : _seat["Look"].ReadValue<Vector2>();
-            Zoom = Math.Sign(_seat["Zoom"].ReadValue<float>());
+            Zoom = WheelSteps(_seat["Zoom"].ReadValue<float>());
             switch (_seat.name)
             {
                 case "Driver":
@@ -196,6 +196,19 @@ namespace TankDestroyer.Game
             _repairHeld = 0;
             if (before >= HoldSeconds) RepairReleased?.Invoke();
             else if (before > 0 || key.WasPressedThisFrame()) RepairPressed?.Invoke();
+        }
+
+        /// <summary>One notch is one step. A touchpad sends many small pieces, they add up to a notch.</summary>
+        int WheelSteps(float value)
+        {
+            const float notch = 120, forgetAfter = .4f;
+            if (Mathf.Abs(value) >= notch / 2) value /= notch; // some mice report raw Windows units
+            _wheelIdle = value == 0 ? _wheelIdle + Time.unscaledDeltaTime : 0;
+            if (_wheelIdle > forgetAfter || value * _wheel < 0) _wheel = 0;
+            _wheel += value;
+            var steps = (int)(_wheel + Mathf.Sign(_wheel) * .001f);
+            _wheel -= steps;
+            return Mathf.Clamp(steps, -1, 1);
         }
 
         bool Held(string name) => !_waitForRelease.Contains(_seat[name]) && _seat[name].IsPressed();
