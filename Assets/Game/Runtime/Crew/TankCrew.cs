@@ -9,8 +9,6 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(AutoDriver), typeof(AutoGunner))]
     public sealed class TankCrew : MonoBehaviour
     {
-        const float UnderFireSeconds = 5, RememberShooterSeconds = 10;
-
         readonly Dictionary<int, float> _shooters = new();
 
         CrewStation _station;
@@ -23,7 +21,7 @@ namespace TankDestroyer.Game
         float _lastShotAt = float.NegativeInfinity;
 
         public ChassisSource Source { get; private set; }
-        public bool UnderFire => Time.time - _lastShotAt < UnderFireSeconds;
+        public bool UnderFire => Time.time - _lastShotAt < _station.Skills.UnderFireSeconds;
         public Vector3 ThreatPosition { get; private set; }
         public int ThreatId { get; private set; } = -1;
 
@@ -78,7 +76,7 @@ namespace TankDestroyer.Game
             if (_station.Orders.Kind == DriveOrderKind.Follow && _station.Orders.FollowTargetId == id) _station.Orders.End(reason);
         }
 
-        public bool HasFiredAtUs(int id) => _shooters.TryGetValue(id, out var time) && Time.time - time < RememberShooterSeconds;
+        public bool HasFiredAtUs(int id) => _shooters.TryGetValue(id, out var time) && Time.time - time < _station.Skills.RememberShooterSeconds;
 
         public bool CanBeSeenFrom(Vector3 eye, Rigidbody ignore)
         {
@@ -118,7 +116,7 @@ namespace TankDestroyer.Game
             {
                 _gunner.StandDown();
                 _turret.SpreadFactor = _turret.DelayFactor = 1;
-                _turret.Input = _input.PlayerGun;
+                _turret.Input = _input.TakeGun();
                 return;
             }
             var skills = _station.Skills;

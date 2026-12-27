@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TankDestroyer.Tests
 {
-    /// <summary>Flat ground, a real tank prefab and time running 20x faster with an unchanged physics step.</summary>
+    /// <summary>Flat ground, a real tank prefab and time running 60x faster with an unchanged physics step.</summary>
     public abstract class PlayTest
     {
         protected const float Dt = .02f;
@@ -22,7 +22,7 @@ namespace TankDestroyer.Tests
             _maxDelta = Time.maximumDeltaTime;
             Time.fixedDeltaTime = Dt;
             Time.maximumDeltaTime = 1f;
-            Time.timeScale = 20f;
+            Time.timeScale = 60f;
         }
 
         [TearDown]

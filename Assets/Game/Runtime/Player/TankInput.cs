@@ -22,7 +22,7 @@ namespace TankDestroyer.Game
         CameraRig _rig;
         InputActionAsset _asset;
         InputActionMap _seat;
-        bool _suspended;
+        bool _suspended, _cannonClicked, _machineGunClicked;
 
         public DriveInput PlayerDrive { get; private set; }
         public GunInput PlayerGun { get; private set; }
@@ -55,6 +55,8 @@ namespace TankDestroyer.Game
             On("Common/Follow", () => FollowPressed?.Invoke());
             On("Driver/ModeDown", () => _chassis.Engine.ShiftMode(-1));
             On("Driver/ModeUp", () => _chassis.Engine.ShiftMode(1));
+            On("Gunner/FireCannon", () => _cannonClicked = true);
+            On("Gunner/FireMachineGun", () => _machineGunClicked = true);
             On("Gunner/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Mark", () => MarkPressed?.Invoke());
@@ -93,6 +95,16 @@ namespace TankDestroyer.Game
             EnterSeat();
         }
 
+        /// <summary>Called once per physics step. A click too short for any step still counts as one.</summary>
+        public GunInput TakeGun()
+        {
+            var gun = PlayerGun;
+            gun.FireCannon |= _cannonClicked;
+            gun.FireMachineGun |= _machineGunClicked;
+            _cannonClicked = _machineGunClicked = false;
+            return gun;
+        }
+
         void OnRoleChanged(CrewRole from, CrewRole to) => EnterSeat();
 
         void EnterSeat()
@@ -101,6 +113,7 @@ namespace TankDestroyer.Game
             _waitForRelease.Clear();
             PlayerDrive = default;
             PlayerGun = default;
+            _cannonClicked = _machineGunClicked = false;
             Look = MapPan = Vector2.zero;
             Zoom = 0;
             _seat = _suspended ? null : _asset.FindActionMap(_station.OnMap ? "Map" : _station.OnPeriscope ? "Periscope" : _station.Role.ToString());

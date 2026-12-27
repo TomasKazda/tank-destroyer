@@ -20,9 +20,11 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Does_not_fire_through_wall()
         {
             Ground(); var target = Target(new Vector3(0, 0, 100)); yield return Player(CrewRole.Driver);
-            Station.Marks.Toggle(target.Id); Box("Wall", new Vector3(0, 3, 50), new Vector3(30, 6, 1));
+            Station.Marks.Toggle(target.Id);
+            Box("Wall", new Vector3(0, 1.02f, 20), new Vector3(30, 2.04f, .5f)); // the periscope looks over it, the gun does not
             var shots = 0; Turret.CannonFired += () => shots++;
-            yield return Seconds(15); Assert.AreEqual(0, shots);
+            yield return Seconds(15); Assert.AreEqual(0, shots); Assert.IsTrue(Station.GetComponent<AutoNavigator>().IsSpotted(target.Id));
+            Assert.AreEqual(target.Id, Gunner.CurrentTarget);
         }
 
         [UnityTest] public IEnumerator Level_1_reload_takes_12_s()

@@ -62,6 +62,15 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(1, shots);
         }
 
+        [UnityTest] public IEnumerator Click_shorter_than_a_physics_step_still_fires()
+        {
+            Ground(); var s = SpawnPlayer(); var shots = 0; s.GetComponent<TankTurret>().CannonFired += () => shots++; yield return Seconds(1);
+            yield return Tap(Keys.digit2Key); yield return Seconds(1);
+            Time.timeScale = .001f; yield return null; // frames go on, physics does not
+            yield return Tap(Mouse.leftButton); Assert.AreEqual(0, shots);
+            Time.timeScale = 60; yield return Seconds(10); Assert.AreEqual(1, shots);
+        }
+
         [UnityTest] public IEnumerator Held_W_does_not_pan_map_until_released()
         {
             Ground(); var s = SpawnPlayer(); var input = s.GetComponent<TankInput>(); yield return null;

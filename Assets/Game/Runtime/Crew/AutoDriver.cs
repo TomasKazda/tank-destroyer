@@ -1,6 +1,5 @@
 using TankDestroyer.Core;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace TankDestroyer.Game
 {
@@ -8,21 +7,17 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankChassis))]
     public sealed class AutoDriver : MonoBehaviour
     {
-        const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 1.5f;
-        const float CornerClearance = 2.5f, GoalClearance = 1.8f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, MaxDrop = 4, Deceleration = 5;
+        const float FollowEase = 15, NoseLength = 3.5f, StopGap = 4, MaxDrop = 4, Deceleration = 5;
 
-        readonly ProgressWatch _watch = new();
+        readonly ProgressWatch _watch = new(), _turnWatch = new(5, 5); // the second one counts degrees
         static readonly RaycastHit[] Hits = new RaycastHit[16];
         CrewStation _station;
         TankChassis _chassis;
         TankCrew _crew;
         AutoNavigator _navigator;
         Rigidbody _body;
-        NavMeshPath _path;
-        Vector3 _pathGoal;
-        float _repathIn;
-        int _corner;
-        Vector3[] _corners = System.Array.Empty<Vector3>();
+        PathDriver _path;
+        bool _turnGivenUp;
 
         void Awake()
         {
@@ -31,7 +26,7 @@ namespace TankDestroyer.Game
             _crew = GetComponent<TankCrew>();
             _navigator = GetComponent<AutoNavigator>();
             _body = GetComponent<Rigidbody>();
-            _path = new NavMeshPath();
+            _path = new PathDriver(_chassis);
         }
 
         float SpeedLimitKmh => _chassis.Spec.MaxSpeedKmh * _chassis.Engine.SpeedLimitFactor;
@@ -41,7 +36,7 @@ namespace TankDestroyer.Game
         {
             var route = _station.Orders.Route;
             var from = route.Count > 0 ? route[^1] : transform.position;
-            if (!FindReachable(from, world, out var place)) return false;
+            if (!_path.FindReachable(from, world, out var place)) return false;
             _station.Orders.AddWaypoint(place);
             return true;
         }
@@ -57,6 +52,7 @@ namespace TankDestroyer.Game
                 _ => new DriveInput { Brake = true }
             };
 
+            if (source != ChassisSource.DefensiveTurn) _turnGivenUp = false;
             var turning = Mathf.Abs(_body.angularVelocity.y) * Mathf.Rad2Deg > 3;
             var wants = source is ChassisSource.Order or ChassisSource.LastDirection
                         && !turning && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
@@ -91,9 +87,10 @@ namespace TankDestroyer.Game
             var distance = Flat(place - transform.position).magnitude;
             if (_navigator.IsSpotted(id))
             {
-                if (distance <= FollowGap) return new DriveInput { Brake = true };
+                var gap = _station.Skills.FollowGap;
+                if (distance <= gap) return new DriveInput { Brake = true };
                 var drive = DriveTo(place, false);
-                drive.Throttle *= Mathf.Clamp((distance - FollowGap) / FollowEase, .1f, 1);
+                drive.Throttle *= Mathf.Clamp((distance - gap) / FollowEase, .1f, 1);
                 return drive;
             }
             return distance <= RouteFollower.ArriveRadius && _chassis.Stationary ? GiveUp() : DriveTo(place, true);
@@ -107,40 +104,9 @@ namespace TankDestroyer.Game
 
         DriveInput DriveTo(Vector3 goal, bool stopThere)
         {
-            _repathIn -= Time.fixedDeltaTime;
-            if (_repathIn <= 0 || goal != _pathGoal)
-            {
-                _repathIn = RepathSeconds;
-                _pathGoal = goal;
-                if (!FindPath(transform.position, goal))
-                {
-                    _station.Orders.End(OrderEndReason.Blocked);
-                    return new DriveInput { Brake = true };
-                }
-                _corners = KeepClear(_path.corners);
-                _corner = 1;
-            }
-
-            while (_corner < _corners.Length - 1 && Flat(_corners[_corner] - transform.position).magnitude < CornerReached) _corner++;
-            var final = _corner >= _corners.Length - 1;
-            var target = final ? goal : _corners[_corner];
-            return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh, target, final && stopThere, SpeedLimitKmh);
-        }
-
-        /// <summary>Path corners hug the walls. The hull is long, so it goes around the outside of each one.</summary>
-        static Vector3[] KeepClear(Vector3[] corners)
-        {
-            var wide = (Vector3[])corners.Clone();
-            for (var i = 1; i < corners.Length - 1; i++)
-            {
-                var outward = Flat(corners[i] - corners[i - 1]).normalized - Flat(corners[i + 1] - corners[i]).normalized;
-                if (outward.sqrMagnitude < .001f) continue;
-                var target = corners[i] + outward.normalized * CornerClearance;
-                wide[i] = NavMesh.Raycast(corners[i], target, out var blocked, NavMesh.AllAreas)
-                    ? (corners[i] + blocked.position) / 2
-                    : target;
-            }
-            return wide;
+            if (_path.TryDrive(goal, stopThere, SpeedLimitKmh, out var drive)) return drive;
+            _station.Orders.End(OrderEndReason.Blocked);
+            return new DriveInput { Brake = true };
         }
 
         DriveInput KeepDirection()
@@ -176,41 +142,14 @@ namespace TankDestroyer.Game
             return false;
         }
 
+        /// <summary>Gives up when the hull is jammed, until the next attack.</summary>
         DriveInput TurnTo(Vector3 point)
         {
             var angle = RouteFollower.AngleTo(transform.forward, point - transform.position);
-            return new DriveInput { Steer = Mathf.Abs(angle) < 2 ? 0 : Mathf.Clamp(angle / 15, -1, 1) };
+            var wants = !_turnGivenUp && Mathf.Abs(angle) >= 2;
+            if (_turnWatch.Tick(Time.fixedDeltaTime, Vector3.right * angle, wants)) _turnGivenUp = true;
+            return new DriveInput { Steer = wants && !_turnGivenUp ? Mathf.Clamp(angle / 15, -1, 1) : 0 };
         }
-
-        bool FindReachable(Vector3 from, Vector3 wanted, out Vector3 place)
-        {
-            // Rings instead of one big search: the closest mesh may be a roof nobody can drive to.
-            for (var radius = 0f; radius <= SnapDistance - 1; radius += 2)
-            for (var i = 0; i < (radius == 0 ? 1 : 16); i++)
-            {
-                var probe = wanted + Quaternion.Euler(0, i * 22.5f, 0) * Vector3.forward * radius;
-                if (Ballistics.Raycast(probe + Vector3.up * 30, Vector3.down, 200, _body, out var ground)) probe = ground.point;
-                if (!NavMesh.SamplePosition(probe, out var hit, 1.5f, NavMesh.AllAreas) || !FindPath(from, hit.position)) continue;
-                place = AwayFromWalls(hit.position);
-                return true;
-            }
-            place = default;
-            return false;
-        }
-
-        /// <summary>Leaves room to turn on the spot, the hull is longer than wide.</summary>
-        static Vector3 AwayFromWalls(Vector3 place)
-        {
-            if (!NavMesh.FindClosestEdge(place, out var edge, NavMesh.AllAreas) || edge.distance >= GoalClearance) return place;
-            var roomier = place + Flat(edge.normal) * (GoalClearance - edge.distance);
-            return NavMesh.Raycast(place, roomier, out var blocked, NavMesh.AllAreas) ? (place + blocked.position) / 2 : roomier;
-        }
-
-        bool FindPath(Vector3 from, Vector3 to) =>
-            NavMesh.SamplePosition(from, out var start, StartSnap, NavMesh.AllAreas)
-            && NavMesh.SamplePosition(to, out var end, StartSnap, NavMesh.AllAreas)
-            && NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, _path)
-            && _path.status == NavMeshPathStatus.PathComplete;
 
         static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
     }
