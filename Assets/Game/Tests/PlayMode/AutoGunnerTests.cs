@@ -99,7 +99,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Broken_cannon_is_the_reason_and_the_machine_gun_still_works()
         {
-            Ground(); var tank = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Driver); Station.GetComponent<VehicleHealth>().Parts.Damage(VehiclePart.Cannon, 2);
+            Ground(); yield return Player(CrewRole.Driver); Station.GetComponent<VehicleHealth>().Parts.Damage(VehiclePart.Cannon, 2); var tank = Target(new Vector3(0, 0, 100), aims: true);
             yield return Seconds(3); yield return Frame(); Assert.AreEqual("Nestřílí: kanón vyřazený", Station.GetComponent<Hud>().GunnerText); Assert.AreEqual(0, tank.CannonHits);
             var light = Target(new Vector3(30, 0, 100), aims: true, kind: TargetKind.Light); yield return Until(() => light.MachineGunHits > 0, 10, "machine gun");
         }
