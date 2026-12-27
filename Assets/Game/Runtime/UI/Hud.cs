@@ -5,12 +5,11 @@ using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Provisional screen of stage 1. Only shows state, decides nothing.</summary>
+    /// <summary>Provisional screen. Only shows state, decides nothing.</summary>
     [RequireComponent(typeof(CrewStation), typeof(TankCrew), typeof(PauseController))]
     public sealed class Hud : MonoBehaviour
     {
         const float MessageSeconds = 6;
-        static readonly Color Panel = new(0, 0, 0, .55f), Bright = Color.white, Dim = new(1, 1, 1, .5f), Accent = new(1f, .85f, .2f);
 
         CrewStation _station;
         TankCrew _crew;
@@ -25,13 +24,24 @@ namespace TankDestroyer.Game
 
         GameObject _root, _help, _pauseScreen, _crosshair;
         RectTransform _gunMarker;
-        TMP_Text _roles, _driver, _gunnerLine, _fireMode, _vehicle, _reload, _distance, _message, _helpText;
+        TMP_Text _roles, _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText;
+        GameObject _hitBox, _messageBox, _endBox;
+        RawImage _noise;
+        VehicleHealth _health;
+        bool _hadEnemies;
         int _shownEnds;
-        float _endUntil, _messageUntil;
+        float _endUntil, _messageUntil, _hitUntil;
 
         public string DriverText => _driver.text;
         public string GunnerText => _gunnerLine.text;
         public string MessageText => _message.text;
+        public string HitText => _hit.text;
+        public string EndText => _end.text;
+        public bool NoiseVisible => _noise.gameObject.activeSelf;
+        public DamagePanel Damage { get; private set; }
+        public AmmoBar Ammo { get; private set; }
+        public CrewPanel Crew { get; private set; }
+        public RepairMenu Repair { get; private set; }
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -47,6 +57,7 @@ namespace TankDestroyer.Game
             _navigator = GetComponent<AutoNavigator>();
             _rig = GetComponent<CameraRig>();
             _pause = GetComponent<PauseController>();
+            _health = GetComponent<VehicleHealth>();
             Build();
         }
 
@@ -55,6 +66,9 @@ namespace TankDestroyer.Game
             _station.Announced += ShowMessage;
             _navigator.Report += ShowMessage;
             _input.HelpPressed += ToggleHelp;
+            _health.WasHit += OnOwnHit;
+            BattleRegistry.Active.TargetHit += OnTargetHit;
+            BattleRegistry.Active.TargetKnockedOut += OnKnockOut;
         }
 
         void OnDisable()
@@ -62,6 +76,10 @@ namespace TankDestroyer.Game
             _station.Announced -= ShowMessage;
             _navigator.Report -= ShowMessage;
             _input.HelpPressed -= ToggleHelp;
+            _health.WasHit -= OnOwnHit;
+            if (!BattleRegistry.Exists) return;
+            BattleRegistry.Active.TargetHit -= OnTargetHit;
+            BattleRegistry.Active.TargetKnockedOut -= OnKnockOut;
         }
 
         void OnDestroy() { if (_root) Destroy(_root); }
@@ -72,6 +90,27 @@ namespace TankDestroyer.Game
         {
             _message.text = text;
             _messageUntil = Time.time + MessageSeconds;
+        }
+
+        void OnOwnHit(HitReport hit)
+        {
+            if (hit.Ammo == AmmoType.MachineGun) return; // ten a second and never any harm
+            ShowHit(Game.HitText.Own(hit, _health.Parts, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? DamagePanel.Bad : Ui.Bright);
+        }
+
+        void OnTargetHit(IBattleTarget target, HitReport hit)
+        {
+            if (hit.ShooterId == _turret.OwnerId && hit.Ammo != AmmoType.MachineGun)
+                ShowHit(Game.HitText.OnTarget(hit, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Accent : Ui.Bright);
+        }
+
+        void OnKnockOut(IBattleTarget target) => ShowHit(Texts.Get("target.out"), Ui.Accent);
+
+        void ShowHit(string text, Color color)
+        {
+            _hit.text = text;
+            _hit.color = color;
+            _hitUntil = Time.time + MessageSeconds;
         }
 
         void Build()
@@ -85,90 +124,101 @@ namespace TankDestroyer.Game
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 1;
 
-            var left = Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
-            _roles = Label(left, new Vector2(20, 122), 580, 28);
-            _driver = Label(left, new Vector2(20, 82), 580, 24);
-            _gunnerLine = Label(left, new Vector2(20, 48), 580, 24);
-            _fireMode = Label(left, new Vector2(20, 14), 580, 24);
+            _noise = Noise(_root.transform);
+            var left = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
+            _roles = Ui.Label(left, new Vector2(20, 122), 580, 28);
+            _driver = Ui.Label(left, new Vector2(20, 82), 580, 24);
+            _gunnerLine = Ui.Label(left, new Vector2(20, 48), 580, 24);
+            _fireMode = Ui.Label(left, new Vector2(20, 14), 580, 24);
 
-            var right = Box("Vehicle", _root.transform, Vector2.right, new Vector2(-24, 24), new Vector2(360, 172));
-            _vehicle = Label(right, new Vector2(20, 48), 320, 24, 110);
-            _reload = Label(right, new Vector2(20, 14), 320, 24);
+            Damage = _root.AddComponent<DamagePanel>();
+            Damage.Init(_station);
+            Ammo = _root.AddComponent<AmmoBar>();
+            Ammo.Init(_station);
+            Repair = _root.AddComponent<RepairMenu>();
+            Repair.Init(_station);
+            Crew = _root.AddComponent<CrewPanel>();
+            Crew.Init(_station, Repair);
 
-            _message = Label(_root.transform, new Vector2(0, -90), 1200, 34, 44, new Vector2(.5f, 1), TextAlignmentOptions.Center);
-            var hint = Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);
+            var top = new Vector2(.5f, 1);
+            (_hitBox, _hit) = Banner("Hit", top, -64, 860, 50, 30);
+            (_messageBox, _message) = Banner("Message", top, -120, 560, 38, 24);
+            (_endBox, _end) = Banner("End", new Vector2(.5f, .5f), 170, 900, 100, 28);
+
+            var hint = Ui.Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);
             hint.text = Texts.Get("hud.keys");
-            hint.color = Dim;
+            hint.color = Ui.Dim;
 
-            _crosshair = Rect("Crosshair", _root.transform, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
+            _crosshair = Ui.Rect("Crosshair", _root.transform, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
             foreach (var (position, size) in new[]
                      {
                          (new Vector2(-34, 0), new Vector2(44, 2)), (new Vector2(34, 0), new Vector2(44, 2)), (new Vector2(0, -34), new Vector2(2, 44))
                      })
-                Fill(Rect("Line", _crosshair.transform, new Vector2(.5f, .5f), position, size), Bright);
-            _distance = Label(_crosshair.transform, new Vector2(150, -44), 200, 24, 32, new Vector2(.5f, .5f));
-            _gunMarker = Rect("GunMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
+                Ui.Fill(Ui.Rect("Line", _crosshair.transform, new Vector2(.5f, .5f), position, size), Ui.Bright);
+            _distance = Ui.Label(_crosshair.transform, new Vector2(150, -44), 200, 24, 32, new Vector2(.5f, .5f));
+            _gunMarker = Ui.Rect("GunMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
             _gunMarker.pivot = new Vector2(.5f, .5f);
             _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
-            Fill(_gunMarker, Accent);
+            Ui.Fill(_gunMarker, Ui.Accent);
 
-            _help = Box("Help", _root.transform, Vector2.up, new Vector2(24, -60), new Vector2(620, 470)).gameObject;
-            _helpText = Label(_help.transform, new Vector2(20, 14), 580, 22, 442);
+            _help = Ui.Box("Help", _root.transform, Vector2.up, new Vector2(24, -60), new Vector2(496, 520)).gameObject;
+            _helpText = Ui.Label(_help.transform, new Vector2(16, 14), 470, 21, 492);
             _helpText.alignment = TextAlignmentOptions.TopLeft;
             _helpText.lineSpacing = 12;
             _help.SetActive(false);
 
-            var cover = Rect("Pause", _root.transform, Vector2.zero, Vector2.zero, Vector2.zero);
+            var cover = Ui.Rect("Pause", _root.transform, Vector2.zero, Vector2.zero, Vector2.zero);
             cover.anchorMax = Vector2.one;
-            Fill(cover, new Color(0, 0, 0, .7f));
-            Label(cover, new Vector2(0, 40), 900, 72, 90, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.title");
-            Label(cover, new Vector2(0, -40), 900, 28, 40, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.resume");
+            Ui.Fill(cover, new Color(0, 0, 0, .7f));
+            Ui.Label(cover, new Vector2(0, 40), 900, 72, 90, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.title");
+            Ui.Label(cover, new Vector2(0, -40), 900, 28, 40, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.resume");
             _pauseScreen = cover.gameObject;
             _pauseScreen.SetActive(false);
         }
 
-        /// <summary>Anchor and pivot are the same corner, so position is always measured from it.</summary>
-        static RectTransform Rect(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
+        (GameObject box, TMP_Text text) Banner(string name, Vector2 corner, float y, float width, float height, float fontSize)
         {
-            var rect = new GameObject(name).AddComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
+            var box = Ui.Box(name, _root.transform, corner, new Vector2(0, y), new Vector2(width, height));
+            box.GetComponent<Image>().color = new Color(0, 0, 0, .75f);
+            var text = Ui.Label(box, Vector2.zero, width - 20, fontSize, height, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
+            text.text = "";
+            return (box.gameObject, text);
         }
 
-        static void Fill(RectTransform rect, Color color)
+        /// <summary>Grey grain over the optics when they are damaged.</summary>
+        static RawImage Noise(Transform parent)
         {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
+            var pixels = new Color32[size * size];
+            var random = new System.Random(1);
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var grey = (byte)random.Next(40, 200);
+                pixels[i] = new Color32(grey, grey, grey, (byte)random.Next(256));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            var rect = Ui.Rect("Noise", parent, Vector2.zero, Vector2.zero, Vector2.zero);
+            rect.anchorMax = Vector2.one;
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.color = new Color(1, 1, 1, .75f);
             image.raycastTarget = false;
-        }
-
-        static Transform Box(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
-        {
-            var rect = Rect(name, parent, corner, position, size);
-            Fill(rect, Panel);
-            return rect;
-        }
-
-        static TMP_Text Label(Transform parent, Vector2 position, float width, float fontSize, float height = 32,
-            Vector2 corner = default, TextAlignmentOptions align = TextAlignmentOptions.Left)
-        {
-            var text = Rect("Text", parent, corner, position, new Vector2(width, height)).gameObject.AddComponent<TextMeshProUGUI>();
-            text.fontSize = fontSize;
-            text.color = Bright;
-            text.alignment = align;
-            text.raycastTarget = false;
-            return text;
+            image.gameObject.SetActive(false);
+            return image;
         }
 
         void LateUpdate()
         {
             ShowCrew();
-            ShowVehicle();
+            ShowBattle();
             ShowOptics();
             if (Time.time >= _messageUntil) _message.text = "";
+            if (Time.time >= _hitUntil) _hit.text = "";
+            _messageBox.SetActive(_message.text != "");
+            _hitBox.SetActive(_hit.text != "");
+            _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
             _pauseScreen.SetActive(_pause.IsPaused);
             if (HelpOpen) _helpText.text = HelpFor(_station);
         }
@@ -193,7 +243,7 @@ namespace TankDestroyer.Game
             {
                 FireMode.HoldFire => "fire.hold", FireMode.FreeFire => "fire.free", _ => "fire.defend"
             });
-            _fireMode.color = Dim;
+            _fireMode.color = Ui.Dim;
 
             string Role(CrewRole role, int key)
             {
@@ -202,17 +252,27 @@ namespace TankDestroyer.Game
             }
         }
 
-        void ShowVehicle()
+        /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
+        void ShowBattle()
         {
-            var engine = _chassis.Engine;
-            var mode = !engine.IsOn ? "engine.off" : engine.Overheated ? "engine.overheated" : "mode." + engine.Mode.ToString().ToLowerInvariant();
-            _vehicle.text = $"<size=40>{Texts.Get("hud.speed", Mathf.RoundToInt(Mathf.Abs(_chassis.SpeedKmh)))}</size>\n"
-                            + $"{Texts.Get(mode)}\n{Texts.Get("hud.heat", Mathf.RoundToInt(engine.Heat * 100))}";
-            _reload.text = _turret.ReloadRemaining > 0 ? Texts.Get("hud.reload", _turret.ReloadRemaining) : Texts.Get("hud.ready");
+            var enemies = 0;
+            var lightOnly = true;
+            foreach (var target in BattleRegistry.Active.Targets)
+            {
+                if (target is not EnemyVehicle) continue;
+                enemies++;
+                lightOnly &= target.Kind == TargetKind.Light;
+            }
+            _hadEnemies |= enemies > 0;
+            var reason = !_hadEnemies ? null : enemies == 0 ? "end.won" : DeadEnd.Reason(_health.Parts, _health.Kits, _turret.Ammo, lightOnly);
+            _end.text = reason == null ? "" : $"{Texts.Get(reason)}\n{Texts.Get("end.new_battle")}";
         }
 
         void ShowOptics()
         {
+            var disturbed = _rig.InOptics && _health.Parts[VehiclePart.Optics] == PartStatus.Damaged;
+            _noise.gameObject.SetActive(disturbed);
+            if (disturbed) _noise.uvRect = new Rect(Random.value, Random.value, Screen.width / 384f, Screen.height / 384f);
             _crosshair.SetActive(_rig.InOptics);
             var aiming = _station.Role == CrewRole.Gunner;
             var camera = Camera.main;

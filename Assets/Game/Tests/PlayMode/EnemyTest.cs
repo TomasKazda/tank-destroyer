@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TankDestroyer.Tests
 {
     /// <summary>The player against real enemies.</summary>
-    public abstract class EnemyTest : CombatTest
+    public abstract class EnemyTest : InputTest
     {
         protected VehicleHealth Health;
         protected TankCrew Crew;

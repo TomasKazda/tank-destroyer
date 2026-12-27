@@ -13,6 +13,9 @@ namespace TankDestroyer.Core
             VehiclePart.Optics, VehiclePart.MachineGun, VehiclePart.Aps // a hit rack only loses ammunition, there is nothing to mend
         };
 
+        /// <summary>In the order of importance.</summary>
+        public static System.Collections.Generic.IReadOnlyList<VehiclePart> Repairable => ByImportance;
+
         readonly float[] _done = new float[Enum.GetValues(typeof(VehiclePart)).Length];
         float _keyHeld;
 

@@ -53,14 +53,14 @@ mode.power;Výkon
 engine.off;Motor vypnutý
 engine.overheated;Motor přehřátý
 hud.speed;{0} km/h
-hud.heat;Teplota motoru {0} %
+hud.heat;teplota {0} %
 hud.ready;Nabito
 hud.reload;Nabíjení {0:0.0} s
 hud.distance;{0:0} m
 hud.keys;F1 nápověda, Esc pauza
 pause.title;Pauza
 pause.resume;Esc pokračovat ve hře
-help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava
+help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | pravé tlačítko přiblížení | kolečko síla přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
@@ -119,3 +119,42 @@ missile.from.right;Raketa zprava
 missile.from.back;Raketa zezadu
 missile.from.left;Raketa zleva
 aps.intercepted;Raketa sestřelena, zbývá nábojů: {0}
+hit.bounced;Odraz
+hit.dud;Střela nevybuchla
+hit.stopped;Zastaveno
+hit.penetrated;Průraz
+hit.era;blok ERA spotřebován
+hit.slats;zeslabily ji mříže
+target.bounced;Zásah: odraz
+target.dud;Zásah: střela nevybuchla
+target.stopped;Zásah: zastaveno
+target.penetrated;Zásah: průraz
+target.out;Cíl vyřazen
+zone.hullfront;čelo
+zone.hullleft;levý bok
+zone.hullright;pravý bok
+zone.hullrear;záď
+zone.roof;střecha
+zone.turretfront;čelo věže
+zone.turretsides;bok věže
+zone.turretrear;záď věže
+ammo.armorpiercing;Průbojná
+ammo.heat;Kumulativní
+ammo.highexplosive;Tříštivá
+ammo.machinegun;Kulomet
+use.yes;Ano
+use.markedonly;Jen na označené cíle
+use.no;Ne
+panel.title;Co smí střelec použít
+panel.keys;šipky vybírají a mění, C zavře
+repair.title;Co opravit
+repair.keys;šipky vybírají, puštění R potvrdí
+repair.free;15 s, bez sady
+repair.with_kit;25 s, jedna sada
+repair.missing_kit;chybí sada
+hud.kits;Sady {0}
+hud.aps;APS {0}
+end.won;Bojiště vyčištěno
+end.no_engine;Motor je vyřazený a sada chybí, tank už nepojede
+end.no_weapon;Nezbývá, čím nepřátele vyřadit
+end.new_battle;Esc, potom N: nová bitva

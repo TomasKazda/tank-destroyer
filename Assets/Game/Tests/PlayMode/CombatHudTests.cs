@@ -1,0 +1,103 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TankDestroyer.Game;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    public class CombatHudTests : EnemyTest
+    {
+        Hud _hud; readonly List<string> _said = new();
+
+        IEnumerator Screen(CrewRole role = CrewRole.Driver) { Ground(); yield return PlayerOnly(role); _hud = Station.GetComponent<Hud>(); _said.Clear(); Station.Announced += _said.Add; }
+
+        HitInfo Hit(Vector3 place, Vector3 normal, float mm, float angle = 0, int shooter = 5) => new()
+        {
+            Point = Tank.transform.TransformPoint(place), Normal = Tank.transform.TransformDirection(normal), ShooterId = shooter, Part = Tank.transform,
+            Direction = Quaternion.AngleAxis(angle, Vector3.up) * -Tank.transform.TransformDirection(normal), Shot = new Shot { PenetrationMm = mm }
+        };
+
+        [UnityTest] public IEnumerator Every_hit_is_explained()
+        {
+            yield return Screen();
+            Health.OnHit(Hit(new Vector3(0, 1.3f, 3.5f), Vector3.forward, 200, 75)); yield return Frame(); Assert.AreEqual("Odraz, čelo", _hud.HitText);
+            Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual("Zastaveno, levý bok", _hud.HitText);
+            Health.OnHit(Hit(new Vector3(1.8f, 1.3f, -2.3f), Vector3.right, 45)); yield return Frame(); Assert.AreEqual("Průraz, pravý bok, motor poškozen", _hud.HitText);
+            yield return Seconds(10); yield return Frame(); Assert.AreEqual("", _hud.HitText);
+        }
+
+        [UnityTest] public IEnumerator Hits_on_the_enemy_are_reported_too()
+        {
+            yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Seconds(1);
+            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: zastaveno", _hud.HitText);
+            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: průraz", _hud.HitText);
+            for (var i = 0; i < 2; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
+            yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
+        }
+
+        [UnityTest] public IEnumerator Silhouette_shows_zones_and_parts()
+        {
+            yield return Screen(); var panel = _hud.Damage; Assert.AreEqual(DamagePanel.Good, panel.ColorOf(ArmorZone.HullLeft)); Assert.AreEqual(DamagePanel.Good, panel.ColorOf(VehiclePart.Engine));
+            for (var i = 0; i < 5; i++) Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual(DamagePanel.Worse, panel.ColorOf(ArmorZone.HullLeft)); // 75 %
+            for (var i = 0; i < 5; i++) Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual(DamagePanel.Bad, panel.ColorOf(ArmorZone.HullLeft));
+            Health.Parts.Damage(VehiclePart.Engine, 1); Health.Parts.Damage(VehiclePart.Optics, 2); yield return Frame(); Assert.AreEqual(DamagePanel.Worse, panel.ColorOf(VehiclePart.Engine)); Assert.AreEqual(DamagePanel.Bad, panel.ColorOf(VehiclePart.Optics));
+            StringAssert.Contains("Motor poškozen", panel.Text); StringAssert.Contains("Optika vyřazena", panel.Text); StringAssert.Contains("Sady 2", panel.Text);
+        }
+
+        [UnityTest] public IEnumerator Ammunition_row_shows_type_and_count()
+        {
+            yield return Screen(CrewRole.Gunner); StringAssert.Contains("Průbojná\n<b>30", _hud.Ammo.Text); Assert.AreEqual(AmmoType.ArmorPiercing, _hud.Ammo.Highlighted); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.Heat, _hud.Ammo.Highlighted);
+            Turret.Ammo.TryUse(AmmoType.Heat); yield return Frame(); StringAssert.Contains("Kumulativní\n<b>7", _hud.Ammo.Text); StringAssert.Contains("Kulomet\n<b>1500", _hud.Ammo.Text);
+        }
+
+        [UnityTest] public IEnumerator Panel_C_changes_what_the_crew_may_use_while_the_game_runs()
+        {
+            yield return Screen(); yield return Tap(Keys.rightArrowKey); Assert.AreEqual(CrewUse.Yes, Turret.Ammo.Permission(AmmoType.ArmorPiercing), "closed panel ignores arrows");
+            yield return Tap(Keys.cKey); Assert.IsTrue(_hud.Crew.IsOpen); Assert.Greater(Time.timeScale, 0); yield return Tap(Keys.rightArrowKey); Assert.AreEqual(CrewUse.MarkedOnly, Turret.Ammo.Permission(AmmoType.ArmorPiercing));
+            yield return Tap(Keys.downArrowKey); yield return Tap(Keys.leftArrowKey); Assert.AreEqual(CrewUse.Yes, Turret.Ammo.Permission(AmmoType.Heat)); StringAssert.Contains("Kumulativní", _hud.Crew.Text);
+            yield return Tap(Keys.digit3Key); Assert.AreEqual(CrewRole.Navigator, Station.Role); Assert.IsTrue(_hud.Crew.IsOpen); yield return Tap(Keys.cKey); Assert.IsFalse(_hud.Crew.IsOpen);
+        }
+
+        IEnumerator HoldR() { Devices.Press(Keys.rKey); for (var until = Time.realtimeSinceStartup + .5f; Time.realtimeSinceStartup < until;) yield return null; }
+
+        [UnityTest] public IEnumerator Holding_R_offers_a_choice_and_release_confirms()
+        {
+            yield return Screen(); Health.Parts.Damage(VehiclePart.LeftTrack, 2); Health.Parts.Damage(VehiclePart.Optics, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.IsOpen); Assert.IsFalse(Crew.Repair.Requested);
+            StringAssert.Contains("Levý pás", _hud.Repair.Text); yield return Tap(Keys.downArrowKey); Devices.Release(Keys.rKey); yield return Frame(); Assert.IsFalse(_hud.Repair.IsOpen); Assert.AreEqual(VehiclePart.Optics, Crew.Repair.Part);
+        }
+
+        [UnityTest] public IEnumerator Repair_menu_explains_a_missing_kit()
+        {
+            yield return Screen(); Health.Kits = 0; Health.Parts.Damage(VehiclePart.Optics, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.Text.Contains("chybí sada")); // StringAssert compares by culture and Czech "ch" is one letter
+            Devices.Release(Keys.rKey); yield return Frame();
+            Assert.IsFalse(Crew.Repair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
+        }
+
+        [UnityTest] public IEnumerator Pause_during_the_repair_menu_repairs_nothing()
+        {
+            yield return Screen(); Health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return HoldR(); yield return Tap(Keys.escapeKey); Assert.IsFalse(_hud.Repair.IsOpen); Assert.IsFalse(Crew.Repair.Requested);
+            Devices.Release(Keys.rKey); yield return Frame(); yield return Tap(Keys.escapeKey); yield return Frame(); Assert.IsFalse(Crew.Repair.Requested);
+        }
+
+        [UnityTest] public IEnumerator Damaged_optics_disturb_the_picture()
+        {
+            yield return Screen(CrewRole.Navigator); Station.ToggleNavigatorView(); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(_hud.NoiseVisible);
+            Station.SwitchTo(CrewRole.Driver); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible);
+        }
+
+        [UnityTest] public IEnumerator Lost_engine_without_a_kit_offers_a_new_battle()
+        {
+            yield return Screen(); Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Frame(); Assert.AreEqual("", _hud.EndText); Health.Parts.Damage(VehiclePart.Engine, 2); yield return Frame(); Assert.AreEqual("", _hud.EndText);
+            Health.Kits = 0; yield return Frame(); StringAssert.Contains("Motor je vyřazený a sada chybí", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
+        }
+
+        [UnityTest] public IEnumerator Nothing_left_to_shoot_with_offers_a_new_battle()
+        {
+            yield return Screen(); Enemy("EnemyTank", new Vector3(0, 0, 900)); for (var i = 0; i < 30; i++) Turret.Ammo.TryUse(AmmoType.ArmorPiercing); for (var i = 0; i < 8; i++) { Turret.Ammo.TryUse(AmmoType.Heat); Turret.Ammo.TryUse(AmmoType.HighExplosive); }
+            yield return Frame(); StringAssert.Contains("Nezbývá, čím nepřátele vyřadit", _hud.EndText);
+        }
+    }
+}

@@ -23,6 +23,9 @@ namespace TankDestroyer.Game
         CameraRig _rig;
         InputActionAsset _asset;
         InputActionMap _seat;
+        const float HoldSeconds = .35f;
+
+        float _repairHeld;
         bool _suspended, _cannonClicked, _machineGunClicked;
 
         public DriveInput PlayerDrive { get; private set; }
@@ -35,7 +38,10 @@ namespace TankDestroyer.Game
 
         public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed;
         public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed;
+        public event Action CrewPanelPressed, RepairHeld, RepairReleased, RepairAborted;
         public event Action<Vector2> MapSelectPressed;
+        /// <summary>Arrow keys, up = +y.</summary>
+        public event Action<Vector2Int> PanelMoved;
 
         void Awake()
         {
@@ -55,7 +61,11 @@ namespace TankDestroyer.Game
             On("Common/Hold", () => { _station.Orders.ToggleHold(); HoldPressed?.Invoke(); });
             On("Common/FireMode", () => FireModePressed?.Invoke());
             On("Common/Follow", () => FollowPressed?.Invoke());
-            On("Common/Repair", () => RepairPressed?.Invoke());
+            On("Common/CrewPanel", () => CrewPanelPressed?.Invoke());
+            On("Common/PanelUp", () => PanelMoved?.Invoke(Vector2Int.up));
+            On("Common/PanelDown", () => PanelMoved?.Invoke(Vector2Int.down));
+            On("Common/PanelLeft", () => PanelMoved?.Invoke(Vector2Int.left));
+            On("Common/PanelRight", () => PanelMoved?.Invoke(Vector2Int.right));
             On("Driver/ModeDown", () => _chassis.Engine.ShiftMode(-1));
             On("Driver/ModeUp", () => _chassis.Engine.ShiftMode(1));
             On("Gunner/FireCannon", () => _cannonClicked = true);
@@ -95,6 +105,9 @@ namespace TankDestroyer.Game
         public void SetSuspended(bool suspended)
         {
             _suspended = suspended;
+            if (_repairHeld > 0) RepairAborted?.Invoke();
+            _repairHeld = 0;
+            if (_asset["Common/Repair"].IsPressed()) _waitForRelease.Add(_asset["Common/Repair"]);
             if (suspended) _asset.FindActionMap("Common").Disable();
             else _asset.FindActionMap("Common").Enable();
             EnterSeat();
@@ -115,7 +128,7 @@ namespace TankDestroyer.Game
         void EnterSeat()
         {
             _seat?.Disable();
-            _waitForRelease.Clear();
+            _waitForRelease.RemoveWhere(action => action.actionMap.name != "Common"); // R may still be down after a pause
             PlayerDrive = default;
             PlayerGun = default;
             _cannonClicked = _machineGunClicked = false;
@@ -140,6 +153,7 @@ namespace TankDestroyer.Game
         void Update()
         {
             _waitForRelease.RemoveWhere(action => !IsDown(action));
+            if (!_suspended) ReadRepair(_asset["Common/Repair"]);
             if (_seat == null) return;
 
             Look = _station.OnMap ? Vector2.zero : _seat["Look"].ReadValue<Vector2>();
@@ -161,6 +175,22 @@ namespace TankDestroyer.Game
                     Pointer = _seat["Point"].ReadValue<Vector2>();
                     break;
             }
+        }
+
+        /// <summary>A short press repairs what matters most, holding the key opens a choice.</summary>
+        void ReadRepair(InputAction key)
+        {
+            if (_waitForRelease.Contains(key)) return;
+            var before = _repairHeld;
+            if (key.IsPressed())
+            {
+                _repairHeld += Mathf.Max(Time.unscaledDeltaTime, .0001f);
+                if (before < HoldSeconds && _repairHeld >= HoldSeconds) RepairHeld?.Invoke();
+                return;
+            }
+            _repairHeld = 0;
+            if (before >= HoldSeconds) RepairReleased?.Invoke();
+            else if (before > 0 || key.WasPressedThisFrame()) RepairPressed?.Invoke();
         }
 
         bool Held(string name) => !_waitForRelease.Contains(_seat[name]) && _seat[name].IsPressed();
