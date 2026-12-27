@@ -13,6 +13,7 @@ namespace TankDestroyer.Game
         [SerializeField] TextAsset _texts;
         [SerializeField] CrewSkills _skills;
         TankChassis _chassis;
+        VehicleHealth _health;
         TextTable _table;
 
         public CrewRole Role { get; private set; } = CrewRole.Driver;
@@ -30,7 +31,21 @@ namespace TankDestroyer.Game
         /// <summary>Short message for the player, already translated.</summary>
         public event Action<string> Announced;
 
-        void Awake() => _chassis = GetComponent<TankChassis>();
+        void Awake()
+        {
+            _chassis = GetComponent<TankChassis>();
+            _health = GetComponent<VehicleHealth>();
+        }
+
+        void OnEnable() => _health.PartChanged += OnPartChanged;
+        void OnDisable() => _health.PartChanged -= OnPartChanged;
+
+        void OnPartChanged(VehiclePart part)
+        {
+            if (part == VehiclePart.Optics && !OpticsWork && OnPeriscope) ToggleNavigatorView();
+        }
+
+        bool OpticsWork => _health.Parts.Works(VehiclePart.Optics);
 
         public void Announce(string textKey, params object[] args) => Announced?.Invoke(Texts.Get(textKey, args));
 
@@ -46,6 +61,8 @@ namespace TankDestroyer.Game
         public void ToggleNavigatorView()
         {
             if (Role != CrewRole.Navigator) return;
+            if (!OpticsWork) Announce("navigator.no_optics");
+            if (!OpticsWork && View == NavigatorView.Map) return;
             View = View == NavigatorView.Map ? NavigatorView.Periscope : NavigatorView.Map;
             RoleChanged?.Invoke(Role, Role);
         }

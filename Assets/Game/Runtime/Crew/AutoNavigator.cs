@@ -13,7 +13,7 @@ namespace TankDestroyer.Game
         public const float BaseSpotRange = 600f, PeriscopeFactor = 1.5f;
         const float ScanSeconds = .2f, ReportAgainSeconds = 20, MarkWithinDeg = 1.5f;
 
-        readonly HashSet<int> _spotted = new();
+        readonly HashSet<int> _spotted = new(), _revealed = new();
         readonly Dictionary<int, Vector3> _lastSeen = new();
         readonly Dictionary<int, float> _seenAt = new();
         CrewStation _station;
@@ -21,7 +21,8 @@ namespace TankDestroyer.Game
         TankInput _input;
         CameraRig _rig;
         Rigidbody _body;
-        float _nextScanIn;
+        float _nextScanIn, _heldFor;
+        int _held = -1;
 
         /// <summary>Contact report for the player, once per sighting.</summary>
         public event Action<string> Report;
@@ -47,6 +48,7 @@ namespace TankDestroyer.Game
 
         void FixedUpdate()
         {
+            LookForHidden(Time.fixedDeltaTime);
             _nextScanIn -= Time.fixedDeltaTime;
             if (_nextScanIn > 0) return;
             _nextScanIn = ScanSeconds;
@@ -54,7 +56,11 @@ namespace TankDestroyer.Game
             _spotted.Clear();
             foreach (var target in BattleRegistry.Active.Targets)
             {
-                if (!CanSee(target)) continue;
+                if (!CanSee(target))
+                {
+                    _revealed.Remove(target.Id);
+                    continue;
+                }
                 _spotted.Add(target.Id);
                 _lastSeen[target.Id] = target.AimPoint;
                 if (!_seenAt.TryGetValue(target.Id, out var before) || Time.time - before > ReportAgainSeconds)
@@ -62,6 +68,20 @@ namespace TankDestroyer.Game
                 _seenAt[target.Id] = Time.time;
             }
         }
+
+        /// <summary>Only the player with the periscope finds hidden targets, by keeping one in the middle for a while.</summary>
+        void LookForHidden(float dt)
+        {
+            var id = -1;
+            if (_station.OnPeriscope)
+                foreach (var target in BattleRegistry.Active.Targets)
+                    if (target.Visibility.Hidden && !_revealed.Contains(target.Id) && InCentre(target) && CanSee(target, true)) id = target.Id;
+            _heldFor = id >= 0 && id == _held ? _heldFor + dt : 0;
+            _held = id;
+            if (_heldFor >= Detection.RevealSeconds) _revealed.Add(id);
+        }
+
+        bool InCentre(IBattleTarget target) => Vector3.Angle(_rig.SightDirection, target.AimPoint - _rig.SightOrigin) <= MarkWithinDeg;
 
         void MarkUnderCrosshair()
         {
@@ -77,13 +97,17 @@ namespace TankDestroyer.Game
             if (best != null) _station.Marks.Toggle(best.Id);
         }
 
-        bool CanSee(IBattleTarget target)
+        bool CanSee(IBattleTarget target) => CanSee(target, _revealed.Contains(target.Id));
+
+        bool CanSee(IBattleTarget target, bool revealed)
         {
             var eye = _sockets.Periscope.position;
             var way = target.AimPoint - eye;
             var range = Range;
             if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
-            return way.magnitude <= range && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);
+            var visibility = target.Visibility;
+            visibility.Hidden &= !revealed;
+            return way.magnitude <= Detection.Range(range, visibility) && BattleRegistry.ClearLine(eye, target.AimPoint, target, _body);
         }
     }
 }

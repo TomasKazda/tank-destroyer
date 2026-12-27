@@ -113,3 +113,4 @@ gunner.saves_reserve;Nestřílí: šetří rezervu
 gunner.no_ammo;Nestřílí: nemá povolenou munici
 crew.saves_reserve;Střelec šetří rezervu, označ mu cíl
 crew.no_ammo;Střelec nemá povolenou munici
+navigator.no_optics;Optika vyřazená, zbývá mapa

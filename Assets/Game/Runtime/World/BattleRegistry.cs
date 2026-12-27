@@ -9,6 +9,7 @@ namespace TankDestroyer.Game
     {
         int Id { get; }
         TargetKind Kind { get; }
+        Visibility Visibility { get; }
         Vector3 AimPoint { get; }
         Vector3 Velocity { get; }
         bool AimingAtPlayer { get; }

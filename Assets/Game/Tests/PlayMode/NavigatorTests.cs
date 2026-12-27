@@ -50,7 +50,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()
         {
             SmallGround(); Box("Wall", new Vector3(0, 4, 40), new Vector3(60, 8, 1)); yield return Map();
-            var hidden = Target(new Vector3(0, 0, 80)); var seen = Target(new Vector3(80, 0, 0)); yield return Seconds(.5f);
+            var hidden = Target(new Vector3(0, 0, 80)); var seen = Target(new Vector3(80, 0, 0)); yield return Seconds(.5f); yield return Frame();
             CollectionAssert.AreEquivalent(new[] { seen.Id }, _map.ShownEnemies);
             Assert.AreEqual(0, _map.CameraMask & 1 << hidden.gameObject.layer, "the map camera must not draw enemies itself");
         }
@@ -99,6 +99,44 @@ namespace TankDestroyer.Tests
             Vector3 there = target.transform.position, away = there + Vector3.down * 60;
             target.transform.position = away; yield return Seconds(5); target.transform.position = there; yield return Seconds(1); Assert.AreEqual(1, count);
             target.transform.position = away; yield return Seconds(21); target.transform.position = there; yield return Seconds(1); Assert.AreEqual(2, count);
+        }
+
+        bool Seen(RangeTarget t) => Station.GetComponent<AutoNavigator>().IsSpotted(t.Id);
+
+        [UnityTest] public IEnumerator Hidden_target_is_revealed_after_1_5_s_in_the_periscope()
+        {
+            Ground(); yield return Player(CrewRole.Navigator); Station.ToggleNavigatorView(); var target = Target(new Vector3(4, 0, 300)); target.Hidden = true; yield return Seconds(1.2f); Assert.IsFalse(Seen(target));
+            yield return Seconds(.7f); Assert.IsTrue(Seen(target)); Station.ToggleNavigatorView(); yield return Seconds(3); Assert.IsTrue(Seen(target), "stays while somebody sees it");
+            target.transform.position += Vector3.down * 60; yield return Seconds(.5f); target.transform.position += Vector3.up * 60; yield return Seconds(1); Assert.IsFalse(Seen(target), "has to be found again");
+        }
+
+        [UnityTest] public IEnumerator Automatic_navigator_never_reveals_hidden_target()
+        {
+            Ground(); var target = Target(new Vector3(0, 0, 200)); target.Hidden = true; yield return Player(CrewRole.Driver); yield return Seconds(20); Assert.IsFalse(Seen(target));
+            Station.SwitchTo(CrewRole.Navigator); yield return Seconds(5); Assert.IsFalse(Seen(target)); // the map alone does not help either
+            Station.ToggleNavigatorView(); Station.GetComponent<CameraRig>().LookAt(new Vector3(60, 1, 200)); yield return Seconds(5); Assert.IsFalse(Seen(target)); // away from the centre
+        }
+
+        [UnityTest] public IEnumerator Hidden_target_shows_within_150_m_and_after_its_shot()
+        {
+            Ground(); var near = Target(new Vector3(0, 0, 145)); var shooter = Target(new Vector3(100, 0, 200)); near.Hidden = shooter.Hidden = true; yield return Player(CrewRole.Driver); SetMode(FireMode.HoldFire);
+            yield return Seconds(1); Assert.IsTrue(Seen(near)); Assert.IsFalse(Seen(shooter)); shooter.Shoots = true; yield return Seconds(1.5f); shooter.Shoots = false; Assert.IsTrue(Seen(shooter)); yield return Seconds(6); Assert.IsFalse(Seen(shooter));
+        }
+
+        [UnityTest] public IEnumerator Disabled_optics_close_the_periscope_and_leave_the_map()
+        {
+            Ground(); yield return Player(CrewRole.Navigator); var said = new List<string>(); Station.Announced += said.Add; Station.ToggleNavigatorView(); var parts = Station.GetComponent<VehicleHealth>().Parts;
+            parts.Damage(VehiclePart.Optics, 1); Assert.IsTrue(Station.OnPeriscope); parts.Damage(VehiclePart.Optics, 1); Assert.IsTrue(Station.OnMap);
+            Station.ToggleNavigatorView(); Assert.IsTrue(Station.OnMap); CollectionAssert.AreEqual(new[] { "Optika vyřazená, zbývá mapa", "Optika vyřazená, zbývá mapa" }, said);
+            parts.RepairToDamaged(VehiclePart.Optics); Station.ToggleNavigatorView(); Assert.IsTrue(Station.OnPeriscope);
+        }
+
+        [UnityTest] public IEnumerator Own_tank_knows_how_visible_it_is()
+        {
+            Ground(); yield return Player(CrewRole.Driver); var signature = Station.GetComponent<VehicleSignature>(); var v = signature.Current; Assert.IsTrue(v.EngineOn); Assert.IsFalse(v.InFoliage); Assert.Less(Mathf.Abs(v.SpeedKmh), 1); Assert.Greater(v.SecondsSinceShot, 100);
+            Track(new GameObject("Bush")).AddComponent<Foliage>().transform.localScale = new Vector3(10, 4, 10); Assert.IsTrue(signature.Current.InFoliage);
+            Turret.Input = default; Station.SwitchTo(CrewRole.Gunner); Station.GetComponent<VehicleHealth>().Build.Camouflage = true; yield return Hold(Mouse.leftButton); yield return Seconds(.2f);
+            Assert.Less(signature.Current.SecondsSinceShot, 5); Assert.IsTrue(signature.Current.Camouflage);
         }
 
         [UnityTest] public IEnumerator Periscope_left_click_marks_target_under_crosshair()

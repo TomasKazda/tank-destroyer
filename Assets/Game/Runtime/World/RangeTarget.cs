@@ -8,7 +8,7 @@ namespace TankDestroyer.Game
     {
         const float ShotInterval = 4, TurnDegPerSec = 90;
 
-        public bool Aims, Shoots;
+        public bool Aims, Shoots, Hidden;
         public int HitPoints = 1;
         public float SpeedKmh, RespawnSeconds;
         [SerializeField] TargetKind _kind = TargetKind.Tank;
@@ -17,13 +17,14 @@ namespace TankDestroyer.Game
 
         Rigidbody _body;
         int _hitsLeft, _nextPoint;
-        float _nextShotIn = 1, _respawnIn;
+        float _nextShotIn = 1, _respawnIn, _shotAt = float.NegativeInfinity;
 
         public int Id { get; private set; }
         public Vector3 AimPoint => transform.position + AimOffset;
         public Vector3 Velocity { get; private set; }
         public bool AimingAtPlayer => Alive && Aims;
         public bool Alive { get; private set; } = true;
+        public Visibility Visibility => new() { EngineOn = true, Mode = DriveMode.Normal, SpeedKmh = 10, Hidden = Hidden, SecondsSinceShot = Time.time - _shotAt };
         public int CannonHits { get; private set; }
         public int MachineGunHits { get; private set; }
         public Shot LastShot { get; private set; }
@@ -103,6 +104,7 @@ namespace TankDestroyer.Game
             if (_nextShotIn > 0 || !player) return;
             if (!player.CanBeSeenFrom(AimPoint, _body)) return;
             _nextShotIn = ShotInterval;
+            _shotAt = Time.time;
             player.ReportIncomingShot(Id, AimPoint);
         }
     }

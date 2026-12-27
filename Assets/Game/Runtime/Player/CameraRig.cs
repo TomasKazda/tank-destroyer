@@ -118,6 +118,13 @@ namespace TankDestroyer.Game
             if (_optics) Destroy(_optics.gameObject);
         }
 
+        /// <summary>Points the active optics at a place.</summary>
+        public void LookAt(Vector3 world)
+        {
+            Current.PointAt(world - SightOrigin);
+            PlaceOptics();
+        }
+
         void ToggleMagnification() => Current.Magnified = !Current.Magnified;
 
         void OnRoleChanged(CrewRole from, CrewRole to)
