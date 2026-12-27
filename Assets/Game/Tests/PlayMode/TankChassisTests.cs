@@ -105,6 +105,41 @@ namespace TankDestroyer.Tests
             Assert.Greater(body.linearVelocity.magnitude, 5);
         }
 
+        /// <summary>Drives across a slope and adds up how far the tank slips sideways.</summary>
+        IEnumerator Slip(float slopeDeg, bool power, bool brake)
+        {
+            var slope = Quaternion.Euler(0, 0, slopeDeg); Box("Slope", Vector3.zero, new Vector3(200, 1, 600), slope);
+            var tank = SpawnTank(); var body = tank.GetComponent<Rigidbody>();
+            tank.transform.SetPositionAndRotation(slope * new Vector3(0, .55f, -250), slope);
+            body.position = tank.transform.position; body.rotation = slope; yield return Seconds(2);
+            if (power) tank.Engine.ShiftMode(1);
+            var slip = 0f; tank.Input = new DriveInput { Throttle = 1 };
+            for (var i = 0; i < 400; i++) { yield return new WaitForFixedUpdate(); if (!brake) Add(); }
+            if (brake)
+            {
+                tank.Input = new DriveInput { Brake = true };
+                for (var i = 0; i < 250; i++) { yield return new WaitForFixedUpdate(); Add(); }
+                Assert.IsTrue(tank.Stationary);
+            }
+            Assert.Less(slip, .5f, "metres sideways");
+            void Add() => slip += Mathf.Abs(Vector3.Dot(body.linearVelocity, tank.transform.right)) * Dt;
+        }
+
+        [UnityTest] public IEnumerator Brakes_across_a_20_deg_slope_without_slipping() => Slip(20, false, true);
+        [UnityTest] public IEnumerator Accelerates_across_a_15_deg_slope_without_slipping() => Slip(15, true, false);
+
+        [UnityTest] public IEnumerator Parked_over_a_ditch_on_a_slope_stays_put()
+        {
+            var slope = Quaternion.Euler(20, 0, 0);
+            foreach (var z in new[] { -11.3f, 11.3f }) Box("Slope", slope * new Vector3(0, 0, z), new Vector3(60, 1, 20), slope);
+            var tank = SpawnTank(); var body = tank.GetComponent<Rigidbody>();
+            tank.transform.SetPositionAndRotation(slope * new Vector3(0, .55f, 0), slope);
+            body.position = tank.transform.position; body.rotation = slope; yield return Seconds(4);
+            Assert.That(tank.GroundedWheels, Is.InRange(6, 12), "some wheels must hang");
+            var start = body.position; yield return Seconds(10);
+            Assert.Less(Vector3.Distance(start, body.position), .1f);
+        }
+
         [UnityTest] public IEnumerator Falls_5_m_with_weight()
         {
             Ground(); var tank = SpawnTank(new Vector3(0, 5, 0)); var steps = 0;
