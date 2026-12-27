@@ -61,6 +61,13 @@ namespace TankDestroyer.Tests
             CollectionAssert.AreEqual(new[] { "Raketa zprava" }, said); Assert.AreEqual(0, reports); Assert.IsFalse(Station.GetComponent<AutoNavigator>().IsSpotted(site.Id));
         }
 
+        [UnityTest] public IEnumerator Launchers_carry_eight_missiles_and_an_empty_carrier_leaves()
+        {
+            yield return Field(); var carrier = Enemy("EnemyMissileCarrier", new Vector3(0, 0, 300)); var site = Enemy("EnemyLauncher", new Vector3(100, 0, 700)); var rack = carrier.GetComponent<TankTurret>().Ammo; Assert.AreEqual(8, rack.Count(AmmoType.Missile)); Assert.AreEqual(8, site.GetComponent<TankTurret>().Ammo.Count(AmmoType.Missile));
+            yield return Seconds(1); while (rack.TryUse(AmmoType.Missile)) { } yield return Seconds(10); Assert.AreEqual(EnemyState.Retreat, carrier.State); Assert.Greater(carrier.transform.position.z, 320);
+            while (site.GetComponent<TankTurret>().Ammo.TryUse(AmmoType.Missile)) { } yield return Seconds(1); Assert.IsTrue(site.Alive, "an empty site still has to be destroyed");
+        }
+
         [UnityTest] public IEnumerator Missile_carrier_changes_its_place_after_two_missiles()
         {
             yield return Field(build: new VehicleBuild { Aps = true }); var posts = new[] { new Vector3(0, 0, 300), new Vector3(80, 0, 300) }; var carrier = Enemy("EnemyMissileCarrier", posts[0], 180, posts);

@@ -123,7 +123,9 @@ namespace TankDestroyer.Game
             _turret.Input = Aim(dt);
         }
 
-        bool WeaponWorks => Health.Parts.CannonWorks && (!Spec.UsesMachineGun || _turret.MachineGunWorks);
+        bool WeaponWorks => Health.Parts.CannonWorks && (Spec.UsesMachineGun
+            ? _turret.MachineGunWorks && _turret.Ammo.Count(AmmoType.MachineGun) > 0
+            : _turret.Ammo.Count(_turret.Ammo.Loaded) > 0);
 
         bool IsOut => _overturned > OverturnedSeconds || (Spec.Kind == TargetKind.Structure
             ? Health.StructureDamage >= 1

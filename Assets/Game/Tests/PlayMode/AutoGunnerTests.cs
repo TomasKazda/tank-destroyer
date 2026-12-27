@@ -104,6 +104,12 @@ namespace TankDestroyer.Tests
             var light = Target(new Vector3(30, 0, 100), aims: true, kind: TargetKind.Light); yield return Until(() => light.MachineGunHits > 0, 10, "machine gun");
         }
 
+        [UnityTest] public IEnumerator Stuck_turret_is_the_reason_until_the_target_comes_in_front_of_the_gun()
+        {
+            Ground(); yield return Player(CrewRole.Navigator); Station.Orders.ToggleHold(); Station.GetComponent<VehicleHealth>().Parts.Damage(VehiclePart.TurretDrive, 2); var target = Target(new Vector3(100, 0, 0), aims: true); yield return Seconds(4); yield return Frame();
+            Assert.AreEqual("Nemíří: věž se neotáčí, R ji opraví", Station.GetComponent<Hud>().GunnerText); Assert.AreEqual(0, target.CannonHits); target.transform.position = new Vector3(0, 1.25f, 100); yield return Until(() => target.CannonHits > 0, 20, "target in front of the gun");
+        }
+
         [UnityTest] public IEnumerator Players_choice_of_ammunition_stays_while_he_is_the_gunner()
         {
             Ground(); var target = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Gunner); Station.Marks.Toggle(target.Id); Turret.SelectAmmo(AmmoType.HighExplosive);

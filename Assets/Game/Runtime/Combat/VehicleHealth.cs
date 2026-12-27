@@ -126,10 +126,7 @@ namespace TankDestroyer.Game
         {
             Penetrations++;
             Line(hit.Point, hit.Direction, Rules.ReachInside, false);
-            var steps = armor.PenetrationMm >= armor.EffectiveMm * Rules.Overmatch ? 2 : 1;
-            var count = Mathf.Min(_line.Count, Rules.PartsPerPenetration);
-            for (var i = 0; i < count; i++) Hurt(_line[i], steps);
-            return _line.IndexOf(VehiclePart.AmmoRack) is var place && place >= 0 && place < count;
+            return Impact.Inside(Rules, armor, _line, Hurt);
         }
 
         void Hurt(VehiclePart part, int steps)

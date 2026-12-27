@@ -39,7 +39,7 @@ namespace TankDestroyer.Tests
         }
 
         [Test] public void Shot_from_behind_reaches_the_engine() => Assert.AreEqual(Engine, Along(new Vector3(0, 1, -3.2f), Vector3.forward)[0]);
-        [Test] public void Shot_from_the_front_reaches_the_turret_drive() => Assert.AreEqual(TurretDrive, Along(new Vector3(0, 1, 3.2f), Vector3.back)[0]);
+        [Test] public void Shot_from_the_front_reaches_the_turret_ring_or_the_engine() { Assert.AreEqual(TurretDrive, Along(new Vector3(0, 1.4f, 3.5f), Vector3.back, 5)[0]); Assert.AreEqual(Engine, Along(new Vector3(0, .8f, 3.2f), Vector3.back, 5)[0]); }
         [Test] public void Shot_from_the_left_passes_the_left_track()
         {
             CollectionAssert.AreEqual(new[] { LeftTrack }, Along(new Vector3(-3.2f, .8f, 0), Vector3.right, 2, outside: true));
@@ -53,6 +53,14 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(VehiclePart.AmmoRack, Along(new Vector3(-1.8f, 1.9f, 0), Vector3.right, yaw: 90)[0]);
         }
         [Test] public void Barrel_counts_as_the_cannon() => CollectionAssert.Contains(Along(new Vector3(-1, 1.95f, 4), Vector3.right, 2, outside: true), Cannon);
+
+        [TestCase(200, Disabled)] [TestCase(110, Damaged)]
+        public void Second_part_on_the_way_is_never_disabled_at_once(float mm, PartStatus first)
+        {
+            var armor = new ArmorResult { Outcome = HitOutcome.Penetrated, PenetrationMm = mm, EffectiveMm = 100 }; var line = new List<VehiclePart> { TurretDrive, Engine, Cannon };
+            Assert.IsFalse(Impact.Inside(_rules, armor, line, _parts.Damage)); Assert.AreEqual(first, _parts[TurretDrive]); Assert.AreEqual(Damaged, _parts[Engine]); Assert.AreEqual(Ok, _parts[Cannon]);
+            Assert.IsTrue(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, VehiclePart.AmmoRack }, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart> { Cannon, Engine, VehiclePart.AmmoRack }, _parts.Damage)); Assert.IsFalse(Impact.Inside(_rules, armor, new List<VehiclePart>(), _parts.Damage));
+        }
 
         [Test] public void Damage_stops_at_disabled()
         { _parts.Damage(Engine, 1); Assert.AreEqual(Damaged, _parts[Engine]); _parts.Damage(Engine, 5); _parts.Damage(Engine, 1); Assert.AreEqual(Disabled, _parts[Engine]); }

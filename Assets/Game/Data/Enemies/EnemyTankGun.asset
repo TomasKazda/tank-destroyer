@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyTankGun
   m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.WeaponSpec
   MuzzleSpeed: 900
-  ReloadSeconds: 6
+  ReloadSeconds: 12
   SpreadDeg: 0.05
   Guided: 0
   PenetrationMm:
@@ -22,7 +22,7 @@ MonoBehaviour:
   - 60
   - 12
   - 320
-  Stock: 1e0000000800000008000000dc05000000000000i
+  Stock: 1e0000000000000000000000dc05000000000000i
   MgRoundsPerSecond: 10
   MgRange: 800
   MgSpreadDeg: 0.25

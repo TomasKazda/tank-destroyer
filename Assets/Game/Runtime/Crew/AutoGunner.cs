@@ -94,6 +94,7 @@ namespace TankDestroyer.Game
             var eye = _sockets.Gun.position;
             var flight = Vector3.Distance(eye, target.AimPoint) / _turret.Weapons.MuzzleSpeed;
             var aim = target.AimPoint + target.Velocity * flight;
+            if (!_health.Parts.Works(VehiclePart.TurretDrive) && _turret.AimErrorDeg > MachineGunWithinDeg) SetBlock(GunnerBlock.TurretStuck);
             var view = _views.Find(v => v.Id == chosen);
             var machineGun = view.Ammo == AmmoType.MachineGun;
             if (!machineGun) Load(view.Ammo.Value, view.Marked);

@@ -107,7 +107,7 @@ public static class BuildEnemies
         var rubber = Paint("M_Dark", new Color(.09f, .09f, .085f));
 
         // Tank: the player's model and chassis, a weaker gun.
-        var tankGun = Asset<WeaponSpec>("EnemyTankGun", w => w.PenetrationMm = new[] { 140f, 240, 60, 12, 320 });
+        var tankGun = Asset<WeaponSpec>("EnemyTankGun", w => { w.PenetrationMm = new[] { 140f, 240, 60, 12, 320 }; w.ReloadSeconds = 12; w.Stock = new[] { 30, 0, 0, 1500, 0 }; });
         var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "TankDetailed.prefab"));
         root.name = "EnemyTank";
         Material Sand(string source)
@@ -151,7 +151,7 @@ public static class BuildEnemies
         // Missile carrier: a box of tubes on a light chassis.
         WeaponSpec Missiles(string name, float reload) => Asset<WeaponSpec>(name, w =>
         {
-            w.Guided = true; w.MuzzleSpeed = 120; w.ReloadSeconds = reload; w.SpreadDeg = .1f; w.Stock = new[] { 0, 0, 0, 0, 999 };
+            w.Guided = true; w.MuzzleSpeed = 120; w.ReloadSeconds = reload; w.SpreadDeg = .1f; w.Stock = new[] { 0, 0, 0, 0, 8 };
         });
         root = Vehicle("EnemyMissileCarrier", Asset<VehicleSpec>("MissileCarrier", s =>
         {

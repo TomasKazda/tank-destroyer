@@ -3,7 +3,7 @@ using System;
 namespace TankDestroyer.Core
 {
     /// <summary>Why the crew gunner leaves a threat alone.</summary>
-    public enum GunnerBlock { None, CannonBroken, SavingReserve, NoAllowedAmmo }
+    public enum GunnerBlock { None, CannonBroken, SavingReserve, NoAllowedAmmo, TurretStuck }
 
     /// <summary>What is wrong with the hull and what is being done about it.</summary>
     public struct RepairView
@@ -42,6 +42,7 @@ namespace TankDestroyer.Core
 
         public static string GunnerLine(FireMode mode, bool hasTarget, bool reloading, TextTable t, GunnerBlock block = GunnerBlock.None) => t.Get(
             mode == FireMode.HoldFire ? "gunner.hold_fire"
+            : hasTarget && block == GunnerBlock.TurretStuck ? "gunner.turret_stuck"
             : hasTarget ? reloading ? "gunner.reloading" : "gunner.aiming"
             : block == GunnerBlock.CannonBroken ? "gunner.cannon_broken"
             : block == GunnerBlock.SavingReserve ? "gunner.saves_reserve"

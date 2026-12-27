@@ -51,11 +51,7 @@ public static class SimulateDuels
             if (result.Outcome != HitOutcome.Penetrated) return false;
             Penetrations++;
             PartLayout.Along(point, way, rules.ReachInside, turretYaw, false, _line);
-            foreach (var part in _line.Take(rules.PartsPerPenetration))
-            {
-                Parts.Damage(part, result.PenetrationMm >= result.EffectiveMm * rules.Overmatch ? 2 : 1);
-                Rack |= part == VehiclePart.AmmoRack;
-            }
+            Rack |= Impact.Inside(rules, result, _line, Parts.Damage);
             return true;
         }
 

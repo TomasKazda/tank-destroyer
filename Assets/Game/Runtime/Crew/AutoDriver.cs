@@ -14,6 +14,8 @@ namespace TankDestroyer.Game
         CrewStation _station;
         TankChassis _chassis;
         TankCrew _crew;
+        VehicleHealth _health;
+        TankTurret _turret;
         AutoNavigator _navigator;
         Rigidbody _body;
         PathDriver _path;
@@ -24,6 +26,8 @@ namespace TankDestroyer.Game
             _station = GetComponent<CrewStation>();
             _chassis = GetComponent<TankChassis>();
             _crew = GetComponent<TankCrew>();
+            _health = GetComponent<VehicleHealth>();
+            _turret = GetComponent<TankTurret>();
             _navigator = GetComponent<AutoNavigator>();
             _body = GetComponent<Rigidbody>();
             _path = new PathDriver(_chassis);
@@ -143,10 +147,12 @@ namespace TankDestroyer.Game
         /// <summary>Gives up when the hull is jammed, until the next attack.</summary>
         DriveInput TurnTo(Vector3 point)
         {
-            var angle = RouteFollower.AngleTo(transform.forward, point - transform.position);
+            var way = point - transform.position;
+            if (!_health.Parts.Works(VehiclePart.TurretDrive)) way = Quaternion.Euler(0, -_turret.TurretYaw, 0) * way; // the gun has to face the threat, the hull carries it
+            var angle = RouteFollower.AngleTo(transform.forward, way);
             var wants = !_turnGivenUp && Mathf.Abs(angle) >= 2;
             if (_turnWatch.Tick(Time.fixedDeltaTime, Vector3.right * angle, wants)) _turnGivenUp = true;
-            return wants && !_turnGivenUp ? RouteFollower.TurnTo(transform.forward, point - transform.position) : default;
+            return wants && !_turnGivenUp ? RouteFollower.TurnTo(transform.forward, way) : default;
         }
 
         static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);

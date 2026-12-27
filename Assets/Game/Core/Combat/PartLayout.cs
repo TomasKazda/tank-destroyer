@@ -30,7 +30,7 @@ namespace TankDestroyer.Core
         static readonly Box[] Boxes =
         {
             new(VehiclePart.Engine, false, false, new Vector3(0, .95f, -2.3f), new Vector3(2, .8f, 1.6f)),
-            new(VehiclePart.TurretDrive, false, false, new Vector3(0, 1.1f, 0), new Vector3(1.6f, 1.1f, 1.8f)),
+            new(VehiclePart.TurretDrive, false, false, new Vector3(0, 1.4f, 0), new Vector3(1.5f, .4f, 1.5f)), // the ring only, or every hit would end there
             new(VehiclePart.LeftTrack, false, true, new Vector3(-1.5f, .55f, 0), new Vector3(.5f, .9f, 6.6f)),
             new(VehiclePart.RightTrack, false, true, new Vector3(1.5f, .55f, 0), new Vector3(.5f, .9f, 6.6f)),
             new(VehiclePart.Cannon, true, false, new Vector3(0, .45f, .9f), new Vector3(.6f, .5f, 1.3f)), // breech
