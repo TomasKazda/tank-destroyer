@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TankDestroyer.Core;
 using UnityEngine;
 
@@ -5,16 +6,20 @@ namespace TankDestroyer.Game
 {
     /// <summary>The only place that hands commands to the hull and the guns of the player's tank.</summary>
     [DefaultExecutionOrder(-50)]
-    [RequireComponent(typeof(CrewStation), typeof(TankInput), typeof(AutoDriver))]
+    [RequireComponent(typeof(CrewStation), typeof(AutoDriver), typeof(AutoGunner))]
     public sealed class TankCrew : MonoBehaviour
     {
-        const float UnderFireSeconds = 5;
+        const float UnderFireSeconds = 5, RememberShooterSeconds = 10;
+
+        readonly Dictionary<int, float> _shooters = new();
 
         CrewStation _station;
         TankInput _input;
         AutoDriver _driver;
+        AutoGunner _gunner;
         TankChassis _chassis;
         TankTurret _turret;
+        Rigidbody _chassisBody;
         float _lastShotAt = float.NegativeInfinity;
 
         public ChassisSource Source { get; private set; }
@@ -27,13 +32,63 @@ namespace TankDestroyer.Game
             _station = GetComponent<CrewStation>();
             _input = GetComponent<TankInput>();
             _driver = GetComponent<AutoDriver>();
+            _gunner = GetComponent<AutoGunner>();
             _chassis = GetComponent<TankChassis>();
             _turret = GetComponent<TankTurret>();
+            _chassisBody = GetComponent<Rigidbody>();
+        }
+
+        void OnEnable()
+        {
+            BattleRegistry.Active.Player = this;
+            BattleRegistry.Active.Removed += OnTargetRemoved;
+            _station.Marks.Unmarked += OnUnmarked;
+            _input.FollowPressed += ToggleFollow;
+        }
+
+        void OnDisable()
+        {
+            if (BattleRegistry.Exists) BattleRegistry.Active.Removed -= OnTargetRemoved;
+            _station.Marks.Unmarked -= OnUnmarked;
+            _input.FollowPressed -= ToggleFollow;
+        }
+
+        /// <summary>Follow the target marked last; the same order again cancels it.</summary>
+        public void ToggleFollow()
+        {
+            var orders = _station.Orders;
+            var marked = _station.Marks.Last;
+            if (orders.Kind == DriveOrderKind.Follow && (marked == null || marked == orders.FollowTargetId))
+                orders.End(OrderEndReason.Cancelled);
+            else if (marked is { } id) orders.Follow(id);
+            else _station.Announce("follow.no_mark");
+        }
+
+        void OnTargetRemoved(int id)
+        {
+            EndFollowOf(id, OrderEndReason.TargetDestroyed);
+            _station.Marks.Remove(id);
+            _shooters.Remove(id);
+        }
+
+        void OnUnmarked(int id) => EndFollowOf(id, OrderEndReason.Unmarked);
+
+        void EndFollowOf(int id, OrderEndReason reason)
+        {
+            if (_station.Orders.Kind == DriveOrderKind.Follow && _station.Orders.FollowTargetId == id) _station.Orders.End(reason);
+        }
+
+        public bool HasFiredAtUs(int id) => _shooters.TryGetValue(id, out var time) && Time.time - time < RememberShooterSeconds;
+
+        public bool CanBeSeenFrom(Vector3 eye, Rigidbody ignore)
+        {
+            var way = transform.position + Vector3.up * 1.5f - eye;
+            return !Ballistics.Raycast(eye, way.normalized, way.magnitude, ignore, out var hit) || hit.rigidbody == _chassisBody;
         }
 
         public void ReportIncomingShot(int shooterId, Vector3 from)
         {
-            _lastShotAt = Time.time;
+            _lastShotAt = _shooters[shooterId] = Time.time;
             ThreatId = shooterId;
             ThreatPosition = from;
         }
@@ -57,8 +112,17 @@ namespace TankDestroyer.Game
             });
             _chassis.Input = Source == ChassisSource.Player ? _input.PlayerDrive : _driver.Compute(Source);
 
-            _turret.SpreadFactor = _turret.DelayFactor = 1;
-            _turret.Input = _station.Role == CrewRole.Gunner ? _input.PlayerGun : default;
+            if (_station.Role == CrewRole.Gunner)
+            {
+                _gunner.StandDown();
+                _turret.SpreadFactor = _turret.DelayFactor = 1;
+                _turret.Input = _input.PlayerGun;
+                return;
+            }
+            var skills = _station.Skills;
+            _turret.SpreadFactor = CrewSkills.At(skills.GunnerSpread, skills.GunnerLevel);
+            _turret.DelayFactor = CrewSkills.At(skills.GunnerDelay, skills.GunnerLevel);
+            _turret.Input = _gunner.Compute();
         }
     }
 }

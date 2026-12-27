@@ -40,6 +40,31 @@ public static class BuildTestRange
         return go;
     }
 
+    /// <summary>Rough vehicle shape so it is clear which way it faces. The root stands on the ground.</summary>
+    static RangeTarget Target(string name, Vector3 position, Material material)
+    {
+        var root = new GameObject(name).transform;
+        root.position = position;
+        foreach (var (center, size) in new[]
+                 {
+                     (new Vector3(0, .8f, 0), new Vector3(3, 1.2f, 6)), (new Vector3(0, 1.8f, -.5f), new Vector3(2, .8f, 2.6f)),
+                     (new Vector3(0, 1.8f, 2.3f), new Vector3(.2f, .2f, 3))
+                 })
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.transform.SetParent(root, false);
+            part.transform.localPosition = center;
+            part.transform.localScale = size;
+            part.GetComponent<Renderer>().sharedMaterial = material;
+        }
+        if (position.x != 120) root.LookAt(new Vector3(0, 0, -40)); // the player's start
+        var target = root.gameObject.AddComponent<RangeTarget>();
+        target.HitPoints = 2;
+        target.RespawnSeconds = 20;
+        target.AimOffset = Vector3.up * 1.2f;
+        return target;
+    }
+
     public static string Run()
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -71,6 +96,14 @@ public static class BuildTestRange
         const string navPath = "Assets/Game/Scenes/TestRange-NavMesh.asset";
         AssetDatabase.DeleteAsset(navPath);
         AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+
+        var steel = Paint("M_Target", new Color(.45f, .2f, .15f));
+        Target("Target_Still", new Vector3(0, 0, 150), steel);
+        Target("Target_Aiming", new Vector3(90, 0, 120), steel).Aims = true;
+        Target("Target_Shooting", new Vector3(-150, 0, 140), steel).Shoots = true;
+        var moving = Target("Target_Moving", new Vector3(120, 0, -120), steel);
+        moving.SpeedKmh = 15;
+        moving.Path = new[] { new Vector3(120, 0, -120), new Vector3(160, 0, -120), new Vector3(160, 0, 160), new Vector3(120, 0, 160) };
 
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional;

@@ -9,12 +9,13 @@ namespace TankDestroyer.Game
     public sealed class AutoDriver : MonoBehaviour
     {
         const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 1.5f;
-        const float CornerClearance = 2.5f, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
+        const float CornerClearance = 2.5f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
 
         readonly ProgressWatch _watch = new();
         CrewStation _station;
         TankChassis _chassis;
         TankCrew _crew;
+        AutoNavigator _navigator;
         Rigidbody _body;
         NavMeshPath _path;
         Vector3 _pathGoal;
@@ -27,6 +28,7 @@ namespace TankDestroyer.Game
             _station = GetComponent<CrewStation>();
             _chassis = GetComponent<TankChassis>();
             _crew = GetComponent<TankCrew>();
+            _navigator = GetComponent<AutoNavigator>();
             _body = GetComponent<Rigidbody>();
             _path = new NavMeshPath();
         }
@@ -48,6 +50,7 @@ namespace TankDestroyer.Game
             var drive = source switch
             {
                 ChassisSource.Order when _station.Orders.Kind == DriveOrderKind.Route => FollowRoute(),
+                ChassisSource.Order => FollowTarget(),
                 ChassisSource.LastDirection => KeepDirection(),
                 ChassisSource.DefensiveTurn => TurnTo(_crew.ThreatPosition),
                 _ => new DriveInput { Brake = true }
@@ -78,6 +81,27 @@ namespace TankDestroyer.Game
                 return new DriveInput { Brake = last };
             }
             return DriveTo(goal, last);
+        }
+
+        DriveInput FollowTarget()
+        {
+            var id = _station.Orders.FollowTargetId;
+            if (_navigator.LastSeen(id) is not { } place) return GiveUp();
+            var distance = Flat(place - transform.position).magnitude;
+            if (_navigator.IsSpotted(id))
+            {
+                if (distance <= FollowGap) return new DriveInput { Brake = true };
+                var drive = DriveTo(place, false);
+                drive.Throttle *= Mathf.Clamp((distance - FollowGap) / FollowEase, .1f, 1);
+                return drive;
+            }
+            return distance <= RouteFollower.ArriveRadius && _chassis.Stationary ? GiveUp() : DriveTo(place, true);
+
+            DriveInput GiveUp()
+            {
+                _station.Orders.End(OrderEndReason.TargetLost);
+                return new DriveInput { Brake = true };
+            }
         }
 
         DriveInput DriveTo(Vector3 goal, bool stopThere)
@@ -156,7 +180,8 @@ namespace TankDestroyer.Game
 
         bool FindPath(Vector3 from, Vector3 to) =>
             NavMesh.SamplePosition(from, out var start, StartSnap, NavMesh.AllAreas)
-            && NavMesh.CalculatePath(start.position, to, NavMesh.AllAreas, _path)
+            && NavMesh.SamplePosition(to, out var end, StartSnap, NavMesh.AllAreas)
+            && NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, _path)
             && _path.status == NavMeshPathStatus.PathComplete;
 
         static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);

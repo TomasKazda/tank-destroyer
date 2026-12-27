@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 178280540369497546, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 368914180907629358, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -48,15 +52,15 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 402582038784687412, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 479588106717377728, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 695758793895545925, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 728708449637631792, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -68,15 +72,11 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 1093616748977007154, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+    - target: {fileID: 1376389002083249386, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 1737104074246070736, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 1859185662307131104, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -88,15 +88,7 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 2277540928651330131, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
     - target: {fileID: 2464962335479293651, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 2591964217120454803, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -116,6 +108,22 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 3285990893495338324, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3405706545377426859, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3419004475481082002, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3857619219087154877, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 3947787575978956659, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
@@ -124,19 +132,15 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 4053303754455616625, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
     - target: {fileID: 4132911422219531607, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 4167389935392569482, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+    - target: {fileID: 4692411535532937353, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 4708917934662906288, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+    - target: {fileID: 4765133727583297525, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -144,7 +148,7 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 4822805488817818169, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+    - target: {fileID: 5315299460256557026, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -153,6 +157,10 @@ PrefabInstance:
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 5943753528293332149, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5993691373785021184, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -165,6 +173,10 @@ PrefabInstance:
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 6774210369783904231, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7036311001900629628, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -200,14 +212,6 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 7780087407265058846, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 8119786255769866999, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
     - target: {fileID: 8181196605712488657, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
@@ -216,11 +220,7 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 8524390841082503597, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
-      propertyPath: m_TagString
-      value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 8546838452701019134, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+    - target: {fileID: 8854914219729158624, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -239,7 +239,13 @@ PrefabInstance:
       addedObject: {fileID: 4061436792763942060}
     - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 962340789867376835}
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 8297588075619530111}
+    - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8252091135797161976}
     - targetCorrespondingSourceObject: {fileID: 2811756848774956961, guid: 6a47ac47b76f7654ab9192c8e305253b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7640403183712211675}
@@ -290,6 +296,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.TankInput
   _controls: {fileID: -944628639613478452, guid: 26415d0dd18230d4b825723e823d4b1f, type: 3}
+--- !u!114 &962340789867376835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9857e02c1c25e5e43bc8243fc8ce1905, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.AutoNavigator
 --- !u!114 &8297588075619530111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -302,6 +320,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9409580f89244c4b9a37e0d2165b988, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.AutoDriver
+--- !u!114 &8252091135797161976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887667850050606844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7dcf1db60f06aa478f8c43abb33070e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.AutoGunner
 --- !u!114 &7640403183712211675
 MonoBehaviour:
   m_ObjectHideFlags: 0

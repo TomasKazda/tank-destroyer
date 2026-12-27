@@ -67,7 +67,9 @@ public static class BuildTankPrefab
         tank.AddComponent<CameraRig>();
         Set(tank.AddComponent<TankInput>(), "_controls",
             AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/Game/Input/TankControls.inputactions"));
+        tank.AddComponent<AutoNavigator>();
         tank.AddComponent<AutoDriver>();
+        tank.AddComponent<AutoGunner>();
         tank.AddComponent<TankCrew>();
         PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + "PlayerTank.prefab");
         Object.DestroyImmediate(tank);
