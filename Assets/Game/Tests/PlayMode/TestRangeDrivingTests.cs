@@ -19,7 +19,7 @@ namespace TankDestroyer.Tests
             foreach (var target in Object.FindObjectsByType<RangeTarget>()) Object.Destroy(target.gameObject);
             var station = Object.FindAnyObjectByType<CrewStation>(); var tank = station.GetComponent<TankChassis>(); var driver = station.GetComponent<AutoDriver>();
             tank.Engine.Toggle(); station.SwitchTo(CrewRole.Navigator);
-            var problems = new List<string>();
+            var problems = new List<string>(); var driven = 0;
             foreach (Transform part in GameObject.Find("World").transform)
                 if (part.name != "Ground" && !part.name.StartsWith("Ramp"))
                     part.gameObject.AddComponent<BumpReporter>().Report = text => problems.Add($"{text}, tank {tank.transform.position} yaw {tank.transform.eulerAngles.y:0} v {tank.SpeedKmh:0}");
@@ -32,9 +32,11 @@ namespace TankDestroyer.Tests
                 goal = station.Orders.Route[0];
                 for (var t = 0f; t < 90 && station.Orders.Kind != DriveOrderKind.None; t += .02f) yield return new WaitForFixedUpdate();
                 if (station.Orders.LastEnd != OrderEndReason.Completed) problems.Add($"route {i} to {goal}: {station.Orders.Kind} {station.Orders.LastEnd} at {tank.transform.position}");
+                else driven++;
                 station.Orders.ClearRoute();
             }
             SceneManager.CreateScene("Empty"); yield return SceneManager.UnloadSceneAsync("TestRange");
+            Assert.Greater(driven, 12, "too few routes accepted");
             Assert.IsEmpty(problems, $"{problems.Count} problems:\n" + string.Join("\n", problems));
         }
     }

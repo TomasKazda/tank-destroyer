@@ -87,6 +87,36 @@ namespace TankDestroyer.Tests
             Assert.That(gap, Is.InRange(2f, 8f)); Assert.IsNull(Orders.LastDirection);
         }
 
+        [UnityTest] public IEnumerator Last_direction_stops_before_a_thin_post([Values(.85f, -.9f, 1.6f)] float x)
+        {
+            SmallGround(); var post = Box("Post", new Vector3(x, 1, 60), new Vector3(.3f, 2, .3f)).AddComponent<TouchCounter>(); yield return Player();
+            Orders.LeaveDriverSeat(Vector3.forward, 1); yield return Seconds(4);
+            yield return Until(() => _tank.Stationary, 20, "stop before the post"); yield return Seconds(1);
+            Assert.AreEqual(0, post.Touches); Assert.Greater(_tank.transform.position.z, 45); Assert.AreEqual(OrderEndReason.ObstacleAhead, Orders.LastEnd);
+        }
+
+        [UnityTest] public IEnumerator Last_direction_stops_before_the_end_of_the_ground()
+        {
+            SmallGround(); yield return Player(new Vector3(0, 0, 90)); Orders.LeaveDriverSeat(Vector3.forward, 1); yield return Seconds(20);
+            Assert.IsTrue(_tank.Stationary); Assert.Greater(_tank.transform.position.y, -.5f); Assert.Greater(_tank.transform.position.z, 130);
+        }
+
+        [UnityTest] public IEnumerator Starting_the_engine_never_sends_the_tank_off()
+        {
+            SmallGround(); yield return Player(); Orders.LeaveDriverSeat(Vector3.forward, 1); yield return Seconds(3);
+            _tank.Engine.Toggle(); yield return Seconds(4); Assert.IsTrue(_tank.Stationary);
+            _tank.Engine.Toggle(); yield return Seconds(3); Assert.IsTrue(_tank.Stationary); Assert.IsNull(Orders.LastDirection);
+        }
+
+        [UnityTest] public IEnumerator Follow_without_a_way_gives_up_instead_of_driving_blindly()
+        {
+            Box("Ground", new Vector3(0, -.5f, 0), new Vector3(100, 1, 200)); Box("Island", new Vector3(140, -.5f, 0), new Vector3(60, 1, 200)); BuildNavMesh();
+            yield return Player(new Vector3(20, 0, 0));
+            var target = Box("Target", new Vector3(140, 1.25f, 0), Vector3.one * 3).AddComponent<RangeTarget>(); yield return Seconds(.5f);
+            Orders.Follow(target.Id); yield return Seconds(3);
+            Assert.AreEqual(OrderEndReason.Blocked, Orders.LastEnd); Assert.Less(_tank.transform.position.x, 25);
+        }
+
         [UnityTest] public IEnumerator Last_direction_climbs_a_ramp()
         {
             SmallGround(); Box("Ramp", new Vector3(0, 2.2f, 40), new Vector3(12, 1, 20), Quaternion.Euler(-15, 0, 0)); yield return Player();

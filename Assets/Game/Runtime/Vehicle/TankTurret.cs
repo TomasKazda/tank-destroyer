@@ -9,6 +9,8 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(TankChassis))]
     public sealed class TankTurret : MonoBehaviour
     {
+        const float MgTracerSeconds = .05f;
+
         public WeaponSpec Weapons;
         public GunInput Input;
         [Tooltip("1 = player")] public float SpreadFactor = 1, DelayFactor = 1;
@@ -17,7 +19,8 @@ namespace TankDestroyer.Game
         TankChassis _chassis;
         TankSockets _sockets;
         Rigidbody _body;
-        float _elevation, _nextMgRound;
+        LineRenderer _mgTracer;
+        float _elevation, _nextMgRound, _mgTracerFor;
 
         public event Action CannonFired;
         public float ReloadRemaining { get; private set; }
@@ -31,6 +34,15 @@ namespace TankDestroyer.Game
             _chassis = GetComponent<TankChassis>();
             _sockets = GetComponent<TankSockets>();
             _body = GetComponent<Rigidbody>();
+
+            _mgTracer = new GameObject("MachineGunTracer").AddComponent<LineRenderer>();
+            _mgTracer.transform.SetParent(transform, false);
+            _mgTracer.sharedMaterial = Projectile.TracerMaterial;
+            _mgTracer.startWidth = .03f;
+            _mgTracer.endWidth = .08f;
+            _mgTracer.startColor = new Color(1f, .8f, .4f, .2f);
+            _mgTracer.endColor = new Color(1f, .8f, .4f, .9f);
+            _mgTracer.enabled = false;
         }
 
         void FixedUpdate()
@@ -41,6 +53,8 @@ namespace TankDestroyer.Game
             else AimErrorDeg = 180;
 
             if (Input.FireCannon && ReloadRemaining <= 0) FireCannon();
+            _mgTracerFor -= dt;
+            if (_mgTracerFor <= 0) _mgTracer.enabled = false;
             _nextMgRound -= dt; // keeps the fraction of a step, otherwise the rate of fire drops
             if (_nextMgRound > dt * .01f) return;
             if (Input.FireMachineGun) FireMachineGun();
@@ -70,7 +84,10 @@ namespace TankDestroyer.Game
         {
             ReloadRemaining = Weapons.ReloadSeconds * DelayFactor;
             var direction = Scatter(Weapons.SpreadDeg);
-            Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId);
+            var barrel = _sockets.Muzzle.position - _sockets.Gun.position;
+            if (Ballistics.Raycast(_sockets.Gun.position, barrel.normalized, barrel.magnitude, _body, out var hit))
+                Ballistics.Report(hit, direction, false, OwnerId); // the barrel already reaches into it
+            else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId);
             CannonFired?.Invoke();
         }
 
@@ -78,8 +95,14 @@ namespace TankDestroyer.Game
         {
             _nextMgRound += 1 / Weapons.MgRoundsPerSecond;
             var direction = Scatter(Weapons.MgSpreadDeg);
-            if (Ballistics.Raycast(_sockets.CoaxMuzzle.position, direction, Weapons.MgRange, _body, out var hit))
-                Ballistics.Report(hit, direction, true, OwnerId);
+            var from = _sockets.CoaxMuzzle.position;
+            var found = Ballistics.Raycast(from, direction, Weapons.MgRange, _body, out var hit);
+            if (found) Ballistics.Report(hit, direction, true, OwnerId);
+
+            _mgTracer.SetPosition(0, from);
+            _mgTracer.SetPosition(1, found ? hit.point : from + direction * Weapons.MgRange);
+            _mgTracer.enabled = true;
+            _mgTracerFor = MgTracerSeconds;
         }
 
         Vector3 Scatter(float degrees)

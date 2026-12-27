@@ -11,6 +11,21 @@ namespace TankDestroyer.Tests
 
         [SetUp] public void SetUp() => _orders = new DriveOrders();
 
+        [Test] public void Order_given_while_driving_is_not_cancelled_at_once()
+        {
+            var orders = new DriveOrders();
+            for (var i = 0; i < 100; i++) orders.ReportManualDrive(.02f, true);
+            orders.Follow(3); orders.ReportManualDrive(.02f, true);
+            Assert.AreEqual(DriveOrderKind.Follow, orders.Kind);
+        }
+
+        [Test] public void Stopping_for_an_obstacle_leaves_a_reason_every_time()
+        {
+            var orders = new DriveOrders(); orders.LeaveDriverSeat(Vector3.forward, 1); var before = orders.EndCount;
+            orders.EndLastDirection(); Assert.IsNull(orders.LastDirection); Assert.AreEqual(OrderEndReason.ObstacleAhead, orders.LastEnd);
+            orders.LeaveDriverSeat(Vector3.forward, 1); orders.EndLastDirection(); Assert.AreEqual(before + 2, orders.EndCount);
+        }
+
         [Test] public void Remembers_what_kind_of_order_ended()
         {
             var orders = new DriveOrders();

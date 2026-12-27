@@ -24,7 +24,7 @@ namespace TankDestroyer.Core
             {
                 case ChassisSource.Repair: return "driver.repair";
                 case ChassisSource.LastDirection: return "driver.last_direction";
-                case ChassisSource.DefensiveTurn: return "driver.defensive_turn";
+                case ChassisSource.DefensiveTurn when lastEnd == OrderEndReason.None: return "driver.defensive_turn";
                 case ChassisSource.HoldPosition: return waiting == null ? "driver.hold" : waiting + ".hold";
                 case ChassisSource.EngineOff: return waiting == null ? "driver.engine_off" : waiting + ".engine_off";
                 case ChassisSource.Order when waiting != null: return waiting;
@@ -45,6 +45,7 @@ namespace TankDestroyer.Core
             OrderEndReason.TargetDestroyed => "end.target_destroyed",
             OrderEndReason.Unmarked => "end.unmarked",
             OrderEndReason.Cancelled => "end.cancelled",
+            OrderEndReason.ObstacleAhead => "end.obstacle_ahead",
             _ => "driver.idle"
         };
     }

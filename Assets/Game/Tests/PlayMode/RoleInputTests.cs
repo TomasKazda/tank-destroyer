@@ -80,6 +80,13 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(ChassisSource.LastDirection, s.GetComponent<TankCrew>().Source);
         }
 
+        [UnityTest] public IEnumerator Keys_with_a_stopped_engine_give_no_orders()
+        {
+            Ground(); var s = SpawnPlayer(engineOn: false); yield return Seconds(1); s.Orders.AddWaypoint(new Vector3(0, 0, 100));
+            yield return Hold(Keys.wKey); yield return Seconds(1); Assert.AreEqual(DriveOrderKind.Route, s.Orders.Kind);
+            s.Orders.ClearRoute(); yield return Tap(Keys.digit2Key); Assert.IsNull(s.Orders.LastDirection);
+        }
+
         [UnityTest] public IEnumerator Driving_by_hand_cancels_a_route()
         {
             Ground(); var s = SpawnPlayer(); yield return Seconds(1);

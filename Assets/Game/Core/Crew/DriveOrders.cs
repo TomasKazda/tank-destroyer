@@ -5,7 +5,7 @@ namespace TankDestroyer.Core
 {
     public enum DriveOrderKind { None, Route, Follow }
 
-    public enum OrderEndReason { None, ManualDrive, Completed, Blocked, TargetLost, TargetDestroyed, Unmarked, Cancelled }
+    public enum OrderEndReason { None, ManualDrive, Completed, Blocked, TargetLost, TargetDestroyed, Unmarked, Cancelled, ObstacleAhead }
 
     /// <summary>What the crew driver was told to do. Only one of route and follow is active, the newer one wins.</summary>
     public sealed class DriveOrders
@@ -22,6 +22,8 @@ namespace TankDestroyer.Core
         public Vector3? LastDirection { get; private set; }
         public OrderEndReason LastEnd { get; private set; }
         public DriveOrderKind LastEndedKind { get; private set; }
+        /// <summary>Grows with every end, so the same reason twice in a row is still noticed.</summary>
+        public int EndCount { get; private set; }
 
         public void AddWaypoint(Vector3 point)
         {
@@ -60,6 +62,7 @@ namespace TankDestroyer.Core
             LastEndedKind = Kind;
             Clear();
             LastEnd = reason;
+            EndCount++;
         }
 
         public void ToggleHold() => HoldPosition = !HoldPosition;
@@ -77,6 +80,13 @@ namespace TankDestroyer.Core
             LastDirection = Kind == DriveOrderKind.None && throttle > .1f ? heading : null;
         }
 
+        /// <summary>The way straight on is not passable.</summary>
+        public void EndLastDirection()
+        {
+            LastDirection = null;
+            End(OrderEndReason.ObstacleAhead);
+        }
+
         public void ClearLastDirection() => LastDirection = null;
 
         void Begin(DriveOrderKind kind)
@@ -84,6 +94,7 @@ namespace TankDestroyer.Core
             Clear();
             LastDirection = null;
             LastEnd = OrderEndReason.None;
+            _manualSeconds = 0;
             Kind = kind;
         }
 

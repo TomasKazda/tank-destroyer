@@ -9,9 +9,10 @@ namespace TankDestroyer.Game
     public sealed class AutoDriver : MonoBehaviour
     {
         const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 1.5f;
-        const float CornerClearance = 2.5f, GoalClearance = 1.8f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
+        const float CornerClearance = 2.5f, GoalClearance = 1.8f, FollowGap = 60, FollowEase = 15, NoseLength = 3.5f, StopGap = 4, MaxDrop = 4, Deceleration = 5;
 
         readonly ProgressWatch _watch = new();
+        static readonly RaycastHit[] Hits = new RaycastHit[16];
         CrewStation _station;
         TankChassis _chassis;
         TankCrew _crew;
@@ -62,7 +63,7 @@ namespace TankDestroyer.Game
             if (_watch.Tick(Time.fixedDeltaTime, transform.position, wants))
             {
                 if (source == ChassisSource.Order) _station.Orders.End(OrderEndReason.Blocked);
-                else _station.Orders.ClearLastDirection();
+                else _station.Orders.EndLastDirection();
                 return new DriveInput { Brake = true };
             }
 
@@ -111,12 +112,13 @@ namespace TankDestroyer.Game
             {
                 _repathIn = RepathSeconds;
                 _pathGoal = goal;
-                if (FindPath(transform.position, goal))
+                if (!FindPath(transform.position, goal))
                 {
-                    _corners = KeepClear(_path.corners);
-                    _corner = 1;
+                    _station.Orders.End(OrderEndReason.Blocked);
+                    return new DriveInput { Brake = true };
                 }
-                else _corners = System.Array.Empty<Vector3>(); // no way known, head straight for it
+                _corners = KeepClear(_path.corners);
+                _corner = 1;
             }
 
             while (_corner < _corners.Length - 1 && Flat(_corners[_corner] - transform.position).magnitude < CornerReached) _corner++;
@@ -144,16 +146,34 @@ namespace TankDestroyer.Game
         DriveInput KeepDirection()
         {
             var ahead = StopGap + Mathf.Pow(_chassis.SpeedKmh / 3.6f, 2) / (2 * Deceleration);
-            for (var side = -1; side <= 1; side++)
+            if (SomethingAhead(ahead) || GroundEndsWithin(ahead))
             {
-                var from = transform.TransformPoint(side * 1.7f, 1.1f, NoseLength);
-                if (!Ballistics.Raycast(from, transform.forward, ahead, _body, out var hit) || hit.normal.y > .5f) continue;
-                _station.Orders.ClearLastDirection();
+                _station.Orders.EndLastDirection();
                 return new DriveInput { Brake = true };
             }
             var heading = _station.Orders.LastDirection.GetValueOrDefault(transform.forward);
             return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh,
                 transform.position + heading * 100, false, SpeedLimitKmh);
+        }
+
+        /// <summary>As wide as the hull, so even a thin post counts. Slopes do not.</summary>
+        bool SomethingAhead(float distance)
+        {
+            var count = Physics.BoxCastNonAlloc(transform.TransformPoint(0, 1.1f, NoseLength - .2f), new Vector3(1.85f, .4f, .1f),
+                transform.forward, Hits, transform.rotation, distance + .2f, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (Hits[i].rigidbody != _body && Hits[i].normal.y < .5f) return true;
+            return false;
+        }
+
+        bool GroundEndsWithin(float distance)
+        {
+            for (var step = 1; step <= 3; step++)
+            {
+                var from = transform.TransformPoint(0, 1.5f, NoseLength + distance * step / 3);
+                if (!Ballistics.Raycast(from, Vector3.down, 1.5f + MaxDrop, _body, out _)) return true;
+            }
+            return false;
         }
 
         DriveInput TurnTo(Vector3 point)

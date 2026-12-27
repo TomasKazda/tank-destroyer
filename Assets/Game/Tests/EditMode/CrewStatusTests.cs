@@ -24,6 +24,10 @@ namespace TankDestroyer.Tests
         [Test] public void Blocked() => Assert.AreEqual("Cesta je zablokovaná", Driver(ChassisSource.Idle, end: OrderEndReason.Blocked));
         [Test] public void Player_is_told_about_a_stopped_engine() => Assert.AreEqual("Motor stojí, X ho nastartuje", Driver(ChassisSource.Player, engineOn: false));
 
+        [Test] public void Fresh_reason_beats_defensive_turn() =>
+            Assert.AreEqual("Cesta je zablokovaná", Driver(ChassisSource.DefensiveTurn, end: OrderEndReason.Blocked));
+        [Test] public void Stopped_before_an_obstacle() => Assert.AreEqual("Zastavil, vpředu není kudy jet", Driver(ChassisSource.Idle, end: OrderEndReason.ObstacleAhead));
+
         [Test] public void Hold_fire() => Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts));
         [Test] public void Defend_without_target() => Assert.AreEqual("Hlídá okolí", CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts));
 

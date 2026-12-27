@@ -58,3 +58,6 @@ help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E rež
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | pravé tlačítko přiblížení | kolečko síla přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | W A S D posun | kolečko přiblížení | Tab periskop
 help.periscope;myš rozhlížení | levé tlačítko označí cíl | pravé tlačítko přiblížení | kolečko síla přiblížení | Tab mapa
+end.obstacle_ahead;Zastavil, vpředu není kudy jet
+crew.under_fire_engine_off;Pod palbou, motor stojí
+recovery.done;Tank vyproštěn

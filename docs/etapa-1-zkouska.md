@@ -19,14 +19,16 @@ F1 ukáže klávesy pro aktuální roli, Esc hru pozastaví. Na ploše jsou čty
 4. Chtělo se ti samo od sebe použít mapu nebo periskop?
 5. Co tě zdrželo nebo naštvalo?
 
+Hra zatím nemá hlavní nabídku, ukončíš ji klávesami Alt+F4.
+
 ## Měření 27. 12. 2026
 
-Sestavená verze, okno 1920 × 1080, RTX 3070, minuta jízdy se střelbou, zvlášť po 20 s v každé roli (`TankDestroyer.exe -benchmark`):
+Sestavená verze, okno 1920 × 1080, RTX 3070, minuta jízdy, 20 s v každé roli (`TankDestroyer.exe -benchmark`):
 
 | Role | Průměr | Nejpomalejší 1 % snímků |
 |---|---|---|
-| Řidič | 1372 fps | 916 fps |
-| Střelec | 1460 fps | 990 fps |
-| Navigátor, mapa | 964 fps | 642 fps |
+| Řidič | 1402 fps | 938 fps |
+| Střelec | 1434 fps | 932 fps |
+| Navigátor, mapa | 925 fps | 306 fps |
 
 Cíl je 60 fps. Čísla platí pro scénu z jednoduchých tvarů, s hotovou grafikou klesnou.

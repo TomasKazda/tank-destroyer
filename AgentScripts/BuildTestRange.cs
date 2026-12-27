@@ -90,6 +90,12 @@ public static class BuildTestRange
         for (var i = -5; i <= 5; i++) // marker posts every 25 m help to judge speed and distance
             Box($"Post_{i}", world, new Vector3(6, 1, i * 25), new Vector3(.3f, 2, .3f), wall);
 
+        for (var side = -1; side <= 1; side += 2) // earth bank around the edge of the world
+        {
+            Box("Border", world, new Vector3(side * 198, 1.5f, 0), new Vector3(4, 3, 400), dirt);
+            Box("Border", world, new Vector3(0, 1.5f, side * 198), new Vector3(392, 3, 4), dirt);
+        }
+
         var surface = new GameObject("NavMesh").AddComponent<NavMeshSurface>();
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         surface.BuildNavMesh();

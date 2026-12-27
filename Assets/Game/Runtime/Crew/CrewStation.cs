@@ -38,7 +38,7 @@ namespace TankDestroyer.Game
         {
             if (role == Role) return;
             var old = Role;
-            if (old == CrewRole.Driver) Orders.LeaveDriverSeat(_chassis.transform.forward, _chassis.Input.Throttle);
+            if (old == CrewRole.Driver) Orders.LeaveDriverSeat(_chassis.transform.forward, _chassis.Engine.IsOn ? _chassis.Input.Throttle : 0);
             Role = role;
             RoleChanged?.Invoke(old, role);
         }

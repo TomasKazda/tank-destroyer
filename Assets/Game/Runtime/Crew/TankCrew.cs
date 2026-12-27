@@ -88,6 +88,7 @@ namespace TankDestroyer.Game
 
         public void ReportIncomingShot(int shooterId, Vector3 from)
         {
+            if (!UnderFire && !_chassis.Engine.IsOn) _station.Announce("crew.under_fire_engine_off");
             _lastShotAt = _shooters[shooterId] = Time.time;
             ThreatId = shooterId;
             ThreatPosition = from;
@@ -96,7 +97,8 @@ namespace TankDestroyer.Game
         void FixedUpdate()
         {
             var orders = _station.Orders;
-            if (_station.Role == CrewRole.Driver)
+            if (!_chassis.Engine.IsOn) orders.ClearLastDirection(); // starting it later must not send the tank off
+            else if (_station.Role == CrewRole.Driver)
                 orders.ReportManualDrive(Time.fixedDeltaTime, _input.PlayerDrive.Throttle != 0 || _input.PlayerDrive.Steer != 0);
 
             Source = ChassisArbiter.Resolve(new ChassisContext

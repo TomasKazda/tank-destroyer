@@ -73,6 +73,14 @@ namespace TankDestroyer.Tests
             yield return Seconds(5.5f); Assert.IsTrue(target.Alive); Assert.IsNotNull(BattleRegistry.Active.Find(target.Id));
         }
 
+        [UnityTest] public IEnumerator Crew_warns_once_when_shot_at_with_a_stopped_engine()
+        {
+            Ground(); yield return Player(CrewRole.Driver); var crew = Station.GetComponent<TankCrew>(); var said = new System.Collections.Generic.List<string>();
+            Station.Announced += said.Add; crew.ReportIncomingShot(7, Vector3.forward * 100); Assert.IsEmpty(said);
+            yield return Seconds(6); Tank.Engine.Toggle(); crew.ReportIncomingShot(7, Vector3.forward * 100); crew.ReportIncomingShot(7, Vector3.forward * 100);
+            CollectionAssert.AreEqual(new[] { "Pod palbou, motor stojí" }, said);
+        }
+
         [UnityTest] public IEnumerator Shooter_counts_as_a_threat_for_ten_seconds()
         {
             Ground(); var target = Target(new Vector3(0, 0, 100)); yield return Player(CrewRole.Gunner);

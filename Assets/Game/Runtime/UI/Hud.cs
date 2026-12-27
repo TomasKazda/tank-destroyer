@@ -26,7 +26,7 @@ namespace TankDestroyer.Game
         GameObject _root, _help, _pauseScreen, _crosshair;
         RectTransform _gunMarker;
         TMP_Text _roles, _driver, _gunnerLine, _fireMode, _vehicle, _reload, _distance, _message, _helpText;
-        OrderEndReason _shownEnd;
+        int _shownEnds;
         float _endUntil, _messageUntil;
 
         public string DriverText => _driver.text;
@@ -178,9 +178,9 @@ namespace TankDestroyer.Game
             _roles.text = $"{Role(CrewRole.Driver, 1)}    {Role(CrewRole.Gunner, 2)}    {Role(CrewRole.Navigator, 3)}";
 
             var orders = _station.Orders;
-            if (orders.LastEnd != _shownEnd)
+            if (orders.EndCount != _shownEnds)
             {
-                _shownEnd = orders.LastEnd;
+                _shownEnds = orders.EndCount;
                 _endUntil = Time.time + MessageSeconds;
             }
             var end = Time.time < _endUntil ? orders.LastEnd : OrderEndReason.None;

@@ -3,11 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using TankDestroyer.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace TankDestroyer.Game
 {
     /// <summary>
-    /// Started with -benchmark: the crew drives a route and shoots for a minute, the result goes to the log.
+    /// Started with -benchmark: a minute of driving, 20 s in each seat, the result goes to the log.
     /// Without the switch it does nothing.
     /// </summary>
     public sealed class Benchmark : MonoBehaviour
@@ -40,13 +42,14 @@ namespace TankDestroyer.Game
 
             foreach (var point in new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
             var start = tank.transform.position;
-            var roles = new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator };
+            var roles = new[] { CrewRole.Navigator, CrewRole.Gunner, CrewRole.Driver }; // last, driving by hand cancels the route
             foreach (var role in roles)
             {
                 station.SwitchTo(role);
                 var frames = new List<float>();
                 for (var time = 0f; time < MeasureSeconds / roles.Length; time += Time.unscaledDeltaTime)
                 {
+                    if (role == CrewRole.Driver && Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.W));
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime);
                 }

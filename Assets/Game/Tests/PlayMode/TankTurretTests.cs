@@ -94,6 +94,23 @@ namespace TankDestroyer.Tests
             Assert.Less(turret.AimErrorDeg, 1.5f);
         }
 
+        [UnityTest] public IEnumerator Cannot_shoot_through_a_wall_the_barrel_reaches_into([Values(1f, 12f)] float thickness)
+        {
+            Ground(); var turret = Gun(SpawnTank()); var wall = Target(new Vector3(0, 2, 4 + thickness / 2), new Vector3(10, 4, thickness));
+            var behind = Target(new Vector3(0, 2, 40), new Vector3(10, 4, 1));
+            yield return Seconds(1); yield return Aim(turret, new Vector3(0, 2, 100)); yield return Shoot(turret); yield return Seconds(1);
+            Assert.AreEqual(1, wall.Cannon.Count); Assert.AreEqual(0, behind.Cannon.Count);
+        }
+
+        [UnityTest] public IEnumerator Machine_gun_shows_a_tracer_to_the_point_of_impact()
+        {
+            Ground(); var turret = Gun(SpawnTank()); Target(new Vector3(0, 2, 60), new Vector3(8, 4, 1)); yield return Seconds(1);
+            var line = turret.GetComponentInChildren<LineRenderer>(true); Assert.IsNotNull(line); Assert.IsFalse(line.enabled);
+            yield return Aim(turret, new Vector3(0, 2, 59.5f)); var input = turret.Input; input.FireMachineGun = true; turret.Input = input;
+            yield return Until(() => line.enabled, 1, "tracer"); Assert.AreEqual(59.5f, line.GetPosition(1).z, .5f);
+            turret.Input = default; yield return Seconds(.3f); Assert.IsFalse(line.enabled);
+        }
+
         [UnityTest] public IEnumerator Never_hits_own_tank()
         {
             Ground(); var tank = SpawnTank(); var own = tank.gameObject.AddComponent<HitCounter>(); var turret = Gun(tank);

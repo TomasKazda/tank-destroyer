@@ -8,6 +8,8 @@ namespace TankDestroyer.Game
         const float LifeSeconds = 5;
 
         static Material _tracer;
+        public static Material TracerMaterial => _tracer ? _tracer : _tracer = new Material(Shader.Find("Sprites/Default"));
+
         Rigidbody _ownBody;
         Vector3 _velocity;
         int _shooterId;
@@ -22,9 +24,8 @@ namespace TankDestroyer.Game
             shell._ownBody = ownBody;
             shell._shooterId = shooterId;
 
-            if (!_tracer) _tracer = new Material(Shader.Find("Sprites/Default"));
             var trail = go.AddComponent<TrailRenderer>();
-            trail.sharedMaterial = _tracer;
+            trail.sharedMaterial = TracerMaterial;
             trail.time = .06f;
             trail.startWidth = .14f;
             trail.endWidth = .02f;
