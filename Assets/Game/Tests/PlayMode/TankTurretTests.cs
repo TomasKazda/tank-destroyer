@@ -152,6 +152,13 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(0, shots); Assert.AreEqual(0, target.Cannon.Count); Assert.AreEqual(0, target.MachineGun);
         }
 
+        [UnityTest] public IEnumerator Machine_gun_hits_the_aim_point_at_450_m()
+        {
+            Ground(); var turret = Gun(SpawnTank()); var wall = Target(new Vector3(0, 3, 451), new Vector3(8, 6, 2)); yield return Seconds(1); yield return Aim(turret, new Vector3(0, 3, 450));
+            var line = turret.GetComponentInChildren<LineRenderer>(true); var input = turret.Input; input.FireMachineGun = true; turret.Input = input; yield return Seconds(.3f);
+            Assert.Greater(wall.MachineGun, 0); Assert.AreEqual(3, line.GetPosition(1).y, .3f);
+        }
+
         [UnityTest] public IEnumerator Shot_reports_who_fired()
         {
             Ground(); var turret = Gun(SpawnTank()); turret.OwnerId = 42;

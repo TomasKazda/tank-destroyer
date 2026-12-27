@@ -68,6 +68,48 @@ namespace TankDestroyer.Tests
             Assert.IsFalse(Station.Marks.IsMarked(id)); Assert.IsNull(Gunner.CurrentTarget);
         }
 
+        [UnityTest] public IEnumerator Marked_tank_gets_shaped_charges_after_the_loaded_shell()
+        {
+            Ground(); var target = Target(new Vector3(0, 0, 100)); yield return Player(CrewRole.Driver); Station.Marks.Toggle(target.Id);
+            yield return Until(() => target.CannonHits == 2, 40, "two hits");
+            Assert.AreEqual(AmmoType.Heat, target.LastShot.Ammo); Assert.AreEqual(29, Turret.Ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual(7, Turret.Ammo.Count(AmmoType.Heat));
+        }
+
+        [UnityTest] public IEnumerator Light_vehicle_gets_the_machine_gun()
+        {
+            Ground(); var target = Target(new Vector3(0, 0, 200), aims: true, kind: TargetKind.Light); yield return Player(CrewRole.Driver); yield return Seconds(8);
+            Assert.Less(Turret.Ammo.Count(AmmoType.MachineGun), 1490); Assert.Greater(target.MachineGunHits, 3); Assert.AreEqual(0, target.CannonHits);
+        }
+
+        [UnityTest] public IEnumerator Crew_keeps_the_reserve_until_a_target_is_marked()
+        {
+            Ground(); var target = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Driver); var said = new System.Collections.Generic.List<string>(); Station.Announced += said.Add;
+            for (var i = 0; i < 14; i++) Turret.Ammo.TryUse(AmmoType.ArmorPiercing); // 16 left, one more for the crew
+            yield return Seconds(20); yield return Frame(); Assert.AreEqual(15, Turret.Ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual("Nestřílí: šetří rezervu", Station.GetComponent<Hud>().GunnerText);
+            Assert.AreEqual(1, said.Count, string.Join("|", said));
+            Station.Marks.Toggle(target.Id); yield return Until(() => target.CannonHits > 2, 45, "shots at the marked target");
+        }
+
+        [UnityTest] public IEnumerator Crew_without_allowed_ammunition_says_so_once()
+        {
+            Ground(); yield return Player(CrewRole.Driver); var said = new System.Collections.Generic.List<string>(); Station.Announced += said.Add;
+            Turret.Ammo.SetPermission(AmmoType.ArmorPiercing, CrewUse.No); Target(new Vector3(0, 0, 100), aims: true); yield return Seconds(8); yield return Frame();
+            Assert.AreEqual(30, Turret.Ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual("Nestřílí: nemá povolenou munici", Station.GetComponent<Hud>().GunnerText); CollectionAssert.AreEqual(new[] { "Střelec nemá povolenou munici" }, said);
+        }
+
+        [UnityTest] public IEnumerator Broken_cannon_is_the_reason_and_the_machine_gun_still_works()
+        {
+            Ground(); var tank = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Driver); Station.GetComponent<VehicleHealth>().Parts.Damage(VehiclePart.Cannon, 2);
+            yield return Seconds(3); yield return Frame(); Assert.AreEqual("Nestřílí: kanón vyřazený", Station.GetComponent<Hud>().GunnerText); Assert.AreEqual(0, tank.CannonHits);
+            var light = Target(new Vector3(30, 0, 100), aims: true, kind: TargetKind.Light); yield return Until(() => light.MachineGunHits > 0, 10, "machine gun");
+        }
+
+        [UnityTest] public IEnumerator Players_choice_of_ammunition_stays_while_he_is_the_gunner()
+        {
+            Ground(); var target = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Gunner); Station.Marks.Toggle(target.Id); Turret.SelectAmmo(AmmoType.HighExplosive);
+            yield return Seconds(10); Assert.AreEqual(AmmoType.HighExplosive, Turret.Ammo.Loaded);
+        }
+
         [UnityTest] public IEnumerator Range_target_comes_back_when_told_to()
         {
             Ground(); var target = Target(new Vector3(0, 0, 100), hitPoints: 1); target.RespawnSeconds = 5; yield return null;

@@ -10,6 +10,8 @@ namespace TankDestroyer.Core
         public int Id;
         public Vector3 Position;
         public float Distance;
+        /// <summary>What the crew may use on it; null = nothing.</summary>
+        public AmmoType? Ammo;
         public bool Spotted, Marked, FiredAtUs, AimingAtUs;
     }
 
@@ -18,8 +20,10 @@ namespace TankDestroyer.Core
     {
         const int Harmless = 3;
 
-        public static int? Choose(IReadOnlyList<TargetView> targets, FireMode mode)
+        /// <param name="lacksAmmo">True when somebody should be shot at, but there is nothing to do it with.</param>
+        public static int? Choose(IReadOnlyList<TargetView> targets, FireMode mode, out bool lacksAmmo)
         {
+            lacksAmmo = false;
             if (mode == FireMode.HoldFire) return null;
 
             int? best = null;
@@ -28,11 +32,18 @@ namespace TankDestroyer.Core
             foreach (var target in targets)
             {
                 var group = Group(target);
-                if (!target.Spotted || group > bestGroup || group == bestGroup && target.Distance >= bestDistance) continue;
+                if (!target.Spotted || group > (mode == FireMode.FreeFire ? Harmless : Harmless - 1)) continue;
+                if (target.Ammo == null)
+                {
+                    lacksAmmo = true;
+                    continue;
+                }
+                if (group > bestGroup || group == bestGroup && target.Distance >= bestDistance) continue;
                 best = target.Id;
                 bestGroup = group;
                 bestDistance = target.Distance;
             }
+            lacksAmmo &= best == null;
             return best;
         }
 

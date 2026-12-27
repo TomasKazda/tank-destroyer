@@ -23,7 +23,7 @@ namespace TankDestroyer.Game
         Rigidbody _body;
         LineRenderer _mgTracer;
         AmmoRack _ammo;
-        float _elevation, _nextMgRound, _mgTracerFor;
+        float _elevation, _lift, _nextMgRound, _mgTracerFor;
 
         public event Action CannonFired;
         public AmmoRack Ammo => _ammo ??= new AmmoRack(Weapons.Stock);
@@ -85,8 +85,8 @@ namespace TankDestroyer.Game
             var toTarget = point - _sockets.Gun.position;
             if (toTarget.sqrMagnitude < 1) return;
             var flat = Vector3.ProjectOnPlane(toTarget, Vector3.up);
-            var lift = TurretMath.DropCompensationDeg(toTarget.magnitude, Weapons.MuzzleSpeed);
-            var wanted = Quaternion.AngleAxis(-lift, Vector3.Cross(Vector3.up, flat).normalized) * toTarget.normalized;
+            _lift = TurretMath.DropCompensationDeg(toTarget.magnitude, Weapons.MuzzleSpeed);
+            var wanted = Quaternion.AngleAxis(-_lift, Vector3.Cross(Vector3.up, flat).normalized) * toTarget.normalized;
 
             var local = transform.InverseTransformDirection(wanted);
             var rate = _chassis.Powered || _chassis.ElectricDrive ? _chassis.Spec.TurretDegPerSec : _chassis.Spec.TurretDegPerSecEngineOff;
@@ -113,7 +113,8 @@ namespace TankDestroyer.Game
         void FireMachineGun()
         {
             _nextMgRound += 1 / Weapons.MgRoundsPerSecond;
-            var direction = Scatter(Weapons.MgSpreadDeg);
+            // The gun is raised for the drop of a shell, the ray of a bullet has none.
+            var direction = Quaternion.AngleAxis(_lift, _sockets.Gun.right) * Scatter(Weapons.MgSpreadDeg);
             var from = _sockets.CoaxMuzzle.position;
             var found = Ballistics.Raycast(from, direction, Weapons.MgRange, _body, out var hit);
             if (found) Ballistics.Report(hit, direction, Shot(AmmoType.MachineGun, hit.distance), OwnerId);

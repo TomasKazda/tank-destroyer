@@ -21,11 +21,11 @@ namespace TankDestroyer.Tests
             yield return Seconds(1);
         }
 
-        protected RangeTarget Target(Vector3 position, bool aims = false, bool shoots = false, int hitPoints = 100)
+        protected RangeTarget Target(Vector3 position, bool aims = false, bool shoots = false, int hitPoints = 100, TargetKind kind = TargetKind.Tank)
         {
             var go = Box("Target", position + Vector3.up * 1.25f, new Vector3(3.2f, 2.5f, 3.2f));
             var target = go.AddComponent<RangeTarget>();
-            target.Aims = aims; target.Shoots = shoots; target.HitPoints = hitPoints;
+            target.Aims = aims; target.Shoots = shoots; target.HitPoints = hitPoints; target.Kind = kind;
             return target;
         }
 

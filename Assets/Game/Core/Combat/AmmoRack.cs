@@ -70,9 +70,9 @@ namespace TankDestroyer.Core
         }
 
         /// <summary>What the crew gunner would shoot at such a target; null = nothing allowed or nothing left.</summary>
-        public AmmoType? BestFor(TargetKind kind, bool marked, float distance)
+        public AmmoType? BestFor(TargetKind kind, bool marked, float distance, bool machineGunWorks = true)
         {
-            if (kind == TargetKind.Light && distance <= MachineGunRange && MayUse(AmmoType.MachineGun, marked)) return AmmoType.MachineGun;
+            if (kind == TargetKind.Light && machineGunWorks && distance <= MachineGunRange && MayUse(AmmoType.MachineGun, marked)) return AmmoType.MachineGun;
             if (kind == TargetKind.Tank && MayUse(AmmoType.Heat, marked)) return AmmoType.Heat;
             if (kind == TargetKind.Structure && MayUse(AmmoType.HighExplosive, marked)) return AmmoType.HighExplosive;
             return MayUse(AmmoType.ArmorPiercing, marked) ? AmmoType.ArmorPiercing : null;
@@ -81,7 +81,7 @@ namespace TankDestroyer.Core
         /// <summary>Only the reserve keeps the crew from shooting.</summary>
         public bool SavesReserve => Permission(AmmoType.ArmorPiercing) == CrewUse.Yes && Count(AmmoType.ArmorPiercing) is > 0 and <= Reserve;
 
-        bool MayUse(AmmoType type, bool marked)
+        public bool MayUse(AmmoType type, bool marked)
         {
             var permission = Permission(type);
             var kept = type == AmmoType.ArmorPiercing && !marked ? Reserve : 0;

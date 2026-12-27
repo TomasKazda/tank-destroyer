@@ -31,6 +31,24 @@ namespace TankDestroyer.Tests
         [Test] public void Hold_fire() => Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts));
         [Test] public void Defend_without_target() => Assert.AreEqual("Hlídá okolí", CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts));
 
+        [TestCase(GunnerBlock.CannonBroken, "Nestřílí: kanón vyřazený")] [TestCase(GunnerBlock.SavingReserve, "Nestřílí: šetří rezervu")] [TestCase(GunnerBlock.NoAllowedAmmo, "Nestřílí: nemá povolenou munici")]
+        public void Gunner_says_why_he_does_not_shoot(GunnerBlock block, string text)
+        {
+            Assert.AreEqual(text, CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts, block));
+            Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts, block)); Assert.AreEqual("Míří na cíl", CrewStatus.GunnerLine(FireMode.Defend, true, false, Texts, block));
+        }
+
+        [Test] public void Repairing_and_broken_lines()
+        {
+            string Line(ChassisSource s, RepairView r, DriveOrderKind o = DriveOrderKind.None) => CrewStatus.DriverLine(s, o, OrderEndReason.None, true, Texts, repair: r);
+            Assert.AreEqual("Oprava motoru 9 s", Line(ChassisSource.Repair, new RepairView { Repairing = VehiclePart.Engine, Running = true, SecondsLeft = 8.2f }));
+            Assert.AreEqual("Zastavuje kvůli opravě", Line(ChassisSource.Repair, new RepairView { Repairing = VehiclePart.Engine }));
+            Assert.AreEqual("Stojí: pravý pás vyřazený, R ho opraví", Line(ChassisSource.Broken, new RepairView { Broken = VehiclePart.RightTrack, CanFix = true }));
+        }
+
+        [Test] public void Every_part_and_state_has_a_text()
+        { foreach (VehiclePart part in Enum.GetValues(typeof(VehiclePart))) foreach (var form in new[] { null, "of", "damaged", "disabled" }) Check(CrewStatus.PartName(part, form, Texts), $"{part} {form}"); }
+
         [Test] public void Every_combination_has_a_text()
         {
             foreach (ChassisSource source in Enum.GetValues(typeof(ChassisSource)))

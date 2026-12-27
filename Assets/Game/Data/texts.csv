@@ -108,3 +108,8 @@ part.ammorack;sklad munice
 part.ammorack.of;skladu munice
 part.ammorack.damaged;sklad munice poškozen
 part.ammorack.disabled;sklad munice vyřazen
+gunner.cannon_broken;Nestřílí: kanón vyřazený
+gunner.saves_reserve;Nestřílí: šetří rezervu
+gunner.no_ammo;Nestřílí: nemá povolenou munici
+crew.saves_reserve;Střelec šetří rezervu, označ mu cíl
+crew.no_ammo;Střelec nemá povolenou munici

@@ -2,6 +2,9 @@ using System;
 
 namespace TankDestroyer.Core
 {
+    /// <summary>Why the crew gunner leaves a threat alone.</summary>
+    public enum GunnerBlock { None, CannonBroken, SavingReserve, NoAllowedAmmo }
+
     /// <summary>What is wrong with the hull and what is being done about it.</summary>
     public struct RepairView
     {
@@ -37,9 +40,12 @@ namespace TankDestroyer.Core
         public static string PartName(VehiclePart part, string form, TextTable t) =>
             t.Get("part." + part.ToString().ToLowerInvariant() + (form == null ? "" : "." + form));
 
-        public static string GunnerLine(FireMode mode, bool hasTarget, bool reloading, TextTable t) => t.Get(
+        public static string GunnerLine(FireMode mode, bool hasTarget, bool reloading, TextTable t, GunnerBlock block = GunnerBlock.None) => t.Get(
             mode == FireMode.HoldFire ? "gunner.hold_fire"
             : hasTarget ? reloading ? "gunner.reloading" : "gunner.aiming"
+            : block == GunnerBlock.CannonBroken ? "gunner.cannon_broken"
+            : block == GunnerBlock.SavingReserve ? "gunner.saves_reserve"
+            : block == GunnerBlock.NoAllowedAmmo ? "gunner.no_ammo"
             : mode == FireMode.FreeFire ? "gunner.searching" : "gunner.watching");
 
         static string DriverKey(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn, DriveOrderKind ended)

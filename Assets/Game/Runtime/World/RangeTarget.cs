@@ -11,6 +11,7 @@ namespace TankDestroyer.Game
         public bool Aims, Shoots;
         public int HitPoints = 1;
         public float SpeedKmh, RespawnSeconds;
+        [SerializeField] TargetKind _kind = TargetKind.Tank;
         [Tooltip("Closed circuit, height is ignored")] public Vector3[] Path;
         public Vector3 AimOffset;
 
@@ -24,6 +25,9 @@ namespace TankDestroyer.Game
         public bool AimingAtPlayer => Alive && Aims;
         public bool Alive { get; private set; } = true;
         public int CannonHits { get; private set; }
+        public int MachineGunHits { get; private set; }
+        public Shot LastShot { get; private set; }
+        public TargetKind Kind { get => _kind; set => _kind = value; }
 
         void Awake()
         {
@@ -40,7 +44,13 @@ namespace TankDestroyer.Game
 
         public void OnHit(in HitInfo hit)
         {
-            if (hit.MachineGun || !Alive) return;
+            if (!Alive) return;
+            LastShot = hit.Shot;
+            if (hit.MachineGun)
+            {
+                MachineGunHits++;
+                return;
+            }
             CannonHits++;
             if (--_hitsLeft > 0) return;
             SetAlive(false);

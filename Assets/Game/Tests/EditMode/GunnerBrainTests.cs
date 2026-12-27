@@ -6,10 +6,10 @@ namespace TankDestroyer.Tests
 {
     public class GunnerBrainTests
     {
-        static TargetView T(int id, float distance, bool spotted = true, bool marked = false, bool fired = false, bool aiming = false) =>
-            new() { Id = id, Distance = distance, Spotted = spotted, Marked = marked, FiredAtUs = fired, AimingAtUs = aiming };
+        static TargetView T(int id, float distance, bool spotted = true, bool marked = false, bool fired = false, bool aiming = false, AmmoType? ammo = AmmoType.ArmorPiercing) =>
+            new() { Id = id, Distance = distance, Spotted = spotted, Marked = marked, FiredAtUs = fired, AimingAtUs = aiming, Ammo = ammo };
 
-        static int? Choose(FireMode mode, params TargetView[] targets) => GunnerBrain.Choose(new List<TargetView>(targets), mode);
+        static int? Choose(FireMode mode, params TargetView[] targets) => GunnerBrain.Choose(new List<TargetView>(targets), mode, out _);
 
         [Test] public void Marked_target_comes_first() =>
             Assert.AreEqual(3, Choose(FireMode.Defend, T(1, 50, aiming: true), T(2, 60, fired: true), T(3, 300, marked: true)));
@@ -26,6 +26,14 @@ namespace TankDestroyer.Tests
         [Test] public void Hold_fire_ignores_even_marked_targets() => Assert.IsNull(Choose(FireMode.HoldFire, T(1, 50, marked: true, fired: true)));
 
         [Test] public void Defend_ignores_a_harmless_target() => Assert.IsNull(Choose(FireMode.Defend, T(1, 50)));
+
+        [Test] public void Target_without_usable_ammunition_is_skipped_and_noticed()
+        {
+            var both = new List<TargetView> { T(1, 50, marked: true, ammo: null), T(2, 80, fired: true) };
+            Assert.AreEqual(2, GunnerBrain.Choose(both, FireMode.Defend, out var lacksAmmo)); Assert.IsFalse(lacksAmmo);
+            Assert.IsNull(GunnerBrain.Choose(new List<TargetView> { both[0] }, FireMode.Defend, out lacksAmmo)); Assert.IsTrue(lacksAmmo);
+            Assert.IsNull(GunnerBrain.Choose(new List<TargetView> { T(3, 50, ammo: null) }, FireMode.Defend, out lacksAmmo)); Assert.IsFalse(lacksAmmo);
+        }
 
         [Test] public void Free_fire_takes_any_spotted_target() => Assert.AreEqual(1, Choose(FireMode.FreeFire, T(1, 50)));
 

@@ -85,6 +85,9 @@ namespace TankDestroyer.Tests
             for (var i = Mathf.RoundToInt(seconds / Dt); i > 0; i--) yield return new WaitForFixedUpdate();
         }
 
+        /// <summary>Lets the screen catch up with the physics.</summary>
+        protected static IEnumerator Frame() { yield return null; yield return null; }
+
         /// <summary>Waits until the condition holds; fails the test when it does not happen in time.</summary>
         protected static IEnumerator Until(System.Func<bool> condition, float seconds, string what)
         {

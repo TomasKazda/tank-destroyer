@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TankDestroyer.Core;
 using UnityEngine;
 
 namespace TankDestroyer.Game
@@ -7,6 +8,7 @@ namespace TankDestroyer.Game
     public interface IBattleTarget
     {
         int Id { get; }
+        TargetKind Kind { get; }
         Vector3 AimPoint { get; }
         Vector3 Velocity { get; }
         bool AimingAtPlayer { get; }
