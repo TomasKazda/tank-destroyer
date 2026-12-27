@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using TankDestroyer.Game;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 
@@ -57,6 +58,14 @@ namespace TankDestroyer.Tests
                 .GetComponent<TankChassis>();
             if (engineOn) tank.Engine.Toggle();
             return tank;
+        }
+
+        /// <summary>Call before spawning tanks, their colliders would end up in the mesh.</summary>
+        protected void BuildNavMesh()
+        {
+            var surface = Track(new GameObject("NavMesh")).AddComponent<NavMeshSurface>();
+            surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
         }
 
         /// <summary>The tank with the player's seat, controls and crew.</summary>

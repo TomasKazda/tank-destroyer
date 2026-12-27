@@ -61,10 +61,13 @@ public static class BuildTankPrefab
         var bare = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "TankPlaceholder.prefab");
         var tank = (GameObject)PrefabUtility.InstantiatePrefab(bare);
         foreach (var part in tank.GetComponentsInChildren<Transform>(true)) part.tag = "Player";
-        Set(tank.AddComponent<CrewStation>(), "_texts", AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "texts.csv"));
+        var station = tank.AddComponent<CrewStation>();
+        Set(station, "_texts", AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "texts.csv"));
+        Set(station, "_skills", Asset<CrewSkills>(Data + "CrewSkills.asset"));
         tank.AddComponent<CameraRig>();
         Set(tank.AddComponent<TankInput>(), "_controls",
             AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/Game/Input/TankControls.inputactions"));
+        tank.AddComponent<AutoDriver>();
         tank.AddComponent<TankCrew>();
         PrefabUtility.SaveAsPrefabAsset(tank, Prefabs + "PlayerTank.prefab");
         Object.DestroyImmediate(tank);

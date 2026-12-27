@@ -1,0 +1,156 @@
+using TankDestroyer.Core;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace TankDestroyer.Game
+{
+    /// <summary>Drives when the player sits elsewhere: along a route, straight on, or turning the front to a threat.</summary>
+    [RequireComponent(typeof(CrewStation), typeof(TankChassis))]
+    public sealed class AutoDriver : MonoBehaviour
+    {
+        const float SnapDistance = 15, StartSnap = 6, RepathSeconds = .5f, CornerReached = 2.5f;
+        const float CornerClearance = 2f, NoseLength = 3.5f, StopGap = 4, Deceleration = 5;
+
+        readonly ProgressWatch _watch = new();
+        CrewStation _station;
+        TankChassis _chassis;
+        TankCrew _crew;
+        Rigidbody _body;
+        NavMeshPath _path;
+        Vector3 _pathGoal;
+        float _repathIn;
+        int _corner;
+        Vector3[] _corners = System.Array.Empty<Vector3>();
+
+        void Awake()
+        {
+            _station = GetComponent<CrewStation>();
+            _chassis = GetComponent<TankChassis>();
+            _crew = GetComponent<TankCrew>();
+            _body = GetComponent<Rigidbody>();
+            _path = new NavMeshPath();
+        }
+
+        float SpeedLimitKmh => _chassis.Spec.MaxSpeedKmh * _chassis.Engine.SpeedLimitFactor;
+
+        /// <summary>Adds the closest reachable place within 15 m. When there is none, the route stays as it was.</summary>
+        public bool TryAddWaypoint(Vector3 world)
+        {
+            var route = _station.Orders.Route;
+            var from = route.Count > 0 ? route[^1] : transform.position;
+            if (!FindReachable(from, world, out var place)) return false;
+            _station.Orders.AddWaypoint(place);
+            return true;
+        }
+
+        public DriveInput Compute(ChassisSource source)
+        {
+            var drive = source switch
+            {
+                ChassisSource.Order when _station.Orders.Kind == DriveOrderKind.Route => FollowRoute(),
+                ChassisSource.LastDirection => KeepDirection(),
+                ChassisSource.DefensiveTurn => TurnTo(_crew.ThreatPosition),
+                _ => new DriveInput { Brake = true }
+            };
+
+            var turning = Mathf.Abs(_body.angularVelocity.y) * Mathf.Rad2Deg > 3;
+            var wants = source is ChassisSource.Order or ChassisSource.LastDirection
+                        && !turning && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
+            if (_watch.Tick(Time.fixedDeltaTime, transform.position, wants))
+            {
+                if (source == ChassisSource.Order) _station.Orders.End(OrderEndReason.Blocked);
+                else _station.Orders.ClearLastDirection();
+                return new DriveInput { Brake = true };
+            }
+
+            drive.Throttle *= CrewSkills.At(_station.Skills.DriverSpeed, _station.Skills.DriverLevel);
+            return drive;
+        }
+
+        DriveInput FollowRoute()
+        {
+            var goal = _station.Orders.Route[0];
+            var last = _station.Orders.Route.Count == 1;
+            var distance = Vector3.ProjectOnPlane(goal - transform.position, Vector3.up).magnitude;
+            if (distance <= RouteFollower.ArriveRadius && (!last || _chassis.Stationary))
+            {
+                _station.Orders.CompleteWaypoint();
+                return new DriveInput { Brake = last };
+            }
+            return DriveTo(goal, last);
+        }
+
+        DriveInput DriveTo(Vector3 goal, bool stopThere)
+        {
+            _repathIn -= Time.fixedDeltaTime;
+            if (_repathIn <= 0 || goal != _pathGoal)
+            {
+                _repathIn = RepathSeconds;
+                _pathGoal = goal;
+                if (FindPath(transform.position, goal))
+                {
+                    _corners = _path.corners;
+                    _corner = 1;
+                }
+                else _corners = System.Array.Empty<Vector3>(); // no way known, head straight for it
+            }
+
+            while (_corner < _corners.Length - 1 && Flat(_corners[_corner] - transform.position).magnitude < CornerReached) _corner++;
+            var final = _corner >= _corners.Length - 1;
+            var target = final ? goal : KeepClear(_corners[_corner]);
+            return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh, target, final && stopThere, SpeedLimitKmh);
+        }
+
+        /// <summary>Path corners touch the walls; the hull is long, so it takes them a bit wider.</summary>
+        static Vector3 KeepClear(Vector3 corner)
+        {
+            if (!NavMesh.FindClosestEdge(corner, out var edge, NavMesh.AllAreas) || edge.distance >= CornerClearance) return corner;
+            var wider = corner + Flat(edge.normal) * (CornerClearance - edge.distance);
+            return NavMesh.Raycast(corner, wider, out var blocked, NavMesh.AllAreas) ? blocked.position : wider;
+        }
+
+        DriveInput KeepDirection()
+        {
+            var ahead = StopGap + Mathf.Pow(_chassis.SpeedKmh / 3.6f, 2) / (2 * Deceleration);
+            for (var side = -1; side <= 1; side++)
+            {
+                var from = transform.TransformPoint(side * 1.7f, 1.1f, NoseLength);
+                if (!Ballistics.Raycast(from, transform.forward, ahead, _body, out var hit) || hit.normal.y > .5f) continue;
+                _station.Orders.ClearLastDirection();
+                return new DriveInput { Brake = true };
+            }
+            var heading = _station.Orders.LastDirection.GetValueOrDefault(transform.forward);
+            return RouteFollower.Steer(transform.position, transform.forward, _chassis.SpeedKmh,
+                transform.position + heading * 100, false, SpeedLimitKmh);
+        }
+
+        DriveInput TurnTo(Vector3 point)
+        {
+            var angle = RouteFollower.AngleTo(transform.forward, point - transform.position);
+            return new DriveInput { Steer = Mathf.Abs(angle) < 2 ? 0 : Mathf.Clamp(angle / 15, -1, 1) };
+        }
+
+        bool FindReachable(Vector3 from, Vector3 wanted, out Vector3 place)
+        {
+            // Rings instead of one big search: the closest mesh may be a roof nobody can drive to.
+            for (var radius = 0f; radius <= SnapDistance - 1; radius += 2)
+            for (var i = 0; i < (radius == 0 ? 1 : 16); i++)
+            {
+                var probe = wanted + Quaternion.Euler(0, i * 22.5f, 0) * Vector3.forward * radius;
+                if (Ballistics.Raycast(probe + Vector3.up * 30, Vector3.down, 200, _body, out var ground)) probe = ground.point;
+                if (!NavMesh.SamplePosition(probe, out var hit, 1.5f, NavMesh.AllAreas) || !FindPath(from, hit.position)) continue;
+                place = hit.position;
+                return true;
+            }
+            place = default;
+            return false;
+        }
+
+        bool FindPath(Vector3 from, Vector3 to) =>
+            NavMesh.SamplePosition(from, out var start, StartSnap, NavMesh.AllAreas)
+            && NavMesh.CalculatePath(start.position, to, NavMesh.AllAreas, _path)
+            && _path.status == NavMeshPathStatus.PathComplete;
+
+        static Vector3 Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up);
+    }
+}

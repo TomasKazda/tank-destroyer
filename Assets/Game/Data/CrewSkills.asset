@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 191d21001a4d02d40a0a03ab6aae243f, type: 3}
+  m_Name: CrewSkills
+  m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.CrewSkills
+  GunnerSpread:
+  - 2
+  - 1.6
+  - 1.25
+  GunnerDelay:
+  - 2
+  - 1.5
+  - 1.2
+  DriverSpeed:
+  - 0.65
+  - 0.78
+  - 0.9
+  NavigatorRange:
+  - 0.6
+  - 0.75
+  - 0.9
+  DriverLevel: 1
+  GunnerLevel: 1
+  NavigatorLevel: 1

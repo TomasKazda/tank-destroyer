@@ -5,13 +5,14 @@ namespace TankDestroyer.Game
 {
     /// <summary>The only place that hands commands to the hull and the guns of the player's tank.</summary>
     [DefaultExecutionOrder(-50)]
-    [RequireComponent(typeof(CrewStation), typeof(TankInput))]
+    [RequireComponent(typeof(CrewStation), typeof(TankInput), typeof(AutoDriver))]
     public sealed class TankCrew : MonoBehaviour
     {
         const float UnderFireSeconds = 5;
 
         CrewStation _station;
         TankInput _input;
+        AutoDriver _driver;
         TankChassis _chassis;
         TankTurret _turret;
         float _lastShotAt = float.NegativeInfinity;
@@ -25,6 +26,7 @@ namespace TankDestroyer.Game
         {
             _station = GetComponent<CrewStation>();
             _input = GetComponent<TankInput>();
+            _driver = GetComponent<AutoDriver>();
             _chassis = GetComponent<TankChassis>();
             _turret = GetComponent<TankTurret>();
         }
@@ -53,7 +55,7 @@ namespace TankDestroyer.Game
                 Stationary = _chassis.Stationary,
                 UnderFire = UnderFire
             });
-            _chassis.Input = Source == ChassisSource.Player ? _input.PlayerDrive : default;
+            _chassis.Input = Source == ChassisSource.Player ? _input.PlayerDrive : _driver.Compute(Source);
 
             _turret.SpreadFactor = _turret.DelayFactor = 1;
             _turret.Input = _station.Role == CrewRole.Gunner ? _input.PlayerGun : default;

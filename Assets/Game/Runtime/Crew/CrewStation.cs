@@ -11,6 +11,7 @@ namespace TankDestroyer.Game
     public sealed class CrewStation : MonoBehaviour
     {
         [SerializeField] TextAsset _texts;
+        [SerializeField] CrewSkills _skills;
         TankChassis _chassis;
         TextTable _table;
 
@@ -18,6 +19,7 @@ namespace TankDestroyer.Game
         public NavigatorView View { get; private set; } = NavigatorView.Map;
         public DriveOrders Orders { get; } = new();
         public TextTable Texts => _table ??= TextTable.Parse(_texts.text);
+        public CrewSkills Skills => _skills;
         public bool OnMap => Role == CrewRole.Navigator && View == NavigatorView.Map;
         public bool OnPeriscope => Role == CrewRole.Navigator && View == NavigatorView.Periscope;
 
