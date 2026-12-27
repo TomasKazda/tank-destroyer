@@ -43,4 +43,4 @@ Mapa při nejhorších snímcích pod cíl klesá, v etapě 7 ji nahradí přede
 2. **Upravit** konkrétní věci a zkoušku zopakovat.
 3. **Hotový model:** najdu dva až tři kandidáty s licencí a cenou.
 
-**Rozhodnutí:** čeká na zadavatele.
+**Rozhodnutí (27. 12. 2026):** pokračovat s tímto tankem a vzhledem. Nedostatky popsané výše se řeší v etapě 7.
