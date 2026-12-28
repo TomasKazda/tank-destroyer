@@ -1,0 +1,53 @@
+using System;
+using UnityEngine;
+
+namespace TankDestroyer.Core
+{
+    /// <summary>What the player has set up for himself. Has nothing to do with the progress in the game.</summary>
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public const float Slowest = .2f, Fastest = 3;
+
+        [Tooltip("Of the mouse, 1 = as made")] public float LookSpeed = 1, AimSpeed = 1;
+        public bool InvertY;
+        /// <summary>0 = whatever the screen has.</summary>
+        public int Width, Height;
+        public bool FullScreen = true, VSync = true;
+        /// <summary>One piece of advice when something happens for the first time; notes at the mouse; slow time for a new hint.</summary>
+        public bool Tips = true, Tooltips = true, SlowHints = true;
+        /// <summary>Changed keys as the input system writes them, empty = the default ones.</summary>
+        public string Keys = "";
+        /// <summary>Advice that has been given already.</summary>
+        public string[] Seen = Array.Empty<string>();
+
+        public string ToJson() => JsonUtility.ToJson(this, true);
+
+        /// <returns>Null when the text makes no sense. Values out of range are put right.</returns>
+        public static GameSettings Parse(string json)
+        {
+            GameSettings settings;
+            try
+            {
+                settings = JsonUtility.FromJson<GameSettings>(json);
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+            settings?.PutRight();
+            return settings;
+        }
+
+        void PutRight()
+        {
+            LookSpeed = Speed(LookSpeed);
+            AimSpeed = Speed(AimSpeed);
+            if (Width < 640 || Height < 480) Width = Height = 0;
+            Keys ??= "";
+            Seen ??= Array.Empty<string>();
+        }
+
+        static float Speed(float value) => float.IsNaN(value) || value <= 0 ? 1 : Mathf.Clamp(value, Slowest, Fastest);
+    }
+}

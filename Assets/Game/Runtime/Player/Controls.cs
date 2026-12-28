@@ -20,6 +20,7 @@ namespace TankDestroyer.Game
             if (_mine && _source == source) return;
             _source = source;
             _mine = Object.Instantiate(source);
+            Load(SettingsFile.Current.Keys);
         }
 
         /// <summary>A copy with the player's keys, to be enabled and thrown away by its owner.</summary>
@@ -39,10 +40,119 @@ namespace TankDestroyer.Game
             get => _mine ? _mine.SaveBindingOverridesAsJson() : "";
             set
             {
-                _mine.RemoveAllBindingOverrides();
-                if (!string.IsNullOrEmpty(value)) _mine.LoadBindingOverridesFromJson(value);
+                Load(value);
                 Changed?.Invoke();
             }
+        }
+
+        static void Load(string keys)
+        {
+            _mine.RemoveAllBindingOverrides();
+            if (string.IsNullOrEmpty(keys)) return;
+            try
+            {
+                _mine.LoadBindingOverridesFromJson(keys);
+            }
+            catch (Exception e) when (e is ArgumentException or FormatException or InvalidOperationException or NullReferenceException)
+            {
+                _mine.RemoveAllBindingOverrides(); // nonsense in the file
+            }
+        }
+
+        /// <summary>What the player may change, in the order of the screen, and what changes with it.</summary>
+        public static readonly (string id, string[] twins)[] Changeable =
+        {
+            ("Common/Role1", null), ("Common/Role2", null), ("Common/Role3", null), ("Common/ToggleView", null), ("Common/Engine", null), ("Common/Hold", null), ("Common/FireMode", null),
+            ("Common/Follow", null), ("Common/Repair", null), ("Common/CrewPanel", null), ("System/Help", null),
+            ("Driver/Drive:up", new[] { "Map/Pan:up" }), ("Driver/Drive:down", new[] { "Map/Pan:down" }), ("Driver/Drive:left", new[] { "Map/Pan:left" }), ("Driver/Drive:right", new[] { "Map/Pan:right" }),
+            ("Driver/Brake", null), ("Driver/ModeDown", null), ("Driver/ModeUp", null), ("Gunner/FireMachineGun", null), ("Gunner/AmmoPrevious", null), ("Gunner/AmmoNext", null), ("Map/AcceptRoute", new[] { "Periscope/DriveThere" })
+        };
+
+        /// <summary>Keys with a fixed place that others must not take in the same seat.</summary>
+        static readonly string[] Fixed = { "Map/ClearRoute", "Periscope/ClearRoute" };
+
+        static string Path(string id) => Find(id) is { } found ? found.action.bindings[found.binding].effectivePath : null;
+
+        /// <summary>Both work at the same time: in one seat, or one of them in every seat.</summary>
+        static bool Meet(string a, string b)
+        {
+            string x = a[..a.IndexOf('/')], y = b[..b.IndexOf('/')];
+            return x == y || x is "Common" or "System" || y is "Common" or "System";
+        }
+
+        static IEnumerable<string> All
+        {
+            get
+            {
+                foreach (var (id, twins) in Changeable)
+                {
+                    yield return id;
+                    if (twins == null) continue;
+                    foreach (var twin in twins) yield return twin;
+                }
+                foreach (var id in Fixed) yield return id;
+            }
+        }
+
+        static IEnumerable<string> With(string id)
+        {
+            yield return id;
+            foreach (var (key, twins) in Changeable)
+                if (key == id && twins != null)
+                    foreach (var twin in twins) yield return twin;
+        }
+
+        /// <summary>
+        /// Gives an action another key. Whoever had that key in the same seat gets the old one, so no action is ever left without a key.
+        /// </summary>
+        /// <param name="other">Who had the key: exchanged when it worked, in the way when it did not; null = nobody.</param>
+        /// <returns>False when an exchange would only move the trouble elsewhere. Nothing has changed then.</returns>
+        public static bool Rebind(string id, string path, out string other)
+        {
+            other = null;
+            var old = Path(id);
+            if (old == path) return true;
+            var before = Overrides;
+            var losers = new List<string>();
+            foreach (var one in All)
+                foreach (var mine in With(id))
+                    if (one != mine && !losers.Contains(one) && Path(one) == path && Meet(one, mine)) losers.Add(one);
+            foreach (var loser in losers)
+                foreach (var (key, twins) in Changeable)
+                    if (key == loser || twins != null && Array.IndexOf(twins, loser) >= 0) other ??= key;
+            if (losers.Count > 0) other ??= losers[0];
+            foreach (var mine in With(id)) Put(mine, path);
+            foreach (var loser in new List<string>(losers))
+                foreach (var one in With(Owner(loser))) Put(one, old);
+            if (!Clash())
+            {
+                Changed?.Invoke();
+                return true;
+            }
+            Load(before);
+            return false;
+        }
+
+        static string Owner(string id)
+        {
+            foreach (var (key, twins) in Changeable)
+                if (twins != null && Array.IndexOf(twins, id) >= 0) return key;
+            return id;
+        }
+
+        static void Put(string id, string path)
+        {
+            if (Find(id) is { } found) found.action.ApplyBindingOverride(found.binding, path);
+        }
+
+        /// <summary>Two actions of one seat on the same key.</summary>
+        internal static bool Clash()
+        {
+            var all = new List<string>(All);
+            for (var i = 0; i < all.Count; i++)
+                for (var k = i + 1; k < all.Count; k++)
+                    if (Meet(all[i], all[k]) && Path(all[i]) == Path(all[k])) return true;
+            return false;
         }
 
         /// <summary>Texts of this table name the player's keys from now on.</summary>
@@ -89,7 +199,5 @@ namespace TankDestroyer.Game
             if (_mine) Object.DestroyImmediate(_mine);
             _source = _mine = null;
         }
-
-        internal static IEnumerable<InputActionMap> Maps => _mine.actionMaps;
     }
 }

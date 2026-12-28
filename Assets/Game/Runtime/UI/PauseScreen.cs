@@ -19,7 +19,7 @@ namespace TankDestroyer.Game
         VehicleHealth _health;
         TankChassis _chassis;
         RectTransform _cover, _page;
-        (int build, bool asks, bool open) _shown;
+        (int build, bool asks, bool open, bool settings) _shown;
         float _y, _builtAt;
 
         public bool IsOpen => _cover.gameObject.activeSelf;
@@ -40,11 +40,11 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
-            var now = (BattleSetup.Selected, _pause.AsksToLeave, _pause.IsPaused);
+            var now = (BattleSetup.Selected, _pause.AsksToLeave, _pause.IsPaused, SettingsScreen.Shown != null);
             if (now == _shown) return;
             _shown = now;
             _cover.gameObject.SetActive(_pause.IsPaused);
-            if (_pause.IsPaused) Build();
+            if (_pause.IsPaused && !SettingsScreen.Shown) Build();
         }
 
         string T(string key, params object[] args) => _station.Texts.Get(key, args);
@@ -76,6 +76,11 @@ namespace TankDestroyer.Game
             }
             Add("Resume", T("pause.resume"), _pause.Resume, true);
             if (_pause.Battle) Builds(_pause.Battle);
+            Add("Settings", T("menu.settings"), () =>
+            {
+                _page.gameObject.SetActive(false);
+                SettingsScreen.Open(_cover, _station.Texts, () => { });
+            });
             if (_pause.Lesson || _pause.Mission || _pause.Battle) Add("Leave", T(_pause.Lesson ? "pause.lesson" : _pause.Mission ? "pause.withdraw" : "pause.menu"), _pause.Leave);
         }
 

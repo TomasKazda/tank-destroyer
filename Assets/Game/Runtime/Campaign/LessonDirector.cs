@@ -86,6 +86,7 @@ namespace TankDestroyer.Game
         /// <summary>Time to read, until the player does something.</summary>
         void SlowDown()
         {
+            if (!SettingsFile.Current.SlowHints) return;
             if (_slowFor <= 0) _normalScale = Time.timeScale;
             _slowFor = SlowSeconds;
             _shownFor = 0;

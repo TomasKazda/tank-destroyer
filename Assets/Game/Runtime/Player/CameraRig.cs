@@ -168,17 +168,20 @@ namespace TankDestroyer.Game
         {
             if (InOptics)
             {
-                Current.Turn(_input.Look, _sightSensitivity);
+                Current.Turn(Look(SettingsFile.Current.AimSpeed), _sightSensitivity);
                 if (_input.Zoom != 0) Current.Zoom(_input.Zoom);
                 PlaceOptics();
             }
             else if (_station.Role == CrewRole.Driver)
             {
-                _orbit.HorizontalAxis.Value = Mathf.DeltaAngle(0, _orbit.HorizontalAxis.Value + _input.Look.x * _orbitSensitivity);
-                _orbit.VerticalAxis.Value = _orbit.VerticalAxis.ClampValue(_orbit.VerticalAxis.Value - _input.Look.y * _orbitSensitivity);
+                var look = Look(SettingsFile.Current.LookSpeed);
+                _orbit.HorizontalAxis.Value = Mathf.DeltaAngle(0, _orbit.HorizontalAxis.Value + look.x * _orbitSensitivity);
+                _orbit.VerticalAxis.Value = _orbit.VerticalAxis.ClampValue(_orbit.VerticalAxis.Value - look.y * _orbitSensitivity);
                 _orbit.Radius = Mathf.Clamp(_orbit.Radius - _input.Zoom, 6, 16);
             }
         }
+
+        Vector2 Look(float speed) => new Vector2(_input.Look.x, SettingsFile.Current.InvertY ? -_input.Look.y : _input.Look.y) * speed;
 
         void PlaceOptics()
         {

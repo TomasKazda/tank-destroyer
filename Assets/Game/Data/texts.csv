@@ -632,3 +632,67 @@ workshop.tour.3;Podvozek unese jen něco
 workshop.tour.3.text;Těžší pancíř zpomaluje a nad nosnost nejde nasadit. Víc unese vyšší stupeň vozidla. Na opravy si vždycky nech rezervu.
 workshop.tour.next;Další
 workshop.tour.end;Rozumím
+settings.title;Nastavení
+settings.back;Zpět
+settings.tab.controls;Ovládání
+settings.tab.screen;Obraz
+settings.tab.hints;Nápovědy
+settings.on;Ano
+settings.off;Ne
+settings.mouse;Myš
+settings.look;Rozhlížení řidiče
+settings.aim;Zaměřovač a periskop
+settings.invert;Obrátit svislý směr
+settings.keys;Klávesy
+settings.keys.how;klikni na klávesu a stiskni novou, Esc zruší
+settings.keys.note;Nápovědy v celé hře ukazují tvoje klávesy. Myš, Esc a šipky v panelech se nemění.
+settings.press;stiskni…
+settings.defaults;Vrátit výchozí ovládání
+settings.defaults.done;Ovládání je jako na začátku.
+settings.changed;{0}: nově {1}.
+settings.exchanged;{0}: nově {1}. Tu měla akce {2}, ta má teď {3}.
+settings.taken;Nejde to. Tuhle klávesu má {0} a výměnou by se dvě akce popraly o jednu klávesu.
+settings.size;Rozlišení
+settings.size.value;{0} × {1}
+settings.mode;Zobrazení
+settings.mode.full;Celá obrazovka
+settings.mode.window;Okno
+settings.apply;Použít
+settings.vsync;Svislá synchronizace
+settings.vsync.note;Obraz se netrhá a grafická karta tolik netopí. Bez ní je obraz o chlup rychlejší.
+settings.keep;Nechat tohle zobrazení?
+settings.keep.left;Za {0} s se vrátí původní.
+settings.keep.yes;Nechat
+settings.keep.no;Vrátit
+settings.tips;Rady při hře
+settings.tips.note;Jedna krátká rada, když se něco stane poprvé. Každá jen jednou.
+settings.tooltips;Vysvětlivky u myši
+settings.tooltips.note;Když na něčem chvíli podržíš kurzor, hra řekne, co to je.
+settings.slow;Zpomalit při nápovědě
+settings.slow.note;Nový krok lekce hru na chvíli zpomalí, ať ho stihneš přečíst.
+settings.forget;Ukázat rady znovu
+settings.forget.done;Rady se ukážou od začátku
+settings.key.common.role1;Řidič
+settings.key.common.role2;Střelec
+settings.key.common.role3;Navigátor
+settings.key.common.toggleview;Mapa a periskop
+settings.key.common.engine;Motor
+settings.key.common.hold;Držet pozici
+settings.key.common.firemode;Režim palby
+settings.key.common.follow;Sledovat cíl
+settings.key.common.repair;Oprava
+settings.key.common.crewpanel;Povolená munice
+settings.key.system.help;Nápověda
+settings.key.driver.drive.up;Vpřed
+settings.key.driver.drive.down;Vzad
+settings.key.driver.drive.left;Vlevo
+settings.key.driver.drive.right;Vpravo
+settings.key.driver.brake;Brzda
+settings.key.driver.modedown;Slabší režim motoru
+settings.key.driver.modeup;Silnější režim motoru
+settings.key.gunner.firemachinegun;Kulomet
+settings.key.gunner.ammoprevious;Předchozí munice
+settings.key.gunner.ammonext;Další munice
+settings.key.map.acceptroute;Přijmout trasu, jet tam
+settings.key.map.clearroute;Smazat trasu
+settings.key.periscope.clearroute;Smazat trasu

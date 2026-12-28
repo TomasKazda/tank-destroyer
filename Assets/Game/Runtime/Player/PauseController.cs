@@ -50,13 +50,13 @@ namespace TankDestroyer.Game
 
         void Choose(int step)
         {
-            if (IsPaused && Battle) Battle.Choose(step);
+            if (IsPaused && Battle && !SettingsScreen.Shown) Battle.Choose(step);
         }
 
         /// <summary>Withdraws from the mission, or goes back to the menu from the combat range.</summary>
         public void Leave()
         {
-            if (!IsPaused || !Mission && !Battle && !Lesson) return;
+            if (!IsPaused || SettingsScreen.Shown || !Mission && !Battle && !Lesson) return;
             if (!AsksToLeave)
             {
                 AsksToLeave = true;
@@ -81,14 +81,15 @@ namespace TankDestroyer.Game
 
         public void NewBattle()
         {
-            if (!IsPaused || !Battle) return;
+            if (!IsPaused || !Battle || SettingsScreen.Shown) return;
             Resume(); // time has to run in the new battle
             Battle.Restart();
         }
 
         void Toggle()
         {
-            if (IsPaused) Resume();
+            if (SettingsScreen.Shown) SettingsScreen.Shown.Escape();
+            else if (IsPaused) Resume();
             else Pause();
         }
 

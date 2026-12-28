@@ -25,7 +25,7 @@ namespace TankDestroyer.Game
         GameObject _root, _help, _crosshair;
         RectTransform _gunMarker, _leadMarker;
         TMP_Text _aim, _lead;
-        TMP_Text _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText;
+        TMP_Text _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText, _keys;
         readonly TMP_Text[] _roles = new TMP_Text[3];
         RectTransform _crewBox;
         GameObject _hitBox, _messageBox, _endBox;
@@ -97,7 +97,13 @@ namespace TankDestroyer.Game
             BattleRegistry.Active.TargetKnockedOut -= OnKnockOut;
         }
 
-        void OnDestroy() { if (_root) Destroy(_root); }
+        void OnDestroy()
+        {
+            Controls.Changed -= NameKeys;
+            if (_root) Destroy(_root);
+        }
+
+        void NameKeys() => _keys.text = Texts.Get("hud.keys");
 
         public HintPanel Hint { get; private set; }
 
@@ -191,9 +197,10 @@ namespace TankDestroyer.Game
             (_messageBox, _message) = Banner("Message", top, -120, 860, 38, 24);
             (_endBox, _end) = Banner("End", new Vector2(.5f, .5f), 170, 900, 100, 28);
 
-            var hint = Ui.Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);
-            hint.text = Texts.Get("hud.keys");
-            hint.color = Ui.Dim;
+            _keys = Ui.Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);
+            _keys.color = Ui.Dim;
+            NameKeys();
+            Controls.Changed += NameKeys;
 
             _crosshair = Ui.Rect("Crosshair", _root.transform, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
             foreach (var (position, size) in new[]

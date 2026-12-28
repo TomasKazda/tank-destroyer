@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>Everything outside the battle. Shows one page at a time and builds it anew from the state of the campaign.</summary>
     public sealed class BaseScreens : MonoBehaviour
     {
-        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion, Lessons, SkipQuestion }
+        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion, Lessons, SkipQuestion, Settings }
 
         [Serializable] public struct MissionCard { public MissionDefinition Mission; public Texture2D Picture; }
 
@@ -78,6 +78,11 @@ namespace TankDestroyer.Game
             GameSession.ShowDebriefing = GameSession.BackToLessons = false;
         }
 
+        void Update()
+        {
+            if (Current == Page.Settings && SettingsScreen.Shown && UnityEngine.InputSystem.Keyboard.current is { } keys && keys.escapeKey.wasPressedThisFrame) SettingsScreen.Shown.Escape();
+        }
+
         void Select(MissionDefinition mission, Difficulty difficulty)
         {
             Selected = Mathf.Max(0, Array.FindIndex(Missions, m => m.Mission == mission));
@@ -100,6 +105,7 @@ namespace TankDestroyer.Game
                 case Page.ReserveQuestion: WorkshopScreen.BuildReserveQuestion(this, _page); break;
                 case Page.DowngradeQuestion: BaseScreen.BuildDowngradeQuestion(this, _page); break;
                 case Page.Lessons: LessonsScreen.Build(this, _page); break;
+                case Page.Settings: SettingsScreen.Open(_page, Texts, () => Show(Page.Menu)); break;
                 case Page.SkipQuestion: LessonsScreen.BuildQuestion(this, _page); break;
                 case Page.Debriefing: DebriefScreen.Build(this, _page); break;
             }
