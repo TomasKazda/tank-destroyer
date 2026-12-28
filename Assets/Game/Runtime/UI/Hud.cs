@@ -48,6 +48,8 @@ namespace TankDestroyer.Game
         public RepairMenu Repair { get; private set; }
         public ObjectiveBar Objective { get; private set; }
         public PeriscopeView Periscope { get; private set; }
+        public PeriscopeMap SmallMap { get; private set; }
+        public TargetMarkers Targets { get; private set; }
         public string PauseText => _pauseText.text;
         public string AimText => _aim.text;
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
@@ -112,7 +114,7 @@ namespace TankDestroyer.Game
         void OnTargetHit(IBattleTarget target, HitReport hit)
         {
             if (hit.ShooterId == _turret.OwnerId && hit.Ammo != AmmoType.MachineGun)
-                ShowHit(Game.HitText.OnTarget(hit, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Accent : Ui.Bright);
+                ShowHit(Game.HitText.OnTarget(hit, target.Condition, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Accent : Ui.Bright);
         }
 
         void OnKnockOut(IBattleTarget target) => ShowHit(Texts.Get("target.out"), Ui.Accent);
@@ -138,6 +140,10 @@ namespace TankDestroyer.Game
             _noise = Noise(_root.transform);
             Periscope = _root.AddComponent<PeriscopeView>();
             Periscope.Init(_station);
+            Targets = _root.AddComponent<TargetMarkers>();
+            Targets.Init(_station);
+            SmallMap = _root.AddComponent<PeriscopeMap>();
+            SmallMap.Init(_station);
             _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
             var left = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
             _roles = Ui.Label(left, new Vector2(20, 122), 580, 28);
@@ -249,7 +255,7 @@ namespace TankDestroyer.Game
             _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
             _pauseScreen.SetActive(_pause.IsPaused);
             if (_pause.IsPaused) _pauseText.text = PauseMenu();
-            if (HelpOpen) _helpText.text = HelpFor(_station);
+            if (HelpOpen) ShowHelp();
         }
 
         void ShowCrew()
@@ -368,11 +374,23 @@ namespace TankDestroyer.Game
             _leadMarker.anchorMin = _leadMarker.anchorMax = new Vector2(view.x, view.y);
         }
 
+        void ShowHelp()
+        {
+            const float space = 28;
+            _helpText.text = HelpFor(_station);
+            var height = _helpText.GetPreferredValues(_helpText.text, _helpText.rectTransform.sizeDelta.x, 0).y;
+            _helpText.rectTransform.sizeDelta = new Vector2(470, height);
+            ((RectTransform)_help.transform).sizeDelta = new Vector2(496, height + space);
+        }
+
         static string HelpFor(CrewStation station)
         {
             var own = station.OnMap ? "help.map" : station.OnPeriscope ? "help.periscope"
                 : station.Role == CrewRole.Gunner ? "help.gunner" : "help.driver";
-            return $"{station.Texts.Get(own)} | {station.Texts.Get("help.common")}".Replace(" | ", "\n");
+            var help = $"{station.Texts.Get(own)} | {station.Texts.Get("help.common")}".Replace(" | ", "\n");
+            if (station.Role != CrewRole.Gunner) return help;
+            foreach (var type in AmmoBar.Shown) help += $"\n<size=18><color=#FFD933>{AmmoBar.Describe(type, station.Texts)}</color></size>";
+            return help;
         }
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TankDestroyer.Core
 {
-    /// <summary>Targets the player marked, in the order they were marked.</summary>
+    /// <summary>Targets the player marked. The one chosen last is the first choice of the gunner.</summary>
     public sealed class TargetMarks
     {
         readonly List<int> _ids = new();
@@ -13,10 +13,16 @@ namespace TankDestroyer.Core
 
         public bool IsMarked(int id) => _ids.Contains(id);
 
+        /// <summary>An older mark becomes the first choice, the first choice is unmarked.</summary>
         public void Toggle(int id)
         {
-            if (IsMarked(id)) Remove(id);
-            else _ids.Add(id);
+            if (Last == id)
+            {
+                Remove(id);
+                return;
+            }
+            _ids.Remove(id);
+            _ids.Add(id);
         }
 
         public void Remove(int id)

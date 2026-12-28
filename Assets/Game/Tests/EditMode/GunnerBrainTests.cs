@@ -6,13 +6,20 @@ namespace TankDestroyer.Tests
 {
     public class GunnerBrainTests
     {
-        static TargetView T(int id, float distance, bool spotted = true, bool marked = false, bool fired = false, bool aiming = false, AmmoType? ammo = AmmoType.ArmorPiercing) =>
-            new() { Id = id, Distance = distance, Spotted = spotted, Marked = marked, FiredAtUs = fired, AimingAtUs = aiming, Ammo = ammo };
+        static TargetView T(int id, float distance, bool spotted = true, bool marked = false, bool fired = false, bool aiming = false, AmmoType? ammo = AmmoType.ArmorPiercing, bool first = false) =>
+            new() { Id = id, Distance = distance, Spotted = spotted, Marked = marked, FiredAtUs = fired, AimingAtUs = aiming, Ammo = ammo, FirstChoice = first };
 
         static int? Choose(FireMode mode, params TargetView[] targets) => GunnerBrain.Choose(new List<TargetView>(targets), mode, out _);
 
         [Test] public void Marked_target_comes_first() =>
             Assert.AreEqual(3, Choose(FireMode.Defend, T(1, 50, aiming: true), T(2, 60, fired: true), T(3, 300, marked: true)));
+
+        [Test] public void Target_marked_last_beats_a_nearer_marked_one_until_it_cannot_be_shot_at()
+        {
+            Assert.AreEqual(2, Choose(FireMode.Defend, T(1, 50, marked: true), T(2, 300, marked: true, first: true)));
+            Assert.AreEqual(1, Choose(FireMode.Defend, T(1, 50, marked: true), T(2, 300, spotted: false, marked: true, first: true)));
+            Assert.AreEqual(1, Choose(FireMode.Defend, T(1, 50, marked: true), T(2, 300, marked: true, first: true, ammo: null)));
+        }
 
         [Test] public void Then_who_fired_at_us() =>
             Assert.AreEqual(2, Choose(FireMode.Defend, T(1, 50, aiming: true), T(2, 60, fired: true)));

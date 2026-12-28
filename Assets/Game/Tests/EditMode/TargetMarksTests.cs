@@ -21,6 +21,12 @@ namespace TankDestroyer.Tests
             _marks.Remove(2); _marks.Remove(3); Assert.AreEqual(1, _marks.Last);
         }
 
+        [Test] public void Clicking_an_older_mark_makes_it_the_first_choice_and_keeps_both()
+        {
+            _marks.Toggle(1); _marks.Toggle(2); _marks.Toggle(1); Assert.AreEqual(1, _marks.Last); Assert.IsTrue(_marks.IsMarked(2));
+            _marks.Toggle(1); Assert.IsFalse(_marks.IsMarked(1)); Assert.AreEqual(2, _marks.Last);
+        }
+
         [Test] public void Removing_unknown_target_is_harmless() { _marks.Remove(9); Assert.IsNull(_marks.Last); }
 
         [Test] public void Unmarking_is_announced()

@@ -31,6 +31,13 @@ namespace TankDestroyer.Core
             _route.Add(point);
         }
 
+        /// <summary>A new route instead of whatever was going on.</summary>
+        public void StartRoute(Vector3 point)
+        {
+            Begin(DriveOrderKind.Route);
+            _route.Add(point);
+        }
+
         public void RemoveLastWaypoint()
         {
             if (Kind != DriveOrderKind.Route) return;

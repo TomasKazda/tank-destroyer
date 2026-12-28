@@ -13,10 +13,6 @@ namespace TankDestroyer.Game
         const float MinMeters = 150, MaxMeters = 1200, ZoomStep = 1.25f, PanViewsPerSecond = .7f;
         const float ClickRadius = 14, CameraHeight = 140;
 
-        static readonly Color Own = new(.55f, .85f, 1f), RouteColor = new(.55f, .85f, 1f, .8f),
-            Enemy = new(.95f, .3f, .2f), Marked = new(1f, .85f, .2f), Wreck = new(.12f, .12f, .12f), SafeColor = new(.6f, 1f, .6f, .9f);
-
-        readonly List<int> _shown = new(), _remembered = new();
         CrewStation _station;
         TankInput _input;
         AutoNavigator _navigator;
@@ -24,17 +20,16 @@ namespace TankDestroyer.Game
         GameObject _root;
         Camera _camera;
         RawImage _image;
-        MapOverlay _overlay;
-        MissionDirector _director;
+        MapPainter _painter;
         MapProjection _projection = new() { MetersPerView = 300 };
 
         /// <summary>The navigator's safe way is drawn.</summary>
-        public bool ShowsOffer { get; private set; }
+        public bool ShowsOffer => _painter.ShowsOffer;
         public bool IsOpen => _root.activeSelf;
         public float MetersPerView => _projection.MetersPerView;
-        public IReadOnlyList<int> ShownEnemies => _shown;
+        public IReadOnlyList<int> ShownEnemies => _painter.Shown;
         /// <summary>Drawn faintly where they were last seen.</summary>
-        public IReadOnlyList<int> RememberedEnemies => _remembered;
+        public IReadOnlyList<int> RememberedEnemies => _painter.Remembered;
         public int CameraMask => _camera.cullingMask;
 
         static Vector2 ScreenSize => new(Screen.width, Screen.height);
@@ -52,17 +47,30 @@ namespace TankDestroyer.Game
             var canvas = _root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             _image = FullScreen<RawImage>("Picture");
-            _overlay = FullScreen<MapOverlay>("Markers");
+            _painter = new MapPainter(_station, FullScreen<MapOverlay>("Markers"));
 
-            _camera = new GameObject("MapCamera").AddComponent<Camera>();
-            _camera.transform.SetParent(_root.transform, false);
-            _camera.orthographic = true;
-            _camera.cullingMask = ~LayerMask.GetMask("Enemy"); // only spotted enemies may appear, as markers
-            _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = new Color(.12f, .13f, .12f);
-            _camera.farClipPlane = CameraHeight + 100;
-            _camera.GetUniversalAdditionalCameraData().renderShadows = false;
+            _camera = NewCamera(_root.transform);
             _root.SetActive(false);
+        }
+
+        /// <summary>Looks straight down and never draws enemies.</summary>
+        internal static Camera NewCamera(Transform parent)
+        {
+            var camera = new GameObject("MapCamera").AddComponent<Camera>();
+            camera.transform.SetParent(parent, false);
+            camera.orthographic = true;
+            camera.cullingMask = ~LayerMask.GetMask("Enemy"); // only spotted enemies may appear, as markers
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.12f, .13f, .12f);
+            camera.farClipPlane = CameraHeight + 100;
+            camera.GetUniversalAdditionalCameraData().renderShadows = false;
+            return camera;
+        }
+
+        internal static void Place(Camera camera, in MapProjection projection, float height)
+        {
+            camera.orthographicSize = projection.MetersPerView / 2;
+            camera.transform.SetPositionAndRotation(new Vector3(projection.Center.x, height + CameraHeight, projection.Center.y), Quaternion.Euler(90, 0, 0));
         }
 
         T FullScreen<T>(string name) where T : Graphic
@@ -128,8 +136,8 @@ namespace TankDestroyer.Game
             foreach (var target in BattleRegistry.Active.Targets)
             {
                 var id = target.Id;
-                var seen = _shown.Contains(id);
-                if (!seen && !_remembered.Contains(id)) continue;
+                var seen = _painter.Shown.Contains(id);
+                if (!seen && !_painter.Remembered.Contains(id)) continue;
                 var distance = Vector2.Distance(pixel, WorldToScreen(seen ? target.AimPoint : _navigator.LastSeen(id).Value));
                 if (distance > nearest) continue;
                 nearest = distance;
@@ -150,78 +158,8 @@ namespace TankDestroyer.Game
         void Refresh()
         {
             MatchTextureToScreen();
-            _camera.orthographicSize = _projection.MetersPerView / 2;
-            _camera.transform.SetPositionAndRotation(
-                new Vector3(_projection.Center.x, transform.position.y + CameraHeight, _projection.Center.y), Quaternion.Euler(90, 0, 0));
-
-            _overlay.Clear();
-            var tank = WorldToScreen(transform.position);
-            var previous = tank;
-            foreach (var point in _station.Orders.Route)
-            {
-                var next = WorldToScreen(point);
-                _overlay.Line(previous, next, 3 * PixelScale, RouteColor);
-                _overlay.Diamond(next, 7 * PixelScale, RouteColor);
-                previous = next;
-            }
-
-            DrawOffer(tank);
-            DrawSearchArea();
-            foreach (var wreck in BattleRegistry.Active.Wrecks)
-                if (wreck) _overlay.Diamond(WorldToScreen(wreck.position), 7 * PixelScale, Wreck);
-
-            _remembered.Clear();
-            foreach (var target in BattleRegistry.Active.Targets)
-            {
-                if (!_navigator.Remembers(target.Id) || _navigator.LastSeen(target.Id) is not { } place) continue;
-                _remembered.Add(target.Id);
-                if (_station.Marks.IsMarked(target.Id)) _overlay.Diamond(WorldToScreen(place), 13 * PixelScale, new Color(Marked.r, Marked.g, Marked.b, .45f));
-                _overlay.Diamond(WorldToScreen(place), 9 * PixelScale, new Color(Enemy.r, Enemy.g, Enemy.b, .45f));
-            }
-
-            _shown.Clear();
-            foreach (var target in BattleRegistry.Active.Targets)
-            {
-                if (!_navigator.IsSpotted(target.Id)) continue;
-                _shown.Add(target.Id);
-                var at = WorldToScreen(target.AimPoint);
-                if (_navigator.PreciseAim.Has(target.Id)) _overlay.Diamond(at, 20 * PixelScale, Color.white);
-                if (_station.Marks.IsMarked(target.Id)) _overlay.Diamond(at, 15 * PixelScale, Marked);
-                _overlay.Diamond(at, 10 * PixelScale, Enemy);
-            }
-            _overlay.Arrow(tank, new Vector2(transform.forward.x, transform.forward.z), 14 * PixelScale, Own);
-        }
-
-        void DrawSearchArea()
-        {
-            const int sides = 48;
-            if (!_director) _director = FindAnyObjectByType<MissionDirector>();
-            if (!_director || _director.SearchArea is not { } area || !_director.Site || !_director.Site.Alive || _navigator.IsSpotted(_director.Site.Id)) return;
-            var previous = WorldToScreen(area.centre + Vector3.forward * area.radius);
-            for (var i = 1; i <= sides; i++)
-            {
-                var next = WorldToScreen(area.centre + Quaternion.Euler(0, 360f * i / sides, 0) * Vector3.forward * area.radius);
-                if (i % 2 == 0) _overlay.Line(previous, next, 3 * PixelScale, Enemy);
-                previous = next;
-            }
-        }
-
-        void DrawOffer(Vector2 tank)
-        {
-            const float dash = 14, gap = 10;
-            ShowsOffer = TryGetComponent<RouteOffer>(out var offer) && offer.Points.Count > 0;
-            if (!ShowsOffer) return;
-            var from = tank;
-            foreach (var point in offer.Points)
-            {
-                var to = WorldToScreen(point);
-                var way = (to - from).normalized;
-                var length = Vector2.Distance(from, to);
-                for (var at = 0f; at < length; at += (dash + gap) * PixelScale)
-                    _overlay.Line(from + way * at, from + way * Mathf.Min(length, at + dash * PixelScale), 3 * PixelScale, SafeColor);
-                from = to;
-            }
-            _overlay.Diamond(from, 7 * PixelScale, SafeColor);
+            Place(_camera, _projection, transform.position.y);
+            _painter.Draw(_projection, ScreenSize, PixelScale);
         }
 
         void MatchTextureToScreen()

@@ -39,7 +39,7 @@ namespace TankDestroyer.Game
         public event Action FollowPressed, HoldPressed, FireModePressed, RepairPressed, PausePressed, HelpPressed, NewBattlePressed, WithdrawPressed;
         /// <summary>Up = -1, down = 1.</summary>
         public event Action<int> MenuMoved;
-        public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed, MapAcceptPressed;
+        public event Action MagnifyPressed, MarkPressed, MapRemoveLastPressed, MapClearPressed, MapAcceptPressed, DriveTherePressed;
         public event Action CrewPanelPressed, RepairHeld, RepairReleased, RepairAborted;
         public event Action<Vector2> MapSelectPressed;
         /// <summary>Arrow keys, up = +y.</summary>
@@ -76,15 +76,23 @@ namespace TankDestroyer.Game
             On("Driver/ModeUp", () => _chassis.Engine.ShiftMode(1));
             On("Gunner/FireCannon", () => _cannonClicked = true);
             On("Gunner/FireMachineGun", () => _machineGunClicked = true);
-            On("Gunner/AmmoPrevious", () => _turret.CycleAmmo(-1));
-            On("Gunner/AmmoNext", () => _turret.CycleAmmo(1));
+            On("Gunner/AmmoPrevious", () => ChangeAmmo(-1));
+            On("Gunner/AmmoNext", () => ChangeAmmo(1));
             On("Gunner/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Magnify", () => MagnifyPressed?.Invoke());
             On("Periscope/Mark", () => MarkPressed?.Invoke());
+            On("Periscope/DriveThere", () => DriveTherePressed?.Invoke());
+            On("Periscope/ClearRoute", () => MapClearPressed?.Invoke());
             On("Map/Select", () => MapSelectPressed?.Invoke(_asset["Map/Point"].ReadValue<Vector2>()));
             On("Map/RemoveLast", () => MapRemoveLastPressed?.Invoke());
             On("Map/AcceptRoute", () => MapAcceptPressed?.Invoke());
             On("Map/ClearRoute", () => MapClearPressed?.Invoke());
+        }
+
+        void ChangeAmmo(int step)
+        {
+            _turret.CycleAmmo(step);
+            _station.Say(AmmoBar.Describe(_turret.Ammo.Loaded, _station.Texts));
         }
 
         void On(string path, Action handler)

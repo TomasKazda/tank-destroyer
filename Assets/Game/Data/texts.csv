@@ -1,5 +1,6 @@
 key;cs
 contact;Nepřítel {0}, {1} metrů
+contact.far;Pohyb {0}, asi {1} metrů
 side.front;vpředu
 side.right;vpravo
 side.back;vzadu
@@ -63,8 +64,8 @@ pause.resume;Esc pokračovat ve hře
 help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
-help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | Tab periskop
-help.periscope;myš rozhlížení | levé tlačítko označí cíl | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
+help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | Tab periskop
+help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, další kliknutí ho zruší | G pošle řidiče na zaměřené místo | mezerník smaže trasu | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
@@ -142,6 +143,14 @@ ammo.armorpiercing;Průbojná
 ammo.heat;Kumulativní
 ammo.highexplosive;Tříštivá
 ammo.machinegun;Kulomet
+ammo.armorpiercing.use;tanky a vozidla
+ammo.heat.use;silný pancíř
+ammo.highexplosive.use;stavby, pásy
+ammo.machinegun.use;lehká vozidla
+ammo.armorpiercing.detail;na tanky i vozidla, zblízka prorazí nejvíc
+ammo.heat.detail;na silný pancíř, prorazí stejně i zdálky
+ammo.highexplosive.detail;na stavby, pásy a optiku, silný pancíř neprorazí
+ammo.machinegun.detail;jen na lehká vozidla, do 500 metrů
 use.yes;Ano
 use.markedonly;Jen na označené cíle
 use.no;Ne
@@ -299,4 +308,17 @@ periscope.hold_first;Nejdřív cíl chvíli podrž uprostřed
 menu.quit_question;Opravdu skončit?
 menu.quit_question.detail;Postup se zatím neukládá, po vypnutí hry o něj přijdeš.
 menu.quit_question.yes;Ano, skončit
+kind.tank;Tank
+kind.light;Lehké vozidlo
+kind.structure;Stanoviště
+shape.intact;bez poškození
+shape.damaged;už má poškození
+shape.nearlyout;těsně před vyřazením
+shape.immobile;nejede
+shape.unarmed;nestřílí
+target.is;cíl
+target.aimed;Střelec míří sem
+target.aimed_precisely;Střelec míří sem, přesně zaměřeno
+target.use;Vhodná střela: {0}
+periscope.drive_there;Řidič jede na zaměřené místo, {0:0} m
 log.quit;Hra ukončena

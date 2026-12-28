@@ -55,6 +55,21 @@ public static class BuildTankPrefab
         return t;
     }
 
+    /// <summary>The navigator looks from above the turret, over bushes and low cover. Enemies have no mast.</summary>
+    static void Mast(TankSockets sockets)
+    {
+        const float eye = 4.2f, roof = 2.3f;
+        Material olive = Paint("M_Olive", new Color(.27f, .3f, .18f)), dark = Paint("M_Dark", new Color(.09f, .09f, .085f));
+        var old = sockets.Periscope.position;
+        var foot = sockets.Turret.InverseTransformPoint(new Vector3(old.x, roof, old.z));
+        var mast = Empty("Mast", sockets.Turret, foot);
+        Part(PrimitiveType.Cylinder, "MastLower", mast, new Vector3(0, .45f, 0), new Vector3(.13f, .45f, .13f), olive, false);
+        Part(PrimitiveType.Cylinder, "MastUpper", mast, new Vector3(0, 1.25f, 0), new Vector3(.08f, .45f, .08f), dark, false);
+        Part(PrimitiveType.Cube, "MastHead", mast, new Vector3(0, eye - roof - .02f, -.03f), new Vector3(.24f, .3f, .26f), olive, false);
+        Part(PrimitiveType.Cube, "MastGlass", mast, new Vector3(0, eye - roof, .1f), new Vector3(.17f, .14f, .03f), dark, false);
+        sockets.Periscope = Empty("PeriscopeEye", mast, new Vector3(0, eye - roof, 0));
+    }
+
     /// <summary>The bare tank plus the player's seat, controls and crew, as a prefab variant.</summary>
     static void BuildPlayer(string bareName, string playerName)
     {
@@ -64,6 +79,7 @@ public static class BuildTankPrefab
         var station = tank.AddComponent<CrewStation>();
         Set(station, "_texts", AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "texts.csv"));
         Set(station, "_skills", Asset<CrewSkills>(Data + "CrewSkills.asset"));
+        Mast(tank.GetComponent<TankSockets>());
         tank.AddComponent<CameraRig>();
         Set(tank.AddComponent<TankInput>(), "_controls",
             AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/Game/Input/TankControls.inputactions"));

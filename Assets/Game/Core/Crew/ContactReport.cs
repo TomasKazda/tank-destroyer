@@ -7,11 +7,16 @@ namespace TankDestroyer.Core
         const int Step = 50;
 
         /// <summary>"Nepřítel vpravo, 300 metrů", as seen from the hull.</summary>
-        public static string Format(Vector3 from, Vector3 forward, Vector3 target, TextTable texts)
+        public static string Format(Vector3 from, Vector3 forward, Vector3 target, TextTable texts) => Say("contact", from, forward, target, texts);
+
+        /// <summary>"Pohyb vpravo, asi 600 metrů": too far to tell what it is.</summary>
+        public static string Glimpse(Vector3 from, Vector3 forward, Vector3 target, TextTable texts) => Say("contact.far", from, forward, target, texts);
+
+        static string Say(string key, Vector3 from, Vector3 forward, Vector3 target, TextTable texts)
         {
             var way = Vector3.ProjectOnPlane(target - from, Vector3.up);
             var metres = Mathf.Max(1, Mathf.RoundToInt(way.magnitude / Step)) * Step;
-            return texts.Get("contact", texts.Get("side." + Side(forward, way)), metres);
+            return texts.Get(key, texts.Get("side." + Side(forward, way)), metres);
         }
 
         /// <summary>"Raketa zprava": where from, never how far.</summary>

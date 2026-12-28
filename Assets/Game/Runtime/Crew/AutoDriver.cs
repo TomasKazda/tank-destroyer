@@ -44,6 +44,14 @@ namespace TankDestroyer.Game
             return true;
         }
 
+        /// <summary>Straight to one place, the old order is forgotten. False = there is no way.</summary>
+        public bool TryRedirect(Vector3 world)
+        {
+            if (!_path.FindReachable(transform.position, world, out var place)) return false;
+            _station.Orders.StartRoute(place);
+            return true;
+        }
+
         public DriveInput Compute(ChassisSource source)
         {
             var drive = source switch

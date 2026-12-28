@@ -30,9 +30,23 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Offer_goes_on_from_where_the_tank_is_and_ends_at_the_goal()
         {
-            yield return Mission(Safe); void Move(Vector3 to) { Tank.transform.position = to; Tank.GetComponent<Rigidbody>().position = to; }
+            yield return Mission(Safe);
             Move(new Vector3(-60, .1f, 100)); yield return Seconds(.1f); CollectionAssert.AreEqual(new[] { Safe[1], Safe[2] }, Offer.Points); Move(new Vector3(0, .1f, 200)); yield return Seconds(.1f); Assert.IsEmpty(Offer.Points);
         }
+
+        void Move(Vector3 to) { Tank.transform.position = to; Tank.GetComponent<Rigidbody>().position = to; }
+
+        [UnityTest] public IEnumerator Offer_never_comes_back_after_the_arrival()
+        { yield return Mission(Safe); Move(new Vector3(0, .1f, 215)); yield return Seconds(.1f); Assert.IsEmpty(Offer.Points); Move(new Vector3(150, .1f, 300)); yield return Seconds(.1f); Assert.IsEmpty(Offer.Points); }
+
+        [UnityTest] public IEnumerator Offer_ends_when_the_tank_is_closer_to_the_goal_than_the_route_leads()
+        {
+            yield return Mission(Safe); Offer.Goal = new Vector3(300, 0, 300); Assert.AreEqual(3, Offer.Points.Count);
+            Move(new Vector3(200, .1f, 150)); yield return Seconds(.1f); Assert.IsEmpty(Offer.Points); Move(new Vector3(0, .1f, 0)); yield return Seconds(.1f); Assert.IsEmpty(Offer.Points, "for good");
+        }
+
+        [UnityTest] public IEnumerator Offer_starts_from_the_nearest_part_of_the_way()
+        { yield return Mission(new Vector3(-60, 0, 40), new Vector3(-60, 0, 160), new Vector3(100, 0, 160), new Vector3(100, 0, 500)); Move(new Vector3(90, .1f, 300)); yield return Seconds(.1f); CollectionAssert.AreEqual(new[] { new Vector3(100, 0, 500) }, Offer.Points); }
 
         [UnityTest] public IEnumerator Without_an_offer_the_key_does_nothing()
         { yield return Mission(); Assert.IsNull(Offer); yield return Tap(Keys.gKey); Assert.AreEqual(DriveOrderKind.None, Station.Orders.Kind); Assert.IsEmpty(_said); }

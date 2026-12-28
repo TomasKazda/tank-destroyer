@@ -83,7 +83,12 @@ namespace TankDestroyer.Game
             BattleRegistry.Active.TargetKnockedOut += CountKnockOut;
 
             if (mission.SitePrefab) Site = Spawn(mission.SitePrefab, new[] { mission.SitePlaces[Random.Range(0, mission.SitePlaces.Length)] });
-            if (mission.SafeRoute.Length > 0) player.gameObject.AddComponent<RouteOffer>().Begin(mission.SafeRoute);
+            if (mission.SafeRoute.Length > 0)
+            {
+                var offer = player.gameObject.AddComponent<RouteOffer>();
+                offer.Begin(mission.SafeRoute);
+                offer.Goal = SearchArea?.centre;
+            }
             SendWave(1);
         }
 

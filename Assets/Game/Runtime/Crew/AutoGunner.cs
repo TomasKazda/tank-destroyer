@@ -79,7 +79,7 @@ namespace TankDestroyer.Game
                 _views.Add(new TargetView
                 {
                     Id = t.Id, Position = t.AimPoint, Distance = distance, Ammo = ammo,
-                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked,
+                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked, FirstChoice = _station.Marks.Last == t.Id,
                     FiredAtUs = _crew.HasFiredAtUs(t.Id), AimingAtUs = t.AimingAtPlayer
                 });
             }

@@ -32,9 +32,9 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Hits_on_the_enemy_are_reported_too()
         {
             yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Seconds(1);
-            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: zastaveno", _hud.HitText);
-            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); yield return Frame(); Assert.AreEqual("Zásah: průraz", _hud.HitText);
-            for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }
+            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); Assert.AreEqual("Zásah: zastaveno", _hud.HitText); // no waiting for a frame, the first one after a compilation is longer than the message lasts
+            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); Assert.AreEqual("Zásah: průraz, cíl už má poškození", _hud.HitText);
+            for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); if (i == 1) Assert.AreEqual("Zásah: průraz, cíl těsně před vyřazením", _hud.HitText); }
             yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
         }
 
@@ -58,6 +58,19 @@ namespace TankDestroyer.Tests
         {
             yield return Screen(CrewRole.Gunner); StringAssert.Contains("Průbojná\n<b>30", _hud.Ammo.Text); Assert.AreEqual(AmmoType.ArmorPiercing, _hud.Ammo.Highlighted); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.Heat, _hud.Ammo.Highlighted);
             Turret.Ammo.TryUse(AmmoType.Heat); yield return Frame(); StringAssert.Contains("Kumulativní\n<b>7", _hud.Ammo.Text); StringAssert.Contains("Kulomet\n<b>1500", _hud.Ammo.Text);
+        }
+
+        [UnityTest] public IEnumerator Every_ammunition_says_what_it_is_for()
+        {
+            yield return Screen(CrewRole.Gunner); yield return Frame(); foreach (var use in new[] { "tanky a vozidla", "silný pancíř", "stavby, pásy", "lehká vozidla" }) StringAssert.Contains(use, _hud.Ammo.Text);
+            yield return Tap(Keys.eKey); Assert.AreEqual("Kumulativní: na silný pancíř, prorazí stejně i zdálky", _said[^1]); yield return Tap(Keys.eKey); Assert.AreEqual("Tříštivá: na stavby, pásy a optiku, silný pancíř neprorazí", _said[^1]);
+            yield return Tap(Keys.cKey); yield return Frame(); StringAssert.Contains("na tanky i vozidla, zblízka prorazí nejvíc", _hud.Crew.Text); yield return Tap(Keys.downArrowKey); yield return Frame(); StringAssert.Contains("prorazí stejně i zdálky", _hud.Crew.Text);
+            yield return Tap(Keys.f1Key); yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); StringAssert.Contains("Tříštivá: na stavby", help.text); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1);
+        }
+
+        [UnityTest] public IEnumerator Help_of_every_seat_fits([Values(CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator)] CrewRole role)
+        {
+            yield return Screen(role); yield return Tap(Keys.f1Key); for (var i = 0; i < 2; i++) { yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1); Assert.LessOrEqual(((RectTransform)help.transform.parent).rect.height, 800); Station.ToggleNavigatorView(); }
         }
 
         [UnityTest] public IEnumerator Panel_C_changes_what_the_crew_may_use_while_the_game_runs()

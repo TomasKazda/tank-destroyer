@@ -18,7 +18,12 @@ namespace TankDestroyer.Game
             return text.ToString();
         }
 
-        public static string OnTarget(HitReport hit, TextTable t) => t.Get("target." + Name(hit.Armor.Outcome));
+        /// <summary>"Zásah: průraz, cíl těsně před vyřazením"</summary>
+        public static string OnTarget(HitReport hit, TargetCondition condition, TextTable t)
+        {
+            var text = t.Get("target." + Name(hit.Armor.Outcome));
+            return condition.Shape == TargetShape.Intact ? text : $"{text}, {t.Get("target.is")} {t.Get("shape." + Name(condition.Shape))}";
+        }
 
         static string Name<T>(T value) => value.ToString().ToLowerInvariant();
     }

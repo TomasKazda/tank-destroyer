@@ -81,13 +81,19 @@ namespace TankDestroyer.Tests
         IEnumerator Reports(CrewRole role, float distance, bool periscope, bool expected)
         {
             Ground(); yield return Player(role); if (periscope) Station.ToggleNavigatorView();
-            var reports = new List<string>(); Station.GetComponent<AutoNavigator>().Report += reports.Add;
+            var reports = new List<string>(); Station.GetComponent<AutoNavigator>().Report += text => { if (text.StartsWith("Nepřítel")) reports.Add(text); };
             Target(new Vector3(periscope ? 60 : 0, 0, distance)); yield return Seconds(1); // beside the centre, what is in it gets identified at any distance
             Assert.AreEqual(expected ? 1 : 0, reports.Count);
         }
 
-        [UnityTest] public IEnumerator Level_1_reports_at_360_m() => Reports(CrewRole.Driver, 358, false, true);
-        [UnityTest] public IEnumerator Level_1_is_silent_at_380_m() => Reports(CrewRole.Driver, 380, false, false);
+        [UnityTest] public IEnumerator Level_1_reports_at_450_m() => Reports(CrewRole.Driver, 448, false, true);
+        [UnityTest] public IEnumerator Level_1_does_not_identify_at_470_m() => Reports(CrewRole.Driver, 470, false, false);
+        [UnityTest] public IEnumerator Movement_is_reported_from_farther_away_but_not_put_on_the_map()
+        {
+            Ground(); yield return Player(CrewRole.Driver); var navigator = Station.GetComponent<AutoNavigator>(); var said = new List<string>(); navigator.Report += said.Add; var far = Target(new Vector3(0, 0, 660)); var tooFar = Target(new Vector3(0, 0, -700)); var hidden = Target(new Vector3(400, 0, 0)); hidden.Hidden = true;
+            yield return Seconds(30); CollectionAssert.AreEqual(new[] { "Pohyb vpředu, asi 650 metrů" }, said); Assert.IsFalse(navigator.IsSpotted(far.Id)); Assert.IsNull(navigator.LastSeen(far.Id)); far.transform.position += Vector3.back * 300; yield return Seconds(1); Assert.AreEqual("Nepřítel vpředu, 350 metrů", said[^1]); Assert.AreEqual(2, said.Count);
+        }
+
         [UnityTest] public IEnumerator Periscope_spots_at_890_m() => Reports(CrewRole.Navigator, 890, true, true);
         [UnityTest] public IEnumerator Periscope_does_not_spot_at_910_m() => Reports(CrewRole.Navigator, 910, true, false);
         [UnityTest] public IEnumerator Periscope_does_not_see_far_behind_itself() => Reports(CrewRole.Navigator, -700, true, false);

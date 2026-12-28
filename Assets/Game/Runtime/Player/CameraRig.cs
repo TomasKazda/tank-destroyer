@@ -72,6 +72,14 @@ namespace TankDestroyer.Game
         public float? MeasuredDistance { get; private set; }
         public Vector3 SightOrigin => _optics.transform.position;
         public Vector3 SightDirection => Current.Direction;
+        /// <summary>Where a place is in the picture of the optics: x and y from 0 to 1, z metres ahead, negative behind.</summary>
+        public Vector3 ToView(Vector3 world)
+        {
+            var local = Quaternion.Inverse(Quaternion.LookRotation(Current.Direction)) * (world - SightOrigin);
+            var half = Mathf.Tan(Current.FieldOfView / 2 * Mathf.Deg2Rad) * local.z;
+            return new Vector3(.5f + local.x / (2 * half * Screen.width / Screen.height), .5f + local.y / (2 * half), local.z);
+        }
+
         public bool InOptics => _station.Role == CrewRole.Gunner || _station.OnPeriscope;
         Sight Current => _station.Role == CrewRole.Gunner ? _gunSight : _periscope;
 

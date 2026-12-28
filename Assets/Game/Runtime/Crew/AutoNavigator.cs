@@ -12,15 +12,16 @@ namespace TankDestroyer.Game
     {
         public const float BaseSpotRange = 600f, PeriscopeFactor = 1.5f;
         const float ScanSeconds = .2f, ReportAgainSeconds = 20, MarkWithinDeg = 1.5f;
-        const float IdentifyRange = 1500, IdentifySeconds = .5f, TrackSeconds = 20, RememberSeconds = 60;
+        const float IdentifyRange = 1500, IdentifySeconds = .5f, GlimpseFactor = 1.5f, GlimpseAgainSeconds = 60, TrackSeconds = 20, RememberSeconds = 60;
 
         readonly HashSet<int> _spotted = new(), _revealed = new();
         readonly Dictionary<int, Vector3> _lastSeen = new();
-        readonly Dictionary<int, float> _seenAt = new(), _trackedUntil = new();
+        readonly Dictionary<int, float> _seenAt = new(), _trackedUntil = new(), _glimpsedAt = new();
         CrewStation _station;
         TankSockets _sockets;
         TankInput _input;
         CameraRig _rig;
+        AutoDriver _driver;
         Rigidbody _body;
         float _nextScanIn, _heldFor;
         int _held = -1;
@@ -45,18 +46,21 @@ namespace TankDestroyer.Game
             _sockets = GetComponent<TankSockets>();
             _input = GetComponent<TankInput>();
             _rig = GetComponent<CameraRig>();
+            _driver = GetComponent<AutoDriver>();
             _body = GetComponent<Rigidbody>();
         }
 
         void OnEnable()
         {
             _input.MarkPressed += MarkUnderCrosshair;
+            _input.DriveTherePressed += DriveThere;
             _station.Marks.Unmarked += PreciseAim.Forget;
         }
 
         void OnDisable()
         {
             _input.MarkPressed -= MarkUnderCrosshair;
+            _input.DriveTherePressed -= DriveThere;
             _station.Marks.Unmarked -= PreciseAim.Forget;
         }
 
@@ -74,6 +78,7 @@ namespace TankDestroyer.Game
                 if (!CanSee(target))
                 {
                     if (_revealed.Remove(target.Id)) _trackedUntil.Remove(target.Id); // out of sight, a hidden one has to be found again
+                    Glimpse(target);
                     continue;
                 }
                 _spotted.Add(target.Id);
@@ -82,6 +87,16 @@ namespace TankDestroyer.Game
                     Report?.Invoke(ContactReport.Format(transform.position, transform.forward, target.AimPoint, _station.Texts));
                 _seenAt[target.Id] = Time.time;
             }
+        }
+
+        /// <summary>Something moves far away: said, not put on the map. The periscope is there to find out more.</summary>
+        void Glimpse(IBattleTarget target)
+        {
+            if (target.Visibility.Hidden || _seenAt.TryGetValue(target.Id, out var seen) && Time.time - seen < GlimpseAgainSeconds
+                || _glimpsedAt.TryGetValue(target.Id, out var before) && Time.time - before < GlimpseAgainSeconds
+                || !ClearTo(target, Detection.Range(Range * GlimpseFactor, target.Visibility))) return;
+            _glimpsedAt[target.Id] = Time.time;
+            Report?.Invoke(ContactReport.Glimpse(transform.position, transform.forward, target.AimPoint, _station.Texts));
         }
 
         /// <summary>
@@ -130,6 +145,13 @@ namespace TankDestroyer.Game
         {
             if (UnderCrosshair(false) is { } target) _station.Marks.Toggle(target.Id);
             else if (_held >= 0) _station.Announce("periscope.hold_first"); // something is in the middle, but not identified yet
+        }
+
+        /// <summary>The driver goes to the place in the middle of the periscope instead of the old route.</summary>
+        void DriveThere()
+        {
+            if (_rig.MeasuredDistance is not { } metres || !_driver.TryRedirect(_rig.SightOrigin + _rig.SightDirection * metres)) _station.Announce("map.unreachable");
+            else _station.Announce("periscope.drive_there", metres);
         }
 
         /// <summary>The spotted target closest to the middle of the periscope.</summary>

@@ -78,6 +78,14 @@ namespace TankDestroyer.Core
             return MayUse(AmmoType.ArmorPiercing, marked) ? AmmoType.ArmorPiercing : null;
         }
 
+        /// <summary>Shell to advise the player at the gun: the best one that is left. Null = the magazine is empty.</summary>
+        public AmmoType? BestShell(TargetKind kind)
+        {
+            var best = kind == TargetKind.Tank ? AmmoType.Heat : kind == TargetKind.Structure ? AmmoType.HighExplosive : AmmoType.ArmorPiercing;
+            if (Count(best) > 0) return best;
+            return Count(AmmoType.ArmorPiercing) > 0 ? AmmoType.ArmorPiercing : Count(Loaded) > 0 ? Loaded : null;
+        }
+
         /// <summary>Only the reserve keeps the crew from shooting.</summary>
         public bool SavesReserve => Permission(AmmoType.ArmorPiercing) == CrewUse.Yes && Count(AmmoType.ArmorPiercing) is > 0 and <= Reserve;
 

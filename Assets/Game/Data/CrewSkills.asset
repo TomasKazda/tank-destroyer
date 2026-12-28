@@ -25,9 +25,9 @@ MonoBehaviour:
   - 0.78
   - 0.9
   NavigatorRange:
-  - 0.6
   - 0.75
   - 0.9
+  - 1.05
   FollowGap: 60
   UnderFireSeconds: 5
   RememberShooterSeconds: 10

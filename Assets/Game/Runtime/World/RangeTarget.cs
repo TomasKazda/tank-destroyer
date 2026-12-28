@@ -24,6 +24,7 @@ namespace TankDestroyer.Game
         public Vector3 Velocity { get; private set; }
         public bool AimingAtPlayer => Alive && Aims;
         public bool Alive { get; private set; } = true;
+        public TargetCondition Condition => TargetCondition.OfBuilding(1 - _hitsLeft / (float)Mathf.Max(1, HitPoints));
         public bool MachineGunHurts(Vector3 from, float penetrationMm) => true;
         public Visibility Visibility => new() { EngineOn = true, Mode = DriveMode.Normal, SpeedKmh = 10, Hidden = Hidden, SecondsSinceShot = Time.time - _shotAt };
         public int CannonHits { get; private set; }

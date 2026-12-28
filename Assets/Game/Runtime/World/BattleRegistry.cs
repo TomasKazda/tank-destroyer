@@ -16,6 +16,7 @@ namespace TankDestroyer.Game
         Vector3 Velocity { get; }
         bool AimingAtPlayer { get; }
         bool Alive { get; }
+        TargetCondition Condition { get; }
     }
 
     /// <summary>Everyone who can be spotted, marked and shot at. Created by whoever needs it first.</summary>

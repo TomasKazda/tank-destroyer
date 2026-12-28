@@ -25,8 +25,8 @@ namespace TankDestroyer.Game
             _repair = repair;
             _turret = station.GetComponent<TankTurret>();
             _input = station.GetComponent<TankInput>();
-            var panel = Ui.Box("CrewPanel", transform, Vector2.zero, new Vector2(24, 212), new Vector2(620, 232));
-            _text = Ui.Label(panel, new Vector2(20, 12), 580, 22, 208);
+            var panel = Ui.Box("CrewPanel", transform, Vector2.zero, new Vector2(24, 212), new Vector2(620, 262));
+            _text = Ui.Label(panel, new Vector2(20, 12), 580, 22, 238);
             _text.alignment = TextAlignmentOptions.TopLeft;
             _text.lineSpacing = 14;
             _panel = panel.gameObject;
@@ -62,6 +62,7 @@ namespace TankDestroyer.Game
                 var line = $"{AmmoBar.Name(type, t)}<pos=45%>← {t.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant())} →";
                 lines.AppendLine(i == _row ? Ui.Tint(line, Ui.Accent) : line);
             }
+            lines.AppendLine($"<size=18>{AmmoBar.Describe(AmmoBar.Shown[_row], t)}");
             lines.Append($"<size=18><alpha=#99>{t.Get("panel.keys")}");
             _text.text = lines.ToString();
         }
