@@ -53,7 +53,7 @@ namespace TankDestroyer.Game
         {
             Collect();
             _row = 0;
-            if (_broken.Count == 0) _station.Announce("repair.nothing");
+            if (_broken.Count == 0) _station.Announce(CrewStatus.NothingToRepair(_health.Parts));
             else _panel.gameObject.SetActive(true);
         }
 

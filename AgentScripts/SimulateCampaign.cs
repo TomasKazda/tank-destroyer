@@ -26,6 +26,7 @@ public static class SimulateCampaign
         for (var player = 0; player < Players; player++)
         {
             var state = new CampaignState(economy, Stock, prices, combat);
+            state.SkipLessons(new[] { ("lessons", 400) }); // played or skipped, the money is the same
             var reached = 1;
             var played = 0;
             for (; played < MostMissions && missions.Any(m => !state.IsDone(m, Difficulty.Hard)); played++)

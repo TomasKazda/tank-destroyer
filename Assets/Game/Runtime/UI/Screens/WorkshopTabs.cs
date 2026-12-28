@@ -19,6 +19,7 @@ namespace TankDestroyer.Game
             var chosen = s.Workshop.Item.Equals(item) && s.Workshop.Step == step;
             if (chosen) Ui.Fill(Ui.Rect("Frame", box, Vector2.up, new Vector2(x - 3, 3 - y), new Vector2(width + 6, height + 6)), Ui.Accent);
             var button = s.Button(box, name, "", x, y, width, () => WorkshopScreen.Choose(s, item, step), height: height);
+            s.Explain(button, item.Kind switch { ItemKind.Material => "note.material." + ((ArmorMaterial)item.Index).ToString().ToLowerInvariant(), ItemKind.Training => "note.training." + ((CrewRole)item.Index).ToString().ToLowerInvariant(), _ => "note.item." + item.Kind.ToString().ToLowerInvariant() });
             button.targetGraphic.color = filled ? Ui.Accent : WorkshopScreen.Row;
             return button;
         }

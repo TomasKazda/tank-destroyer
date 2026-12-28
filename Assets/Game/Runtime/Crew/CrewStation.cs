@@ -64,8 +64,19 @@ namespace TankDestroyer.Game
 
         bool OpticsWork => _health.Parts.Works(VehiclePart.Optics);
 
-        public void Announce(string textKey, params object[] args) => Say(Texts.Get(textKey, args));
-        public void Say(string text) => Announced?.Invoke(text);
+        static readonly string[] Important = { "crew.helpless", "mission.", "pursuit.", "lesson.", "aps." };
+
+        /// <summary>The message being announced should not be written over at once.</summary>
+        public bool IsImportant { get; private set; }
+
+        public void Announce(string textKey, params object[] args) => Say(Texts.Get(textKey, args), Array.Exists(Important, textKey.StartsWith));
+
+        public void Say(string text, bool important = false)
+        {
+            IsImportant = important;
+            Announced?.Invoke(text);
+            IsImportant = false;
+        }
 
         public void SwitchTo(CrewRole role)
         {

@@ -22,7 +22,7 @@ namespace TankDestroyer.Game
         RectTransform _page;
         TMP_Text _countdown;
         float _builtAt, _keepUntil;
-        string _listening, _note;
+        string _listening, _note, _opened;
         bool _noteIsBad;
         List<Vector2Int> _sizes;
         Vector2Int _size;
@@ -50,6 +50,7 @@ namespace TankDestroyer.Game
             screen._size = new Vector2Int(Screen.width, Screen.height);
             if (!screen._sizes.Contains(screen._size)) screen._sizes.Add(screen._size);
             screen._full = Settings.FullScreen;
+            screen._opened = Settings.ToJson();
             Shown = screen;
             screen.Build();
             return screen;
@@ -78,6 +79,7 @@ namespace TankDestroyer.Game
         {
             if (AsksToKeep) TakeBack();
             SettingsFile.Save();
+            if (Settings.ToJson() != _opened) SettingsFile.Announce();
             Shown = null;
             Destroy(gameObject);
             _closed();

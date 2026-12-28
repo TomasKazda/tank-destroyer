@@ -11,6 +11,10 @@ namespace TankDestroyer.Game
         const string Name = "nastaveni.json", Fresh = "nastaveni.nove.json";
         static GameSettings _current;
 
+        /// <summary>The player has left the settings with something new.</summary>
+        public static event Action Changed;
+        internal static void Announce() => Changed?.Invoke();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void Forget() => _current = null;
 

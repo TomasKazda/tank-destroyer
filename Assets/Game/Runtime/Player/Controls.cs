@@ -45,6 +45,18 @@ namespace TankDestroyer.Game
             }
         }
 
+        /// <summary>How many actions the player has moved to another key.</summary>
+        public static int ChangedCount
+        {
+            get
+            {
+                var count = 0;
+                foreach (var (id, _) in Changeable)
+                    if (Find(id) is { } found && !string.IsNullOrEmpty(found.action.bindings[found.binding].overridePath)) count++;
+                return count;
+            }
+        }
+
         static void Load(string keys)
         {
             _mine.RemoveAllBindingOverrides();

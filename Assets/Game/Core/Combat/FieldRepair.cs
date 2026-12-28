@@ -51,7 +51,7 @@ namespace TankDestroyer.Core
             if (!CanRepair(part, parts, kits)) return false;
             Part = part;
             Running = false;
-            _keyHeld = 0;
+            _keyHeld = _delayedFor = 0;
             return true;
         }
 
@@ -59,6 +59,7 @@ namespace TankDestroyer.Core
         public bool Tick(float dt, bool stationary, bool driverKeyHeld)
         {
             if (Part is not { } part) return false;
+            _delayedFor -= dt;
             _keyHeld = driverKeyHeld ? _keyHeld + dt : 0;
             if (_keyHeld >= CancelSeconds - dt / 2)
             {
@@ -74,9 +75,16 @@ namespace TankDestroyer.Core
             return true;
         }
 
+        const float DelayedSeconds = 10;
+        float _delayedFor;
+
+        /// <summary>Shells coming through keep taking the work back.</summary>
+        public bool Delayed => Requested && _delayedFor > 0;
+
         /// <summary>Some of the work is lost, but it goes on.</summary>
         public void OnPenetrated()
         {
+            _delayedFor = DelayedSeconds;
             if (Part is { } part) _done[(int)part] = Math.Max(0, _done[(int)part] - PenetrationSetback);
         }
 

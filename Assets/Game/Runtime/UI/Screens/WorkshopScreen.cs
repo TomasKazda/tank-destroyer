@@ -18,7 +18,7 @@ namespace TankDestroyer.Game
             var c = s.Campaign;
             BaseScreens.Label(page, $"<b>{s.Text("workshop.title")}</b>", 60, 36, 800, 54);
             BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 36, 800, 34, Ui.Accent, TextAlignmentOptions.TopRight);
-            BaseScreens.Label(page, s.Text("workshop.reserve", c.SafeReserve), 1060, 88, 800, 21, c.Money < c.SafeReserve ? DamagePanel.Worse : Grey, TextAlignmentOptions.TopRight);
+            s.Explain(BaseScreens.Label(page, s.Text("workshop.reserve", c.SafeReserve), 1460, 88, 400, 21, c.Money < c.SafeReserve ? DamagePanel.Worse : Grey, TextAlignmentOptions.TopRight), "note.reserve");
             var stored = c.Garage.Stored.Count;
             for (var tab = WorkshopTab.Armor; tab <= WorkshopTab.Store; tab++)
             {
@@ -99,7 +99,7 @@ namespace TankDestroyer.Game
             foreach (var (name, before, after, better) in Numbers(s, now, offer))
             {
                 var same = !offer.Changes || before == after;
-                BaseScreens.Label(box, name, 410, y, 210, 20, Grey);
+                s.Explain(BaseScreens.Label(box, name, 410, y, 210, 20, Grey), NoteOf(s, name));
                 BaseScreens.Label(box, before, 590, y, 110, 20, align: TextAlignmentOptions.TopRight);
                 if (!same) BaseScreens.Label(box, $"<b>{after}</b>", 710, y, 130, 20, better ? DamagePanel.Good : DamagePanel.Worse, TextAlignmentOptions.TopRight);
                 y += 44;
@@ -114,6 +114,14 @@ namespace TankDestroyer.Game
                 y += 34;
             }
             s.Button(box, "Do", offer.Button, 30, 620, 810, () => offer.Do(), true, offer.Do != null, 58);
+        }
+
+        /// <summary>Which note belongs to a row; the rows are made of texts.</summary>
+        static string NoteOf(BaseScreens s, string name)
+        {
+            foreach (var key in new[] { "mass", "load", "capacity", "speed", "shell", "power" })
+                if (s.Text("workshop." + key) == name) return "note.workshop." + key;
+            return "note.workshop.zone";
         }
 
         /// <summary>Name, now, after, whether the change is for the better.</summary>

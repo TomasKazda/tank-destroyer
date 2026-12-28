@@ -16,7 +16,7 @@ namespace TankDestroyer.Game
         {
             var c = s.Campaign;
             BaseScreens.Label(page, $"<b>{s.Text("base.title")}</b>", 60, 40, 800, 54);
-            BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 52, 800, 34, Ui.Accent, TextAlignmentOptions.TopRight);
+            s.Explain(BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1460, 52, 400, 34, Ui.Accent, TextAlignmentOptions.TopRight), "note.money");
             if (GameSession.Notice != null) BaseScreens.Label(page, s.Text(GameSession.Notice), 420, 62, 900, 20, DamagePanel.Worse, lines: 2);
             for (var i = 0; i < s.Missions.Length; i++) Card(s, page, i, 60 + CardStep * i);
             Tank(s, page);
@@ -33,8 +33,8 @@ namespace TankDestroyer.Game
             var done = 0;
             foreach (var lesson in s.Lessons)
                 if (c.IsLessonDone(lesson.Lesson.TextKey)) done++;
-            s.Button(page, "Lessons", done < s.Lessons.Length ? s.Text("base.lessons.left", done, s.Lessons.Length) : s.Text("base.lessons"), 640, 900, 340, () => s.Show(BaseScreens.Page.Lessons));
-            s.Button(page, "Workshop", s.Text("base.workshop"), 1010, 900, 410, () => s.Show(BaseScreens.Page.Workshop));
+            s.Explain(s.Button(page, "Lessons", done < s.Lessons.Length ? s.Text("base.lessons.left", done, s.Lessons.Length) : s.Text("base.lessons"), 640, 900, 340, () => s.Show(BaseScreens.Page.Lessons)), "note.lessons");
+            s.Explain(s.Button(page, "Workshop", s.Text("base.workshop"), 1010, 900, 410, () => s.Show(BaseScreens.Page.Workshop)), "note.workshop");
             s.Button(page, "Go", s.Text("base.go"), 1450, 900, 410, () => s.Show(BaseScreens.Page.Briefing), true, c.CanStart && unlocked);
         }
 
@@ -67,6 +67,7 @@ namespace TankDestroyer.Game
             var chosen = index == s.Selected && difficulty == s.Difficulty;
             var name = $"Card_{mission.name}" + (difficulty == Difficulty.Easy ? "" : "_" + difficulty);
             var button = s.Button(card, name, "", 20, y, 334, () => s.Choose(index, difficulty));
+            s.Explain(button, open ? c.IsDone(mission, difficulty) ? "note.difficulty.done" : "note.difficulty" : "note.difficulty.locked");
             button.targetGraphic.color = chosen ? Ui.Accent : open ? Row : Locked;
             var ink = chosen ? Ui.Ink : open ? Ui.Bright : Ui.Dim;
             BaseScreens.Label(button.transform, $"<b>{s.Text("difficulty." + Key(difficulty))}</b>", 16, 4, 180, 22, ink);
@@ -85,9 +86,11 @@ namespace TankDestroyer.Game
             BaseScreens.Label(box, $"<b>{s.Text("base.tank", garage.Level)}</b>", 30, 14, 560, 31);
             BaseScreens.Label(box, s.Text("base.tank.build", Ui.Capital(s.Text("material." + build.Material.ToString().ToLowerInvariant())), build.MassKg(s.Combat) / 1000, s.TopSpeed(build, garage.Level)), 30, 64, 560, 21, Ui.Dim);
             BaseScreens.Picture(box, tank, 145, 232, .82f, build.Aps);
+            s.Explain(Ui.Rect("PictureNote", box, Vector2.up, new Vector2(30, -110), new Vector2(230, 230)), "note.tank");
             var training = garage.Data.Training;
             var crew = s.Text("base.crew", training[0], training[1], training[2]);
             var state = BaseScreens.Label(box, $"{s.Damage(tank)}\n<color=#BFC7BF>{crew}</color>", 275, 106, 315, 21, lines: 8);
+            s.Explain(state, "note.crew");
             state.enableAutoSizing = true; // a tank shot to pieces has up to 17 lines
             (state.fontSizeMin, state.fontSizeMax) = (9, 21);
 
@@ -95,18 +98,18 @@ namespace TankDestroyer.Game
             var failed = c.LastResult is { Success: false };
             BaseScreens.Label(box, !tank.NeedsRepair ? s.Text("base.repair.none") : c.CanDowngrade ? s.Text("base.repair.short", price) : c.EmergencyRepair ? s.Text("base.repair.emergency", price) : s.Text(failed ? "base.repair.half" : "base.repair.full"), 30, 344, 560, 20, Ui.Dim);
             if (c.CanDowngrade) s.Button(box, "Downgrade", s.Text("base.downgrade"), 30, 376, 545, () => s.Show(BaseScreens.Page.DowngradeQuestion), true);
-            else s.Button(box, "Repair", !tank.NeedsRepair ? s.Text("base.repair.done") : s.Text("base.repair", Mathf.Min(price, c.Money)), 30, 376, 545, () =>
+            else s.Explain(s.Button(box, "Repair", !tank.NeedsRepair ? s.Text("base.repair.done") : s.Text("base.repair", Mathf.Min(price, c.Money)), 30, 376, 545, () =>
             {
                 c.Repair();
                 s.Show(BaseScreens.Page.Base);
-            }, true, tank.NeedsRepair);
+            }, true, tank.NeedsRepair), "note.repair");
 
             var refill = c.RefillPrice;
-            s.Button(box, "Refill", refill == 0 ? s.Text("base.refill.done") : s.Text("base.refill", refill), 30, 454, 545, () =>
+            s.Explain(s.Button(box, "Refill", refill == 0 ? s.Text("base.refill.done") : s.Text("base.refill", refill), 30, 454, 545, () =>
             {
                 c.Refill();
                 s.Show(BaseScreens.Page.Base);
-            }, false, refill > 0 && !tank.NeedsRepair && c.Money >= refill);
+            }, false, refill > 0 && !tank.NeedsRepair && c.Money >= refill), "note.refill");
             BaseScreens.Label(box, s.Text("base.ammo", tank.Ammo[(int)AmmoType.Heat], s.Weapons.Stock[(int)AmmoType.Heat], tank.Ammo[(int)AmmoType.HighExplosive], s.Weapons.Stock[(int)AmmoType.HighExplosive]), 30, 526, 560, 17, Ui.Dim);
         }
 

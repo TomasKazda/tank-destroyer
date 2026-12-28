@@ -76,12 +76,13 @@ namespace TankDestroyer.Game
             }
             Add("Resume", T("pause.resume"), _pause.Resume, true);
             if (_pause.Battle) Builds(_pause.Battle);
+            // Leaving stays in this place: the question then has its No under the mouse.
+            if (_pause.Lesson || _pause.Mission || _pause.Battle) Add("Leave", T(_pause.Lesson ? "pause.lesson" : _pause.Mission ? "pause.withdraw" : "pause.menu"), _pause.Leave);
             Add("Settings", T("menu.settings"), () =>
             {
                 _page.gameObject.SetActive(false);
                 SettingsScreen.Open(_cover, _station.Texts, () => { });
             });
-            if (_pause.Lesson || _pause.Mission || _pause.Battle) Add("Leave", T(_pause.Lesson ? "pause.lesson" : _pause.Mission ? "pause.withdraw" : "pause.menu"), _pause.Leave);
         }
 
         void Builds(BattleSetup battle)

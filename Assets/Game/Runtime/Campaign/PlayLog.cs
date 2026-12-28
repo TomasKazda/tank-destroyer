@@ -28,6 +28,7 @@ namespace TankDestroyer.Game
             _path = Path.Combine(Application.dataPath, "..", "Zaznamy", $"zaznam-{DateTime.Now:yyyy-MM-dd-HHmmss}.txt");
             SceneManager.sceneLoaded += OnScene;
             GameSession.MissionFinished += OnFinished;
+            SettingsFile.Changed += OnSettings;
         }
 
         /// <summary>Somebody who gives up in the middle is the most interesting record of all.</summary>
@@ -42,6 +43,7 @@ namespace TankDestroyer.Game
         {
             SceneManager.sceneLoaded -= OnScene;
             GameSession.MissionFinished -= OnFinished;
+            SettingsFile.Changed -= OnSettings;
         }
 
         TextTable Texts { get; set; }
@@ -60,8 +62,14 @@ namespace TankDestroyer.Game
             }
 
             _book.StartMission(Time.time, _station.Role);
-            Write(GameSession.Mission ? Texts.Get("log.mission", Texts.Get(GameSession.Mission.TextKey + ".title"), Texts.Get("difficulty." + GameSession.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()) + ", " + Build(GameSession.Campaign.Garage) : Texts.Get("log.range"));
+            Write(GameSession.Lesson ? Texts.Get("log.lesson", Texts.Get(GameSession.Lesson.TextKey + ".title")) : GameSession.Mission ? Texts.Get("log.mission", Texts.Get(GameSession.Mission.TextKey + ".title"), Texts.Get("difficulty." + GameSession.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()) + ", " + Build(GameSession.Campaign.Garage) : Texts.Get("log.range"));
             _health = _station.GetComponent<VehicleHealth>();
+            if (GameSession.Lesson && FindAnyObjectByType<LessonDirector>() is { } lesson)
+            {
+                lesson.StepBegan += step => Write(Texts.Get("log.lesson.step", step.Key, Texts.Get($"{lesson.Lesson.TextKey}.{step.Key}")));
+                lesson.GivenUp += () => Write(Texts.Get("log.lesson.given_up"));
+            }
+            _station.GetComponent<Hud>().Tips.Given += key => Write(Texts.Get("log.tip", Texts.Get(key)));
             _station.RoleChanged += OnRole;
             _station.Announced += Write; // they die with the scene, nothing to unsubscribe
             _health.WasHit += OnHit;
@@ -115,6 +123,14 @@ namespace TankDestroyer.Game
         void OnHit(HitReport hit)
         {
             if (hit.Ammo != AmmoType.MachineGun) Write(Texts.Get("log.hit", HitText.Own(hit, _health.Parts, Texts)));
+        }
+
+        void OnSettings()
+        {
+            if (Texts == null) return;
+            var s = SettingsFile.Current;
+            string On(bool on) => Texts.Get(on ? "settings.on" : "settings.off").ToLowerInvariant();
+            Write(Texts.Get("log.settings", s.LookSpeed * 100, s.AimSpeed * 100, Controls.ChangedCount, On(s.Tips), On(s.Tooltips), On(s.SlowHints)));
         }
 
         void OnKnockOut(IBattleTarget target) => Write(Texts.Get("target.out"));

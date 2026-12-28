@@ -37,6 +37,7 @@ namespace TankDestroyer.Game
         public Vector3? Goal => Ended ? null : _script?.Goal;
         /// <summary>Another step, for the record.</summary>
         public event Action<LessonStep> StepBegan;
+        public event Action GivenUp;
 
         void Start()
         {
@@ -159,7 +160,11 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>The player gives the lesson up; nothing is lost.</summary>
-        public void GiveUp() => Leave();
+        public void GiveUp()
+        {
+            GivenUp?.Invoke();
+            Leave();
+        }
 
         void Leave()
         {

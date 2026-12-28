@@ -72,9 +72,9 @@ help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, dalš
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
-repair.nothing;Nic není vyřazené
+repair.nothing;Všechno funguje, není co opravovat
 repair.no_kit;Opravná sada chybí
-repair.delayed;Průraz zdržel opravu
+repair.delayed;Průraz zdržel opravu, dokud do tebe střílí, nedokončíš ji
 repair.done;Opraveno: {0}
 part.engine;motor
 part.engine.of;motoru
@@ -358,20 +358,20 @@ base.repair_first.downgrade;Vyměň opravu za jeden stupeň vozidla, nebo v díl
 difficulty.medium;Střední
 difficulty.hard;Těžká
 difficulty.easy.tip;Řídit i střílet za tebe může posádka.
-difficulty.medium.tip;Automatický střelec míří na střed cíle. Na pásy a boky zamíříš líp ty.
-difficulty.hard.tip;Bez lepšího pancíře a výcviku to bude opravdu těžké. Kryj se za nízkými valy.
+difficulty.medium.tip;Tanky tě budou objíždět, hlídej si boky. Na pásy a boky nepřátel zamíříš líp ty než střelec.
+difficulty.hard.tip;Všichni tě budou objíždět a najednou. Bez silných boků a výcviku to bude opravdu těžké.
 mission.findanddestroy.short;Znič skryté stanoviště
 mission.findanddestroy.easy;stanoviště hlídá jen lehké vozidlo.
-mission.findanddestroy.medium;stanoviště vydrží víc a hlídá ho tank i raketové vozidlo.
-mission.findanddestroy.hard;opevněné stanoviště hlídají dva silné tanky a raketové vozidlo.
+mission.findanddestroy.medium;hlídají ho dva tanky, lehké a raketové vozidlo.
+mission.findanddestroy.hard;hlídají ho tři tanky a raketové vozidlo, hlásí si tvou polohu.
 mission.holdthebridge.short;Nepusť hlavní tank přes most
 mission.holdthebridge.easy;hlavní tank má slabé čelo a raketové vozidlo střílí málo.
-mission.holdthebridge.medium;tanky přijedou z obou stran a čelo hlavního tanku zastaví běžnou střelu.
-mission.holdthebridge.hard;hlavní tank má na čele reaktivní bloky a přijede s doprovodem.
+mission.holdthebridge.medium;dva tanky přijedou po tvém břehu, hlavní má silnější čelo.
+mission.holdthebridge.hard;čtyři tanky přijedou po tvém břehu, hlavní má reaktivní bloky.
 mission.pursuit.short;Dostihni velitelské vozidlo
 mission.pursuit.easy;cíl jede pomalu a doprovází ho jen lehké vozidlo.
-mission.pursuit.medium;cíl je rychlejší a u každé zastávky ho čeká tank.
-mission.pursuit.hard;cíl jede rychle, hlídají ho dva silné tanky a raketové vozidlo.
+mission.pursuit.medium;cíl je rychlejší a u zastávek ho brání tanky.
+mission.pursuit.hard;cíl jede rychle, brání ho tři tanky a raketové vozidlo.
 debrief.downgrade;Na opravu nestačí peníze. Dílna tank opraví výměnou za jeden stupeň vozidla.
 downgrade.title;Opravit a vrátit se na stupeň {0}?
 downgrade.nothing;Vybavení na tanku zůstane stejné.
@@ -696,3 +696,72 @@ settings.key.gunner.ammonext;Další munice
 settings.key.map.acceptroute;Přijmout trasu, jet tam
 settings.key.map.clearroute;Smazat trasu
 settings.key.periscope.clearroute;Smazat trasu
+repair.rack;Sklad munice v boji opravit nejde, spraví ho až základna
+repair.only_damaged;Poškozené části ještě fungují, spraví je až základna
+driver.repair.delayed;, zdržují ji průrazy
+tip.track;Pás je vyřazený
+tip.track.text;Tank nejede, ale otočí věž a střílí. Pás opravíš klávesou [Common/Repair] bez sady, za 15 sekund.
+tip.kit;Důležitá část je vyřazená
+tip.kit.text;Klávesa [Common/Repair] ji opraví, stojí to jednu sadu. Když [Common/Repair] podržíš, vybereš si, co opravit.
+tip.no_kits;Opravné sady došly
+tip.no_kits.text;Motor, kanón ani pohon věže už neopravíš, pásy ano. Bez motoru nedojedeš k cíli, chraň si záď.
+tip.rack;Zásah do skladu munice
+tip.rack.text;Přijdeš o část střel. Sklad je vzadu ve věži, natáčej k nepříteli čelo.
+tip.repair_under_fire;Pod palbou opravu nedokončíš
+tip.repair_under_fire.text;Každý průraz ji vrátí o 5 sekund. Vyřaď střelce, nebo ho aspoň donuť střílet do čela.
+tip.era;Reaktivní blok je pryč
+tip.era.text;Zeslabil jednu střelu a na tomhle místě už není. Do další mise ho dílna doplní zdarma.
+tip.missile;Prorazila tě raketa
+tip.missile.text;Letí pomalu, za kopcem nebo domem ji nestihne dovést. Zeslabí ji mříže a reaktivní bloky z dílny.
+tip.strong_front;Tudy to nepůjde
+tip.strong_front.text;Čelo tanku tvoje střely zastavuje. Zkus kumulativní, dva zásahy do pásu, nebo ho objeď a střílej do boku.
+tip.reserve;Střelec šetří poslední střely
+tip.reserve.text;Posledních 15 průbojných použije jen na cíl, který mu označíš. Povolení změníš v panelu [Common/CrewPanel].
+tip.overheated;Motor se přehřál
+tip.overheated.text;Chvíli bude slabší. Režim Výkon si nech na krátké přesuny, [Driver/ModeDown] ho zmírní.
+tip.barrel;Hlaveň o něco zavadila
+tip.barrel.text;Přes strom ani dům ji neotočíš. Popojeď kousek, nebo zkus věž otočit z druhé strany.
+note.money;Peníze z misí a výuky. Nejdřív z nich zaplať opravu, zbytek je na dílnu.
+note.lessons;Čtyři krátké lekce a zkušební bojiště. Tank se v nich nepoškodí.
+note.workshop;Pancíř, doplňky, výcvik posádky a vyšší stupeň vozidla.
+note.difficulty;Mise i cíl jsou stejné, mění se počet, výzbroj a chování nepřátel.
+note.difficulty.done;Tohle už máš splněné. Opakování vynese polovinu odměny.
+note.difficulty.locked;Odemkne se, až misi splníš na nižší obtížnost.
+note.tank;Tank shora. Zelená je v pořádku, oranžová poškozená, červená vyřazená.
+note.crew;Výcvik platí pro místa, na kterých zrovna nesedíš.
+note.repair;Dokud tank neopravíš, na misi nevyrazí. Po neúspěchu je oprava za polovinu.
+note.refill;Kumulativní a tříštivé střely se kupují. Průbojné a kulomet jsou vždycky plné.
+note.reserve;Tolik si nech na dvě opravy po neúspěchu, ať nepřijdeš o stupeň vozidla.
+note.role.driver;Řidič: jezdí, natáčí pancíř a volí režim motoru. Bez tebe jede po trase z mapy.
+note.role.gunner;Střelec: míří a střílí. Bez tebe pálí na cíle, které označíš, a na toho, kdo ohrožuje tank.
+note.role.navigator;Navigátor: plánuje trasu, hledá periskopem a určuje střelci cíle.
+note.holdfire;Střelec nevystřelí, i když po vás půjdou. Hodí se na tiché plížení.
+note.defend;Střelec pálí na označené cíle a na toho, kdo na vás střílí nebo míří.
+note.freefire;Střelec pálí na všechno, co posádka uvidí.
+note.vehicle;Tank shora: okraje jsou pancíř, uvnitř části. Zelená je v pořádku, oranžová poškozená, červená vyřazená.
+note.objective;Co má mise za cíl a jak si stojí.
+note.crew_use;Střelec ji smí použít: {0}
+note.workshop.mass;Celý tank i s pancířem. Čím těžší, tím pomalejší.
+note.workshop.load;Pancíř a doplňky dohromady.
+note.workshop.capacity;Víc než tohle nejde nasadit. Zvedne to vyšší stupeň vozidla.
+note.workshop.speed;Na silnici v režimu Výkon.
+note.workshop.shell;Kolik milimetrů oceli prorazí zblízka, zdálky míň.
+note.workshop.power;Vyšší výkon utáhne těžší tank rychleji.
+note.workshop.zone;Tloušťka tohohle místa. Šikmý zásah ji prodlouží.
+note.material.alloy;Lehký tank je rychlejší, ale každá střela projde snáz.
+note.material.steel;Nic nepokazíš. Zásahy ji opotřebí nejmíň.
+note.material.composite;Raketám a kumulativním střelám odolá dvakrát líp než ocel, rychleji se ale opotřebí.
+note.item.thickness;Silnější pancíř zastaví víc střel a váží víc. Nejčastěji schytá zásahy čelo a boky.
+note.item.era;Blok výrazně zeslabí raketu nebo kumulativní střelu a zmizí. Na každé zóně jsou čtyři.
+note.item.slats;Zeslabí tři rakety. Proti střelám z kanónu nepomůžou.
+note.item.aps;Sama sestřelí tři rakety za misi.
+note.item.camouflage;Nepřítel tě uvidí až z menší dálky, dokud jedeš pomalu a nestřílíš.
+note.item.level;Unese víc pancíře, má silnější motor i kanón a otevře další ochranu.
+note.training.driver;Rychlejší jízda po trase z mapy. Když řídíš ty, jede tank naplno vždycky.
+note.training.gunner;Střelec líp míří a rychleji nabíjí. Silnější přiblížení slouží i tobě.
+note.training.navigator;Posádka si všimne nepřátel z větší dálky.
+log.lesson;Lekce: {0}
+log.lesson.step;Krok {0}: {1}
+log.lesson.given_up;Lekce ukončena před koncem
+log.tip;Rada: {0}
+log.settings;Nastavení: myš {0:0} % a {1:0} %, změněné klávesy {2}, rady {3}, vysvětlivky {4}, zpomalení {5}

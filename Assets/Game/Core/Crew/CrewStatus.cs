@@ -9,7 +9,7 @@ namespace TankDestroyer.Core
     public struct RepairView
     {
         public VehiclePart? Repairing, Broken;
-        public bool Running, CanFix;
+        public bool Running, CanFix, Delayed;
         public float SecondsLeft;
     }
 
@@ -23,6 +23,7 @@ namespace TankDestroyer.Core
             if (source == ChassisSource.Repair && repair.Repairing is { } mended)
             {
                 if (!repair.Running) return t.Get("driver.repair.stopping");
+                if (repair.Delayed) return t.Get("driver.repair", PartName(mended, "of", t), (int)Math.Ceiling(repair.SecondsLeft)) + t.Get("driver.repair.delayed");
                 var then = order switch { DriveOrderKind.Route => "driver.repair.then_route", DriveOrderKind.Follow => "driver.repair.then_follow", _ => null };
                 return t.Get("driver.repair", PartName(mended, "of", t), (int)Math.Ceiling(repair.SecondsLeft)) + (then == null ? "" : t.Get(then));
             }
@@ -34,6 +35,15 @@ namespace TankDestroyer.Core
                 return t.Get(key, PartName(broken, null, t));
             }
             return t.Get(DriverKey(source, order, lastEnd, engineOn, ended));
+        }
+
+        /// <summary>Why there is nothing to mend although something is wrong.</summary>
+        public static string NothingToRepair(PartsState parts)
+        {
+            if (!parts.Works(VehiclePart.AmmoRack)) return "repair.rack";
+            foreach (VehiclePart part in Enum.GetValues(typeof(VehiclePart)))
+                if (parts[part] == PartStatus.Damaged) return "repair.only_damaged";
+            return "repair.nothing";
         }
 
         /// <param name="form">null = name, "of" = genitive, "damaged" and "disabled" = with its state.</param>

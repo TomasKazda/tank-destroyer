@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankCrew), typeof(PauseController))]
     public sealed class Hud : MonoBehaviour
     {
-        const float MessageSeconds = 6;
+        const float MessageSeconds = 6, ImportantSeconds = 2;
 
         CrewStation _station;
         TankCrew _crew;
@@ -35,7 +35,7 @@ namespace TankDestroyer.Game
         LessonDirector _lesson;
         bool _hadEnemies;
         int _shownEnds;
-        float _endUntil, _messageUntil, _hitUntil;
+        float _endUntil, _messageUntil, _keepUntil = float.NegativeInfinity, _hitUntil;
 
         public string DriverText => _driver.text;
         public string GunnerText => _gunnerLine.text;
@@ -106,6 +106,23 @@ namespace TankDestroyer.Game
         void NameKeys() => _keys.text = Texts.Get("hud.keys");
 
         public HintPanel Hint { get; private set; }
+        public FirstTimeTips Tips { get; private set; }
+        public TooltipLayer Notes { get; private set; }
+
+        /// <summary>Notes at the mouse, on the map and in the pause where it is free.</summary>
+        void Explain(Canvas canvas)
+        {
+            Notes = TooltipLayer.Add(canvas);
+            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
+            {
+                var key = "note.role." + role.ToString().ToLowerInvariant();
+                Tooltip.On(_roles[(int)role], () => Texts.Get(key));
+            }
+            Tooltip.On(_fireMode, () => Texts.Get("note." + _gunner.Mode.ToString().ToLowerInvariant()));
+            Tooltip.On(Damage.Panel, () => Texts.Get("note.vehicle"));
+            Tooltip.On(Objective.Panel, () => Texts.Get("note.objective"));
+            foreach (var (place, type) in Ammo.Columns) Tooltip.On(place, () => $"{AmmoBar.Describe(type, Texts)}\n{Texts.Get("note.crew_use", Texts.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant()).ToLowerInvariant())}");
+        }
 
         /// <summary>The part of the screen a hint talks about.</summary>
         internal RectTransform Spot(HintSpot spot) => spot switch
@@ -133,6 +150,8 @@ namespace TankDestroyer.Game
 
         void ShowMessage(string text)
         {
+            if (Time.time < _keepUntil && !_station.IsImportant) return;
+            if (_station.IsImportant) _keepUntil = Time.time + ImportantSeconds;
             _message.text = text;
             _messageUntil = Time.time + MessageSeconds;
         }
@@ -232,8 +251,11 @@ namespace TankDestroyer.Game
 
             Hint = _root.AddComponent<HintPanel>();
             Hint.Init(_station, this);
+            Tips = _root.AddComponent<FirstTimeTips>();
+            Tips.Init(_station, this);
             Pause = _root.AddComponent<PauseScreen>();
             Pause.Init(_station);
+            Explain(canvas);
         }
 
         (GameObject box, TMP_Text text) Banner(string name, Vector2 corner, float y, float width, float height, float fontSize)

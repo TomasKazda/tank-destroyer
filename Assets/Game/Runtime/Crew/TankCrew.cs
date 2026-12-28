@@ -115,7 +115,7 @@ namespace TankDestroyer.Game
                 if (FieldRepair.MostImportant(parts, kits, false) is { } onTurret
                     && (!Repair.Requested || onTurret is VehiclePart.Cannon or VehiclePart.TurretDrive)) StartRepair(onTurret);
             }
-            if (!Repairing) _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? "repair.nothing" : "repair.no_kit");
+            if (!Repairing) _station.Announce(FieldRepair.MostImportant(_health.Parts, 1) == null ? CrewStatus.NothingToRepair(_health.Parts) : "repair.no_kit");
         }
 
         /// <returns>False when it cannot be repaired, usually because the last kit is taken.</returns>
@@ -138,7 +138,7 @@ namespace TankDestroyer.Game
         void OnHit(HitReport hit)
         {
             if (hit.Armor.Outcome != HitOutcome.Penetrated || hit.Ammo == AmmoType.MachineGun || Abandoned) return;
-            if (Repairing) _station.Announce("repair.delayed");
+            if (Repairing && !Repair.Delayed && !TurretRepair.Delayed) _station.Announce("repair.delayed"); // then the driver's line says it
             Repair.OnPenetrated();
             TurretRepair.OnPenetrated();
             if (!KnockOut.Helpless(_health.Parts))
@@ -197,7 +197,7 @@ namespace TankDestroyer.Game
                     : !parts.Works(VehiclePart.Engine) ? VehiclePart.Engine : null;
                 return new RepairView
                 {
-                    Repairing = Repair.Part ?? TurretRepair.Part, Running = _chassis.Stationary, SecondsLeft = Repair.Requested ? Repair.SecondsLeft : TurretRepair.SecondsLeft,
+                    Repairing = Repair.Part ?? TurretRepair.Part, Delayed = Repair.Requested ? Repair.Delayed : TurretRepair.Delayed, Running = _chassis.Stationary, SecondsLeft = Repair.Requested ? Repair.SecondsLeft : TurretRepair.SecondsLeft,
                     Broken = broken, CanFix = broken is { } part && FieldRepair.CanRepair(part, parts, _health.Kits)
                 };
             }
@@ -228,7 +228,7 @@ namespace TankDestroyer.Game
         public void ReportIncomingShot(int shooterId, Vector3 from, bool machineGun = false, bool missile = false)
         {
             if (Abandoned) return;
-            Say(missile ? ContactReport.Missile(transform.position, transform.forward, from, _station.Texts) : Direction(shooterId, from));
+            Say(missile ? ContactReport.Missile(transform.position, transform.forward, from, _station.Texts) : Direction(shooterId, from), missile);
             _lastShotAt = _shooters[shooterId] = Time.time;
             // Nobody turns the side to a cannon because of a machine gun.
             if (machineGun && Time.time - _cannonAt < _station.Skills.RememberCannonSeconds) return;
@@ -247,10 +247,10 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>One message for both, the screen has room for one.</summary>
-        void Say(string direction)
+        void Say(string direction, bool important)
         {
             var remindEngine = !UnderFire && !_chassis.Engine.IsOn;
-            if (direction != null) _station.Say(remindEngine ? $"{direction}, {_station.Texts.Get("crew.engine_off")}" : direction);
+            if (direction != null) _station.Say(remindEngine ? $"{direction}, {_station.Texts.Get("crew.engine_off")}" : direction, important);
             else if (remindEngine) _station.Announce("crew.under_fire_engine_off");
         }
 

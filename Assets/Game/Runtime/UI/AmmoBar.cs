@@ -17,6 +17,14 @@ namespace TankDestroyer.Game
 
         public RectTransform Panel { get; private set; }
 
+        public System.Collections.Generic.IEnumerable<(Component place, AmmoType type)> Columns
+        {
+            get
+            {
+                for (var i = 0; i < Shown.Length; i++) yield return (_texts[i], Shown[i]);
+            }
+        }
+
         public string Text => string.Join("\n", System.Array.ConvertAll(_texts, t => t.text));
         public AmmoType Highlighted => _turret.Ammo.Loaded;
 

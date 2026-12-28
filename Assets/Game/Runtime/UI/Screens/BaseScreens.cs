@@ -37,6 +37,7 @@ namespace TankDestroyer.Game
         /// <summary>1920 x 1080 units that fit any screen.</summary>
         public RectTransform Area { get; private set; }
         public int Selected { get; private set; }
+        public TooltipLayer Notes { get; private set; }
         internal TextTable Texts => _texts ??= Controls.Attach(TextTable.Parse(TextSource.text));
         internal CampaignState Campaign => GameSession.Campaign;
         public Difficulty Difficulty { get; private set; }
@@ -63,6 +64,7 @@ namespace TankDestroyer.Game
             var fill = cover.gameObject.AddComponent<AspectRatioFitter>();
             fill.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fill.aspectRatio = 1920f / 1080;
+            Notes = TooltipLayer.Add(canvas);
             Area = Ui.Rect("Area", canvas.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1920, 1080));
         }
 
@@ -144,6 +146,12 @@ namespace TankDestroyer.Game
             {
                 if (Time.unscaledTime - _shownAt >= IgnoreClicksSeconds) click();
             });
+
+        /// <summary>A note for the mouse. Not under the notes of the first visit, those come first.</summary>
+        internal void Explain(Component place, string key, params object[] args)
+        {
+            if (Tour == 0) Tooltip.On(place, () => Text(key, args));
+        }
 
         internal static RectTransform Box(Transform parent, string name, float x, float y, float width, float height, float dark = .8f)
         {
