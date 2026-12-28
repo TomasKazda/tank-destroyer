@@ -309,7 +309,7 @@ log.hit;Zásah našeho tanku: {0}
 log.end;Konec mise: {0} Vyřazeno {1} z {2}, zásahy {3} z {4}.
 periscope.hold_first;Nejdřív cíl chvíli podrž uprostřed
 menu.quit_question;Opravdu skončit?
-menu.quit_question.detail;Postup se zatím neukládá, po vypnutí hry o něj přijdeš.
+menu.quit_question.detail;Postup se nepodařilo uložit na disk, po vypnutí hry přijdeš o poslední kroky.
 menu.quit_question.yes;Ano, skončit
 kind.tank;Tank
 kind.light;Lehké vozidlo
@@ -325,4 +325,8 @@ target.aimed;Střelec míří sem
 target.aimed_precisely;Střelec míří sem, přesně zaměřeno
 target.use;Vhodná střela: {0}
 periscope.drive_there;Nová trasa na zaměřené místo, {0:0} m
+save.from_backup;Poslední uložený postup byl poškozený. Pokračuješ od předchozího uložení.
+save.damaged;Uložený postup nejde přečíst. Soubor zůstal na disku, můžeš začít novou hru.
+save.newer;Uložený postup je z novější verze hry. Zůstane na disku i po začátku nové hry.
+save.failed;Postup se nedaří uložit na disk. Můžeš hrát dál, po vypnutí hry se ale ztratí.
 log.quit;Hra ukončena

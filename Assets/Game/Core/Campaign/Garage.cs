@@ -55,6 +55,15 @@ namespace TankDestroyer.Core
             Data = data ?? new GarageData();
         }
 
+        /// <summary>The same rules with other contents. A build that is not allowed any more is replaced by the basic one.</summary>
+        internal Garage With(GarageData data)
+        {
+            var garage = new Garage(_rules, _combat, data);
+            if (garage.Check(data.Build) == UseResult.Ok) return garage;
+            data.Build = new VehicleBuild();
+            return garage;
+        }
+
         public GarageData Data { get; }
         public int Level => Data.Level;
         /// <summary>A copy, wear it with <see cref="TryUse"/>.</summary>

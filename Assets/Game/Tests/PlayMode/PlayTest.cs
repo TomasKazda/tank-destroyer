@@ -19,6 +19,7 @@ namespace TankDestroyer.Tests
         [SetUp]
         public virtual void SetUp()
         {
+            SaveFile.Folder = null; // no test touches a saved game unless it asks for a folder of its own
             _maxDelta = Time.maximumDeltaTime;
             Time.fixedDeltaTime = Dt;
             Time.maximumDeltaTime = 1f;

@@ -1,5 +1,6 @@
 using System.Linq;
 using TankDestroyer.Core;
+using TankDestroyer.Editor;
 using TankDestroyer.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -43,8 +44,11 @@ public static class BuildBaseScene
         screens.Background = Picture("Background");
         screens.TextSource = Load<TextAsset>("Data/texts.csv");
         screens.Rules = Load<EconomyRules>("Data/EconomyRules.asset");
+        screens.Prices = MapKit.Asset<GarageRules>(Game + "Data/GarageRules.asset");
+        screens.Combat = Load<CombatRules>("Data/CombatRules.asset");
         screens.Weapons = Load<WeaponSpec>("Data/PlayerWeapons.asset");
         EditorSceneManager.SaveScene(scene, Game + "Scenes/Base.unity");
+        EditorApplication.delayCall += EditorUtility.RequestScriptReload; // the UI input made here would stay behind and swallow the clicks of the next tests
         return "Base scene saved";
     }
 }

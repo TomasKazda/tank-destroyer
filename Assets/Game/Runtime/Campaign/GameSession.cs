@@ -28,9 +28,45 @@ namespace TankDestroyer.Game
             Difficulty = Difficulty.Easy;
             ShowDebriefing = false;
             MissionFinished = null;
+            Notice = null;
+            _saves = true;
         }
 
-        public static void NewGame(EconomyRules rules, int[] stock) => Campaign = new CampaignState(rules, stock);
+        /// <summary>Text key of something the player should know about the saved progress; null = nothing.</summary>
+        public static string Notice { get; private set; }
+        /// <summary>The last save went through, closing the game loses nothing.</summary>
+        public static bool Saved => _saves && SaveFile.Folder != null;
+        static bool _saves = true;
+
+        public static void NewGame(EconomyRules rules, int[] stock, GarageRules prices = null, CombatRules combat = null)
+        {
+            Campaign = new CampaignState(rules, stock, prices, combat);
+            Notice = null;
+            KeepSaved();
+        }
+
+        /// <summary>Goes on from the disk, once after the game starts.</summary>
+        public static void LoadGame(Func<string, MissionDefinition> find, EconomyRules rules, int[] stock, GarageRules prices, CombatRules combat)
+        {
+            var result = SaveFile.Load(out var data);
+            Notice = result switch { LoadResult.FromBackup => "save.from_backup", LoadResult.Damaged => "save.damaged", LoadResult.Newer => "save.newer", _ => null };
+            if (result is not (LoadResult.Ok or LoadResult.FromBackup)) return;
+            Campaign = CampaignState.From(data, find, rules, stock, prices, combat);
+            KeepSaved();
+        }
+
+        static void KeepSaved()
+        {
+            Campaign.Changed += Save;
+            Save();
+        }
+
+        static void Save()
+        {
+            _saves = SaveFile.Save(Campaign.ToSave());
+            if (!_saves) Notice = "save.failed";
+            else if (Notice == "save.failed") Notice = null;
+        }
 
         /// <summary>A locked difficulty or a damaged tank starts nothing.</summary>
         public static void StartMission(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy)

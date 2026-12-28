@@ -62,7 +62,41 @@ namespace TankDestroyer.Core
         public bool EmergencyRepair => Money < RepairPrice;
         public int RefillPrice => Economy.RefillCost(Tank, _stock, _rules);
 
-        public void Begin(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy) => (_running, _difficulty) = (mission, difficulty);
+        public void Begin(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy)
+        {
+            (_running, _difficulty) = (mission, difficulty);
+            Changed?.Invoke();
+        }
+
+        public SaveData ToSave()
+        {
+            var save = new SaveData { Version = SaveData.Current, Money = Money, Garage = Garage.Data, Tank = Tank };
+            save.Done = new string[_done.Count];
+            _done.CopyTo(save.Done);
+            if (_running) (save.Running, save.RunningDifficulty) = (_running.TextKey, _difficulty);
+            if (LastResult is not { } last) return save;
+            (save.LastMission, save.LastDifficulty, save.LastEnd, save.LastReward) = (last.Mission.TextKey, last.Difficulty, last.End, last.Reward);
+            (save.LastKnocked, save.LastEnemies, save.LastHits, save.LastShots, save.LastSeconds) = (last.Knocked, last.Enemies, last.Hits, last.Shots, last.Seconds);
+            return save;
+        }
+
+        /// <summary>A mission interrupted by closing the game counts as a withdrawal with the tank as it set out.</summary>
+        /// <param name="find">Mission by its text key; null = this version does not know it.</param>
+        public static CampaignState From(SaveData save, Func<string, MissionDefinition> find, EconomyRules rules, int[] stock, GarageRules prices = null, CombatRules combat = null)
+        {
+            var state = new CampaignState(rules, stock, prices, combat) { Money = save.Money, Tank = save.Tank };
+            state.Garage = state.Garage.With(save.Garage);
+            state._done.UnionWith(save.Done);
+            if (find(save.LastMission) is { } last && last) state.LastResult = new MissionResult
+            {
+                Mission = last, Difficulty = save.LastDifficulty, End = save.LastEnd, Reward = save.LastReward,
+                Knocked = save.LastKnocked, Enemies = save.LastEnemies, Hits = save.LastHits, Shots = save.LastShots, Seconds = save.LastSeconds
+            };
+            if (find(save.Running) is not { } running || !running) return state;
+            state.Begin(running, save.RunningDifficulty);
+            state.Finish(new MissionResult { End = MissionEnd.Withdrawn }, save.Tank);
+            return state;
+        }
 
         /// <summary>The reward comes before the repair. A mission that is not running changes nothing.</summary>
         public void Finish(MissionResult result, VehicleCondition tank)

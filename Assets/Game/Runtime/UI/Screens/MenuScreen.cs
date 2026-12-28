@@ -12,6 +12,7 @@ namespace TankDestroyer.Game
             BaseScreens.Label(page, $"<b>{s.Text("menu.title")}</b>", X, 180, 1200, 90);
             BaseScreens.Label(page, s.Text("menu.subtitle"), X, 310, 1200, 28, Ui.Dim);
             var playing = s.Campaign != null;
+            if (GameSession.Notice != null) BaseScreens.Label(page, s.Text(GameSession.Notice), X, 780, 1500, 24, DamagePanel.Worse, lines: 2);
             s.Button(page, "Continue", s.Text("menu.continue"), X, 420, Width, () => s.Show(BaseScreens.Page.Base), playing, playing);
             s.Button(page, "NewGame", s.Text("menu.new_game"), X, 504, Width, () =>
             {
@@ -21,7 +22,7 @@ namespace TankDestroyer.Game
             s.Button(page, "Range", s.Text("menu.range"), X, 588, Width, GameSession.OpenRange);
             s.Button(page, "Quit", s.Text("menu.quit"), X, 672, Width, () =>
             {
-                if (playing) s.Show(BaseScreens.Page.QuitQuestion);
+                if (playing && !GameSession.Saved) s.Show(BaseScreens.Page.QuitQuestion);
                 else Application.Quit();
             });
         }

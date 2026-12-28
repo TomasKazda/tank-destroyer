@@ -30,6 +30,7 @@ public static class ConfigureBuild
             settings.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(feature);
         }
+        PlayerSettings.companyName = PlayerSettings.productName = "Tank Destroyer"; // also the folder of the saved progress
         AssetDatabase.SaveAssets();
         return $"shadows {quality.shadowDistance} m, scenes {EditorBuildSettings.scenes.Length}";
     }

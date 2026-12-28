@@ -16,10 +16,19 @@ namespace TankDestroyer.Game
     {
         const float WarmUpSeconds = 5, MeasureSeconds = 60;
 
+        static bool Asked => Array.IndexOf(Environment.GetCommandLineArgs(), "-benchmark") >= 0;
+
+        /// <summary>The progress of the player stays as it is.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void LeaveSavesAlone()
+        {
+            if (Asked) SaveFile.Folder = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void StartIfAsked()
         {
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-benchmark") >= 0) new GameObject("Benchmark").AddComponent<Benchmark>();
+            if (Asked) new GameObject("Benchmark").AddComponent<Benchmark>();
         }
 
         IEnumerator Start()

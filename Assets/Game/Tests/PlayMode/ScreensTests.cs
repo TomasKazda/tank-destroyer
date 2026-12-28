@@ -64,8 +64,22 @@ namespace TankDestroyer.Tests
             yield return Click("ToMenu"); yield return Click("NewGame"); yield return Click("Yes"); Assert.AreNotSame(campaign, GameSession.Campaign);
         }
 
-        [UnityTest] public IEnumerator Quitting_with_progress_asks_first()
-        { yield return Open(); yield return Click("NewGame"); yield return Click("ToMenu"); yield return Click("Quit"); Assert.AreEqual(BaseScreens.Page.QuitQuestion, Screens.Current); StringAssert.Contains("Postup se zatím neukládá", Shown); yield return Click("No"); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsNotNull(GameSession.Campaign); }
+        static string Folder(string name) { var folder = "Temp/SaveTests/" + name; if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true); return SaveFile.Folder = folder; }
+
+        [UnityTest] public IEnumerator Quitting_asks_only_when_the_progress_could_not_be_saved()
+        {
+            System.IO.Directory.CreateDirectory("Temp/SaveTests"); System.IO.File.WriteAllText("Temp/SaveTests/wall.txt", ""); SaveFile.Folder = "Temp/SaveTests/wall.txt/inside"; yield return Open(); yield return Click("NewGame"); yield return Click("ToMenu"); StringAssert.Contains("Postup se nedaří uložit", Shown); yield return Click("Quit"); Assert.AreEqual(BaseScreens.Page.QuitQuestion, Screens.Current); yield return Click("No"); Assert.IsNotNull(GameSession.Campaign);
+        }
+
+        [UnityTest] public IEnumerator Progress_is_there_again_after_the_game_was_closed()
+        {
+            Folder("again"); yield return Open(); Assert.IsFalse(Find("Continue").interactable); yield return Click("NewGame"); yield return StartMission("Card_FindAndDestroy"); for (var i = 0; i < 2; i++) Director.Site.Health.OnHit(new HitInfo { Shot = new Shot { Ammo = AmmoType.HighExplosive } }); yield return BackAtBase(); Assert.AreEqual(1000, GameSession.Campaign.Money);
+            yield return Open(); Assert.AreEqual(1000, GameSession.Campaign.Money); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsTrue(GameSession.Saved); yield return Click("Continue"); StringAssert.Contains("Peníze 1000", Shown); StringAssert.Contains("Splněno", Shown); yield return StartMission("Card_HoldTheBridge");
+            yield return Open(); Assert.AreEqual(MissionEnd.Withdrawn, GameSession.Campaign.LastResult.End, "closed in the middle of a mission"); Assert.AreEqual(1000, GameSession.Campaign.Money); yield return Open(); Assert.AreEqual(1000, GameSession.Campaign.Money); Assert.IsTrue(GameSession.Campaign.CanStart); yield return Click("NewGame"); Assert.AreEqual(BaseScreens.Page.NewGameQuestion, Screens.Current); yield return Click("No");
+        }
+
+        [UnityTest] public IEnumerator Unreadable_save_is_explained_and_kept()
+        { var folder = Folder("bad"); System.IO.Directory.CreateDirectory(folder); System.IO.File.WriteAllText(folder + "/postup.json", "{ \"Version\": 1, \"Mon"); yield return Open(); StringAssert.Contains("Uložený postup nejde přečíst", Shown); Assert.IsFalse(Find("Continue").interactable); yield return Click("NewGame"); Assert.AreEqual(1, System.IO.Directory.GetFiles(folder, "postup.odlozeny-*").Length); yield return Click("ToMenu"); StringAssert.DoesNotContain("nejde přečíst", Shown); }
 
         [UnityTest] public IEnumerator Combat_range_opens_from_the_menu_and_leads_back()
         {

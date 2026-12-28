@@ -20,6 +20,8 @@ namespace TankDestroyer.Game
         public TextAsset TextSource;
         public EconomyRules Rules;
         public WeaponSpec Weapons;
+        public GarageRules Prices;
+        public CombatRules Combat;
 
         TextTable _texts;
         RectTransform _page;
@@ -37,6 +39,7 @@ namespace TankDestroyer.Game
         void Awake()
         {
             Time.timeScale = 1;
+            if (GameSession.Campaign == null) GameSession.LoadGame(key => Array.Find(Missions, m => m.Mission.TextKey == key).Mission, Rules, Weapons.Stock, Prices, Combat);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             var canvas = new GameObject("Screens").AddComponent<Canvas>();
@@ -96,7 +99,7 @@ namespace TankDestroyer.Game
 
         internal void NewGame()
         {
-            GameSession.NewGame(Rules, Weapons.Stock);
+            GameSession.NewGame(Rules, Weapons.Stock, Prices, Combat);
             Selected = 0;
             Difficulty = Difficulty.Easy;
             Show(Page.Base);
