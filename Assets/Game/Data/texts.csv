@@ -64,7 +64,7 @@ pause.resume;Pokračovat ve hře (Esc)
 help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
-help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | klikat jde i na role, režim palby a munici | Tab periskop
+help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | klikat jde i na role, režim palby a munici | světlá čára je nízký val, kryje trup a kanón přes něj střílí | Tab periskop
 help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, další kliknutí ho zruší | G pošle řidiče na zaměřené místo | mezerník smaže trasu | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
@@ -293,7 +293,7 @@ mission.holdthebridge.title;Uzavři průjezd
 mission.holdthebridge.goal;Zabraň hlavnímu tanku přejet most
 mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v poslední.
 mission.holdthebridge.hint2;Hlavní tank stačí zastavit, nemusíš ho zničit.
-mission.holdthebridge.hint3;Postav se za násep čelem k mostu a miř na pásy nebo na bok.
+mission.holdthebridge.hint3;Nízký val, na mapě světlá čára, kryje trup a kanón přes něj střílí. Z boku mostu trefíš pásy.
 route.offer;Navigátor navrhuje bezpečnou trasu, v mapě ji G přijme
 log.roles;Čas v rolích: řidič {0}, střelec {1}, navigátor {2}. Přepnutí: {3}
 log.base;Základna

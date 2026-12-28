@@ -64,7 +64,7 @@ public static class BuildMissionMap
         map.Roads.Add(new Vector2[] { new(BridgeX, -70), new(230, -150), new(420, -170), new(600, -160) });
         map.Ground(dirt);
         foreach (var belt in forest) map.Plant(belt, new[] { "Fir_A", "Fir_B", "Fir_C" }, 110, .9f, .5f, true);
-        foreach (var belt in bushes) map.Plant(belt, new[] { "Shrub_A", "Shrub_B", "Shrub_C" }, 14, 2.6f, 1.2f, false);
+        foreach (var belt in bushes) map.Plant(belt, new[] { "Shrub_A", "Shrub_B", "Shrub_C" }, 9, 1.7f, .8f, false); // up to 3.3 m, the periscope sees over them
 
         for (var x = -Half + 20; x < Half; x += 40) // the river in short straight pieces
         {
@@ -87,8 +87,11 @@ public static class BuildMissionMap
             float px = -260 + x * 28, pz = -190 + z * 28, height = 5 + map.Random.Next(3);
             map.Box($"House_{x}_{z}", map.On(px, pz, height / 2 - .6f), new Vector3(12, height, 14), wall);
         }
-        map.Box("Bank", map.On(80, -62, -.3f), new Vector3(26, 3.2f, 3), dirt); // low: the hull is covered, the gun looks over it to the bridge
-        foreach (var (x, z, yaw) in new[] { (0f, -40f, 15f), (130, 0, -20), (-60, -10, 10), (-420, -330, 60), (-60, -210, 20), (200, -210, 80), (330, -260, 30), (330, -20, 10), (-140, 260, 40), (120, 290, -40), (260, 200, 10) })
+        // Tank behind a low bank and where it looks: three for the bridge, two for each place of the site.
+        foreach (var (x, z, yaw) in new[] { (80f, -73f, -8f), (-140, -20, 60), (220, -20, -60), (0, -10, 14), (360, -360, 131), (300, -460, 100), (280, -60, 122), (300, -220, 84), (200, -260, 36), (100, -90, 88) })
+            map.LowBank(x, z, yaw, dirt);
+        // High ones hide the whole tank, for repairs.
+        foreach (var (x, z, yaw) in new[] { (-420f, -330f, 60f), (-60, -210, 20), (140, -160, 60), (330, -290, 30), (-140, 260, 40), (120, 290, -40), (260, 200, 10) })
             map.Box("Bank", map.On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw);
         map.Navigation();
 
@@ -104,7 +107,7 @@ public static class BuildMissionMap
         find.SafeRoute = Path((-430, -470), (-250, -500), (-100, -430), (-20, -300));
         find.Enemies = new[] { Group("EnemyScout", 1, 1, (-120, -130), (60, -100), (180, -250), (-60, -170)) };
 
-        var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(80, -78), -18);
+        var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(150, -190), -28); // some way back: which bank to use is the first decision
         hold.Enemies = new[]
         {
             Group("EnemyScout", 1, 1, (-380, 520), (-180, 330), (40, 160), (40, 30), (-20, -150)),

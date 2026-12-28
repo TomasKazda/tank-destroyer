@@ -6,7 +6,8 @@ namespace TankDestroyer.Game
     /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
     public sealed class EnemyDriver
     {
-        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20, BackOffSeconds = 2.5f;
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20, BackOffSeconds = 2.5f,
+            FaceBeyondDeg = 30, FaceWithinDeg = 4, FaceAfterSeconds = 2;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -15,6 +16,8 @@ namespace TankDestroyer.Game
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
         float _goalAge, _halted, _moved, _idle, _backOff;
+        float _sideShownFor;
+        bool _facing;
         int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
@@ -140,8 +143,16 @@ namespace TankDestroyer.Game
             return drive;
         }
 
+        /// <summary>
+        /// Turns the front to the threat, but only when it is well to the side and after a while: whoever drives around
+        /// gets a chance to hit the side. The turret follows at once.
+        /// </summary>
         DriveInput Face(Vector3 place)
         {
+            var off = Mathf.Abs(RouteFollower.AngleTo(_transform.forward, place - _transform.position));
+            _sideShownFor = off > FaceBeyondDeg ? _sideShownFor + Time.fixedDeltaTime : 0;
+            _facing = _facing ? off > FaceWithinDeg : _sideShownFor > FaceAfterSeconds;
+            if (!_facing) return new DriveInput { Brake = true };
             var drive = RouteFollower.TurnTo(_transform.forward, place - _transform.position);
             drive.Brake = true;
             return drive;

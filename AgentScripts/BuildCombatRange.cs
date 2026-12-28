@@ -61,9 +61,10 @@ public static class BuildCombatRange
             float px = -20 + x * 28, pz = 20 + z * 28, height = 5 + map.Random.Next(3);
             map.Box($"House_{x}_{z}", map.On(px, pz, height / 2 - .6f), new Vector3(12, height, 14), wall);
         }
-        foreach (var (x, z, yaw) in new[] { (-260f, 20f, 20f), (-330, 120, -15), (120, 200, 5), (250, 170, 80), (-90, 130, 30), (60, -170, 12), (-20, -230, -8), (330, -160, 40) })
-            map.Box("Bank", map.On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw); // cover for a hull
-        foreach (var belt in map.Belts) map.Plant(belt, new[] { "Shrub_A", "Shrub_B", "Shrub_C" }, 14, 2.6f, 1.2f, false);
+        foreach (var (x, z, yaw) in new[] { (120f, 200f, 5f), (250, 170, 80), (-90, 130, 30) })
+            map.Box("Bank", map.On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw); // hides the whole tank
+        foreach (var (x, z, yaw) in new[] { (-260f, 15f, 20f), (-330, 115, -15), (60, -175, 12), (-20, -235, -8), (330, -165, 40) }) map.LowBank(x, z, yaw, dirt);
+        foreach (var belt in map.Belts) map.Plant(belt, new[] { "Shrub_A", "Shrub_B", "Shrub_C" }, 9, 1.7f, .8f, false);
 
         var launcher = Enemy("EnemyLauncher", new Vector2(150, 316)); // its banks belong to the navigation
         launcher.Path = System.Array.Empty<Vector3>();

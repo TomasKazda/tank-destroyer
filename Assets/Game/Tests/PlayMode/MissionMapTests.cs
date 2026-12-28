@@ -47,6 +47,40 @@ namespace TankDestroyer.Tests
             yield return Leave();
         }
 
+        /// <summary>A place 5 m behind the bank, on the side away from the goal, and the bank itself.</summary>
+        static IEnumerable<(Vector3 place, LowCover bank)> Behind(Vector3 goal)
+        {
+            foreach (var bank in LowCover.All) { var side = Mathf.Sign(Vector3.Dot(bank.transform.forward, bank.transform.position - goal)); if (NavMesh.SamplePosition(bank.transform.position + bank.transform.forward * side * 5, out var hit, 3, NavMesh.AllAreas)) yield return (hit.position, bank); }
+        }
+
+        static bool Covered(Vector3 place, Vector3 goal) => Clear(place + (goal - place).normalized * 1.5f + Vector3.up * 2, goal + Vector3.up * 1.4f) && !Clear(goal + Vector3.up * 2, place + Vector3.up * .9f);
+
+        [UnityTest] public IEnumerator Every_site_can_be_shot_at_with_the_hull_covered()
+        {
+            yield return Load("FindAndDestroy"); var m = _director.Mission; Object.Destroy(_director.Site.gameObject); yield return null;
+            foreach (var site in m.SitePlaces) { var good = Behind(site).Where(b => Flat(b.place, site) is > 130 and < 400 && Covered(b.place, site)).ToArray(); Assert.GreaterOrEqual(good.Length, 2, $"low banks for {site}"); foreach (var b in good) Way(m.PlayerStart, b.place); }
+            yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Bridge_can_be_covered_from_the_front_and_from_both_sides()
+        {
+            yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position + Vector3.forward * 30; var good = Behind(bridge).Where(b => Flat(b.place, bridge) < 300 && b.place.z < bridge.z && Covered(b.place, bridge)).Select(b => { Way(_director.Mission.PlayerStart, b.place); return Mathf.Atan2(b.place.x - bridge.x, bridge.z - b.place.z) * Mathf.Rad2Deg; }).ToArray();
+            Assert.IsTrue(good.Any(a => a < -40), "from the west " + string.Join(", ", good)); Assert.IsTrue(good.Any(a => a > 40), "from the east " + string.Join(", ", good)); Assert.IsTrue(good.Any(a => Mathf.Abs(a) < 30), "from the front " + string.Join(", ", good)); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Shells_at_a_covered_tank_mostly_end_in_the_bank_and_its_own_fly_over()
+        {
+            yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position; var (place, bank) = Behind(bridge).Where(b => Covered(b.place, bridge)).OrderBy(b => Flat(b.place, bridge)).First(); var to = Vector3.ProjectOnPlane(bridge - place, Vector3.up).normalized; var body = _tank.GetComponent<Rigidbody>(); _tank.transform.SetPositionAndRotation(place + Vector3.up * .2f, Quaternion.LookRotation(to)); body.position = _tank.transform.position; body.rotation = _tank.transform.rotation; yield return Seconds(2);
+            Assert.Less(Flat(body.position, place), 2); var crew = _station.GetComponent<TankCrew>(); var eye = bridge + Vector3.up * 2; Random.InitState(3); int through = 0, all = 300; for (var i = 0; i < all; i++) { var aim = crew.PlaceSeenFrom(eye, TankCrew.RandomPlace(), null); var way = Quaternion.Euler(Random.Range(-.15f, .15f), Random.Range(-.15f, .15f), 0) * (aim - eye).normalized; if (Physics.Raycast(eye, way, out var hit, 500, ~0, QueryTriggerInteraction.Ignore) && hit.rigidbody == body) through++; }
+            Assert.That(through / (float)all, Is.InRange(.15f, .6f), "some reach the turret, most do not reach the hull"); var gun = _tank.GetComponent<TankSockets>().Gun.position; Assert.IsTrue(Clear(gun, eye)); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Tank_does_not_climb_over_a_low_bank()
+        {
+            yield return Load("HoldTheBridge"); var bank = LowCover.All[0]; var body = _tank.GetComponent<Rigidbody>(); var from = bank.transform.position - bank.transform.forward * 12; var chassis = _tank; if (!chassis.Engine.IsOn) chassis.Engine.Toggle(); _tank.transform.SetPositionAndRotation(from + Vector3.up * .5f, bank.transform.rotation); body.position = _tank.transform.position; body.rotation = _tank.transform.rotation;
+            _station.GetComponent<TankCrew>().enabled = false; for (var i = 0; i < 40; i++) { chassis.Input = new DriveInput { Throttle = 1 }; yield return Seconds(.2f); } var side = Vector3.Dot(body.position - bank.transform.position, bank.transform.forward); Assert.Less(side, 0, "still in front of it"); Assert.Greater(_tank.transform.up.y, .8f); yield return Leave();
+        }
+
         [UnityTest] public IEnumerator River_is_crossed_only_over_the_bridge()
         {
             yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position; var way = Way(new Vector3(-400, 0, -200), new Vector3(-400, 0, 400)); Assert.IsTrue(way.Any(p => Flat(p, bridge) < 60), "over the bridge"); Assert.Greater(Length(way), 900); yield return Leave();

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.MissionDefinition
   TextKey: mission.holdthebridge
   Goal: 1
-  PlayerStart: {x: 80, y: 0.7214353, z: -78}
-  PlayerYaw: -18
+  PlayerStart: {x: 150, y: 0.89326346, z: -190}
+  PlayerYaw: -28
   Enemies:
   - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
     Path:

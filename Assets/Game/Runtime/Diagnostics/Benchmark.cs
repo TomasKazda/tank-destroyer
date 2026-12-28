@@ -9,7 +9,7 @@ using UnityEngine.InputSystem.LowLevel;
 namespace TankDestroyer.Game
 {
     /// <summary>
-    /// Started with -benchmark: a minute of driving, 20 s in each seat, the result goes to the log.
+    /// Started with -benchmark: a minute of driving, 15 s in each seat and in the periscope, the result goes to the log.
     /// Without the switch it does nothing.
     /// </summary>
     public sealed class Benchmark : MonoBehaviour
@@ -54,19 +54,20 @@ namespace TankDestroyer.Game
             for (var ahead = 20; ahead <= 60 && station.Orders.Route.Count < 3; ahead += 10) // another map: just drive on
                 driver.TryAddWaypoint(tank.transform.TransformPoint(0, 0, ahead));
             var start = tank.transform.position;
-            var roles = new[] { CrewRole.Navigator, CrewRole.Gunner, CrewRole.Driver }; // last, driving by hand cancels the route
-            foreach (var role in roles)
+            var seats = new[] { (CrewRole.Navigator, NavigatorView.Map), (CrewRole.Navigator, NavigatorView.Periscope), (CrewRole.Gunner, NavigatorView.Map), (CrewRole.Driver, NavigatorView.Map) }; // last, driving by hand cancels the route
+            foreach (var (role, view) in seats)
             {
                 station.SwitchTo(role);
+                if (role == CrewRole.Navigator && station.View != view) station.ToggleNavigatorView();
                 var frames = new List<float>();
-                for (var time = 0f; time < MeasureSeconds / roles.Length; time += Time.unscaledDeltaTime)
+                for (var time = 0f; time < MeasureSeconds / seats.Length; time += Time.unscaledDeltaTime)
                 {
                     if (role == CrewRole.Driver && Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.W));
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime);
                 }
                 var (average, worst) = FrameStats.Summarize(frames);
-                Debug.Log($"[benchmark] {role}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}");
+                Debug.Log($"[benchmark] {role} {view}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}");
             }
             Debug.Log($"[benchmark] drove {Vector3.Distance(start, tank.transform.position):0} m from start, "
                       + $"waypoints left {station.Orders.Route.Count}, shots {shots}, GPU {SystemInfo.graphicsDeviceName}");

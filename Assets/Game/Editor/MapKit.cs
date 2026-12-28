@@ -95,6 +95,53 @@ namespace TankDestroyer.Editor
             return go;
         }
 
+        /// <summary>
+        /// Earth bank along the local x axis, as high as covers a hull (1.5 m) and lets the gun (2 m) shoot over it. Follows the
+        /// ground, its sides are too steep for a tank.
+        /// </summary>
+        /// <param name="x">Where the tank stands; the bank is in front of it.</param>
+        /// <param name="yaw">Where the tank looks.</param>
+        public void LowBank(float x, float z, float yaw, Material material, float length = 26)
+        {
+            const float ahead = 5, height = 1.4f, crest = .5f, foot = 1.4f, step = 2, deep = .6f;
+            var turn = Quaternion.Euler(0, yaw, 0);
+            var at = new Vector3(x, 0, z) + turn * Vector3.forward * ahead;
+            var bank = new GameObject("LowBank") { isStatic = true };
+            bank.transform.SetParent(World, false);
+            bank.transform.SetPositionAndRotation(On(at.x, at.z), turn);
+            bank.AddComponent<LowCover>().Length = length;
+
+            var steps = Mathf.RoundToInt(length / step);
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            for (var i = 0; i <= steps; i++)
+            {
+                var along = -length / 2 + i * step;
+                var end = i == 0 || i == steps; // rounded off
+                foreach (var (across, up) in new[] { (-foot, -deep), (-crest, end ? 0 : height), (crest, end ? 0 : height), (foot, -deep) })
+                {
+                    var world = bank.transform.position + turn * new Vector3(along, 0, across);
+                    world.y = _height(world.x, world.z) + up;
+                    vertices.Add(bank.transform.InverseTransformPoint(world));
+                }
+                if (i == 0) continue;
+                for (var k = 0; k < 3; k++)
+                {
+                    int b = i * 4 + k, a = b - 4;
+                    triangles.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+                }
+            }
+            var mesh = new Mesh { name = "LowBank" };
+            mesh.vertices = triangles.Select(t => vertices[t]).ToArray(); // no shared corners, the edges stay sharp
+            mesh.triangles = Enumerable.Range(0, triangles.Count).ToArray();
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.AddObjectToAsset(mesh, $"{Scenes}{_name}-Ground.asset");
+            bank.AddComponent<MeshFilter>().sharedMesh = mesh;
+            bank.AddComponent<MeshRenderer>().sharedMaterial = material;
+            bank.AddComponent<MeshCollider>().sharedMesh = mesh;
+        }
+
         /// <summary>Ground mesh, its paint and the bank around the edge. Belts and roads have to be known by now.</summary>
         public void Ground(Material border)
         {

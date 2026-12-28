@@ -20,6 +20,13 @@ namespace TankDestroyer.Tests
             yield return Seconds(2); Assert.Less(Vector3.Angle(enemy.transform.forward, Tank.transform.position - enemy.transform.position), 15, "front towards the player");
         }
 
+        [UnityTest] public IEnumerator Hull_turns_only_after_a_while_so_the_side_can_be_hit()
+        {
+            yield return Field(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 150)); yield return Seconds(1); float Off() => Vector3.Angle(enemy.transform.forward, Vector3.ProjectOnPlane(Tank.transform.position - enemy.transform.position, Vector3.up)); Assert.Less(Off(), 5);
+            var body = Tank.GetComponent<Rigidbody>(); void Move(float deg) { body.position = Tank.transform.position = enemy.transform.position + Quaternion.Euler(0, deg, 0) * Vector3.back * 150; } var gun = enemy.GetComponent<TankTurret>();
+            Move(20); yield return Seconds(6); Assert.AreEqual(20, Off(), 4, "small changes are left to the turret"); Assert.Less(gun.AimErrorDeg, 3); Move(60); yield return Seconds(1.5f); Assert.Greater(Off(), 50, "not at once"); yield return Seconds(6); Assert.Less(Off(), 10);
+        }
+
         [UnityTest] public IEnumerator Player_out_of_sight_is_searched_for_and_forgotten()
         {
             yield return Field(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 200)); yield return Until(() => enemy.State == EnemyState.Aim, 5, "seeing"); enemy.GetComponent<TankTurret>().CannonWorks = true;
