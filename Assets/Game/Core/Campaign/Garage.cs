@@ -226,23 +226,25 @@ namespace TankDestroyer.Core
         /// <summary>What coming back to the present level will cost.</summary>
         public int ReturnPrice => (int)Math.Round(_rules.LevelPrice[Level - 1] * _rules.ReturnShare);
 
-        /// <summary>Things that would go to the store.</summary>
+        /// <summary>What the tank would have to take off. Thickness: the zone gets thinner.</summary>
         public IReadOnlyList<Item> LostByDowngrade
         {
             get
             {
-                var after = new Garage(_rules, _combat, Copy(Data)) { Data = { Build = AfterDowngrade } };
-                var lost = new List<Item>(after.Stored);
-                foreach (var item in Stored) lost.Remove(item);
+                VehicleBuild now = Data.Build, then = AfterDowngrade;
+                var lost = new List<Item>();
+                if (then.Material != now.Material) lost.Add(new Item(ItemKind.Material, (int)now.Material));
+                for (var i = 0; i < CombatRules.Zones; i++)
+                {
+                    if (then.Thickness[i] < now.Thickness[i]) lost.Add(new Item(ItemKind.Thickness, i));
+                    if (now.Era[i] && !then.Era[i]) lost.Add(new Item(ItemKind.Era, i));
+                    if (now.Slats[i] && !then.Slats[i]) lost.Add(new Item(ItemKind.Slats, i));
+                }
+                if (now.Aps && !then.Aps) lost.Add(new Item(ItemKind.Aps));
+                if (now.Camouflage && !then.Camouflage) lost.Add(new Item(ItemKind.Camouflage));
                 return lost;
             }
         }
-
-        static GarageData Copy(GarageData data) => new()
-        {
-            Level = data.Level, HighestLevel = data.HighestLevel, Materials = data.Materials, Thickness = data.Thickness, Training = data.Training,
-            Era = data.Era, Slats = data.Slats, Aps = data.Aps, Camouflage = data.Camouflage
-        };
 
         /// <summary>The tank after a downgrade, to show it before the player agrees.</summary>
         public VehicleBuild AfterDowngrade => Fitted(Math.Max(1, Level - 1));

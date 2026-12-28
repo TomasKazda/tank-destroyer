@@ -45,7 +45,7 @@ namespace TankDestroyer.Tests
         {
             Assert.AreEqual(LoadResult.Nothing, SaveFile.Load(out _)); var state = new CampaignState(_economy, Stock); SaveFile.Save(state.ToSave()); state.Begin(_mission); state.Finish(new MissionResult { End = MissionEnd.Success }, VehicleCondition.Fresh(Stock)); SaveFile.Save(state.ToSave());
             var whole = File.ReadAllText(Main); File.WriteAllText(Main, whole.Substring(0, whole.Length / 2)); Assert.AreEqual(LoadResult.FromBackup, SaveFile.Load(out var data)); Assert.AreEqual(0, data.Money);
-            File.WriteAllText(Backup, "nonsense"); Assert.AreEqual(LoadResult.Damaged, SaveFile.Load(out data)); Assert.IsNull(data); Assert.IsTrue(File.Exists(Main)); Assert.IsTrue(File.Exists(Backup)); Assert.IsTrue(SaveFile.Save(state.ToSave())); Assert.AreEqual(LoadResult.Ok, SaveFile.Load(out _)); Assert.AreEqual(1, Directory.GetFiles(Folder, "postup.odlozeny-*").Length);
+            File.WriteAllText(Backup, "nonsense"); Assert.AreEqual(LoadResult.Damaged, SaveFile.Load(out data)); Assert.IsNull(data); Assert.IsTrue(File.Exists(Main)); Assert.IsTrue(File.Exists(Backup)); Assert.IsTrue(SaveFile.Save(state.ToSave())); Assert.AreEqual(LoadResult.Ok, SaveFile.Load(out _)); Assert.AreEqual(2, Directory.GetFiles(Folder, "postup.odlozeny-*").Length); for (var i = 0; i < 3; i++) SaveFile.Save(state.ToSave()); Assert.IsTrue(Directory.GetFiles(Folder, "postup.odlozeny-*").Any(f => File.ReadAllText(f) == "nonsense"), "the damaged backup is kept too"); Assert.AreEqual(2, Directory.GetFiles(Folder, "postup.odlozeny-*").Length);
         }
 
         [Test] public void Newer_version_is_not_overwritten()
@@ -63,7 +63,7 @@ namespace TankDestroyer.Tests
         [Test] public void Nonsense_numbers_are_refused_and_a_forbidden_build_is_replaced()
         {
             var data = new CampaignState(_economy, Stock).ToSave(); data.Garage.Build.Aps = true; SaveFile.Save(data); SaveFile.Load(out var loaded); Assert.IsFalse(Load(loaded).Garage.Build.Aps);
-            foreach (var spoil in new System.Action<SaveData>[] { d => d.Money = -5, d => d.Garage.Level = 9, d => d.Garage.Thickness = new int[2], d => d.Tank.Parts = new PartStatus[1], d => d.Garage.Training[0] = 0 }) { data = new CampaignState(_economy, Stock).ToSave(); spoil(data); Assert.IsNull(SaveData.Parse(data.ToJson())); }
+            foreach (var spoil in new System.Action<SaveData>[] { d => d.Money = -5, d => d.Garage.Level = 9, d => d.Garage.Thickness = new int[2], d => d.Tank.Parts = new PartStatus[1], d => d.Garage.Training[0] = 0, d => d.Garage.Build.Material = (ArmorMaterial)7, d => d.LastEnd = (MissionEnd)99, d => d.LastDifficulty = (Difficulty)5, d => d.Tank.Parts[2] = (PartStatus)8 }) { data = new CampaignState(_economy, Stock).ToSave(); spoil(data); Assert.IsNull(SaveData.Parse(data.ToJson())); }
         }
     }
 }

@@ -58,7 +58,8 @@ namespace TankDestroyer.Game
             {
                 Directory.CreateDirectory(Folder);
                 var old = Read(Name, out _);
-                if (old is LoadResult.Damaged or LoadResult.Newer) File.Move(At(Name), At($"postup.odlozeny-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json"));
+                PutAside(Name, old);
+                PutAside(Backup, Read(Backup, out _));
                 File.WriteAllText(At(Fresh), data.ToJson());
                 if (old == LoadResult.Ok) File.Replace(At(Fresh), At(Name), At(Backup));
                 else File.Move(At(Fresh), At(Name));
@@ -68,6 +69,11 @@ namespace TankDestroyer.Game
             {
                 return false;
             }
+        }
+
+        static void PutAside(string name, LoadResult state)
+        {
+            if (state is LoadResult.Damaged or LoadResult.Newer) File.Move(At(name), At($"postup.odlozeny-{Guid.NewGuid():N}.json"));
         }
 
         static bool IsDisk(Exception e) => e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;

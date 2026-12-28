@@ -49,6 +49,12 @@ namespace TankDestroyer.Tests
             yield return Open(); Assert.AreEqual(MissionEnd.Withdrawn, GameSession.Campaign.LastResult.End, "closed in the middle of a mission"); Assert.AreEqual(1000, GameSession.Campaign.Money); yield return Open(); Assert.AreEqual(1000, GameSession.Campaign.Money); Assert.IsTrue(GameSession.Campaign.CanStart); yield return Click("NewGame"); Assert.AreEqual(BaseScreens.Page.NewGameQuestion, Screens.Current); yield return Click("No");
         }
 
+        [UnityTest] public IEnumerator Won_mission_is_paid_even_when_the_game_is_closed_at_once()
+        {
+            Folder("quit"); yield return Open(); yield return Click("NewGame"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; for (var i = 0; i < 2; i++) Director.Site.Health.OnHit(new HitInfo { Shot = new Shot { Ammo = AmmoType.HighExplosive } }); yield return Seconds(.3f); Assert.AreEqual(MissionEnd.Success, Director.Result); Assert.IsFalse(Director.Finished);
+            yield return Open(); Assert.AreEqual(1000, GameSession.Campaign.Money); Assert.AreEqual(MissionEnd.Success, GameSession.Campaign.LastResult.End); Assert.IsTrue(GameSession.Loaded);
+        }
+
         [UnityTest] public IEnumerator Unreadable_save_is_explained_and_kept()
         { var folder = Folder("bad"); System.IO.Directory.CreateDirectory(folder); System.IO.File.WriteAllText(folder + "/postup.json", "{ \"Version\": 1, \"Mon"); yield return Open(); StringAssert.Contains("Uložený postup nejde přečíst", Shown); Assert.IsFalse(Find("Continue").interactable); yield return Click("NewGame"); Assert.AreEqual(1, System.IO.Directory.GetFiles(folder, "postup.odlozeny-*").Length); yield return Click("ToMenu"); StringAssert.DoesNotContain("nejde přečíst", Shown); }
 

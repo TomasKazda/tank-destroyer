@@ -37,7 +37,7 @@ namespace TankDestroyer.Core
             Tank = VehicleCondition.Fresh(stock);
         }
 
-        /// <summary>"repair" or "refill" and how much.</summary>
+        /// <summary>"repair" or "refill" and how much, or "downgrade" and the level left.</summary>
         public event Action<string, int> Paid;
 
         /// <summary>What was bought or sold; the amount is negative for a sale.</summary>
@@ -135,6 +135,7 @@ namespace TankDestroyer.Core
             if (!CanDowngrade) return;
             Garage.Downgrade();
             Tank = VehicleCondition.Fresh(Tank.Ammo);
+            Paid?.Invoke("downgrade", Garage.Level);
             Changed?.Invoke();
         }
 

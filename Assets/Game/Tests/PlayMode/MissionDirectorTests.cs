@@ -83,6 +83,15 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.escapeKey); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); Assert.IsTrue(pause.IsPaused, "a new pause asks again"); yield return Tap(Keys.uKey); yield return Seconds(.2f); Assert.IsFalse(pause.IsPaused); CollectionAssert.AreEqual(new[] { MissionEnd.Withdrawn }, _ends); Assert.Greater(Time.timeScale, 0);
         }
 
+        [UnityTest] public IEnumerator Harder_setup_reaches_the_spawned_enemies_of_every_wave()
+        {
+            yield return Field(CrewRole.Gunner); EnemyGroup Tank(int wave) { var g = Group("EnemyTank", wave, new Vector3(0, 0, 700 + 60 * wave)); (g.Front, g.Era) = (3, true); return g; } var mission = ScriptableObject.CreateInstance<MissionDefinition>(); mission.TextKey = "mission.test"; mission.Goal = MissionGoal.HoldBridge; mission.WavePause = 1; mission.Enemies = new[] { Group("EnemyTank", 1, new Vector3(0, 0, 700)) };
+            mission.Harder = new[] { new DifficultySetup(), new DifficultySetup { Enemies = new[] { Tank(1), Tank(2), Group("EnemyMissileCarrier", 2, new Vector3(100, 0, 760)) }, WaveTimeout = 3, TankPenetration = 1.5f, EnemySight = 1.4f, EnemySkill = 1.5f, TakesCover = true } };
+            _director = Track(new GameObject("Director")).AddComponent<MissionDirector>(); _director.Begin(mission, Health, null, Difficulty.Hard); yield return Seconds(5); var all = Object.FindObjectsByType<EnemyVehicle>(); var tanks = all.Where(e => e.Kind == TargetKind.Tank).ToArray(); Assert.AreEqual(2, tanks.Length); var plain = Prefab("EnemyTank").GetComponent<EnemyVehicle>().Spec;
+            foreach (var t in tanks) { Assert.AreEqual(1.5f, t.GetComponent<TankTurret>().PenetrationFactor); Assert.AreEqual(3, t.Health.Build.Thickness[0]); Assert.IsTrue(t.Health.Armor.HasEra(ArmorZone.HullFront, 0)); Assert.IsTrue(t.TakesCover); Assert.AreEqual(plain.SpotRange * 1.4f, t.Spec.SpotRange, .1f); Assert.AreEqual(plain.AimSeconds / 1.5f, t.Spec.AimSeconds, .01f); Assert.AreEqual(plain.SpreadFactor / 1.5f, t.GetComponent<TankTurret>().SpreadFactor, .01f); }
+            var carrier = all.Single(e => e.Kind == TargetKind.Light); Assert.AreEqual(1, carrier.GetComponent<TankTurret>().PenetrationFactor, "missiles stay as they are"); Assert.AreEqual(600, carrier.Spec.SpotRange, 1); Assert.AreEqual(350, plain.SpotRange, "the shared numbers too");
+        }
+
         [UnityTest] public IEnumerator Double_click_does_not_leave_the_mission()
         {
             yield return Mission(MissionGoal.DestroySite); UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus; var pause = Station.GetComponent<PauseController>(); yield return Tap(Keys.escapeKey); for (var until = Time.realtimeSinceStartup + .4f; Time.realtimeSinceStartup < until;) yield return null;

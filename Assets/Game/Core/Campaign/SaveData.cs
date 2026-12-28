@@ -48,8 +48,10 @@ namespace TankDestroyer.Core
                       && Sized(Garage.Build.Thickness, CombatRules.Zones) && Sized(Garage.Build.Era, CombatRules.Zones) && Sized(Garage.Build.Slats, CombatRules.Zones)
                       && Garage.Level is >= 1 and <= GarageRules.TopLevel && Garage.HighestLevel >= Garage.Level && Garage.HighestLevel <= GarageRules.TopLevel
                       && Array.TrueForAll(Garage.Thickness, t => t is >= 1 and <= GarageRules.TopThickness) && Array.TrueForAll(Garage.Training, t => t is >= 1 and <= GarageRules.TopTraining)
+                      && Known(Garage.Build.Material) && Known(LastDifficulty) && Known(LastEnd) && Known(RunningDifficulty) && Array.TrueForAll(Tank.Parts ?? Array.Empty<PartStatus>(), p => Known(p))
                       && Sized(Tank.Zones, CombatRules.Zones) && Sized(Tank.Parts, Enum.GetValues(typeof(VehiclePart)).Length) && Sized(Tank.Ammo, Enum.GetValues(typeof(AmmoType)).Length);
 
+        static bool Known<T>(T value) where T : Enum => Enum.IsDefined(typeof(T), value);
         static bool Sized(Array array, int length) => array != null && array.Length == length;
     }
 }

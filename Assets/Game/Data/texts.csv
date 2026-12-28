@@ -210,7 +210,7 @@ mission.advice.bridgecrossed;Příště: dva zásahy do stejného pásu ho zasta
 mission.advice.withdrawn;Oprava po ústupu stojí polovinu, zkus to znovu.
 mission.end.targetescaped;Velitelské vozidlo opustilo mapu.
 mission.advice.targetescaped;Příště: nehoň ho po silnici. Křižovatkou u mostu projede znovu, počkej tam na něj.
-pursuit.halts;Velitelské vozidlo zastavilo u svého doprovodu
+pursuit.halts;Velitelské vozidlo zastavilo
 pursuit.leaves;Velitelské vozidlo vyjelo dál
 pursuit.last_leg;Velitelské vozidlo míří pryč z mapy
 objective.pursuit;Dostihni velitelské vozidlo
@@ -369,7 +369,7 @@ mission.pursuit.hard;cíl jede rychle, hlídají ho dva silné tanky a raketové
 debrief.downgrade;Na opravu nestačí peníze. Dílna tank opraví výměnou za jeden stupeň vozidla.
 downgrade.title;Opravit a vrátit se na stupeň {0}?
 downgrade.nothing;Vybavení na tanku zůstane stejné.
-downgrade.stored;Do skladu půjde: {0}.
+downgrade.stored;Z tanku půjde do skladu: {0}.
 downgrade.back;Peníze ti zůstanou. Návrat na dnešní stupeň bude stát {0}.
 downgrade.yes;Ano, opravit
 material.alloy;slitina
@@ -475,3 +475,6 @@ log.bought;Koupeno: {0} za {1}, zbývá {2}
 log.sold;Prodáno: {0} za {1}, zbývá {2}
 log.thickness;silnější {0}
 log.training;výcvik {0} {1} {2}
+log.loaded;Pokračuje uložená hra
+log.paid.downgrade;Oprava za stupeň vozidla, zbývá stupeň {0}
+downgrade.thinner;{0} {1:0} → {2:0} mm

@@ -111,7 +111,9 @@ namespace TankDestroyer.Game
         {
             var garage = s.Campaign.Garage;
             var lost = garage.LostByDowngrade;
-            var things = lost.Count == 0 ? s.Text("downgrade.nothing") : s.Text("downgrade.stored", string.Join(", ", lost.Select(s.Name)));
+            var things = lost.Count == 0 ? s.Text("downgrade.nothing") : s.Text("downgrade.stored", string.Join(", ", lost.Select(Lost)));
+            string Lost(Item item) => item.Kind != ItemKind.Thickness ? s.Name(item)
+                : s.Text("downgrade.thinner", s.Zone(item.Index), garage.Build.ThicknessMm(s.Combat, (ArmorZone)item.Index), garage.AfterDowngrade.ThicknessMm(s.Combat, (ArmorZone)item.Index));
             MenuScreen.Question(s, page, s.Text("downgrade.title", garage.Level - 1), $"{things}\n{s.Text("downgrade.back", garage.ReturnPrice)}", s.Text("downgrade.yes"), () =>
             {
                 s.Campaign.RepairByDowngrade();

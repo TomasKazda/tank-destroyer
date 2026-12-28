@@ -31,6 +31,7 @@ public static class ConfigureBuild
             EditorUtility.SetDirty(feature);
         }
         PlayerSettings.companyName = PlayerSettings.productName = "Tank Destroyer"; // also the folder of the saved progress
+        PlayerSettings.forceSingleInstance = true; // two running copies would overwrite each other's progress
         AssetDatabase.SaveAssets();
         return $"shadows {quality.shadowDistance} m, scenes {EditorBuildSettings.scenes.Length}";
     }

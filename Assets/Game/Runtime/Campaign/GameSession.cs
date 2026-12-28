@@ -37,11 +37,14 @@ namespace TankDestroyer.Game
         /// <summary>The last save went through, closing the game loses nothing.</summary>
         public static bool Saved => _saves && SaveFile.Folder != null;
         static bool _saves = true;
+        /// <summary>The campaign comes from the disk, for the record of the session.</summary>
+        public static bool Loaded { get; private set; }
 
         public static void NewGame(EconomyRules rules, int[] stock, GarageRules prices = null, CombatRules combat = null)
         {
             Campaign = new CampaignState(rules, stock, prices, combat);
             Notice = null;
+            Loaded = false;
             KeepSaved();
         }
 
@@ -52,6 +55,7 @@ namespace TankDestroyer.Game
             Notice = result switch { LoadResult.FromBackup => "save.from_backup", LoadResult.Damaged => "save.damaged", LoadResult.Newer => "save.newer", _ => null };
             if (result is not (LoadResult.Ok or LoadResult.FromBackup)) return;
             Campaign = CampaignState.From(data, find, rules, stock, prices, combat);
+            Loaded = true;
             KeepSaved();
         }
 
@@ -74,17 +78,24 @@ namespace TankDestroyer.Game
             if (!Campaign.CanStart || !Campaign.IsUnlocked(mission, difficulty)) return;
             Mission = mission;
             Difficulty = difficulty;
+            ShowDebriefing = false;
             Campaign.Begin(mission, difficulty);
             Load("Mission");
         }
 
-        public static void FinishMission(MissionResult result, VehicleCondition tank)
+        /// <summary>Paid and saved the moment the mission is decided, whatever the player does with the last seconds.</summary>
+        public static void BookResult(MissionResult result, VehicleCondition tank)
+        {
+            if (Mission == null || ShowDebriefing) return;
+            Campaign.Finish(result, tank);
+            ShowDebriefing = true;
+            MissionFinished?.Invoke(result);
+        }
+
+        public static void ReturnToBase()
         {
             if (Mission == null) return;
             Mission = null;
-            Campaign.Finish(result, tank);
-            MissionFinished?.Invoke(result);
-            ShowDebriefing = true;
             Load("Base");
         }
 

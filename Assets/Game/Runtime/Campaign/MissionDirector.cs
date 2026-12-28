@@ -264,13 +264,14 @@ namespace TankDestroyer.Game
             _endedAt = Time.time;
             TankAfter = Player.Capture();
             _station.GetComponent<PauseController>().Lock();
+            GameSession.BookResult(Report, TankAfter);
             Ended?.Invoke(end);
         }
 
         void Leave()
         {
             Finished = true;
-            GameSession.FinishMission(Report, TankAfter);
+            GameSession.ReturnToBase();
         }
     }
 }

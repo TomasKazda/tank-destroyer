@@ -73,6 +73,11 @@ namespace TankDestroyer.Tests
             var after = _state.Garage.Build; Assert.IsTrue(after.Fits(_combat, 1)); Assert.IsFalse(after.Slats[(int)TurretRear]); Assert.AreEqual(1, after.Thickness[(int)HullRear]); Assert.AreEqual(before.Thickness[(int)TurretFront], after.Thickness[(int)TurretFront]);
         }
 
+        [Test] public void Every_loss_of_a_downgrade_is_named_even_when_a_thicker_plate_is_already_stored()
+        {
+            Earn(20000); Buy(Level, Thicker(TurretFront), Thicker(HullFront), Thicker(HullFront)); var build = _state.Garage.Build; build.Thickness[0] = 2; Assert.AreEqual(UseResult.Ok, _state.Use(build)); CollectionAssert.Contains(_state.Garage.Stored, Thicker(HullFront)); Assert.IsFalse(build.Fits(_combat, 1)); CollectionAssert.Contains(_state.Garage.LostByDowngrade, Thicker(HullFront)); Assert.AreEqual(1, _state.Garage.AfterDowngrade.Thickness[0]);
+        }
+
         [Test] public void Any_build_level_and_damage_ends_in_a_playable_state()
         {
             var random = new System.Random(7); var all = Enumerable.Range(0, 3).Select(i => new Item(ItemKind.Material, i)).Concat(Garage.EraZones.Select(Era)).Concat(Garage.SlatZones.Select(Slats)).Concat(Enumerable.Range(0, 8).Select(z => Thicker((ArmorZone)z))).Concat(new[] { Level, Level, Level, Aps, Camouflage, Train(CrewRole.Driver) }).ToArray();

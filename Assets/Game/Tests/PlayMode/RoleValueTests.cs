@@ -44,6 +44,12 @@ namespace TankDestroyer.Tests
 
         LowCover Bank(Vector3 at, float yaw) { var go = Box("LowBank", at + Vector3.up * .7f, new Vector3(26, 1.4f, 2), Quaternion.Euler(0, yaw, 0)); return go.AddComponent<LowCover>(); }
 
+        [UnityTest] public IEnumerator Tank_in_cover_goes_back_to_its_patrol_when_the_player_is_gone()
+        {
+            Bank(new Vector3(60, 0, 210), 0); yield return Field(CrewRole.Gunner); Health.WasHit += _ => Health.Equip(new VehicleBuild()); var enemy = Eyes(Enemy("EnemyTank", new Vector3(0, 0, 200), 180, new Vector3(-120, 0, 200), new Vector3(-120, 0, 320)), 500); enemy.TakesCover = true; yield return Seconds(2); for (var i = 0; i < 2; i++) { ShootAt(enemy, new Vector3(0, 1.3f, 30), new Vector3(0, 1.3f, 3.5f), mm: 10); yield return Seconds(.5f); }
+            yield return Until(() => Flat(enemy.transform.position, new Vector3(60, 0, 215)) < 9, 60, "in cover"); Tank.transform.position = Tank.GetComponent<Rigidbody>().position = new Vector3(0, .1f, -700); yield return Until(() => enemy.transform.position.x < -60, 90, "on patrol again");
+        }
+
         [UnityTest] public IEnumerator Tank_hit_twice_fights_on_from_behind_a_low_bank([Values(true, false)] bool takesCover)
         {
             Bank(new Vector3(60, 0, 210), 0); yield return Field(CrewRole.Gunner, new VehicleBuild { Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 } }); Health.WasHit += _ => Health.Equip(new VehicleBuild { Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 } }); var enemy = Eyes(Enemy("EnemyTank", new Vector3(0, 0, 200), 180, new Vector3(0, 0, 200)), 500); enemy.TakesCover = takesCover; var shots = 0; yield return Seconds(2);

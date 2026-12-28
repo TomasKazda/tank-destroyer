@@ -6,7 +6,7 @@
 
 | Mise | Lehká | Střední | Těžká, základní tank | Těžká, stupeň 4 a výcvik 3 |
 |---|---|---|---|---|
-| Najdi a znič | 3 ze 3, 2 až 3 min | 4 ze 4, 2 až 4 min | 10 z 16, 3 až 7 min | 6 ze 7 |
+| Najdi a znič | 3 ze 3, 2 až 3 min | 4 ze 4, 2 až 4 min | 11 z 20, 3 až 7 min | 6 ze 7 |
 | Uzavři průjezd | 3 ze 3, 3 až 5 min | 3 ze 3, 4 až 5 min | 3 ze 7, 3 až 10 min | 6 ze 6 |
 | Pronásledování | 5 z 5, 1 až 2 min | 4 z 5, 2 až 4 min | 5 ze 13, 2 až 4 min | 4 z 8 |
 
@@ -16,7 +16,7 @@
 
 ## Peníze
 
-20 000 a víc náhodných průchodů (`AgentScripts/SimulateCampaign.cs`), šance na výhru jsou odhad.
+28 000 náhodných průchodů (`AgentScripts/SimulateCampaign.cs`), šance na výhru jsou odhad.
 
 | Hráč | Stupeň 2 / 3 / 4 po misích | Dosáhne stupně 4 | Downgradů na průchod |
 |---|---|---|---|

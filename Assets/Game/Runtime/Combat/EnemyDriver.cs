@@ -36,6 +36,7 @@ namespace TankDestroyer.Game
         public bool WantsCover { get; set; }
         Vector3? _cover;
         bool _coverChosen;
+        Vector3 _coverFrom;
 
         /// <summary>ShootAndMove: time for another place.</summary>
         public void NextPost() => _next++;
@@ -99,6 +100,7 @@ namespace TankDestroyer.Game
                 return state != EnemyState.Patrol && player is { } target ? Face(target) : new DriveInput { Brake = true };
             }
             if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);
+            if (state == EnemyState.Patrol) WantsCover = false; // the player is gone, back to its duty until the next hit
             if (WantsCover && _spec.Style == EnemyStyle.Patrol && player is { } from && BehindCover(from) is { } cover)
                 return Near(cover) ? Face(from) : DriveTo(cover, true, 1);
             if (state == EnemyState.Patrol || player == null) return Patrol(path);
@@ -110,9 +112,9 @@ namespace TankDestroyer.Game
         /// <summary>The side of the nearest bank turned away from the player, chosen once.</summary>
         Vector3? BehindCover(Vector3 threat)
         {
-            const float farthest = 220, behind = 5, tooClose = 80;
-            if (_coverChosen) return _cover;
-            _coverChosen = true;
+            const float farthest = 220, behind = 5, tooClose = 80, movedMetres = 60;
+            if (_coverChosen && Flat(threat - _coverFrom).magnitude < movedMetres) return _cover;
+            (_coverChosen, _coverFrom, _cover) = (true, threat, null); // the player has got around, another bank may be better
             var best = farthest;
             foreach (var bank in LowCover.All)
             {
