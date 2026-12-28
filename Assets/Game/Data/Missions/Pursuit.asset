@@ -14,13 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.MissionDefinition
   TextKey: mission.pursuit
   Goal: 2
-  PlayerStart: {x: -540, y: 0.51381296, z: -300}
-  PlayerYaw: 75
+  PlayerStart: {x: -480, y: 0.58188874, z: -420}
+  PlayerYaw: 55
   Enemies:
   - Prefab: {fileID: 4231316933064028965, guid: f8c6258f08ab60144aa55625843bd7e5, type: 3}
     Path:
-    - {x: -160, y: 1.1327149, z: -192}
-    - {x: 20, y: 0.40536654, z: -84}
+    - {x: 48, y: 0.27092135, z: -76}
     - {x: 120, y: 0.7118872, z: -104}
     - {x: 230, y: 0.6129915, z: -150}
     - {x: 410, y: 0.5767596, z: -170}
@@ -48,7 +47,7 @@ MonoBehaviour:
     MainTank: 0
   SitePrefab: {fileID: 0}
   SitePlaces: []
-  Halts: 0400000009000000i
+  Halts: 0300000008000000i
   SafeRoute: []
   Reward: 1000
   WaveTimeout: 150
@@ -57,8 +56,7 @@ MonoBehaviour:
   - Enemies:
     - Prefab: {fileID: 4231316933064028965, guid: f8c6258f08ab60144aa55625843bd7e5, type: 3}
       Path:
-      - {x: -160, y: 1.1327149, z: -192}
-      - {x: 20, y: 0.40536654, z: -84}
+      - {x: 48, y: 0.27092135, z: -76}
       - {x: 120, y: 0.7118872, z: -104}
       - {x: 230, y: 0.6129915, z: -150}
       - {x: 410, y: 0.5767596, z: -170}
@@ -86,6 +84,16 @@ MonoBehaviour:
       MainTank: 0
     - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
       Path:
+      - {x: 380, y: 0.31120658, z: -140}
+      - {x: 440, y: 0.29377902, z: -210}
+      - {x: 340, y: 1.1884401, z: -220}
+      Wave: 1
+      ReloadFactor: 1
+      Front: 2
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
+      Path:
       - {x: -140, y: 0.42536533, z: 340}
       - {x: -230, y: 0.7550525, z: 320}
       - {x: -200, y: 0.7678813, z: 390}
@@ -106,8 +114,7 @@ MonoBehaviour:
   - Enemies:
     - Prefab: {fileID: 4231316933064028965, guid: f8c6258f08ab60144aa55625843bd7e5, type: 3}
       Path:
-      - {x: -160, y: 1.1327149, z: -192}
-      - {x: 20, y: 0.40536654, z: -84}
+      - {x: 48, y: 0.27092135, z: -76}
       - {x: 120, y: 0.7118872, z: -104}
       - {x: 230, y: 0.6129915, z: -150}
       - {x: 410, y: 0.5767596, z: -170}

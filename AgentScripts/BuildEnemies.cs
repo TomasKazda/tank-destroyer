@@ -179,8 +179,11 @@ public static class BuildEnemies
             s.Kind = TargetKind.Light; s.Style = EnemyStyle.ShootAndMove; s.AimSeconds = 4; s.SpotRange = 500; s.SpreadFactor = 1;
         }), 1.3f);
 
-        // Command vehicle: the carrier's chassis with a cabin, no weapon at all.
-        root = Vehicle("EnemyCommand", AssetDatabase.LoadAssetAtPath<VehicleSpec>(Enemies + "MissileCarrier.asset"), Asset<WeaponSpec>("NoWeapon", w => { w.Stock = new[] { 0, 0, 0, 0, 0 }; }),
+        // Command vehicle: a longer cabin on an armored chassis, no weapon at all. A machine gun does nothing to it.
+        root = Vehicle("EnemyCommand", Asset<VehicleSpec>("Command", s =>
+        {
+            s.MassKg = 42000; s.MaxSpeedKmh = 60; s.ReverseSpeedKmh = 20; s.DriveForceN = 280000; s.BrakeForceN = 290000; s.PivotDegPerSec = 35;
+        }), Asset<WeaponSpec>("NoWeapon", w => { w.Stock = new[] { 0, 0, 0, 0, 0 }; }),
             new Vector3(0, 1.7f, -.6f), new Vector3(0, .5f, 0), .5f, 1.25f, 5, 4.4f, new Vector3(2.8f / 3.6f, 1.05f, 6f / 7), rubber);
         hull = root.transform.Find("Hull");
         Shape(PrimitiveType.Cube, "Body", hull, new Vector3(0, .95f, 0), new Vector3(2.2f, .7f, 6), paint);
@@ -188,7 +191,7 @@ public static class BuildEnemies
         Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .5f, -.3f), new Vector3(2.4f, 1, 3), paint);
         foreach (var (x, z) in new[] { (-1f, -1.6f), (1f, -1.6f), (.9f, .9f) })
             Shape(PrimitiveType.Cylinder, "Antenna", hull.Find("Turret"), new Vector3(x, 2.2f, z), new Vector3(.05f, 1.3f, .05f), rubber, false);
-        root.GetComponent<VehicleHealth>().Build = LightArmor(12000);
+        root.GetComponent<VehicleHealth>().Build = new VehicleBuild { BareKg = 5000, Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 } }; // a shell from the side damages it, but does not stop it at once
         Save(root, "EnemyCommand", Asset<EnemySpec>("CommandBehaviour", s =>
         {
             s.Kind = TargetKind.Light; s.Style = EnemyStyle.Flee; s.SpotRange = 400; s.SharesContacts = true;

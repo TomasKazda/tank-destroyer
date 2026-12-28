@@ -142,10 +142,10 @@ public static class BuildMissionMap
             Setup(2200, 1.5f, First(), Armored(Tank(2, false), 2), Armored(Tank(2, true), 2), FarCarrier(1), Armored(Main(), 3, true), Armored(Tank(3, false), 3))
         };
 
-        // The target leaves the village, comes back over the junction at the bridge and goes away to the north-west.
-        var pursuit = Mission("Pursuit", MissionGoal.Pursuit, map.On(-540, -300), 75);
-        pursuit.Halts = new[] { 4, 9 };
-        EnemyGroup Target() => Group("EnemyCommand", 1, 1, (-160, -192), (20, -84), (120, -104), (230, -150), (410, -170), (230, -150), (70, -86), (40, 30), (40, 160), (-180, 330), (-380, 520), (-398, 582));
+        // The target sets out east from the junction, comes back over the junction at the bridge and goes away to the north-west.
+        var pursuit = Mission("Pursuit", MissionGoal.Pursuit, map.On(-480, -420), 55);
+        pursuit.Halts = new[] { 3, 8 };
+        EnemyGroup Target() => Group("EnemyCommand", 1, 1, (48, -76), (120, -104), (230, -150), (410, -170), (230, -150), (70, -86), (40, 30), (40, 160), (-180, 330), (-380, 520), (-398, 582));
         EnemyGroup Escort(string prefab, float reload, params (float, float)[] path) => Group(prefab, 1, reload, path);
         EnemyGroup East(int front) => Armored(Escort("EnemyTank", 1, (380, -140), (440, -210), (340, -220)), front);
         EnemyGroup West(int front) => Armored(Escort("EnemyTank", 1, (-140, 340), (-230, 320), (-200, 390)), front);
@@ -157,7 +157,7 @@ public static class BuildMissionMap
         }
         pursuit.Harder = new[]
         {
-            Chase(33, Setup(1500, 1.25f, Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)), West(2))),
+            Chase(33, Setup(1500, 1.25f, Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)), East(2), West(2))),
             Chase(38, Setup(2200, 1.5f, Target(), East(3), West(3), Escort("EnemyMissileCarrier", 1, (150, 300), (250, 330), (330, 290))))
         };
 
