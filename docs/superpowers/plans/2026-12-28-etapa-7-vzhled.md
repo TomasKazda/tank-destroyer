@@ -22,8 +22,8 @@
 
 ## Rozhodnutí k posouzení
 
-1. **Stažení 186 MB** podle seznamu. Bez něj zůstanou povrchy z etapy 2 a zvuky jen vytvořené programem.
-2. **Motor, pásy a věž zní z vlastního programu**, protože vhodný motor s licencí CC0 jsem nenašel.
+1. **Stažení nejvýš 194 MB** podle seznamu. Bez něj zůstanou povrchy z etapy 2 a zvuky jen vytvořené programem.
+2. **Motor, pásy, výstřely a rakety jsou skutečné nahrávky** z Pixabay, které navrhl zadavatel, a k nim další. Vlastní program z nich jen složí smyčky a doplní hučení věže. Původní soubory zůstanou mimo git, protože licence Pixabay zakazuje šířit je samostatně.
 3. **Nepřátelská vozidla dostanou skutečné modely.** Průzkumník, raketové vozidlo, velitelské vozidlo a odpalovací stanoviště jsou dnes z kvádrů. Zóny a rozměry zůstanou.
 4. **Tři předvolby obrazu:** Plná, Vyvážená, Úsporná. Hra vybere podle grafické karty při prvním spuštění, změnit jde v nastavení. Slabší kartu k dispozici nemám, změřím proto dobu snímku na této a uvedu odhad.
 5. **Obrázky misí a lekcí** budou snímky z hotové hry. Nano Banana 3 použijeme jen na znak hry a plakát do menu, a jen když budeš chtít: přihlášení je na tobě.
@@ -41,7 +41,7 @@
 
 ### Task 1: Stažení a příprava povrchů, modelů a zvuků
 
-- [ ] Stáhnout seznam do složky mimo `Assets`, ověřit velikosti a kontrolní součty, projít obsah archivů.
+- [ ] Stáhnout seznam do složky mimo `Assets` a mimo git, ověřit velikosti a kontrolní součty, projít obsah archivů.
 - [ ] Zmenšit a přebalit pro Unity (`ArtSource/scripts/build_props.py`), doplnit `CREDITS.md`. Test: každý soubor v `Art` má v `CREDITS.md` původ.
 
 ### Task 2: Krajina
@@ -66,7 +66,7 @@
 
 ### Task 6: Zvuk
 
-- [ ] Motor podle otáček a zátěže, pásy, věž (`ArtSource/scripts/synth_vehicle.py`), výstřely blízké a vzdálené se zpožděním podle dálky, zásahy, nabití, rakety, oheň, vítr a ptáci, signály hlášek a tlačítek.
+- [ ] Motor podle otáček a zátěže, pásy, věž (`ArtSource/scripts/build_sounds.py` skládá smyčky z nahrávek), výstřely blízké a vzdálené se zpožděním podle dálky, zásahy, nabití, rakety, oheň, vítr a ptáci, signály hlášek a tlačítek.
 - [ ] V nastavení hlasitost celková, vozidla a boj, prostředí, signály.
 - [ ] Testy podle Review Focus 4; v zaměřovači zní okolí tlumeněji; najednou hraje nejvýš 32 zvuků.
 
