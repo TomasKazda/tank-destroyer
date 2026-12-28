@@ -58,5 +58,12 @@ namespace TankDestroyer.Tests
         [Test] public void Next_wave_comes_8_s_after_the_last_one_is_out() { var w = new WaveSchedule(3, 150, 8); Assert.AreEqual(1, w.Current); Assert.AreEqual(-1, Until(w, 2, 60)); Assert.AreEqual(8, Until(w, 0, 20), .2f); Assert.AreEqual(2, w.Current); }
         [Test] public void Or_after_the_limit_even_when_somebody_is_left() { var w = new WaveSchedule(3, 150, 8); Assert.AreEqual(150, Until(w, 1, 200), .3f); Assert.AreEqual(2, w.Current); Assert.AreEqual(150, Until(w, 1, 200), .3f); Assert.AreEqual(3, w.Current); }
         [Test] public void After_the_last_wave_nothing_comes() { var w = new WaveSchedule(2, 10, 1); Until(w, 0, 5); Assert.AreEqual(2, w.Current); Assert.AreEqual(-1, Until(w, 0, 60)); Assert.AreEqual(2, w.Current); }
+
+        [Test] public void Pursuit_ends_with_the_target_stopped_or_gone()
+        {
+            MissionEnd Chase(System.Func<MissionView, MissionView> change) => MissionRules.Evaluate(MissionGoal.Pursuit, change(new MissionView { EngineWorks = true, CannonWorks = true, Kits = 2, Shells = 30 }));
+            Assert.AreEqual(MissionEnd.None, Chase(v => v)); Assert.AreEqual(MissionEnd.Success, Chase(v => { v.MainTankOut = true; return v; })); Assert.AreEqual(MissionEnd.Success, Chase(v => { v.MainTankImmobile = true; return v; })); Assert.AreEqual(MissionEnd.TargetEscaped, Chase(v => { v.MainTankCrossed = v.MainTankOut = true; return v; }));
+            Assert.AreEqual(MissionEnd.NoMovement, Chase(v => { v.EngineWorks = false; v.Kits = 0; return v; })); Assert.AreEqual(MissionEnd.None, Chase(v => { v.EngineWorks = false; return v; }), "a kit is left"); Assert.AreEqual(MissionEnd.NoWeapon, Chase(v => { v.Shells = 0; return v; })); Assert.AreEqual(MissionEnd.None, Chase(v => { v.SiteDestroyed = true; return v; }));
+        }
     }
 }

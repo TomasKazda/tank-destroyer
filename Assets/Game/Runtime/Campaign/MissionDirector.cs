@@ -38,6 +38,8 @@ namespace TankDestroyer.Game
         public bool Finished { get; private set; }
         public EnemyVehicle Site { get; private set; }
         public EnemyVehicle MainTank { get; private set; }
+        /// <summary>Null in the other missions.</summary>
+        public PursuitWatch Pursuit { get; private set; }
         public int Wave => _waves?.Current ?? 0;
         public event Action<MissionEnd> Ended;
 
@@ -133,6 +135,11 @@ namespace TankDestroyer.Game
                 if (!group.MainTank) continue;
                 MainTank = enemy;
                 main = _hadMainTank = true;
+                if (Mission.Goal != MissionGoal.Pursuit) continue;
+                enemy.FleeShare = Setup.FleeKmh / enemy.GetComponent<TankChassis>().TopSpeedKmh;
+                Pursuit = enemy.gameObject.AddComponent<PursuitWatch>();
+                Pursuit.Begin(enemy, Mission.Halts);
+                Pursuit.Said += key => _station.Announce(key);
             }
             if (wave == 1) return;
             if (main) _station.Announce("mission.main_tank");
@@ -205,7 +212,7 @@ namespace TankDestroyer.Game
         /// <summary>Moving to and fro in one place is not getting anywhere either, only coming closer to its goal is.</summary>
         void WatchMainTank()
         {
-            if (!MainTank || MainTank.Path.Length == 0) return;
+            if (Pursuit || !MainTank || MainTank.Path.Length == 0) return;
             var left = Vector3.Distance(MainTank.transform.position, MainTank.Path[^1]);
             _mainTankIdle = left < _mainTankLeft - StuckMetres ? 0 : _mainTankIdle + Time.fixedDeltaTime;
             if (_mainTankIdle == 0) _mainTankLeft = left;
@@ -244,9 +251,9 @@ namespace TankDestroyer.Game
             if (!_hadMainTank) return view;
             view.MainTankOut = !MainTank || !MainTank.Alive;
             if (!MainTank) return view;
-            view.MainTankImmobile = !MainTank.Health.Parts.CanDrive || _mainTankStuck;
+            view.MainTankImmobile = !MainTank.Health.Parts.CanDrive || _mainTankStuck || Pursuit && Pursuit.Stuck;
             view.MainTankRetreats = MainTank.State == EnemyState.Retreat;
-            view.MainTankCrossed = Line && Line.Crossed(MainTank.transform.position);
+            view.MainTankCrossed = Pursuit ? Pursuit.Escaped : Line && Line.Crossed(MainTank.transform.position);
             return view;
         }
 

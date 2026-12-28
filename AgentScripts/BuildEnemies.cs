@@ -179,6 +179,21 @@ public static class BuildEnemies
             s.Kind = TargetKind.Light; s.Style = EnemyStyle.ShootAndMove; s.AimSeconds = 4; s.SpotRange = 500; s.SpreadFactor = 1;
         }), 1.3f);
 
+        // Command vehicle: the carrier's chassis with a cabin, no weapon at all.
+        root = Vehicle("EnemyCommand", AssetDatabase.LoadAssetAtPath<VehicleSpec>(Enemies + "MissileCarrier.asset"), Asset<WeaponSpec>("NoWeapon", w => { w.Stock = new[] { 0, 0, 0, 0, 0 }; }),
+            new Vector3(0, 1.7f, -.6f), new Vector3(0, .5f, 0), .5f, 1.25f, 5, 4.4f, new Vector3(2.8f / 3.6f, 1.05f, 6f / 7), rubber);
+        hull = root.transform.Find("Hull");
+        Shape(PrimitiveType.Cube, "Body", hull, new Vector3(0, .95f, 0), new Vector3(2.2f, .7f, 6), paint);
+        Shape(PrimitiveType.Cube, "Upper", hull, new Vector3(0, 1.45f, -.4f), new Vector3(2.8f, .5f, 5), paint);
+        Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .5f, -.3f), new Vector3(2.4f, 1, 3), paint);
+        foreach (var (x, z) in new[] { (-1f, -1.6f), (1f, -1.6f), (.9f, .9f) })
+            Shape(PrimitiveType.Cylinder, "Antenna", hull.Find("Turret"), new Vector3(x, 2.2f, z), new Vector3(.05f, 1.3f, .05f), rubber, false);
+        root.GetComponent<VehicleHealth>().Build = LightArmor(12000);
+        Save(root, "EnemyCommand", Asset<EnemySpec>("CommandBehaviour", s =>
+        {
+            s.Kind = TargetKind.Light; s.Style = EnemyStyle.Flee; s.SpotRange = 400; s.SharesContacts = true;
+        }), 1.4f);
+
         // Launcher: a dug-in site, hidden until found.
         root = Vehicle("EnemyLauncher", Asset<VehicleSpec>("Launcher", s => { s.TurretDegPerSec = 30; s.GunMinDeg = -10; s.GunMaxDeg = 30; }),
             Missiles("LauncherMissiles", 15), new Vector3(0, 1.2f, 0), new Vector3(0, .35f, 0), 1.1f, 1, 0, 0, Vector3.one, rubber);

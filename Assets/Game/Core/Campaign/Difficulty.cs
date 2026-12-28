@@ -18,7 +18,7 @@ namespace TankDestroyer.Core
         [Tooltip("Hits the hidden site survives, 1 = two high explosive shells")] public float SiteStrength = 1;
         [Tooltip("2 = shoots half as often")] public float SiteReload = 1;
         [Tooltip("A tank hit twice looks for a low bank")] public bool TakesCover;
-        [Tooltip("The target of the pursuit, share of its top speed")] public float FleeSpeed = .45f;
+        [Tooltip("The target of the pursuit, km/h")] public float FleeKmh = 25;
 
         public int Waves
         {

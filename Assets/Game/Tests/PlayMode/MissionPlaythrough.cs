@@ -91,6 +91,7 @@ namespace TankDestroyer.Tests
         void Depart(int run)
         {
             if (_director.Mission.Goal == MissionGoal.HoldBridge) _driver.TryAddWaypoint(new[] { new Vector3(80, 0, -74), new Vector3(-140, 0, -20), new Vector3(220, 0, -20) }[run % 3]);
+            else if (_director.Mission.Goal == MissionGoal.Pursuit) _driver.TryAddWaypoint(run % 2 == 0 ? new Vector3(20, 0, -115) : new Vector3(150, 0, -150)); // it has to come back over the junction
             else foreach (var point in _director.Mission.SafeRoute) _driver.TryAddWaypoint(point);
         }
 
@@ -103,6 +104,7 @@ namespace TankDestroyer.Tests
                 if (_gunner.CurrentTarget.HasValue && _gunner.Block != GunnerBlock.NoClearShot) _station.Orders.ClearRoute(); // stands to shoot
                 else if (_station.Orders.Kind == DriveOrderKind.None && _director.Site && !_crew.Repair.Requested) _driver.TryAddWaypoint(_director.Site.transform.position);
             }
+            if (_director.Pursuit && _director.Pursuit.Leg == 3 && _station.Orders.Kind == DriveOrderKind.None) _driver.TryAddWaypoint(new Vector3(-150, 0, 330)); // it has slipped away
             if (calm && !_crew.Repair.Requested && !_crew.TurretRepair.Requested && FieldRepair.MostImportant(_health.Parts, _health.Kits) != null) _crew.StartRepair();
             var place = _tank.transform.position;
             var look = BattleRegistry.Active.Targets.Where(t => Vector3.Distance(t.AimPoint, place) < 700 && BattleRegistry.ClearLine(_rig.SightOrigin, t.AimPoint, t, _tank.GetComponent<Rigidbody>()))

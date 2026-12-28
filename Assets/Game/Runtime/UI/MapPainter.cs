@@ -51,6 +51,7 @@ namespace TankDestroyer.Game
             DrawRoute(tank);
             DrawOffer(tank);
             DrawSearchArea();
+            DrawPursuit();
             foreach (var wreck in BattleRegistry.Active.Wrecks)
                 if (wreck) _overlay.Diamond(At(wreck.position), 7 * scale, Wreck);
             DrawTargets(tank);
@@ -110,6 +111,23 @@ namespace TankDestroyer.Game
                 if (_station.Marks.IsMarked(target.Id)) _overlay.Diamond(at, 15 * _scale, Marked);
                 _overlay.Diamond(at, 10 * _scale, Enemy);
             }
+        }
+
+        /// <summary>The road the target has taken and where it will stop next.</summary>
+        void DrawPursuit()
+        {
+            const float dash = 10, gap = 12;
+            if (!_director || _director.Pursuit is not { } pursuit || !pursuit || !_director.MainTank.Alive) return;
+            Vector2? from = null;
+            foreach (var point in pursuit.Road)
+            {
+                var to = At(point);
+                if (from is { } start)
+                    for (float at = 0, length = Vector2.Distance(start, to); at < length; at += (dash + gap) * _scale)
+                        _overlay.Line(Vector2.Lerp(start, to, at / length), Vector2.Lerp(start, to, Mathf.Min(1, (at + dash * _scale) / length)), 3 * _scale, Enemy);
+                from = to;
+            }
+            if (from is { } end) _overlay.Diamond(end, 8 * _scale, new Color(Enemy.r, Enemy.g, Enemy.b, .6f));
         }
 
         void DrawSearchArea()

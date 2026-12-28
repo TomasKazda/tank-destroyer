@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TankDestroyer.Core
 {
-    public enum MissionGoal { DestroySite, HoldBridge }
+    public enum MissionGoal { DestroySite, HoldBridge, Pursuit }
 
     [Serializable]
     public sealed class EnemyGroup
@@ -14,7 +14,7 @@ namespace TankDestroyer.Core
         [Tooltip("2 = shoots half as often")] public float ReloadFactor = 1;
         [Range(1, 3), Tooltip("Armor of the front of the hull and the turret, tanks only")] public int Front = 1;
         [Tooltip("Reactive blocks on the front of the hull")] public bool Era;
-        [Tooltip("Must not cross the bridge")] public bool MainTank;
+        [Tooltip("Must not cross the bridge, or must not get away")] public bool MainTank;
     }
 
     /// <summary>One mission. Texts: TextKey + ".title", ".goal", ".hint1" to ".hint3".</summary>
@@ -28,6 +28,7 @@ namespace TankDestroyer.Core
         public EnemyGroup[] Enemies = Array.Empty<EnemyGroup>();
         [Tooltip("The hidden launcher stands on one of them")] public GameObject SitePrefab;
         public Vector3[] SitePlaces = Array.Empty<Vector3>();
+        [Tooltip("Pursuit: points of the target's path where it stops")] public int[] Halts = Array.Empty<int>();
         [Tooltip("What the navigator offers, longer but out of sight")] public Vector3[] SafeRoute = Array.Empty<Vector3>();
         [Tooltip("Easy: the fields above and these")] public int Reward = 1000;
         [Tooltip("Seconds")] public float WaveTimeout = 150, WavePause = 8;

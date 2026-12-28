@@ -17,6 +17,8 @@ namespace TankDestroyer.Game
         public EnemySpec Spec;
         [Tooltip("Patrol circuit, or posts to shoot from")] public Vector3[] Path;
         [Tooltip("After two hits it fights on from behind a low bank")] public bool TakesCover;
+        [Tooltip("Flee only: waits where it is")] public bool Halted;
+        [Tooltip("Flee only, share of the top speed")] public float FleeShare = .5f;
         [SerializeField] float _aimHeight = 1.3f;
 
         TankChassis _chassis;
@@ -56,7 +58,7 @@ namespace TankDestroyer.Game
         public Vector3 Velocity => _body.linearVelocity;
         public bool AimingAtPlayer => SeesPlayer && State is EnemyState.Aim or EnemyState.Fire;
         public bool Alive => State != EnemyState.Out;
-        public TargetCondition Condition => Spec.Kind == TargetKind.Structure ? TargetCondition.OfBuilding(Health.StructureDamage) : TargetCondition.Of(Health.Parts, Health.Penetrations, Health.Rules.PenetrationsToKnockOut, WeaponWorks);
+        public TargetCondition Condition => Spec.Kind == TargetKind.Structure ? TargetCondition.OfBuilding(Health.StructureDamage) : TargetCondition.Of(Health.Parts, Health.Penetrations, Health.Rules.PenetrationsToKnockOut, WeaponWorks || Spec.Style == EnemyStyle.Flee);
         public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.PlaceSeenFrom(_sockets.Gun.position, _aimsAt, _body) : null;
         static TankCrew Player => BattleRegistry.Active.Player;
 
@@ -150,6 +152,12 @@ namespace TankDestroyer.Game
             if (State == EnemyState.Out)
             {
                 GiveUp();
+                return;
+            }
+            if (Spec.Style == EnemyStyle.Flee)
+            {
+                _chassis.Input = _driver.Flee(Path, Halted, FleeShare);
+                _turret.Input = default;
                 return;
             }
             _driver.HullAims = !Health.Parts.Works(VehiclePart.TurretDrive);

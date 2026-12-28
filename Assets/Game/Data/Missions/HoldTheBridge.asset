@@ -65,6 +65,7 @@ MonoBehaviour:
     MainTank: 1
   SitePrefab: {fileID: 0}
   SitePlaces: []
+  Halts: 
   SafeRoute: []
   Reward: 1000
   WaveTimeout: 150
@@ -137,7 +138,7 @@ MonoBehaviour:
     SiteStrength: 1
     SiteReload: 1
     TakesCover: 1
-    FleeSpeed: 0.45
+    FleeKmh: 25
   - Enemies:
     - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
       Path:
@@ -217,4 +218,4 @@ MonoBehaviour:
     SiteStrength: 1
     SiteReload: 1
     TakesCover: 1
-    FleeSpeed: 0.45
+    FleeKmh: 25

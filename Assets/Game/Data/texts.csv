@@ -208,6 +208,21 @@ mission.advice.noweapon;Příště: v panelu C zakaž střelci plýtvat municí 
 mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou R.
 mission.advice.bridgecrossed;Příště: dva zásahy do stejného pásu ho zastaví. Znehybněný tank stačí.
 mission.advice.withdrawn;Oprava po ústupu stojí polovinu, zkus to znovu.
+mission.end.targetescaped;Velitelské vozidlo opustilo mapu.
+mission.advice.targetescaped;Příště: nehoň ho po silnici. Křižovatkou u mostu projede znovu, počkej tam na něj.
+pursuit.halts;Velitelské vozidlo zastavilo u svého doprovodu
+pursuit.leaves;Velitelské vozidlo vyjelo dál
+pursuit.last_leg;Velitelské vozidlo míří pryč z mapy
+objective.pursuit;Dostihni velitelské vozidlo
+objective.leg;Úsek {0} ze {1}
+objective.target.flees;Ujíždí po silnici, na mapě červeně
+objective.target.halts;Stojí ještě asi {0} s
+objective.target.out;Velitelské vozidlo je vyřazené
+mission.pursuit.title;Pronásledování
+mission.pursuit.goal;Vyřaď velitelské vozidlo, než opustí mapu
+mission.pursuit.hint1;Jede po silnicích ve třech úsecích, dvakrát zastaví.
+mission.pursuit.hint2;Mapa ukáže cestu, kterou jede. Zkratkou ho předjedeš.
+mission.pursuit.hint3;Stačí ho znehybnit. Vyšší režim motoru zapne řidič klávesou E, sám jede rychleji než automat.
 mission.wave;Přijíždí vlna {0} ze {1}
 mission.main_tank;Přijíždí hlavní tank
 objective.hold_bridge;Zabraň hlavnímu tanku přejet most

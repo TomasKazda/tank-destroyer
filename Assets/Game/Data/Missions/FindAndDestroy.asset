@@ -33,6 +33,7 @@ MonoBehaviour:
   - {x: 520, y: 0.9180225, z: -500}
   - {x: 500, y: 0.5052612, z: -200}
   - {x: 330, y: 0.7792661, z: -80}
+  Halts: 
   SafeRoute:
   - {x: -430, y: 0.45230994, z: -470}
   - {x: -250, y: 0.6979096, z: -500}
@@ -83,7 +84,7 @@ MonoBehaviour:
     SiteStrength: 1.5
     SiteReload: 0.8
     TakesCover: 1
-    FleeSpeed: 0.45
+    FleeKmh: 25
   - Enemies:
     - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
       Path:
@@ -136,4 +137,4 @@ MonoBehaviour:
     SiteStrength: 2.5
     SiteReload: 0.6
     TakesCover: 1
-    FleeSpeed: 0.45
+    FleeKmh: 25

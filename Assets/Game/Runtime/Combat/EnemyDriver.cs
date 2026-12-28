@@ -7,7 +7,7 @@ namespace TankDestroyer.Game
     public sealed class EnemyDriver
     {
         const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20, BackOffSeconds = 2.5f,
-            FaceBeyondDeg = 30, FaceWithinDeg = 4, FaceAfterSeconds = 2;
+            FaceBeyondDeg = 30, FaceWithinDeg = 4, FaceAfterSeconds = 2, FleeCorner = 14;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -18,6 +18,7 @@ namespace TankDestroyer.Game
         float _goalAge, _halted, _moved, _idle, _backOff;
         float _sideShownFor, _facedAt = float.NegativeInfinity;
         bool _facing;
+        Vector3[] _fleePath;
         int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
@@ -60,6 +61,26 @@ namespace TankDestroyer.Game
             _watch.Reset();
             _backOff = BackOffSeconds;
             if (_spec.Style == EnemyStyle.Patrol) _next++;
+            return new DriveInput { Brake = true };
+        }
+
+        /// <summary>To the end of the path at a steady speed, whatever happens around. Stuck, it backs off and tries again.</summary>
+        public DriveInput Flee(Vector3[] path, bool halted, float share)
+        {
+            var dt = Time.fixedDeltaTime;
+            if (path != _fleePath) (_fleePath, _next) = (path, 0);
+            if (_backOff > 0)
+            {
+                _backOff -= dt;
+                return new DriveInput { Throttle = -.7f, Steer = .6f * _side };
+            }
+            if (halted || NoPosts(path)) return new DriveInput { Brake = true };
+            if (_next < path.Length - 1 && Flat(path[_next] - _transform.position).magnitude < FleeCorner) _next++;
+            var drive = DriveTo(path[_next], _next == path.Length - 1, share);
+            if (!_watch.Tick(dt, _transform.position, Mathf.Abs(drive.Throttle) > .1f)) return drive;
+            _side = -_side;
+            _watch.Reset();
+            _backOff = BackOffSeconds;
             return new DriveInput { Brake = true };
         }
 

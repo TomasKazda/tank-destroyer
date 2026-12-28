@@ -681,6 +681,7 @@ MonoBehaviour:
   Rules: {fileID: 11400000, guid: c468fd8bf77544f4aafbce4608f1abac, type: 2}
   Kits: 2
   Structure: 0
+  StructureStrength: 1
   LayoutScale: {x: 1, y: 1, z: 1}
 --- !u!114 &2378316661411504338
 MonoBehaviour:
@@ -733,6 +734,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.EnemyVehicle
   Spec: {fileID: 11400000, guid: 53ef581277a4b5f40ae82563b05755ee, type: 2}
   Path: []
+  TakesCover: 0
+  Halted: 0
+  FleeShare: 0.5
   _aimHeight: 1.3
 --- !u!1 &1271194697156714576
 GameObject:

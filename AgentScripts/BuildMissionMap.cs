@@ -98,7 +98,7 @@ public static class BuildMissionMap
         Vector3[] Path(params (float x, float z)[] points) => points.Select(p => Mathf.Abs(p.x - BridgeX) < 8 && Mathf.Abs(p.z - BridgeZ) < BridgeHalf ? new Vector3(p.x, RoadLevel, p.z) : map.On(p.x, p.z)).ToArray();
         EnemyGroup Group(string prefab, int wave, float reload, params (float x, float z)[] path) => new()
         {
-            Prefab = MapKit.Load<GameObject>($"{MapKit.Prefabs}{prefab}.prefab"), Wave = wave, ReloadFactor = reload, Path = Path(path), MainTank = prefab == "EnemyMainTank"
+            Prefab = MapKit.Load<GameObject>($"{MapKit.Prefabs}{prefab}.prefab"), Wave = wave, ReloadFactor = reload, Path = Path(path), MainTank = prefab is "EnemyMainTank" or "EnemyCommand"
         };
         EnemyGroup Armored(EnemyGroup group, int front, bool era = false)
         {
@@ -140,6 +140,25 @@ public static class BuildMissionMap
         {
             Setup(1500, 1.25f, First(), Tank(2, false), Tank(2, true), FarCarrier(1), Armored(Main(), 3)),
             Setup(2200, 1.5f, First(), Armored(Tank(2, false), 2), Armored(Tank(2, true), 2), FarCarrier(1), Armored(Main(), 3, true), Armored(Tank(3, false), 3))
+        };
+
+        // The target leaves the village, comes back over the junction at the bridge and goes away to the north-west.
+        var pursuit = Mission("Pursuit", MissionGoal.Pursuit, map.On(-540, -300), 75);
+        pursuit.Halts = new[] { 4, 9 };
+        EnemyGroup Target() => Group("EnemyCommand", 1, 1, (-160, -192), (20, -84), (120, -104), (230, -150), (410, -170), (230, -150), (70, -86), (40, 30), (40, 160), (-180, 330), (-380, 520), (-398, 582));
+        EnemyGroup Escort(string prefab, float reload, params (float, float)[] path) => Group(prefab, 1, reload, path);
+        EnemyGroup East(int front) => Armored(Escort("EnemyTank", 1, (380, -140), (440, -210), (340, -220)), front);
+        EnemyGroup West(int front) => Armored(Escort("EnemyTank", 1, (-140, 340), (-230, 320), (-200, 390)), front);
+        pursuit.Enemies = new[] { Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)) };
+        DifficultySetup Chase(float kmh, DifficultySetup setup)
+        {
+            setup.FleeKmh = kmh;
+            return setup;
+        }
+        pursuit.Harder = new[]
+        {
+            Chase(33, Setup(1500, 1.25f, Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)), West(2))),
+            Chase(38, Setup(2200, 1.5f, Target(), East(3), West(3), Escort("EnemyMissileCarrier", 1, (150, 300), (250, 330), (330, 290))))
         };
 
         MapKit.Light();
