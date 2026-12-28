@@ -42,7 +42,7 @@ namespace TankDestroyer.Tests
         {
             yield return Periscope(); SetMode(FireMode.Defend); foreach (var type in AmmoBar.Shown) Turret.Ammo.SetPermission(type, CrewUse.Yes); var near = Target(new Vector3(-20, 0, 200)); var far = Target(new Vector3(20, 0, 320)); Turret.Weapons = Object.Instantiate(Turret.Weapons); yield return Seconds(1);
             yield return LookAt(near.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return Seconds(.2f); Assert.AreEqual(near.Id, Gunner.CurrentTarget); yield return LookAt(far.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return Seconds(.2f); yield return Frame(); Assert.AreEqual(far.Id, Gunner.CurrentTarget); Assert.IsTrue(Station.Marks.IsMarked(near.Id));
-            Assert.IsTrue(_hud.Targets.Framed(far.Id)); StringAssert.Contains("Střelec míří sem", _hud.Targets.TextOf(far.Id)); yield return LookAt(near.AimPoint, .1f); yield return Tap(Mouse.leftButton); yield return Seconds(.2f); Assert.AreEqual(near.Id, Gunner.CurrentTarget, "and back with one click");
+            Assert.IsTrue(_hud.Targets.Framed(far.Id)); StringAssert.Contains("Střelec sem míří", _hud.Targets.TextOf(far.Id)); yield return LookAt(near.AimPoint, .1f); yield return Tap(Mouse.leftButton); yield return Seconds(.2f); Assert.AreEqual(near.Id, Gunner.CurrentTarget, "and back with one click");
         }
 
         [UnityTest] public IEnumerator Damage_of_the_enemy_shows_in_the_optics()
@@ -54,7 +54,7 @@ namespace TankDestroyer.Tests
         }
 
         [UnityTest] public IEnumerator Marked_target_is_framed_even_when_the_gunner_may_not_shoot()
-        { yield return Periscope(); var target = Target(new Vector3(0, 0, 250)); yield return LookAt(target.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return LookAt(target.AimPoint, .1f); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); Assert.IsTrue(_hud.Targets.Framed(target.Id)); StringAssert.Contains("Určený cíl", _hud.Targets.TextOf(target.Id)); }
+        { yield return Periscope(); var target = Target(new Vector3(0, 0, 250)); yield return LookAt(target.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return LookAt(target.AimPoint, .1f); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); Assert.IsTrue(_hud.Targets.Framed(target.Id)); StringAssert.Contains("Označený cíl", _hud.Targets.TextOf(target.Id)); }
 
         [UnityTest] public IEnumerator Gunner_leaves_a_marked_target_behind_an_obstacle_when_another_one_attacks()
         {

@@ -77,7 +77,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Gunner_says_that_the_barrel_is_stuck()
         {
             Ground(); yield return Player(CrewRole.Navigator); foreach (var side in new[] { -1, 1 }) Box("Post", Quaternion.Euler(0, side * 45, 0) * Vector3.forward * 5 + Vector3.up * 3, new Vector3(.5f, 6, .5f)); Target(new Vector3(100, 0, 0)); SetMode(FireMode.FreeFire); yield return Until(() => Gunner.CurrentTarget != null, 5, "target"); yield return Seconds(14);
-            Assert.AreEqual(GunnerBlock.BarrelStuck, Gunner.Block); Time.timeScale = 5; yield return Frame(); Assert.AreEqual("Nemůže střílet: hlavni brání překážka", Station.GetComponent<Hud>().GunnerText);
+            Assert.AreEqual(GunnerBlock.BarrelStuck, Gunner.Block); Time.timeScale = 5; yield return Frame(); Assert.AreEqual("Nemůže střílet: hlaveň blokuje překážka", Station.GetComponent<Hud>().GunnerText);
         }
 
         [UnityTest] public IEnumerator Gunner_takes_another_target_when_the_barrel_is_stuck()
@@ -87,7 +87,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Player_at_the_gun_is_told_too()
         {
-            Ground(); yield return Player(CrewRole.Gunner); Box("House", new Vector3(8, 3, 0), new Vector3(7, 6, 40)); Station.GetComponent<CameraRig>().LookAt(new Vector3(100, 3, 0)); Time.timeScale = 5; yield return Frame(); yield return Seconds(5); yield return Frame(); Assert.AreEqual("Hlavni brání překážka", Station.GetComponent<Hud>().AimText);
+            Ground(); yield return Player(CrewRole.Gunner); Box("House", new Vector3(8, 3, 0), new Vector3(7, 6, 40)); Station.GetComponent<CameraRig>().LookAt(new Vector3(100, 3, 0)); Time.timeScale = 5; yield return Frame(); yield return Seconds(5); yield return Frame(); Assert.AreEqual("Hlaveň blokuje překážka", Station.GetComponent<Hud>().AimText);
         }
     }
 }

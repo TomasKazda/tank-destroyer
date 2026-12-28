@@ -10,11 +10,12 @@ namespace TankDestroyer.Game
         const float GateWidth = 11, SpotterRange = 130, SayAgainSeconds = 8, AloneSeconds = 2, MovingKmh = 5;
         EnemyVehicle _spotter;
         float _sayIn, _alone;
+        bool _wasAway;
 
         // Places: gate, ring, gate, spotter, gate, end
         public override IReadOnlyList<LessonStep> Steps() => new[]
         {
-            Step("1", () => Tank.Engine.IsOn, spot: HintSpot.Crew),
+            Step("1", () => Tank.Engine.IsOn),
             Step("2", () => Near(Places[0], GateWidth), () => GateAt(0, Player.transform.position)),
             Step("3", () => Near(Places[1], 8) && Tank.Stationary, () =>
             {
@@ -47,7 +48,12 @@ namespace TankDestroyer.Game
 
         public override void Tick(float dt)
         {
-            _alone = Station.Role == CrewRole.Navigator && Mathf.Abs(Tank.SpeedKmh) > MovingKmh ? _alone + dt : 0;
+            // Only a driver who has something to do counts, not a tank rolling to a stop.
+            var drives = Station.Orders.LastDirection.HasValue || Station.Orders.Kind == DriveOrderKind.Route;
+            var away = Station.Role != CrewRole.Driver;
+            if (away && !_wasAway && !drives && Director.Progress.Current is { Key: "6" }) Station.Announce("lesson.drive.let_go");
+            _wasAway = away;
+            _alone = Station.Role == CrewRole.Navigator && drives && Mathf.Abs(Tank.SpeedKmh) > MovingKmh ? _alone + dt : 0;
             _sayIn -= dt;
             if (!_spotter || !_spotter.Alive || _sayIn > 0) return;
             var crew = Player.GetComponent<TankCrew>();

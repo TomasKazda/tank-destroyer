@@ -30,7 +30,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Target_drives_all_three_legs_and_escapes([Values] Difficulty difficulty)
         {
             yield return RealMap(difficulty); var start = Time.fixedTime; Assert.AreEqual(1, Watch.Leg); yield return Until(() => Watch.HaltLeft > 0, 200, "first halt"); Assert.IsNull(_ends.Cast<object>().FirstOrDefault()); yield return Until(() => Watch.Leg == 2, 45, "leaves"); yield return Until(() => Watch.HaltLeft > 0, 250, "second halt"); Assert.Greater(Target.transform.position.z, 250, "over the bridge"); yield return Until(() => _ends.Count > 0, 250, "escape");
-            Assert.AreEqual(MissionEnd.TargetEscaped, _ends[0]); var took = Time.fixedTime - start; var expected = new[] { 330f, 270, 245 }[(int)difficulty]; Assert.That(took, Is.InRange(expected * .75f, expected * 1.3f), $"{took:0} s"); CollectionAssert.IsSubsetOf(new[] { "Velitelské vozidlo zastavilo", "Velitelské vozidlo vyjelo dál", "Velitelské vozidlo míří pryč z mapy" }, _said); yield return Leave();
+            Assert.AreEqual(MissionEnd.TargetEscaped, _ends[0]); var took = Time.fixedTime - start; var expected = new[] { 330f, 270, 245 }[(int)difficulty]; Assert.That(took, Is.InRange(expected * .75f, expected * 1.3f), $"{took:0} s"); CollectionAssert.IsSubsetOf(new[] { "Velitelské vozidlo zastavilo", "Velitelské vozidlo se znovu rozjelo", "Velitelské vozidlo míří k okraji mapy" }, _said); yield return Leave();
         }
 
         [UnityTest] public IEnumerator Target_cannot_be_shot_at_from_the_start()

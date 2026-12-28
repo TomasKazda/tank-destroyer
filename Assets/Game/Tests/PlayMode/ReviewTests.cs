@@ -52,7 +52,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Disabled_optics_are_worse_than_damaged_ones_at_the_gun()
         {
             Ground(); yield return PlayerOnly(CrewRole.Gunner); var hud = Station.GetComponent<Hud>(); var said = new List<string>(); Station.Announced += said.Add; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); var damaged = hud.NoiseStrength; Assert.Greater(damaged, 0);
-            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika vyřazená, zaměřovač je silně rušený" }, said);
+            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika je vyřazená, obraz zaměřovače je silně rušený" }, said);
         }
 
         [UnityTest] public IEnumerator Lost_ammunition_is_mentioned_every_time()
@@ -62,8 +62,8 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Stuck_turret_gives_advice_that_works()
         {
-            Ground(); yield return Player(CrewRole.Navigator); Station.Orders.ToggleHold(); var health = Station.GetComponent<VehicleHealth>(); var hud = Station.GetComponent<Hud>(); health.Parts.Damage(VehiclePart.TurretDrive, 2); Target(new Vector3(100, 0, 0), aims: true); yield return Seconds(2); yield return Frame(); Assert.AreEqual("Věž se točí jen klikou, R ji opraví", hud.GunnerText);
-            health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se točí jen klikou, R ji opraví", hud.GunnerText); health.Kits = 0; yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se točí jen klikou, sada chybí", hud.GunnerText);
+            Ground(); yield return Player(CrewRole.Navigator); Station.Orders.ToggleHold(); var health = Station.GetComponent<VehicleHealth>(); var hud = Station.GetComponent<Hud>(); health.Parts.Damage(VehiclePart.TurretDrive, 2); Target(new Vector3(100, 0, 0), aims: true); yield return Seconds(2); yield return Frame(); Assert.AreEqual("Věž se otáčí jen ručně, R ji opraví", hud.GunnerText);
+            health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se otáčí jen ručně, R ji opraví", hud.GunnerText); health.Kits = 0; yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se otáčí jen ručně, chybí opravná sada", hud.GunnerText);
         }
 
         [UnityTest] public IEnumerator Route_goes_around_a_wreck_and_the_map_shows_it()

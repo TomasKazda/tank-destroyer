@@ -19,7 +19,7 @@ namespace TankDestroyer.Tests
         {
             yield return Open(); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsFalse(Find("Continue").interactable); yield return Click("NewGame"); Assert.AreEqual(BaseScreens.Page.Lessons, Screens.Current); StringAssert.Contains("Peníze 0", Shown); yield return Click("ToBase"); Assert.AreEqual(BaseScreens.Page.Base, Screens.Current); yield return StartMission("Card_FindAndDestroy");
             var health = Director.Player; health.Kits = 0; health.Parts.Damage(VehiclePart.Engine, 2); health.Parts.Damage(VehiclePart.Optics, 1); yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Debriefing, Screens.Current); var text = Shown;
-            foreach (var part in new[] { "Mise se nepodařila", "Motor je vyřazený a opravná sada chybí", "Příště:", "Motor vyřazen", "Optika poškozena", "Dílna opraví tank za to, co ti zbývá" }) StringAssert.Contains(part, text);
+            foreach (var part in new[] { "Mise se nepodařila", "Motor je vyřazený a chybí opravná sada", "Příště:", "Motor vyřazen", "Optika poškozena", "Dílna opraví tank za to, co ti zbývá" }) StringAssert.Contains(part, text);
             yield return Click("Retry"); yield return InMission(); Assert.AreEqual("FindAndDestroy", Director.Mission.name); Assert.IsTrue(Director.Player.Parts.Works(VehiclePart.Engine)); Assert.AreEqual(PartStatus.Ok, Director.Player.Parts[VehiclePart.Optics]); Assert.AreEqual(0, GameSession.Campaign.Money); Assert.AreEqual(2, Director.Player.Kits);
         }
 
@@ -81,8 +81,8 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Last_lesson_leads_to_the_workshop_once()
         {
-            yield return Open(); yield return Click("NewGame"); var last = Screens.Lessons[3].Lesson; Assert.AreEqual(LessonKind.UnderFire, last.Kind); void Finish() { typeof(GameSession).GetProperty("Lesson").SetValue(null, last); GameSession.BookLesson(); GameSession.LeaveLesson(); } Finish(); yield return null; yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Workshop, Screens.Current); StringAssert.Contains("Tady se skládá pancíř", Shown);
-            yield return Click("TourNext"); StringAssert.Contains("co to udělá v boji", Shown); yield return Click("TourNext"); yield return Click("TourNext"); Assert.IsNull(Find("TourNext")); Assert.AreEqual(BaseScreens.Page.Workshop, Screens.Current); Finish(); yield return null; yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Lessons, Screens.Current, "no more money, no more tour"); Screens.Tour = 1; Screens.Show(BaseScreens.Page.Workshop); yield return Ready(); yield return Click("ToBase"); Assert.AreEqual(0, Screens.Tour); Assert.IsNotNull(Find("Go").transform.parent.GetComponentInChildren<Tooltip>());
+            yield return Open(); yield return Click("NewGame"); var last = Screens.Lessons[3].Lesson; Assert.AreEqual(LessonKind.UnderFire, last.Kind); void Finish() { typeof(GameSession).GetProperty("Lesson").SetValue(null, last); GameSession.BookLesson(); GameSession.LeaveLesson(); } Finish(); yield return null; yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Workshop, Screens.Current); StringAssert.Contains("Tady sestavíš pancíř", Shown);
+            yield return Click("TourNext"); StringAssert.Contains("Tady vidíš účinek v boji", Shown); yield return Click("TourNext"); yield return Click("TourNext"); Assert.IsNull(Find("TourNext")); Assert.AreEqual(BaseScreens.Page.Workshop, Screens.Current); Finish(); yield return null; yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Lessons, Screens.Current, "no more money, no more tour"); Screens.Tour = 1; Screens.Show(BaseScreens.Page.Workshop); yield return Ready(); yield return Click("ToBase"); Assert.AreEqual(0, Screens.Tour); Assert.IsNotNull(Find("Go").transform.parent.GetComponentInChildren<Tooltip>());
         }
 
         [UnityTest] public IEnumerator Damaged_tank_does_not_keep_the_player_from_the_lessons()

@@ -50,18 +50,27 @@ namespace TankDestroyer.Tests
         EnemyVehicle Target => _lesson.GetComponentsInChildren<EnemyVehicle>().Last(e => e.Alive);
         Vector3[] Places => _lesson.Lesson.Places;
 
-        IEnumerator FinishedAndPaid(int money = 100) { yield return Until(() => _lesson.Ended, 60, $"end, still at {Now}"); Assert.AreEqual(money, GameSession.Campaign.Money); yield return Frame(); StringAssert.Contains("je hotová", _hud.EndText); }
+        IEnumerator FinishedAndPaid(int money = 100) { yield return Until(() => _lesson.Ended, 60, $"end, still at {Now}"); Assert.AreEqual(money, GameSession.Campaign.Money); yield return Frame(); StringAssert.Contains("je dokončená", _hud.EndText); }
 
         [UnityTest] public IEnumerator Drive_lesson_from_start_to_end()
         {
             yield return Open(LessonKind.Drive); Assert.AreEqual("1", Now); StringAssert.Contains("Nastartuj motor", _hud.Hint.Text); StringAssert.Contains("X", _hud.Hint.Text); StringAssert.Contains("Krok 1 ze 7", _hud.Objective.Text); yield return Tap(Keys.xKey); yield return Next("2"); yield return DriveTo(Places[0], 8); yield return Next("3"); yield return DriveTo(Places[1], 6); yield return Hold(Keys.spaceKey); yield return Next("4"); yield return LetGo(Keys.spaceKey);
-            yield return Tap(Keys.eKey); yield return DriveTo(Places[2], 9, () => Now == "5"); yield return Next("5"); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); Assert.AreEqual(DriveMode.Quiet, Tank.Engine.Mode); yield return DriveTo(Places[4], 9, () => Now == "6"); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, zpomal na Tichý chod"); yield return Next("6");
+            yield return Tap(Keys.eKey); yield return DriveTo(Places[2], 9, () => Now == "5"); yield return Next("5"); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); Assert.AreEqual(DriveMode.Quiet, Tank.Engine.Mode); yield return DriveTo(Places[4], 9, () => Now == "6"); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); yield return Next("6");
             yield return Tap(Keys.eKey); yield return Hold(Keys.wKey); yield return Until(() => Tank.SpeedKmh > 12, 20, "speed"); yield return Tap(Keys.digit3Key); yield return LetGo(Keys.wKey); yield return Next("7", 20); yield return Tap(Keys.digit1Key); yield return DriveTo(Places[5], 10, () => _lesson.Ended); yield return FinishedAndPaid();
         }
 
+        [UnityTest] public IEnumerator Letting_the_throttle_go_first_is_explained_and_does_not_count()
+        {
+            yield return Open(LessonKind.Drive); Tank.Engine.Toggle(); yield return Jump("6"); yield return Hold(Keys.wKey); yield return Until(() => Tank.SpeedKmh > 35, 20, "speed"); yield return LetGo(Keys.wKey); yield return Tap(Keys.digit3Key); yield return Seconds(8); Assert.AreEqual("6", Now, "rolling to a stop is not driving on"); Assert.IsTrue(_said.Any(s => s.Contains("drž W a přitom stiskni 3")), string.Join("; ", _said));
+            yield return Tap(Keys.digit1Key); yield return Hold(Keys.wKey); yield return Seconds(3); yield return Tap(Keys.digit3Key); yield return LetGo(Keys.wKey); yield return Next("7", 10);
+        }
+
+        [UnityTest] public IEnumerator Reminder_names_the_key_and_frames_the_hint()
+        { yield return Open(LessonKind.Drive); yield return Frame(); Assert.IsNull(_hud.Hint.Framed, "nothing else to look at than the hint"); yield return Seconds(26); yield return Frame(); Assert.IsTrue(_said.Any(s => s.StartsWith("Nastartuj motor") && s.Contains("X")), string.Join("; ", _said)); Assert.AreSame(_hud.Hint.Panel, _hud.Hint.Framed); }
+
         [UnityTest] public IEnumerator Fast_tank_is_seen_by_the_lookout_and_the_step_can_still_be_done()
         {
-            yield return Open(LessonKind.Drive); Tank.Engine.Toggle(); yield return Jump("5"); Assert.AreEqual(DriveMode.Normal, Tank.Engine.Mode); yield return Put(Places[4] + new Vector3(-45, 0, -15), 70); Tank.Engine.ShiftMode(1); yield return DriveTo(Places[4], 8); CollectionAssert.Contains(_said, "Hlídka tě vidí, zpomal na Tichý chod"); Assert.AreEqual("5", Now); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); yield return Next("6", 5);
+            yield return Open(LessonKind.Drive); Tank.Engine.Toggle(); yield return Jump("5"); Assert.AreEqual(DriveMode.Normal, Tank.Engine.Mode); yield return Put(Places[4] + new Vector3(-45, 0, -15), 70); Tank.Engine.ShiftMode(1); yield return DriveTo(Places[4], 8); CollectionAssert.Contains(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); Assert.AreEqual("5", Now); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); yield return Next("6", 5);
         }
 
         /// <summary>Straight to a step, its own preparation included.</summary>
@@ -71,7 +80,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Shoot_lesson_from_start_to_end()
         {
             yield return Open(LessonKind.Shoot); Tank.Engine.Toggle(); yield return Tap(Keys.digit2Key); foreach (var step in new[] { "1", "2", "3" }) { yield return Next(step); yield return ShootAt(() => Target.AimPoint, () => Now != step || Progress.Praises); }
-            StringAssert.Contains("Zastaveno".ToLower(), string.Join(" ", _hud.HitText).ToLower()); yield return Next("4"); yield return Seconds(4); yield return ShootAt(() => Target.AimPoint, () => Now != "4" || Progress.Praises); yield return Next("5"); yield return Tap(Keys.eKey); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.HighExplosive, Turret.Ammo.Loaded); var before = Turret.Ammo.Count(AmmoType.HighExplosive);
+            StringAssert.Contains("Bez průrazu".ToLower(), string.Join(" ", _hud.HitText).ToLower()); yield return Next("4"); yield return Seconds(4); yield return ShootAt(() => Target.AimPoint, () => Now != "4" || Progress.Praises); yield return Next("5"); yield return Tap(Keys.eKey); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.HighExplosive, Turret.Ammo.Loaded); var before = Turret.Ammo.Count(AmmoType.HighExplosive);
             yield return ShootAt(() => Target.AimPoint + Vector3.down * .6f, () => Now != "5" || Progress.Praises); Assert.AreEqual(2, before - Turret.Ammo.Count(AmmoType.HighExplosive)); yield return Next("6"); yield return ShootAt(() => Target.AimPoint, () => Now != "6" || Progress.Praises, machineGun: true); yield return Next("7"); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); Assert.AreEqual(AmmoType.ArmorPiercing, Turret.Ammo.Loaded);
             yield return Seconds(4); Assert.Greater(Target.Velocity.magnitude, 1, "it drives"); yield return ShootAt(() => Target.AimPoint + Target.Velocity * (Vector3.Distance(At, Target.AimPoint) / 900 + .15f), () => _lesson.Ended || Progress.Praises, 200); yield return FinishedAndPaid();
         }
@@ -79,14 +88,14 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Scout_lesson_from_start_to_end()
         {
             yield return Open(LessonKind.Scout); Assert.IsTrue(Tank.Engine.IsOn); yield return Tap(Keys.digit3Key); yield return Frame(); var map = Station.GetComponent<MapView>(); Devices.Set(Mouse.position, map.WorldToScreen(Places[0])); yield return Tap(Mouse.leftButton); Assert.AreEqual(1, Station.Orders.Route.Count, "the goal is on the map in reach of a click"); yield return Next("2"); yield return Tap(Keys.tabKey); yield return Next("3"); yield return Until(() => Station.Orders.Kind == DriveOrderKind.None, 90, "at the bank");
-            var site = Target; for (var i = 0; i < 40 && Now == "3" && !Progress.Praises; i++) { _rig.LookAt(site.AimPoint); yield return Seconds(.1f); } yield return Next("4"); _rig.LookAt(site.AimPoint); yield return Seconds(.1f); yield return Tap(Mouse.leftButton); yield return Next("5"); Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.HighExplosive)); yield return Tap(Keys.cKey); yield return Frame(); yield return Tap(Keys.downArrowKey); yield return Tap(Keys.downArrowKey); yield return Tap(Keys.leftArrowKey); Assert.AreEqual(CrewUse.MarkedOnly, Turret.Ammo.Permission(AmmoType.HighExplosive));
+            var site = Target; for (var i = 0; i < 40 && Now == "3" && !Progress.Praises; i++) { _rig.LookAt(site.AimPoint); yield return Seconds(.1f); } yield return Next("4"); _rig.LookAt(site.AimPoint); yield return Seconds(.1f); yield return Tap(Mouse.leftButton); yield return Next("5"); Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.HighExplosive)); CollectionAssert.AreEqual(new[] { "Common/CrewPanel", "Common/PanelDown", "Common/PanelLeft" }, KeyNames.In(Station.Texts.Raw("lesson.scout.5.keys")).ToArray(), "the keys that really do it"); yield return Tap(Keys.cKey); yield return Frame(); yield return Tap(Keys.downArrowKey); yield return Tap(Keys.downArrowKey); yield return Tap(Keys.leftArrowKey); Assert.AreEqual(CrewUse.MarkedOnly, Turret.Ammo.Permission(AmmoType.HighExplosive));
             yield return Until(() => Now == "6" || _lesson.Ended, 10, "step 6"); Awake(); yield return Until(() => !site.Alive, 120, "the crew destroys it"); yield return FinishedAndPaid();
         }
 
         [UnityTest] public IEnumerator Under_fire_lesson_from_start_to_end()
         {
             yield return Open(LessonKind.UnderFire); var enemy = Target; Assert.AreEqual("1", Now); yield return Until(() => enemy.SeesPlayer, 10, "the enemy sees the player"); Assert.Greater(Vector3.Angle(Tank.transform.forward, enemy.transform.position - At), 60); yield return Hold(Keys.dKey); yield return Until(() => Vector3.Angle(Tank.transform.forward, enemy.transform.position - At) < 15, 20, "turned"); yield return LetGo(Keys.dKey); yield return Next("2");
-            Assert.IsFalse(_health.Parts.Works(VehiclePart.LeftTrack)); yield return Tap(Keys.rKey); yield return Next("3", 30); Assert.IsTrue(_health.Parts.Works(VehiclePart.LeftTrack)); yield return DriveTo(Places[1], 5, () => Now == "4"); yield return Next("4"); yield return Tap(Keys.digit2Key); yield return ShootAt(() => enemy.transform.position + Vector3.up * 1.9f, () => !enemy.Alive, 200); yield return FinishedAndPaid(); CollectionAssert.DoesNotContain(_said, "Instruktor tank opravil, pokračuj");
+            Assert.IsFalse(_health.Parts.Works(VehiclePart.LeftTrack)); yield return Tap(Keys.rKey); yield return Next("3", 30); Assert.IsTrue(_health.Parts.Works(VehiclePart.LeftTrack)); yield return DriveTo(Places[1], 5, () => Now == "4"); yield return Next("4"); yield return Tap(Keys.digit2Key); yield return ShootAt(() => enemy.transform.position + Vector3.up * 1.9f, () => !enemy.Alive, 200); yield return FinishedAndPaid(); CollectionAssert.DoesNotContain(_said, "Instruktor opravil tank, pokračuj");
         }
 
         [UnityTest] public IEnumerator Enemy_of_the_last_step_can_be_left_to_the_crew()
@@ -108,14 +117,14 @@ namespace TankDestroyer.Tests
         { yield return Open(LessonKind.UnderFire); _health.Kits = 1; _health.Parts.Damage(VehiclePart.Cannon, 2); yield return Jump("2"); yield return Seconds(1); Assert.AreEqual("2", Now); Assert.IsFalse(_health.Parts.Works(VehiclePart.LeftTrack)); Assert.IsTrue(_health.Parts.CannonWorks); }
 
         [UnityTest] public IEnumerator Destroyed_lookout_is_silent()
-        { yield return Open(LessonKind.Drive); yield return Jump("5"); var lookout = Target; lookout.Health.Parts.Damage(VehiclePart.Cannon, 2); lookout.Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); Assert.IsFalse(lookout.Alive); _said.Clear(); yield return Put(Places[4], 80); yield return Seconds(9); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, zpomal na Tichý chod"); }
+        { yield return Open(LessonKind.Drive); yield return Jump("5"); var lookout = Target; lookout.Health.Parts.Damage(VehiclePart.Cannon, 2); lookout.Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); Assert.IsFalse(lookout.Alive); _said.Clear(); yield return Put(Places[4], 80); yield return Seconds(9); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); }
 
         [UnityTest] public IEnumerator Panels_take_the_click_on_the_map_and_stay_under_the_help()
         { yield return Open(LessonKind.Scout); yield return Tap(Keys.digit3Key); yield return Frame(); var panel = _hud.Hint.Panel; Devices.Set(Mouse.position, (Vector2)panel.TransformPoint(panel.rect.center)); yield return Tap(Mouse.leftButton); Assert.AreEqual(0, Station.Orders.Route.Count); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Hint.IsShown); }
 
         [UnityTest] public IEnumerator Helpless_tank_is_mended_and_the_step_goes_on()
         {
-            yield return Open(LessonKind.UnderFire); yield return Jump("4"); _health.Parts.Damage(VehiclePart.Engine, 2); _health.Parts.Damage(VehiclePart.Cannon, 2); yield return Seconds(.2f); Assert.IsTrue(_health.Parts.CanDrive); Assert.IsTrue(_health.Parts.CannonWorks); CollectionAssert.Contains(_said, "Instruktor tank opravil, pokračuj"); Assert.AreEqual("4", Now); Assert.AreEqual(2, _health.Kits);
+            yield return Open(LessonKind.UnderFire); yield return Jump("4"); _health.Parts.Damage(VehiclePart.Engine, 2); _health.Parts.Damage(VehiclePart.Cannon, 2); yield return Seconds(.2f); Assert.IsTrue(_health.Parts.CanDrive); Assert.IsTrue(_health.Parts.CannonWorks); CollectionAssert.Contains(_said, "Instruktor opravil tank, pokračuj"); Assert.AreEqual("4", Now); Assert.AreEqual(2, _health.Kits);
             _health.Kits = 0; _health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); Assert.IsTrue(_health.Parts.CanDrive, "without kits too"); typeof(TankCrew).GetProperty("Abandoned").SetValue(_crew, true); yield return Seconds(.2f); Assert.IsFalse(_crew.Abandoned); Assert.IsTrue(Tank.Engine.IsOn);
         }
 

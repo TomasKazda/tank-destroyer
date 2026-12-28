@@ -142,7 +142,7 @@ namespace TankDestroyer.Game
         void Frame(HintSpot spot)
         {
             const float around = 6;
-            Framed = _hud.Spot(spot);
+            Framed = _lesson.Progress.Reminders > 0 && !_lesson.Progress.Praises ? _box : _hud.Spot(spot); // whoever is lost should read the hint first
             var shown = Framed && Framed.gameObject.activeInHierarchy;
             _frame.gameObject.SetActive(shown);
             if (!shown) return;

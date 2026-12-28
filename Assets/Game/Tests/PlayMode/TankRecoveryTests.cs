@@ -19,7 +19,7 @@ namespace TankDestroyer.Tests
         {
             Ground(); yield return Player(CrewRole.Driver); yield return Seconds(2); string said = null; Station.Announced += text => said = text;
             Tank.transform.position = new Vector3(0, -60, 0); yield return Seconds(4);
-            Assert.Less(Flat(Tank.transform.position, Vector3.zero), 2); Assert.AreEqual("Tank vyproštěn", said);
+            Assert.Less(Flat(Tank.transform.position, Vector3.zero), 2); Assert.AreEqual("Tank byl vyproštěn", said);
         }
     }
 }

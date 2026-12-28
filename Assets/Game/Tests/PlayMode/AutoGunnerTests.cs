@@ -85,7 +85,7 @@ namespace TankDestroyer.Tests
         {
             Ground(); var target = Target(new Vector3(0, 0, 100), aims: true); yield return Player(CrewRole.Driver); var said = new System.Collections.Generic.List<string>(); Station.Announced += said.Add;
             for (var i = 0; i < 14; i++) Turret.Ammo.TryUse(AmmoType.ArmorPiercing); // 16 left, one more for the crew
-            yield return Seconds(20); yield return Frame(); Assert.AreEqual(15, Turret.Ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual("Nestřílí: šetří rezervu", Station.GetComponent<Hud>().GunnerText);
+            yield return Seconds(20); yield return Frame(); Assert.AreEqual(15, Turret.Ammo.Count(AmmoType.ArmorPiercing)); Assert.AreEqual("Nestřílí: šetří poslední střely", Station.GetComponent<Hud>().GunnerText);
             Assert.AreEqual(1, said.Count, string.Join("|", said));
             Station.Marks.Toggle(target.Id); yield return Until(() => target.CannonHits > 2, 45, "shots at the marked target");
         }

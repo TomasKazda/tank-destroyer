@@ -43,7 +43,7 @@ namespace TankDestroyer.Tests
         {
             yield return Field(build: new VehicleBuild { Aps = true }); _hits.Clear(); Health.WasHit += _hits.Add; var aps = Station.GetComponent<ActiveProtection>(); Assert.AreEqual(3, aps.Charges); var said = new List<string>(); Station.Announced += said.Add;
             for (var i = 0; i < 4; i++) { Assert.AreEqual(0, _hits.Count); Fly(new Vector3(0, 2, 200), Tank.transform.position + Vector3.up); yield return Seconds(3); }
-            Assert.AreEqual(1, _hits.Count); Assert.AreEqual(0, aps.Charges); CollectionAssert.Contains(said, "Raketa sestřelena, zbývá nábojů: 2");
+            Assert.AreEqual(1, _hits.Count); Assert.AreEqual(0, aps.Charges); CollectionAssert.Contains(said, "Raketa sestřelena, zbývající náboje: 2");
         }
 
         [UnityTest] public IEnumerator Aps_ignores_shells_and_needs_to_work()

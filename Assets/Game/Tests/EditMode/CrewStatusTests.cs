@@ -29,14 +29,14 @@ namespace TankDestroyer.Tests
             Assert.AreEqual("Cesta je zablokovaná", Driver(ChassisSource.DefensiveTurn, end: OrderEndReason.Blocked));
         [Test] public void Stopped_before_an_obstacle() => Assert.AreEqual("Zastavil, vpředu není kudy jet", Driver(ChassisSource.Idle, end: OrderEndReason.ObstacleAhead));
 
-        [Test] public void Hold_fire() => Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts));
+        [Test] public void Hold_fire() => Assert.AreEqual("Nestřílí: palba je zakázaná", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts));
         [Test] public void Defend_without_target() => Assert.AreEqual("Hlídá okolí", CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts));
 
-        [TestCase(GunnerBlock.CannonBroken, "Nestřílí: kanón vyřazený")] [TestCase(GunnerBlock.SavingReserve, "Nestřílí: šetří rezervu")] [TestCase(GunnerBlock.NoAllowedAmmo, "Nestřílí: nemá povolenou munici")]
+        [TestCase(GunnerBlock.CannonBroken, "Nestřílí: kanón vyřazený")] [TestCase(GunnerBlock.SavingReserve, "Nestřílí: šetří poslední střely")] [TestCase(GunnerBlock.NoAllowedAmmo, "Nestřílí: nemá povolenou munici")]
         public void Gunner_says_why_he_does_not_shoot(GunnerBlock block, string text)
         {
             Assert.AreEqual(text, CrewStatus.GunnerLine(FireMode.Defend, false, false, Texts, block));
-            Assert.AreEqual("Nestřílí: zakázaná palba", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts, block)); Assert.AreEqual("Míří na cíl", CrewStatus.GunnerLine(FireMode.Defend, true, false, Texts, block));
+            Assert.AreEqual("Nestřílí: palba je zakázaná", CrewStatus.GunnerLine(FireMode.HoldFire, false, false, Texts, block)); Assert.AreEqual("Míří na cíl", CrewStatus.GunnerLine(FireMode.Defend, true, false, Texts, block));
         }
 
         [Test] public void Repairing_and_broken_lines()

@@ -132,8 +132,16 @@ namespace TankDestroyer.Game
             else if (Progress.Reminders > _reminders)
             {
                 _reminders = Progress.Reminders;
-                _station.Announce($"{Lesson.TextKey}.{Progress.Current.Key}");
+                Remind($"{Lesson.TextKey}.{Progress.Current.Key}");
             }
+        }
+
+        /// <summary>"Nastartuj motor: X nastartovat"</summary>
+        void Remind(string step)
+        {
+            var texts = _station.Texts;
+            var keys = texts.Has(step + ".keys") ? texts.Get(step + ".keys").Replace(" | ", ", ") : "";
+            _station.Say(keys == "" ? texts.Get(step) : texts.Get("lesson.remind", texts.Get(step), keys), true);
         }
 
         /// <summary>As good as new, with full kits and shells.</summary>

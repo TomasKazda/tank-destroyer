@@ -20,7 +20,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Tip_comes_once_and_never_again()
         {
-            yield return Start(); Assert.IsFalse(_hud.Tips.IsShown); Health.Parts.Damage(LeftTrack, 2); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown); StringAssert.Contains("Pás opravíš klávesou R bez sady", _hud.Tips.Text); yield return Seconds(FirstTimeTips.ShownSeconds + 1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown); yield return Seconds(15); Health.Parts.RepairToDamaged(LeftTrack); Health.Parts.Damage(LeftTrack, 2); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown);
+            yield return Start(); Assert.IsFalse(_hud.Tips.IsShown); Health.Parts.Damage(LeftTrack, 2); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown); StringAssert.Contains("Klávesou R pás opravíš za 15 sekund", _hud.Tips.Text); yield return Seconds(FirstTimeTips.ShownSeconds + 1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown); yield return Seconds(15); Health.Parts.RepairToDamaged(LeftTrack); Health.Parts.Damage(LeftTrack, 2); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown);
         }
 
         [UnityTest] public IEnumerator Two_tips_keep_their_distance_and_an_old_one_is_dropped()
@@ -59,7 +59,7 @@ namespace TankDestroyer.Tests
         }
 
         [UnityTest] public IEnumerator Repair_key_says_why_there_is_nothing_to_mend()
-        { yield return Start(); Crew.StartRepair(); Assert.AreEqual("Všechno funguje, není co opravovat", _said.Last()); Health.Parts.Damage(Optics, 1); Crew.StartRepair(); Assert.AreEqual("Poškozené části ještě fungují, spraví je až základna", _said.Last()); Health.Parts.Damage(VehiclePart.AmmoRack, 2); Crew.StartRepair(); Assert.AreEqual("Sklad munice v boji opravit nejde, spraví ho až základna", _said.Last()); }
+        { yield return Start(); Crew.StartRepair(); Assert.AreEqual("Všechno funguje, není co opravovat", _said.Last()); Health.Parts.Damage(Optics, 1); Crew.StartRepair(); Assert.AreEqual("Poškozené části dál fungují, opraví je až základna", _said.Last()); Health.Parts.Damage(VehiclePart.AmmoRack, 2); Crew.StartRepair(); Assert.AreEqual("Sklad munice opraví až základna", _said.Last()); }
 
         [UnityTest] public IEnumerator Important_message_is_not_written_over_at_once()
         { yield return Start(); Station.Announce("mission.main_tank"); Station.Say("Nepřítel vpravo"); Assert.AreEqual("Přijíždí hlavní tank", _hud.MessageText); yield return Seconds(2.5f); Station.Say("Nepřítel vpravo"); Assert.AreEqual("Nepřítel vpravo", _hud.MessageText); Station.Announce("mission.main_tank"); Assert.AreEqual("Přijíždí hlavní tank", _hud.MessageText); Assert.AreEqual(4, _said.Count, "the record has them all"); }

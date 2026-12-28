@@ -70,13 +70,13 @@ namespace TankDestroyer.Tests
         {
             yield return Field(CrewRole.Gunner); _health.Parts.Damage(LeftTrack, 2); _crew.StartRepair(); yield return Seconds(5);
             HitInfo Front(float mm) => new() { Point = Tank.transform.TransformPoint(0, 1.3f, 3.5f), Normal = Tank.transform.forward, Direction = -Tank.transform.forward, Shot = new Shot { PenetrationMm = mm } };
-            _health.OnHit(Front(50)); Assert.AreEqual(10, Repair.SecondsLeft, .2f); _health.OnHit(Front(300)); Assert.IsTrue(Repair.Requested); CollectionAssert.Contains(_said, "Průraz zdržel opravu, dokud do tebe střílí, nedokončíš ji"); Assert.AreEqual(15, Repair.SecondsLeft, .2f);
+            _health.OnHit(Front(50)); Assert.AreEqual(10, Repair.SecondsLeft, .2f); _health.OnHit(Front(300)); Assert.IsTrue(Repair.Requested); CollectionAssert.Contains(_said, "Průraz zdržel opravu. Pod palbou ji nedokončíš."); Assert.AreEqual(15, Repair.SecondsLeft, .2f);
         }
 
         [UnityTest] public IEnumerator Crew_says_why_nothing_is_repaired()
         {
             yield return Field(CrewRole.Gunner); yield return Tap(Keys.rKey); CollectionAssert.AreEqual(new[] { "Všechno funguje, není co opravovat" }, _said);
-            _health.Kits = 0; _health.Parts.Damage(Engine, 2); _said.Clear(); yield return Tap(Keys.rKey); CollectionAssert.AreEqual(new[] { "Opravná sada chybí" }, _said); Assert.IsFalse(Repair.Requested);
+            _health.Kits = 0; _health.Parts.Damage(Engine, 2); _said.Clear(); yield return Tap(Keys.rKey); CollectionAssert.AreEqual(new[] { "Chybí opravná sada" }, _said); Assert.IsFalse(Repair.Requested);
         }
 
         [UnityTest] public IEnumerator Broken_tank_says_so_and_its_route_waits()

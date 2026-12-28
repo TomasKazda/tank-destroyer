@@ -31,7 +31,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Reason_is_written_where_the_button_does_not_work()
         {
             yield return Workshop(450); yield return Click("TurretFront_3"); StringAssert.Contains("Nejdřív kup předchozí tloušťku", Label("Do")); Assert.IsFalse(Find("Do").interactable); yield return Click("Material_Composite"); StringAssert.Contains("Až od stupně vozidla 3", Label("Do")); yield return Click("Tab_Crew"); StringAssert.Contains("Stojí 500, chybí ti 50", Label("Do")); yield return Click("Tab_Vehicle"); StringAssert.Contains("Stojí 1200, chybí ti 750", Label("Do")); Assert.AreEqual(450, C.Money);
-            yield return Workshop(3000, true); StringAssert.Contains("Nejdřív oprav tank", Label("Do")); StringAssert.Contains("Tank je poškozený", Shown); C.Repair(); C.Buy(new Item(ItemKind.Thickness, (int)ArmorZone.TurretFront)); Screens.Workshop.Open(WorkshopTab.Armor); Screens.Show(BaseScreens.Page.Workshop); yield return Ready(); yield return Click("HullFront_2"); StringAssert.Contains("Příliš těžké", Label("Do")); StringAssert.Contains("víc, než unese", Shown);
+            yield return Workshop(3000, true); StringAssert.Contains("Nejdřív oprav tank", Label("Do")); StringAssert.Contains("Tank je poškozený", Shown); C.Repair(); C.Buy(new Item(ItemKind.Thickness, (int)ArmorZone.TurretFront)); Screens.Workshop.Open(WorkshopTab.Armor); Screens.Show(BaseScreens.Page.Workshop); yield return Ready(); yield return Click("HullFront_2"); StringAssert.Contains("Příliš těžké", Label("Do")); StringAssert.Contains("než podvozek unese", Shown);
         }
 
         [UnityTest] public IEnumerator Spending_the_reserve_asks_but_does_not_forbid()
@@ -39,7 +39,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Taken_off_things_wait_in_the_store_and_can_be_sold()
         {
-            yield return Workshop(3000); yield return Click("Tab_AddOns"); yield return Click("Camouflage_0"); yield return Click("Do"); Assert.IsTrue(C.Garage.Build.Camouflage); StringAssert.Contains("Sundat", Label("Do")); yield return Click("Do"); Assert.IsFalse(C.Garage.Build.Camouflage); StringAssert.Contains("Sklad (1)", Label("Tab_Store")); yield return Click("Tab_Store"); StringAssert.Contains("Maskování", Shown); yield return Click("Wear_0"); Assert.IsTrue(C.Garage.Build.Camouflage); StringAssert.Contains("Všechno, co máš, je na tanku", Shown);
+            yield return Workshop(3000); yield return Click("Tab_AddOns"); yield return Click("Camouflage_0"); yield return Click("Do"); Assert.IsTrue(C.Garage.Build.Camouflage); StringAssert.Contains("Sundat", Label("Do")); yield return Click("Do"); Assert.IsFalse(C.Garage.Build.Camouflage); StringAssert.Contains("Sklad (1)", Label("Tab_Store")); yield return Click("Tab_Store"); StringAssert.Contains("Maskování", Shown); yield return Click("Wear_0"); Assert.IsTrue(C.Garage.Build.Camouflage); StringAssert.Contains("Všechno vybavení máš na tanku", Shown);
             yield return Click("Tab_AddOns"); yield return Click("Camouflage_0"); yield return Click("Do"); yield return Click("Tab_Store"); yield return Click("Sell_0", 2); Assert.AreEqual(3000 - 250 + 125, C.Money); Assert.IsFalse(C.Garage.Data.Camouflage);
         }
 
@@ -66,7 +66,7 @@ namespace TankDestroyer.Tests
             foreach (var zone in new[] { ArmorZone.HullFront, ArmorZone.TurretFront, ArmorZone.HullLeft }) for (var step = 1; step <= 3; step++)
             {
                 s.Workshop.Choose(new Item(ItemKind.Thickness, (int)zone), step); s.Show(BaseScreens.Page.Workshop); yield return null; bool Stops(int thickness) { var b = C.Garage.Build; b.Thickness[(int)zone] = thickness; return new ArmorState(b, s.Combat).Hit(new Shot { PenetrationMm = 150, Distance = 200 }, new ZoneHit { Zone = zone }).Outcome != HitOutcome.Penetrated; }
-                var expected = (Stops(1), Stops(step)) switch { (true, true) => "zastaví se", (false, false) => "prorazí", (false, true) => "dnes prorazí, potom se zastaví", _ => "?" }; StringAssert.Contains($"Střela tanku 150 mm, {s.Zone((int)zone)}: {expected}\n", Shown + "\n", $"{zone} {step}");
+                var expected = (Stops(1), Stops(step)) switch { (true, true) => "neprorazí", (false, false) => "prorazí", (false, true) => "dnes prorazí, po změně ne", _ => "?" }; StringAssert.Contains($"Střela tanku 150 mm, {s.Zone((int)zone)}: {expected}\n", Shown + "\n", $"{zone} {step}");
             }
         }
 

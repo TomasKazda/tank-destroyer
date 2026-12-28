@@ -24,7 +24,7 @@ namespace TankDestroyer.Tests
         {
             yield return Screen();
             Health.OnHit(Hit(new Vector3(0, 1.3f, 3.5f), Vector3.forward, 200, 75)); yield return Frame(); Assert.AreEqual("Odraz, čelo", _hud.HitText);
-            Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual("Zastaveno, levý bok", _hud.HitText);
+            Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual("Bez průrazu, levý bok", _hud.HitText);
             Health.OnHit(Hit(new Vector3(1.8f, 1.3f, -2.3f), Vector3.right, 45)); yield return Frame(); Assert.AreEqual("Průraz, pravý bok, motor poškozen", _hud.HitText);
             yield return Seconds(10); yield return Frame(); Assert.AreEqual("", _hud.HitText);
         }
@@ -32,7 +32,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Hits_on_the_enemy_are_reported_too()
         {
             yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Seconds(1);
-            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); Assert.AreEqual("Zásah: zastaveno", _hud.HitText); // no waiting for a frame, the first one after a compilation is longer than the message lasts
+            ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); Assert.AreEqual("Zásah: bez průrazu", _hud.HitText); // no waiting for a frame, the first one after a compilation is longer than the message lasts
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); Assert.AreEqual("Zásah: průraz, cíl už má poškození", _hud.HitText);
             for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); if (i == 1) Assert.AreEqual("Zásah: průraz, cíl těsně před vyřazením", _hud.HitText); }
             yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
@@ -63,8 +63,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Every_ammunition_says_what_it_is_for()
         {
             yield return Screen(CrewRole.Gunner); yield return Frame(); foreach (var use in new[] { "tanky a vozidla", "silný pancíř", "stavby, pásy", "lehká vozidla" }) StringAssert.Contains(use, _hud.Ammo.Text);
-            yield return Tap(Keys.eKey); Assert.AreEqual("Kumulativní: na silný pancíř, prorazí nejvíc a stejně i zdálky", _said[^1]); yield return Tap(Keys.eKey); Assert.AreEqual("Tříštivá: na stavby, pásy a optiku, silný pancíř neprorazí", _said[^1]);
-            yield return Tap(Keys.cKey); yield return Frame(); StringAssert.Contains("základní střela na tanky i vozidla, s dálkou slábne", _hud.Crew.Text); yield return Tap(Keys.downArrowKey); yield return Frame(); StringAssert.Contains("prorazí nejvíc a stejně i zdálky", _hud.Crew.Text);
+            yield return Tap(Keys.eKey); Assert.AreEqual("Kumulativní: na silný pancíř, proráží nejvíc, a to na každou vzdálenost", _said[^1]); yield return Tap(Keys.eKey); Assert.AreEqual("Tříštivá: na stavby, pásy a optiku, silný pancíř neprorazí", _said[^1]);
+            yield return Tap(Keys.cKey); yield return Frame(); StringAssert.Contains("základní střela na tanky i vozidla, s rostoucí vzdáleností slábne", _hud.Crew.Text); yield return Tap(Keys.downArrowKey); yield return Frame(); StringAssert.Contains("proráží nejvíc, a to na každou vzdálenost", _hud.Crew.Text);
             yield return Tap(Keys.f1Key); yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); StringAssert.Contains("Tříštivá: na stavby", help.text); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1);
         }
 
@@ -93,13 +93,13 @@ namespace TankDestroyer.Tests
         {
             yield return Screen(); Health.Kits = 0; Health.Parts.Damage(VehiclePart.Optics, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.Text.Contains("chybí sada")); // StringAssert compares by culture and Czech "ch" is one letter
             Devices.Release(Keys.rKey); yield return Frame();
-            Assert.IsFalse(Crew.TurretRepair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
+            Assert.IsFalse(Crew.TurretRepair.Requested); CollectionAssert.Contains(_said, "Chybí opravná sada");
         }
 
         [UnityTest] public IEnumerator Repair_menu_says_when_the_last_kit_is_taken()
         {
             yield return Screen(); Time.timeScale = 1; Health.Kits = 1; Health.Parts.Damage(VehiclePart.TurretDrive, 2); Crew.StartRepair(); Health.Parts.Damage(VehiclePart.Engine, 2); yield return HoldR(); Assert.IsTrue(_hud.Repair.Text.Contains("chybí sada")); Devices.Release(Keys.rKey); yield return Frame();
-            Assert.IsFalse(Crew.Repair.Requested); CollectionAssert.Contains(_said, "Opravná sada chybí");
+            Assert.IsFalse(Crew.Repair.Requested); CollectionAssert.Contains(_said, "Chybí opravná sada");
         }
 
         [UnityTest] public IEnumerator Pause_during_the_repair_menu_repairs_nothing()
@@ -117,13 +117,13 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Lost_engine_without_a_kit_offers_a_new_battle()
         {
             yield return Screen(); Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Frame(); Assert.AreEqual("", _hud.EndText); Health.Parts.Damage(VehiclePart.Engine, 2); yield return Frame(); Assert.AreEqual("", _hud.EndText);
-            Health.Kits = 0; yield return Frame(); StringAssert.Contains("Motor je vyřazený a sada chybí", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
+            Health.Kits = 0; yield return Frame(); StringAssert.Contains("Motor je vyřazený a chybí opravná sada", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
         }
 
         [UnityTest] public IEnumerator Nothing_left_to_shoot_with_offers_a_new_battle()
         {
             yield return Screen(); Enemy("EnemyTank", new Vector3(0, 0, 900)); for (var i = 0; i < 30; i++) Turret.Ammo.TryUse(AmmoType.ArmorPiercing); for (var i = 0; i < 8; i++) { Turret.Ammo.TryUse(AmmoType.Heat); Turret.Ammo.TryUse(AmmoType.HighExplosive); }
-            yield return Frame(); StringAssert.Contains("Nezbývá, čím nepřátele vyřadit", _hud.EndText);
+            yield return Frame(); StringAssert.Contains("Nepřátele už není čím vyřadit", _hud.EndText);
         }
     }
 }
