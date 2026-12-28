@@ -134,7 +134,7 @@ namespace TankDestroyer.Game
             Shader.SetGlobalVectorArray(PressingId, Pressed);
         }
 
-        static readonly int PressingId = Shader.PropertyToID("_Pressing");
+        static readonly int PressingId = Shader.PropertyToID("_Pressing"), ReachId = Shader.PropertyToID("_GrassReach");
         static readonly Vector4[] Pressed = new Vector4[8];
         Transform _eye;
 
@@ -149,6 +149,7 @@ namespace TankDestroyer.Game
             var eye = _eye.position;
             var nearer = Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad / 2) / Mathf.Tan(NormalFov * Mathf.Deg2Rad / 2);
             var reach = covered ? AlwaysWithin : Mathf.Min(FarthestMagnified, Levels[^1].Distance * PictureDetail.Grass / nearer);
+            Shader.SetGlobalFloat(ReachId, reach);
             var local = eye - _origin;
             int fromX = Mathf.Max(0, (int)((local.x - reach) / CellSize)), toX = Mathf.Min(_across - 1, (int)((local.x + reach) / CellSize));
             int fromZ = Mathf.Max(0, (int)((local.z - reach) / CellSize)), toZ = Mathf.Min(_down - 1, (int)((local.z + reach) / CellSize));

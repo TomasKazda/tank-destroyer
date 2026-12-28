@@ -34,7 +34,7 @@ namespace TankDestroyer.Game
         VehicleSound _own;
         readonly VehicleSound[] _others = new VehicleSound[OtherVehicles];
         Voice _turret, _ownGun, _otherGun, _repair, _fire, _wind, _birds;
-        float _ownGunUntil, _otherGunUntil, _calm = 1, _radioAt, _muffled, _lastYaw, _turning;
+        float _ownGunUntil, _otherGunUntil, _radioAt, _muffled, _lastYaw, _turning;
         CrewStation _station;
         TankTurret _gun;
         VehicleHealth _health;
@@ -214,7 +214,6 @@ namespace TankDestroyer.Game
 
         void OnFired(BattleEvents.Shot shot)
         {
-            _calm = 0;
             var own = _gun && shot.Gun == _gun;
             if (shot.Ammo == AmmoType.MachineGun)
             {
@@ -234,7 +233,6 @@ namespace TankDestroyer.Game
 
         void OnLanded(BattleEvents.Hit hit)
         {
-            _calm = Mathf.Min(_calm, .2f);
             var us = _gun && hit.Body && hit.Body.gameObject == _gun.gameObject;
             if (hit.Ammo == AmmoType.MachineGun)
             {
@@ -318,9 +316,8 @@ namespace TankDestroyer.Game
             Lesson();
             Muffle();
             if (AudioListener.pause) return;
-            _calm = Mathf.MoveTowards(_calm, 1, Time.deltaTime / 25);
             Set(_wind, _station ? 1 : .5f);
-            Set(_birds, _station ? _calm : .5f); // they do not sing in a battle
+            Set(_birds, _station ? 0 : .5f); // the same few notes again and again are tiring in a long battle
             Vehicles();
             Guns();
             Fires();

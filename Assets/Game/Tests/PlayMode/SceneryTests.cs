@@ -95,10 +95,30 @@ namespace TankDestroyer.Tests
             Assert.Greater(pole.transform.up.z, .9f, "in the direction of the vehicle"); Assert.IsFalse(wire.activeSelf); Assert.IsFalse(pole.enabled); Assert.AreEqual(5, car.linearVelocity.magnitude, .1f, "does not slow anybody");
         }
 
-        [Test] public void Magnified_view_sees_better_trees()
+        [Test] public void Levels_of_a_tree_take_turns_without_a_gap()
         {
-            var levels = new[] { new Woods.Level { Distance = 40 }, new Woods.Level { Distance = 130 } };
-            Assert.AreEqual(0, Woods.LevelAt(30, 60, levels)); Assert.AreEqual(1, Woods.LevelAt(100, 60, levels)); Assert.AreEqual(0, Woods.LevelAt(100, 20, levels)); Assert.AreEqual(-1, Woods.LevelAt(200, 60, levels));
+            var levels = new[] { new Woods.Level { Distance = 50 }, new Woods.Level { Distance = 150 }, new Woods.Level { Distance = 2600 } }; Vector4 first = Woods.Range(levels, 0), second = Woods.Range(levels, 1), third = Woods.Range(levels, 2);
+            Assert.AreEqual(0, first.y); Assert.AreEqual(first.z, second.x); Assert.AreEqual(first.w, second.y); Assert.AreEqual(second.z, third.x); Assert.AreEqual(second.w, third.y); Assert.Less(first.z, first.w); Assert.Less(second.y, second.z);
+        }
+
+        [Test] public void Magnified_view_sees_better_trees() { Assert.AreEqual(1, Woods.Closer(60), .001f); Assert.Less(Woods.Closer(20), .4f); }
+
+        [UnityTest] public IEnumerator Simpler_trees_have_their_leaves_where_the_detailed_ones_have_them()
+        {
+            yield return Load(); var trees = Object.FindAnyObjectByType<Woods>().Kinds.Where(k => k.Levels.Length == 3).ToArray(); Assert.AreEqual(5, trees.Length);
+            foreach (var tree in trees) for (var level = 1; level < 3; level++)
+            {
+                Vector3[] Leaves(Mesh m) { var part = Enumerable.Range(0, m.subMeshCount).First(i => tree.Levels[0].Materials[i].name is "FirTwigs" or "Leaves"); using var data = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(m); using var v = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp); data[0].GetVertices(v); using var t = new Unity.Collections.NativeArray<int>((int)m.GetIndexCount(part), Unity.Collections.Allocator.Temp); data[0].GetIndices(t, part); return t.ToArray().Distinct().Select(i => v[i]).ToArray(); }
+                var best = Leaves(tree.Levels[0].Mesh); var simple = Leaves(tree.Levels[level].Mesh); var middle = simple.Where((_, i) => i % 7 == 0).Average(p => best.Min(b => (b - p).magnitude)); Assert.Less(middle, .5f, $"{tree.Name} {level}");
+                var (big, small) = (tree.Levels[level].Mesh.bounds.size, tree.Levels[0].Mesh.bounds.size); Assert.That(big.y / small.y, Is.InRange(.9f, 1.15f), tree.Name); Assert.That((big.x + big.z) / (small.x + small.z), Is.InRange(.85f, 1.25f), tree.Name);
+            }
+            yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Trunks_in_the_woods_stand_where_a_tree_is_drawn()
+        {
+            yield return Load(); var trunks = GameObject.Find("World").GetComponentsInChildren<CapsuleCollider>(); Assert.Greater(trunks.Length, 200); var drawn = Object.FindAnyObjectByType<Woods>().Kinds.Where(k => k.Name.StartsWith("Fir")).SelectMany(k => k.Plants).Select(p => p.Place).ToArray();
+            foreach (var trunk in trunks) { Assert.IsFalse(trunk.GetComponentsInChildren<Renderer>().Any(r => r.enabled)); Assert.IsTrue(drawn.Any(p => (p - trunk.transform.position).sqrMagnitude < .01f), $"{trunk.transform.position}"); } yield return Leave();
         }
     }
 }

@@ -67,8 +67,10 @@ namespace TankDestroyer.Game
             SettingsFile.Current.Volume = 0;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            var trees = Array.IndexOf(Environment.GetCommandLineArgs(), "-trees"); // tries other distances of the detailed trees
             var chosen = Array.IndexOf(Environment.GetCommandLineArgs(), "-quality");
             PictureQuality.Use(chosen >= 0 ? (Quality)int.Parse(Environment.GetCommandLineArgs()[chosen + 1]) : Quality.Full);
+            if (trees >= 0) PictureDetail.Trees = int.Parse(Environment.GetCommandLineArgs()[trees + 1]) / 100f;
 
             // The game starts in the menu, the mission with the forest is the hardest one to draw.
             if (FindAnyObjectByType<BaseScreens>() is { } screens)

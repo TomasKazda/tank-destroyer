@@ -41,7 +41,7 @@ namespace TankDestroyer.Game
             public Matrix4x4[] All;
         }
 
-        const float CellSize = 70, ShadowReach = 170, NormalFov = 60;
+        const float CellSize = 70, ShadowReach = 170, ShadowLength = 30, NormalFov = 60;
 
         public Kind[] Kinds = Array.Empty<Kind>();
         readonly List<Cell> _cells = new();
@@ -73,14 +73,22 @@ namespace TankDestroyer.Game
             }
         }
 
-        /// <summary>-1 beyond the last level. A magnified view counts as being closer.</summary>
-        public static int LevelAt(float distance, float fieldOfView, Level[] levels)
+        const float Band = .22f; // of the distance, in which one level fades into the next
+
+        static readonly int RangeId = Shader.PropertyToID("_Range"), EyeId = Shader.PropertyToID("_PlantEye");
+        readonly List<Matrix4x4> _some = new();
+        Matrix4x4[] _part = new Matrix4x4[256];
+        MaterialPropertyBlock _range;
+
+        /// <summary>Where a level starts to appear, is whole, starts to go away and is gone. The first one appears from nowhere, neighbours share a band.</summary>
+        public static Vector4 Range(Level[] levels, int level)
         {
-            distance *= Mathf.Tan(fieldOfView * Mathf.Deg2Rad / 2) / Mathf.Tan(NormalFov * Mathf.Deg2Rad / 2);
-            for (var i = 0; i < levels.Length; i++)
-                if (distance <= levels[i].Distance) return i;
-            return -1;
+            var from = level == 0 ? 0 : levels[level - 1].Distance;
+            return new Vector4(from * (1 - Band), from, levels[level].Distance * (1 - Band), levels[level].Distance);
         }
+
+        /// <summary>A magnified view counts as being closer.</summary>
+        public static float Closer(float fieldOfView) => Mathf.Tan(fieldOfView * Mathf.Deg2Rad / 2) / Mathf.Tan(NormalFov * Mathf.Deg2Rad / 2);
 
         void LateUpdate()
         {
@@ -88,23 +96,51 @@ namespace TankDestroyer.Game
             if (!camera || camera.cullingMask == 0) return;
             GeometryUtility.CalculateFrustumPlanes(camera, _view);
             var eye = camera.transform.position;
+            var closer = Closer(camera.fieldOfView) / PictureDetail.Trees;
+            Shader.SetGlobalVector(EyeId, new Vector4(eye.x, eye.y, eye.z, closer));
+            _range ??= new MaterialPropertyBlock();
             foreach (var cell in _cells)
             {
-                var distance = Mathf.Sqrt(cell.Bounds.SqrDistance(eye));
-                var casts = cell.Kind.Shadows && distance < ShadowReach;
-                if (!casts && !GeometryUtility.TestPlanesAABB(_view, cell.Bounds)) continue;
-                var level = LevelAt(distance / PictureDetail.Trees, camera.fieldOfView, cell.Kind.Levels);
-                if (level < 0) continue;
-                var shape = cell.Kind.Levels[level];
-                for (var part = 0; part < shape.Mesh.subMeshCount; part++)
+                var metres = Mathf.Sqrt(cell.Bounds.SqrDistance(eye));
+                var casts = cell.Kind.Shadows && metres < ShadowReach;
+                var bounds = cell.Bounds;
+                if (casts) bounds.Expand(2 * ShadowLength); // a tree beside the picture may still cast its shadow into it
+                if (!GeometryUtility.TestPlanesAABB(_view, bounds)) continue;
+                float near = metres * closer, far = (metres + cell.Bounds.size.magnitude) * closer;
+                for (var level = 0; level < cell.Kind.Levels.Length; level++)
                 {
-                    var view = new RenderParams(shape.Materials[Mathf.Min(part, shape.Materials.Length - 1)])
-                    {
-                        worldBounds = cell.Bounds, receiveShadows = distance < ShadowReach, shadowCastingMode = casts ? ShadowCastingMode.On : ShadowCastingMode.Off, layer = gameObject.layer
-                    };
-                    for (var from = 0; from < cell.All.Length; from += 511)
-                        Graphics.RenderMeshInstanced(view, shape.Mesh, part, cell.All, Mathf.Min(511, cell.All.Length - from), from);
+                    var range = Range(cell.Kind.Levels, level);
+                    if (far < range.x || near > range.w) continue;
+                    var all = near >= range.y && far <= range.z;
+                    Draw(cell, cell.Kind.Levels[level], range, all ? cell.All : Those(cell, eye, closer, range), all ? cell.All.Length : _some.Count, casts, metres < ShadowReach);
                 }
+            }
+        }
+
+        /// <summary>The plants of a square that are in the range.</summary>
+        Matrix4x4[] Those(Cell cell, Vector3 eye, float closer, Vector4 range)
+        {
+            _some.Clear();
+            foreach (var plant in cell.All)
+            {
+                var d = Vector3.Distance(new Vector3(plant.m03, plant.m13, plant.m23), eye) * closer;
+                if (d >= range.x && d <= range.w) _some.Add(plant);
+            }
+            if (_part.Length < _some.Count) _part = new Matrix4x4[Mathf.NextPowerOfTwo(_some.Count)];
+            _some.CopyTo(_part);
+            return _part;
+        }
+
+        void Draw(Cell cell, Level shape, Vector4 range, Matrix4x4[] plants, int count, bool casts, bool shaded)
+        {
+            _range.SetVector(RangeId, range);
+            for (var part = 0; part < shape.Mesh.subMeshCount; part++)
+            {
+                var view = new RenderParams(shape.Materials[Mathf.Min(part, shape.Materials.Length - 1)])
+                {
+                    worldBounds = cell.Bounds, receiveShadows = shaded, shadowCastingMode = casts ? ShadowCastingMode.On : ShadowCastingMode.Off, layer = gameObject.layer, matProps = _range
+                };
+                for (var from = 0; from < count; from += 511) Graphics.RenderMeshInstanced(view, shape.Mesh, part, plants, Mathf.Min(511, count - from), from);
             }
         }
     }

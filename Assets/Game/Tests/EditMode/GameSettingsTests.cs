@@ -22,7 +22,7 @@ namespace TankDestroyer.Tests
         [Test] public void Values_out_of_range_are_put_right()
         { var s = GameSettings.Parse("{\"LookSpeed\": 90, \"AimSpeed\": -1, \"Width\": 10, \"Height\": 5000}"); Assert.AreEqual(3, s.LookSpeed); Assert.AreEqual(1, s.AimSpeed); Assert.AreEqual(0, s.Width); Assert.AreEqual(0, s.Height); Assert.IsTrue(s.Tips, "what is missing stays as made"); Assert.IsNotNull(s.Seen); Assert.IsNull(GameSettings.Parse("{ \"Look")); }
 
-        [Test] public void Volume_and_quality_out_of_range_are_put_right() { var s = GameSettings.Parse("{\"Volume\": 7, \"BattleVolume\": -2, \"SignalVolume\": 0, \"Quality\": 9}"); Assert.AreEqual(1, s.Volume); Assert.AreEqual(1, s.BattleVolume); Assert.AreEqual(0, s.SignalVolume); Assert.AreEqual(1, s.AmbientVolume); Assert.AreEqual(Quality.Auto, s.Quality); }
+        [Test] public void Volume_and_quality_out_of_range_are_put_right() { var s = GameSettings.Parse("{\"Volume\": 7, \"BattleVolume\": -2, \"SignalVolume\": 0, \"Quality\": 9}"); Assert.AreEqual(1, s.Volume); Assert.AreEqual(1, s.BattleVolume); Assert.AreEqual(0, s.SignalVolume); Assert.AreEqual(.5f, s.AmbientVolume, "what is missing stays as made"); Assert.AreEqual(Quality.Auto, s.Quality); }
 
         [Test] public void Settings_are_there_again_after_a_restart() { SettingsFile.Current.AimSpeed = .7f; SettingsFile.Current.InvertY = true; SettingsFile.Save(); SettingsFile.Save(); Again(); Assert.AreEqual(.7f, SettingsFile.Current.AimSpeed); Assert.IsTrue(SettingsFile.Current.InvertY); }
 

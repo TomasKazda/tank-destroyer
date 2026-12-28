@@ -18,7 +18,7 @@ namespace TankDestroyer.Core
         public bool FullScreen = true, VSync = true;
         /// <summary>How rich the picture is; not chosen = by the graphics card.</summary>
         public Quality Quality;
-        [Tooltip("0 to 1")] public float Volume = .8f, BattleVolume = 1, AmbientVolume = 1, SignalVolume = 1;
+        [Tooltip("0 to 1")] public float Volume = .75f, BattleVolume = 1, AmbientVolume = .5f, SignalVolume = 1;
         /// <summary>One piece of advice when something happens for the first time; notes at the mouse; slow time for a new hint.</summary>
         public bool Tips = true, Tooltips = true, SlowHints = true;
         /// <summary>Changed keys as the input system writes them, empty = the default ones.</summary>
@@ -50,7 +50,7 @@ namespace TankDestroyer.Core
             AimSpeed = Speed(AimSpeed);
             if (Width < 640 || Height < 480) Width = Height = 0;
             if (Quality is < Quality.Auto or > Quality.Full) Quality = Quality.Auto;
-            (Volume, BattleVolume, AmbientVolume, SignalVolume) = (Loud(Volume, .8f), Loud(BattleVolume), Loud(AmbientVolume), Loud(SignalVolume));
+            (Volume, BattleVolume, AmbientVolume, SignalVolume) = (Loud(Volume, .75f), Loud(BattleVolume), Loud(AmbientVolume, .5f), Loud(SignalVolume));
             Keys ??= "";
             Seen ??= Array.Empty<string>();
         }

@@ -45,6 +45,9 @@ namespace TankDestroyer.Tests
         { yield return Tank(); for (var i = 0; i < 6; i++) Heard.Play("ExplosionBig", new Vector3(0, 0, 300), 1, 1); yield return null; Assert.Greater(Shots(), 3); var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("Left" + Time.frameCount); yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); Assert.AreEqual(0, Shots()); }
         static int Shots() => Heard.GetComponentsInChildren<AudioSource>().Count(a => a.name == "Shot" && a.isPlaying);
 
+        [UnityTest] public IEnumerator Only_the_wind_blows_over_the_battlefield()
+        { yield return Tank(); for (var until = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < until;) yield return null; var loops = Heard.GetComponentsInChildren<AudioSource>().Where(a => a.isPlaying).Select(a => a.name).ToArray(); CollectionAssert.Contains(loops, "Wind"); CollectionAssert.DoesNotContain(loops, "Birds"); }
+
         [UnityTest] public IEnumerator Volume_from_the_settings_counts()
         { yield return Tank(); var kept = SettingsFile.Current.Volume; SettingsFile.Current.Volume = .5f; yield return null; yield return null; Assert.AreEqual(.25f, AudioListener.volume, .01f); SettingsFile.Current.Volume = 0; yield return null; yield return null; Assert.AreEqual(0, AudioListener.volume); SettingsFile.Current.Volume = kept; }
 

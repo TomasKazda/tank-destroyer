@@ -107,26 +107,27 @@ public static class ImportArt
         Material Nature(string name, string color, string normal, string mask, float smooth, Color? tint = null, bool cutout = false) =>
             Lit(World + $"Materials/{name}.mat", Texture(World + "Textures/" + color, true, cutout: cutout), normal == null ? null : Texture(World + "Textures/" + normal, false, true),
                 mask == null ? null : Texture(World + "Textures/" + mask, false), smooth, tint, cutout);
-        Material twigs, grass, shrub;
-        var bark = Nature("FirBark", "FirBark_BaseColor.jpg", "FirBark_Normal.jpg", null, .1f);
+        Material twigs, grass, shrub, bark;
         var rock = Nature("Rock", "Rock_BaseColor.jpg", "Rock_Normal.jpg", null, .12f);
         var trunk = Nature("Trunk", "Trunk_BaseColor.jpg", "Trunk_Normal.jpg", null, .1f);
         var brick = Nature("Brick", "Brick_BaseColor.jpg", "Brick_Normal.jpg", "Brick_Mask.png", .5f, new Color(1f, .84f, .7f));
         var plaster = Nature("Plaster", "Plaster_BaseColor.jpg", "Plaster_Normal.jpg", "Plaster_Mask.png", .8f, new Color(.74f, .69f, .59f));
         var others = new System.Collections.Generic.List<Material>();
-        Material Leafy(string name, string color, Color tint, float sway, float flutter, float height, bool press = false, float vary = .25f)
+        Material Leafy(string name, string color, Color tint, float sway, float flutter, float height, bool press = false, float vary = .25f, bool bark = false)
         {
             var path = World + $"Materials/{name}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Tank Destroyer/Plant")), path);
             m.shader = Shader.Find("Tank Destroyer/Plant");
-            m.SetTexture("_BaseMap", Texture(World + "Textures/" + color, true, cutout: true));
+            m.SetTexture("_BaseMap", Texture(World + "Textures/" + color, true, cutout: !bark));
             m.SetColor("_BaseColor", tint);
             m.SetFloat("_Sway", sway);
             m.SetFloat("_Flutter", flutter);
             m.SetFloat("_Height", height);
             m.SetFloat("_Press", press ? 1 : 0);
             m.SetFloat("_Vary", vary);
+            m.SetFloat("_Through", bark ? 0 : .5f);
+            m.SetFloat("_Cull", bark ? 2 : 0);
             m.renderQueue = 2450;
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
@@ -137,7 +138,8 @@ public static class ImportArt
         shrub = Leafy("Shrub", "Shrub_BaseColor.png", new Color(.85f, .9f, .7f), .12f, .025f, 2.5f);
         others.Add(Leafy("Leaves", "Leaves_BaseColor.png", new Color(.6f, .66f, .42f), .25f, .035f, 9));
         others.Add(Leafy("Fern", "Fern_BaseColor.png", new Color(.9f, .95f, .75f), .04f, .012f, .6f));
-        others.Add(Nature("LeafBark", "LeafBark_BaseColor.jpg", null, null, .1f));
+        others.Add(Leafy("LeafBark", "LeafBark_BaseColor.jpg", Color.white, .25f, 0, 9, vary: .1f, bark: true)); // moves and changes together with its leaves
+        bark = Leafy("FirBark", "FirBark_BaseColor.jpg", Color.white, .22f, 0, 9, vary: .1f, bark: true);
         others.Add(Nature("Crate", "Crate_BaseColor.jpg", null, null, .12f));
         others.Add(Nature("Barrel", "Barrel_BaseColor.jpg", "Barrel_Normal.jpg", null, .3f, new Color(.55f, .62f, .5f)));
         others.Add(Nature("PoleWood", "PoleWood_BaseColor.jpg", null, null, .1f));

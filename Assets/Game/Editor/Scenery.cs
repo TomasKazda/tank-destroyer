@@ -298,10 +298,13 @@ namespace TankDestroyer.Editor
             foreach (var bush in _map.World.GetComponentsInChildren<LODGroup>().Where(g => g.name.StartsWith("Shrub"))) // whoever hides in them must be hidden at any distance and picture level
                 bush.SetLODs(new[] { new LOD(.0012f, bush.GetComponentsInChildren<Renderer>()) });
             const float taller = 1.75f;
-            foreach (var trunk in _map.World.GetComponentsInChildren<CapsuleCollider>())
+            foreach (var trunk in _map.World.GetComponentsInChildren<CapsuleCollider>()) // only the trunk stays there, the tree is drawn with the others
             {
-                trunk.transform.localScale *= taller;
-                trunk.radius /= taller;
+                var name = PrefabUtility.GetCorrespondingObjectFromSource(trunk.gameObject).name;
+                if (!_plants.TryGetValue(name, out var list)) _plants[name] = list = new List<Woods.Plant>();
+                list.Add(new Woods.Plant { Place = trunk.transform.position, Turn = trunk.transform.rotation, Scale = trunk.transform.localScale.x * taller });
+                foreach (var part in trunk.GetComponentsInChildren<Renderer>()) part.enabled = false;
+                trunk.GetComponent<LODGroup>().enabled = false;
             }
         }
 
@@ -351,7 +354,7 @@ namespace TankDestroyer.Editor
                 return new Woods.Kind
                 {
                     Name = p.Key, Shadows = tree || p.Key.StartsWith("Shrub"), Plants = p.Value.ToArray(),
-                    Levels = tree ? new[] { Level(p.Key, "LOD0", 40), Level(p.Key, "LOD1", 130), Level(p.Key, "LOD2", 2600) } : new[] { Level(p.Key, "", far) }
+                    Levels = tree ? new[] { Level(p.Key, "LOD0", 55), Level(p.Key, "LOD1", 160), Level(p.Key, "LOD2", 2600) } : new[] { Level(p.Key, "", far) }
                 };
             }).ToArray();
         }
