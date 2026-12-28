@@ -37,8 +37,9 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Switched_off_tips_stay_away() { yield return Start(); SettingsFile.Current.Tips = false; Health.Parts.Damage(LeftTrack, 2); yield return Seconds(1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown); }
 
-        [UnityTest] public IEnumerator Every_tip_has_its_moment_and_fits()
+        [UnityTest] public IEnumerator Every_tip_has_its_moment_and_fits([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
+            Speak(language); var problems = new List<string>();
             yield return Start(CrewRole.Navigator); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 700)); yield return Seconds(1);
             var moments = new (string, System.Action)[]
             {
@@ -49,8 +50,9 @@ namespace TankDestroyer.Tests
             };
             foreach (var (tip, happen) in moments)
             {
-                yield return Seconds(FirstTimeTips.ApartSeconds + 2); yield return Frame(); happen(); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown, tip); CollectionAssert.Contains(SettingsFile.Current.Seen, tip); StringAssert.DoesNotContain("#", _hud.Tips.Text); StringAssert.DoesNotContain("?", _hud.Tips.Text); foreach (var text in _hud.Tips.Panel.GetComponentsInChildren<TMP_Text>()) { text.ForceMeshUpdate(); Assert.IsFalse(text.isTextOverflowing, text.text); Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.text); }
+                yield return Seconds(FirstTimeTips.ApartSeconds + 2); yield return Frame(); happen(); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown, tip); CollectionAssert.Contains(SettingsFile.Current.Seen, tip); StringAssert.DoesNotContain("#", _hud.Tips.Text); StringAssert.DoesNotContain("?", _hud.Tips.Text); foreach (var text in _hud.Tips.Panel.GetComponentsInChildren<TMP_Text>()) { text.ForceMeshUpdate(); if (text.isTextOverflowing || text.preferredHeight > text.rectTransform.rect.height + 2) problems.Add(text.text); }
             }
+            Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
         [UnityTest] public IEnumerator Delayed_repair_is_said_once_and_then_stays_in_the_driver_line()
@@ -90,9 +92,10 @@ namespace TankDestroyer.Tests
             yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); var hud = station.GetComponent<Hud>(); station.SwitchTo(CrewRole.Navigator); yield return Frame(); var heat = (RectTransform)hud.Ammo.Columns.ElementAt(1).place.transform; Point(heat); yield return Wait(.7f); Assert.IsTrue(hud.Notes.IsShown); StringAssert.Contains("na silný pancíř", hud.Notes.Text); StringAssert.Contains("jen na označené cíle", hud.Notes.Text); station.SwitchTo(CrewRole.Gunner); yield return Wait(.7f); if (Cursor.lockState == CursorLockMode.Locked) Assert.IsFalse(hud.Notes.IsShown);
         }
 
-        [UnityTest] public IEnumerator Every_briefing_fits()
+        [UnityTest] public IEnumerator Every_briefing_fits([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
-            yield return Open(); yield return Click("NewGame"); for (var i = 0; i < 3; i++) foreach (var d in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }) { typeof(BaseScreens).GetProperty("Selected").SetValue(Screens, i); typeof(BaseScreens).GetProperty("Difficulty").SetValue(Screens, d); foreach (var page in new[] { BaseScreens.Page.Briefing, BaseScreens.Page.Base }) { Screens.Show(page); yield return null; Canvas.ForceUpdateCanvases(); foreach (var text in Object.FindObjectsByType<TMP_Text>()) { text.ForceMeshUpdate(); if (text.enableAutoSizing) continue; Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.text); } } }
+            Speak(language); var problems = new List<string>();
+            yield return Open(); yield return Click("NewGame"); for (var i = 0; i < 3; i++) foreach (var d in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }) { typeof(BaseScreens).GetProperty("Selected").SetValue(Screens, i); typeof(BaseScreens).GetProperty("Difficulty").SetValue(Screens, d); foreach (var page in new[] { BaseScreens.Page.Briefing, BaseScreens.Page.Base }) { Screens.Show(page); yield return null; Canvas.ForceUpdateCanvases(); foreach (var text in Object.FindObjectsByType<TMP_Text>()) { text.ForceMeshUpdate(); if (text.enableAutoSizing) continue; if (text.preferredHeight > text.rectTransform.rect.height + 2) problems.Add($"{page}: {text.text}"); } } } Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
         }
     }
 }

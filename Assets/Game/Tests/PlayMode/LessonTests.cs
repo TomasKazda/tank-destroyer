@@ -143,8 +143,9 @@ namespace TankDestroyer.Tests
         }
         static IEnumerator Ready(float seconds) { for (var until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;) yield return null; }
 
-        [UnityTest] public IEnumerator Panel_leaves_the_middle_and_the_tank_picture_free()
+        [UnityTest] public IEnumerator Panel_leaves_the_middle_and_the_tank_picture_free([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
+            Speak(language); var problems = new System.Collections.Generic.List<string>();
             foreach (var kind in new[] { LessonKind.Drive, LessonKind.Shoot, LessonKind.Scout, LessonKind.UnderFire })
             {
                 yield return Open(kind);
@@ -155,11 +156,12 @@ namespace TankDestroyer.Tests
                         Station.SwitchTo(periscope ? CrewRole.Navigator : CrewRole.Gunner); if (periscope && !Station.OnPeriscope) Station.ToggleNavigatorView(); yield return Frame(); Canvas.ForceUpdateCanvases(); var panel = _hud.Hint.Panel; Assert.IsTrue(_hud.Hint.IsShown); StringAssert.DoesNotContain("#", _hud.Hint.Text); StringAssert.DoesNotContain("?", _hud.Hint.Text); var size = ((RectTransform)panel.parent).rect.size;
                         var corners = new Vector3[4]; panel.GetLocalCorners(corners); Rect Of(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); var a = panel.parent.InverseTransformPoint(c[0]); var b = panel.parent.InverseTransformPoint(c[2]); return new Rect(a, b - a); }
                         var box = Of(panel); Assert.IsFalse(box.Overlaps(new Rect(-240, -170, 480, 340)), $"{kind} {Now}: middle"); Assert.IsFalse(box.Overlaps(Of(_hud.Damage.Panel)), $"{kind} {Now}: tank"); Assert.IsFalse(box.Overlaps(Of(_hud.Objective.Panel)), $"{kind} {Now}: objective"); if (periscope) Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("PeriscopeMap").transform)), $"{kind} {Now}: small map"); Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("Crew").transform)), $"{kind} {Now}: crew");
-                        foreach (var text in panel.GetComponentsInChildren<TMPro.TMP_Text>()) { text.ForceMeshUpdate(); Assert.IsFalse(text.isTextOverflowing, text.text); Assert.LessOrEqual(text.GetRenderedValues(false).x, text.rectTransform.rect.width + 8, text.text); }
+                        foreach (var text in panel.GetComponentsInChildren<TMPro.TMP_Text>()) { text.ForceMeshUpdate(); if (text.isTextOverflowing || text.GetRenderedValues(true).x > text.rectTransform.rect.width + 8) problems.Add($"{kind} {Progress.Index + 1}: {text.text}"); }
                     }
                     if (Progress.Index == Progress.Count - 1) break; yield return Jump((Progress.Index + 2).ToString());
                 }
             }
+            Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
         }
 
         [UnityTest] public IEnumerator Giving_up_costs_nothing_and_pays_nothing()

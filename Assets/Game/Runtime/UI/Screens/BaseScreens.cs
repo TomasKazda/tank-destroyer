@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>Everything outside the battle. Shows one page at a time and builds it anew from the state of the campaign.</summary>
     public sealed class BaseScreens : MonoBehaviour
     {
-        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion, Lessons, SkipQuestion, Settings }
+        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion, Lessons, SkipQuestion, Settings, About }
 
         [Serializable] public struct MissionCard { public MissionDefinition Mission; public Texture2D Picture; }
 
@@ -38,7 +38,7 @@ namespace TankDestroyer.Game
         public RectTransform Area { get; private set; }
         public int Selected { get; private set; }
         public TooltipLayer Notes { get; private set; }
-        internal TextTable Texts => _texts ??= Controls.Attach(TextTable.Parse(TextSource.text));
+        internal TextTable Texts => _texts ??= Languages.Open(TextSource);
         internal CampaignState Campaign => GameSession.Campaign;
         public Difficulty Difficulty { get; private set; }
         internal MissionDefinition Mission => Missions[Selected].Mission;
@@ -101,6 +101,7 @@ namespace TankDestroyer.Game
             {
                 case Page.Menu: MenuScreen.Build(this, _page); break;
                 case Page.NewGameQuestion: MenuScreen.BuildQuestion(this, _page); break;
+                case Page.About: MenuScreen.BuildAbout(this, _page); break;
                 case Page.QuitQuestion: MenuScreen.BuildQuit(this, _page); break;
                 case Page.Base: BaseScreen.Build(this, _page); break;
                 case Page.Briefing: BriefingScreen.Build(this, _page); break;

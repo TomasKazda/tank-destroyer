@@ -33,7 +33,11 @@ namespace TankDestroyer.Tests
             Time.maximumDeltaTime = _maxDelta;
             foreach (var go in _spawned) if (go) Object.DestroyImmediate(go);
             _spawned.Clear();
+            Speak(TankDestroyer.Core.Language.Auto);
         }
+
+        /// <summary>The player chooses a language.</summary>
+        protected static void Speak(TankDestroyer.Core.Language language) { TankDestroyer.Game.SettingsFile.Current.Language = language; TankDestroyer.Game.Languages.Apply(); }
 
         protected T Track<T>(T go) where T : Object
         {

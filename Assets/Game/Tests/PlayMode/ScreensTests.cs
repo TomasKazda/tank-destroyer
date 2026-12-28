@@ -88,17 +88,19 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Damaged_tank_does_not_keep_the_player_from_the_lessons()
         { yield return Open(); yield return Click("NewGame"); var wreck = VehicleCondition.Fresh(new[] { 30, 8, 8, 1500, 0 }); wreck.Parts[0] = PartStatus.Disabled; GameSession.Campaign.Begin(Screens.Missions[0].Mission); GameSession.Campaign.Finish(new MissionResult { End = MissionEnd.NoWeapon }, wreck); Screens.Show(BaseScreens.Page.Base); yield return Ready(); Assert.IsFalse(Find("Go").interactable); yield return Click("Lessons"); Assert.IsTrue(Find("Lesson_Shoot").interactable); }
 
-        [UnityTest] public IEnumerator Everything_fits_the_screen_and_has_a_text()
+        [UnityTest] public IEnumerator Everything_fits_the_screen_and_has_a_text([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
+            Speak(language); var problems = new System.Collections.Generic.List<string>();
             yield return Open(); yield return Click("NewGame"); var mission = Screens.Missions[0].Mission; var tank = VehicleCondition.Fresh(new[] { 30, 8, 8, 1500, 0 }); for (var i = 0; i < tank.Parts.Length; i++) tank.Parts[i] = PartStatus.Disabled; for (var i = 0; i < tank.Zones.Length; i++) tank.Zones[i] = .5f; tank.Ammo[1] = 0;
             GameSession.Campaign.Begin(mission); GameSession.Campaign.Finish(new MissionResult { End = MissionEnd.BridgeCrossed, Enemies = 4, Shots = 14, Hits = 9, Seconds = 522 }, tank);
             var pages = ((BaseScreens.Page[])System.Enum.GetValues(typeof(BaseScreens.Page))).Select(p => (p, (WorkshopTab)0)).Concat(((WorkshopTab[])System.Enum.GetValues(typeof(WorkshopTab))).Select(t => (BaseScreens.Page.Workshop, t)));
             foreach (var (page, tab) in pages)
             {
                 Screens.Workshop.Open(tab); if (page == BaseScreens.Page.Workshop) Screens.Tour = (int)tab % 4; Screens.Show(page); yield return null; yield return null; Canvas.ForceUpdateCanvases(); StringAssert.DoesNotContain("#", Shown.Replace("<color=#", ""), page.ToString());
-                foreach (var text in Object.FindObjectsByType<TMP_Text>()) { text.ForceMeshUpdate(); Assert.IsFalse(text.isTextOverflowing, $"{page}: {text.text}"); Assert.LessOrEqual(text.enableAutoSizing ? text.GetRenderedValues().y : text.preferredHeight, text.rectTransform.rect.height + 2, $"{page}: {text.text}"); }
+                foreach (var text in Object.FindObjectsByType<TMP_Text>()) { text.ForceMeshUpdate(); if (text.isTextOverflowing || (text.enableAutoSizing ? text.GetRenderedValues().y : text.preferredHeight) > text.rectTransform.rect.height + 2) problems.Add($"{page} {tab}: {text.text}"); }
                 foreach (var rect in Object.FindObjectsByType<Image>().Where(i => i.name != "Cover").Select(i => i.rectTransform)) { var corners = new Vector3[4]; rect.GetLocalCorners(corners); foreach (var c in corners) { var p = Screens.Area.InverseTransformPoint(rect.TransformPoint(c)); Assert.That(p.x, Is.InRange(-961f, 961f), $"{page} {rect.name}"); Assert.That(p.y, Is.InRange(-541f, 541f), $"{page} {rect.name}"); } }
             }
+            Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
             Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, Object.FindAnyObjectByType<CanvasScaler>().screenMatchMode, "the drawing area of 1920 x 1080 fits any screen shape");
         }
     }

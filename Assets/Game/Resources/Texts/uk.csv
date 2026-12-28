@@ -1,0 +1,773 @@
+key;text
+contact.front;Противник попереду, {0} метрів
+contact.right;Противник праворуч, {0} метрів
+contact.back;Противник позаду, {0} метрів
+contact.left;Противник ліворуч, {0} метрів
+contact.far.front;Рух попереду, близько {0} метрів
+contact.far.right;Рух праворуч, близько {0} метрів
+contact.far.back;Рух позаду, близько {0} метрів
+contact.far.left;Рух ліворуч, близько {0} метрів
+follow.no_mark;Спершу познач ціль
+map.unreachable;Туди не проїхати
+role.driver;Мехвод
+role.gunner;Навідник
+role.navigator;Штурман
+driver.player;Кермуєш ти
+driver.player.waits;Кермуєш ти, наказ чекає
+driver.engine_off;Двигун заглушено, запуск: [Common/Engine]
+driver.hold;Тримає позицію, скасувати: [Common/Hold]
+driver.last_direction;Їде в тому самому напрямку
+driver.defensive_turn;Повертає лоб до загрози
+driver.repair;Ремонт {0}, {1} с
+driver.repair.then_route;, потім маршрут
+driver.repair.then_follow;, потім погоня
+driver.repair.stopping;Зупиняється для ремонту
+driver.broken;Стоїть: {0}, ремонт: [Common/Repair]
+driver.broken.no_kit;Стоїть: {0}, немає ремкомплекту
+driver.route.broken;Маршрут чекає: {0}, ремонт: [Common/Repair]
+driver.follow.broken;Погоня чекає: {0}, ремонт: [Common/Repair]
+driver.idle;Стоїть, чекає наказу
+driver.route;Їде за маршрутом
+driver.route.hold;Маршрут чекає: тримаємо позицію
+driver.route.engine_off;Маршрут чекає: двигун заглушено, запуск: [Common/Engine]
+driver.follow;Переслідує позначену ціль
+driver.follow.hold;Погоня чекає: тримаємо позицію
+driver.follow.engine_off;Погоня чекає: двигун заглушено, запуск: [Common/Engine]
+end.route.manual;Маршрут скасовано: кермуєш ти
+end.follow.manual;Погоню скасовано: кермуєш ти
+end.completed;Прибув на місце
+end.blocked;Шлях перекрито
+end.target_lost;Ціль зникла з поля зору
+end.target_destroyed;Переслідувану ціль виведено з ладу
+end.unmarked;Позначку цілі знято
+end.cancelled;Наказ скасовано
+gunner.player;Стріляєш ти
+gunner.hold_fire;Не стріляє: вогонь заборонено
+gunner.watching;Стежить за місцевістю
+gunner.searching;Шукає цілі
+gunner.aiming;Наводиться на ціль
+gunner.no_clear_shot;Не може стріляти: ціль за перешкодою
+gunner.barrel_stuck;Не може стріляти: ствол уперся в перешкоду
+hud.barrel_stuck;Ствол уперся в перешкоду
+gunner.reloading;Ціль є, заряджає
+fire.hold;Вогонь: заборонено
+fire.defend;Вогонь: лише в обороні
+fire.free;Вогонь: вільний
+mode.quiet;Тихий хід
+mode.normal;Звичайний
+mode.power;Потужність
+engine.off;Двигун заглушено
+engine.overheated;Двигун перегрівся
+hud.speed;{0} км/год
+hud.heat;нагрів {0} %
+hud.ready;Заряджено
+hud.reload;Заряджання {0:0.0} с
+hud.distance;{0:0} м
+hud.keys;[System/Help] довідка, Esc пауза
+pause.title;Пауза
+pause.resume;Продовжити гру (Esc)
+help.common;[Common/Role1] [Common/Role2] [Common/Role3] ролі | [Common/Engine] двигун | [Common/Hold] тримати позицію | [Common/FireMode] режим вогню | [Common/Follow] переслідувати позначену ціль | [Common/Repair] ремонт, утримуй для вибору | [Common/CrewPanel] дозволені снаряди
+help.driver;[Driver/Drive:up] [Driver/Drive:down] вперед і назад | [Driver/Drive:left] [Driver/Drive:right] поворот | [Driver/Brake] гальмо | [Driver/ModeDown] [Driver/ModeUp] режим двигуна | миша огляд | коліщатко відстань
+help.gunner;миша наведення | ліва кнопка гармата | [Gunner/FireMachineGun] кулемет | [Gunner/AmmoPrevious] [Gunner/AmmoNext] тип снаряда | коліщатко або права кнопка збільшення
+help.map;ліва кнопка точка маршруту або ціль навідника | права кнопка видаляє останню точку | [Map/ClearRoute] видаляє маршрут | [Map/AcceptRoute] приймає запропонований маршрут | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] зсув | коліщатко масштаб | натискати можна й на ролі, режим вогню та снаряди | світла лінія означає низький вал, він прикриває корпус, а гармата стріляє поверх нього | [Common/ToggleView] перископ
+help.periscope;миша огляд | ліва кнопка позначає ціль для навідника, повторне натискання знімає позначку | [Periscope/DriveThere] відправляє мехвода у вказане місце | [Periscope/ClearRoute] видаляє маршрут | коліщатко збільшення до 16× | права кнопка збільшення й назад | ціль, утриману в центрі, екіпаж розпізнає, а позначену бере на точний приціл | [Common/ToggleView] карта
+end.obstacle_ahead;Зупинився, попереду немає проїзду
+crew.under_fire_engine_off;Під вогнем, двигун заглушено
+recovery.done;Танк витягли
+repair.nothing;Усе справне, лагодити нічого
+repair.no_kit;Немає ремкомплекту
+repair.delayed;Пробиття затримало ремонт. Під вогнем його не закінчити.
+repair.done;Відремонтовано: {0}
+part.engine;двигун
+part.engine.of;двигуна
+part.engine.damaged;двигун пошкоджено
+part.engine.disabled;двигун не працює
+part.lefttrack;ліва гусениця
+part.lefttrack.of;лівої гусениці
+part.lefttrack.damaged;ліву гусеницю пошкоджено
+part.lefttrack.disabled;ліву гусеницю збито
+part.righttrack;права гусениця
+part.righttrack.of;правої гусениці
+part.righttrack.damaged;праву гусеницю пошкоджено
+part.righttrack.disabled;праву гусеницю збито
+part.turretdrive;привід башти
+part.turretdrive.of;приводу башти
+part.turretdrive.damaged;привід башти пошкоджено
+part.turretdrive.disabled;привід башти не працює
+part.cannon;гармата
+part.cannon.of;гармати
+part.cannon.damaged;гармату пошкоджено
+part.cannon.disabled;гармата не працює
+part.machinegun;кулемет
+part.machinegun.of;кулемета
+part.machinegun.damaged;кулемет пошкоджено
+part.machinegun.disabled;кулемет не працює
+part.optics;оптика
+part.optics.of;оптики
+part.optics.damaged;оптику пошкоджено
+part.optics.disabled;оптику розбито
+part.aps;КАЗ
+part.aps.of;КАЗ
+part.aps.damaged;КАЗ пошкоджено
+part.aps.disabled;КАЗ не працює
+part.ammorack;боєукладка
+part.ammorack.of;боєукладки
+part.ammorack.damaged;боєукладку пошкоджено
+part.ammorack.disabled;боєукладку знищено
+gunner.cannon_broken;Не стріляє: гармата не працює
+gunner.saves_reserve;Не стріляє: береже останні снаряди
+gunner.no_ammo;Не стріляє: немає дозволених снарядів
+crew.saves_reserve;Навідник береже останні снаряди, познач йому ціль
+crew.no_ammo;У навідника немає дозволених снарядів
+navigator.no_optics;Оптику розбито, доступна лише карта
+missile.from.front;Ракета спереду
+missile.from.right;Ракета справа
+missile.from.back;Ракета ззаду
+missile.from.left;Ракета зліва
+aps.intercepted;Ракету збито, залишилося зарядів: {0}
+hit.bounced;Рикошет
+hit.dud;Снаряд не вибухнув
+hit.stopped;Не пробито
+hit.penetrated;Пробиття
+hit.era;блок динамічного захисту витрачено
+hit.slats;решітка спрацювала
+target.bounced;Влучання: рикошет
+target.dud;Влучання: снаряд не вибухнув
+target.stopped;Влучання: не пробито
+target.penetrated;Влучання: пробиття
+target.out;Ціль виведено з ладу
+zone.hullfront;лоб
+zone.hullleft;лівий борт
+zone.hullright;правий борт
+zone.hullrear;корма
+zone.roof;дах
+zone.turretfront;лоб башти
+zone.turretsides;борт башти
+zone.turretrear;корма башти
+ammo.armorpiercing;Бронебійний
+ammo.heat;Кумулятивний
+ammo.highexplosive;Фугасний
+ammo.machinegun;Кулемет
+ammo.armorpiercing.use;танки й машини
+ammo.heat.use;товста броня
+ammo.highexplosive.use;споруди, гусениці
+ammo.machinegun.use;легкі машини
+ammo.armorpiercing.detail;основний снаряд проти танків і машин, з відстанню слабшає
+ammo.heat.detail;проти товстої броні, найсильніший на будь-якій відстані
+ammo.highexplosive.detail;проти споруд, гусениць і оптики, товстої броні не проб’є
+ammo.machinegun.detail;лише проти легких машин, найкраще до 500 метрів
+use.yes;Так
+use.markedonly;Лише позначені цілі
+use.no;Ні
+panel.title;Дозволені навіднику снаряди
+panel.keys;стрілки вибирають і змінюють, на карті працює й миша, [Common/CrewPanel] закриває
+repair.title;Що лагодити
+repair.keys;вибери стрілками, відпусти [Common/Repair] для підтвердження
+repair.free;15 с, без комплекту
+repair.with_kit;25 с, один комплект
+repair.missing_kit;немає ремкомплекту
+hud.kits;Компл. {0}
+hud.aps;КАЗ {0}
+end.won;Поле бою зачищено
+end.no_engine;Двигун не працює, ремкомплекту немає, танк більше не поїде
+end.no_weapon;Уражати противника більше нічим
+end.new_battle;Esc, потім N: новий бій
+build.basic;Базова сталь
+build.alloy;Сплав
+build.steel;Сталь
+build.composite;Композит
+build.steel_era;Сталь із динамічним захистом і решіткою
+build.composite_aps;Композит з активним захистом і маскуванням
+pause.builds;Броня для нового бою, мишею або стрілками
+pause.build_numbers;{0:0} т, до {1:0} км/год
+pause.new_battle;Почати новий бій (N)
+hud.magnification;{0}×
+hud.precise_aim;Точний приціл, ще {0} с
+gunner.turret_stuck;Башта лише вручну, ремонт: [Common/Repair]
+gunner.turret_stuck.choose;Башта вручну: тримай [Common/Repair], вибери привід башти
+gunner.turret_stuck.no_kit;Башта лише вручну, немає ремкомплекту
+gunner.no_optics;Оптику розбито, у прицілі сильні завади
+hit.ammo_lost;частину боєкомплекту знищено
+driver.aim_hull;Повертає танк, щоб навести гармату на ціль
+crew.helpless;Танк беззахисний, наступне пробиття його доб’є
+end.abandoned;Екіпаж покинув беззахисний танк
+fire.from.front;Вогонь спереду
+fire.from.right;Вогонь справа
+fire.from.back;Вогонь ззаду
+fire.from.left;Вогонь зліва
+periscope.hull;лоб
+periscope.gun;гармата
+crew.engine_off;двигун заглушено
+crew.abandoned;Екіпаж покинув танк
+hud.no_shells;Немає снарядів
+mission.end.success;Мети досягнуто
+mission.end.nomovement;Двигун не працює, ремкомплекту немає, танк не дістанеться цілі.
+mission.end.noweapon;Знищити ціль танку більше нічим.
+mission.end.abandoned;Танк не міг ні стріляти, ні їхати, екіпаж його покинув.
+mission.end.bridgecrossed;Головний танк переїхав міст.
+mission.end.withdrawn;Екіпаж відступив.
+mission.advice.success;Вибери на базі наступне завдання.
+mission.advice.nomovement;Наступного разу: збережи ремкомплект для двигуна й бережи корму. Гусениці лагодяться і без нього.
+mission.advice.noweapon;Наступного разу: обмеж вогонь навідника в панелі снарядів ([Common/CrewPanel]) і бережи лоб башти.
+mission.advice.abandoned;Наступного разу: тримайся до противника лобом і лагодь пошкоджений танк в укритті клавішею [Common/Repair].
+mission.advice.bridgecrossed;Наступного разу: два влучання в одну гусеницю зупинять головний танк. Для перемоги цього досить.
+mission.advice.withdrawn;Ремонт після відступу коштує вдвічі менше, спробуй ще раз.
+mission.end.targetescaped;Командирська машина залишила карту.
+mission.advice.targetescaped;Наступного разу: не ганяйся за нею дорогою. Перехрестя біля мосту вона проїде двічі, чекай на неї там.
+pursuit.halts;Командирська машина зупинилася
+pursuit.leaves;Командирська машина знову їде
+pursuit.last_leg;Командирська машина прямує до краю карти
+objective.pursuit;Дожени командирську машину
+objective.leg;Етап {0} з {1}
+objective.target.flees;Тікає дорогою, на карті червоним
+objective.target.halts;Стоїть ще близько {0} с
+objective.target.out;Командирську машину виведено з ладу
+mission.pursuit.title;Переслідування
+mission.pursuit.goal;Виведи з ладу командирську машину, поки вона не втекла
+mission.pursuit.hint1;Вона їде дорогами в три етапи й двічі зупиняється.
+mission.pursuit.hint2;Карта покаже її шлях. Можеш зрізати кут і випередити її.
+mission.pursuit.hint3;Її гусениці прикриті екранами й витримають кілька влучань. Коли кермуєш ти, танк їде швидше, ніж з екіпажем.
+mission.wave;Наближається хвиля {0} з {1}
+mission.wave.behind;Хвиля {0} з {1}, частина йде нашим берегом
+mission.main_tank;Наближається головний танк
+mission.main_tank.behind;Наближається головний танк, інші йдуть нашим берегом
+objective.hold_bridge;Не дай головному танку переїхати міст
+objective.wave;Хвиля {0} з {1}
+objective.main.not_yet;Головний танк ще не з’явився
+objective.main.comes;Головний танк наближається
+objective.main.immobile;Головний танк знерухомлено
+objective.main.retreats;Головний танк відступає
+objective.main.out;Головний танк виведено з ладу
+objective.destroy_site;Знищ приховану пускову позицію
+objective.site_hidden;Знайди її в перископ: [Common/Role3], потім [Common/ToggleView]
+objective.site_destroyed;Позицію знищено
+pause.withdraw;Відступити (U)
+pause.withdraw.sure;Справді відступити?
+pause.menu;Вийти в меню (U)
+pause.menu.sure;Справді вийти в меню?
+pause.yes;Так, вийти (U)
+pause.no;Ні, повернутися
+menu.title;Tank Destroyer
+menu.subtitle;Три завдання, один екіпаж, один танк
+menu.continue;Продовжити
+menu.new_game;Нова гра
+menu.range;Полігон
+menu.quit;Вихід
+menu.lose_progress;Почати із самого початку?
+menu.lose_progress.detail;Ти втратиш виконані завдання та гроші ({0}).
+menu.lose_progress.yes;Так, почати заново
+menu.lose_progress.no;Ні, повернутися
+base.title;База
+base.money;Гроші {0}
+base.reward;Нагорода {0}
+base.done;виконано
+base.repair_first;Танк пошкоджено, спершу полагодь його.
+base.repair_first.detail;Ремонт праворуч. Після нього можна вирушати на наступне завдання.
+base.repair_first.poor;Майстерня полагодить танк за гроші, що залишилися, навіть безкоштовно. Ремонт праворуч.
+base.to_menu;У меню
+base.go;До бою
+base.tank;Твій танк, рівень {0}
+base.tank.build;{0}, {1:0.0} т, до {2:0} км/год
+base.repair;Полагодити за {0}
+base.repair.done;Справний
+base.repair.none;Танку нічого не потрібно.
+base.repair.full;Ремонт після виконаного завдання
+base.repair.half;Ремонт після невдачі, пів ціни
+base.repair.emergency;Ремонт коштує {0}, майстерня візьме лише те, що є.
+base.refill;Докупити снаряди за {0}
+base.refill.done;Боєкомплект повний
+difficulty.easy;Легка
+tank.undamaged;Без пошкоджень
+briefing.title;Складність
+briefing.controls;Двигун запускає [Common/Engine], ролі перемикають [Common/Role1], [Common/Role2] і [Common/Role3]. Довідку щодо ролі покаже [System/Help], паузу й відступ Esc.
+briefing.back;Назад
+briefing.start;Почати завдання
+debrief.success;Завдання виконано
+debrief.failure;Завдання провалено
+debrief.goals;Цілі
+debrief.yes;так
+debrief.no;ні
+debrief.of;{0} з {1}
+debrief.enemies;Виведено з ладу
+debrief.hits;Влучання з гармати
+debrief.time;Час завдання
+debrief.money;Гроші
+debrief.reward;Нагорода
+debrief.repair;Ремонт
+debrief.repair.half;Ремонт, пів ціни
+debrief.account;На рахунку
+debrief.damage;Пошкодження
+debrief.emergency;Майстерня полагодить танк за гроші, що залишилися, навіть безкоштовно.
+debrief.repair_and_retry;Полагодити й повторити
+debrief.retry;Повторити
+debrief.to_base;На базу
+mission.findanddestroy.title;Знайти й знищити
+mission.findanddestroy.goal;Знищ приховану пускову позицію
+mission.findanddestroy.hint1;Вона прихована в червоному колі на карті.
+mission.findanddestroy.hint2;Трохи потримай її в центрі перископа, потім познач.
+mission.findanddestroy.hint3;Найшвидше її знищать фугасні снаряди, вистачить і бронебійних. Штурман запропонує безпечний маршрут.
+mission.holdthebridge.title;Утримати міст
+mission.holdthebridge.goal;Не дай головному танку переїхати міст
+mission.holdthebridge.hint1;Прийдуть три хвилі з двох боків, головний танк в останній.
+mission.holdthebridge.hint2;Головний танк досить зупинити, знищувати його не обов’язково.
+mission.holdthebridge.hint3;Низький вал (світла лінія на карті) прикриє корпус, а гармата стріляє поверх нього. Збоку від мосту зручно бити по гусеницях.
+route.offer;Штурман пропонує безпечний маршрут, прийняти на карті: [Map/AcceptRoute]
+periscope.hold_first;Спершу трохи потримай ціль у центрі
+menu.quit_question;Справді вийти?
+menu.quit_question.detail;Прогрес не вдалося зберегти на диск, після виходу останні дії буде втрачено.
+menu.quit_question.yes;Так, вийти
+kind.tank;Танк
+kind.light;Легка машина
+kind.structure;Пускова позиція
+shape.intact;без пошкоджень
+shape.damaged;є пошкодження
+shape.nearlyout;на межі знищення
+shape.immobile;не їде
+shape.unarmed;не стріляє
+target.is.damaged;ціль має пошкодження
+target.is.nearlyout;ціль ледь тримається
+target.chosen;Позначена ціль
+target.aimed;Сюди цілиться навідник
+target.aimed_precisely;Сюди цілиться навідник, точний приціл
+target.use;Найкращий снаряд: {0}
+periscope.drive_there;Новий маршрут до вказаного місця, {0:0} м
+save.from_backup;Останнє збереження пошкоджено. Гра триває з попереднього.
+save.damaged;Збереження не читається. Файл залишився на диску, можна почати нову гру.
+save.newer;Збереження створено новішою версією гри. Воно залишиться на диску й після початку нової гри.
+save.failed;Прогрес не зберігається на диск. Грати можна далі, але після виходу його буде втрачено.
+base.is_locked;закрито
+base.locked;Ця складність ще закрита.
+base.locked.detail;Спершу виконай це саме завдання на складності «{0}».
+base.workshop;Майстерня
+base.lessons;Навчання
+base.lessons.left;Навчання ({0} з {1})
+base.crew;Мехвод {0}, навідник {1}, штурман {2}
+base.ammo;Кумулятивні {0} з {1}, фугасні {2} з {3}. Решта безкоштовно.
+base.repair.short;Ремонт коштує {0}, грошей бракує.
+base.downgrade;Полагодити ціною одного рівня машини
+base.repair_first.downgrade;Обміняй ремонт на один рівень машини або продай у майстерні спорядження зі складу.
+difficulty.medium;Середня
+difficulty.hard;Важка
+difficulty.easy.tip;І водіння, і стрільбу може взяти на себе екіпаж.
+difficulty.medium.tip;Танки противника обходитимуть тебе, стеж за бортами. У гусениці й борти ти цілишся точніше за автоматичного навідника.
+difficulty.hard.tip;Противник обходитиме тебе одразу з кількох боків. Без посилених бортів і навченого екіпажу буде дуже важко.
+mission.findanddestroy.short;Знищ приховану позицію
+mission.findanddestroy.easy;позицію охороняє лише легка машина.
+mission.findanddestroy.medium;ціль охороняють два танки, легка й ракетна машини.
+mission.findanddestroy.hard;ціль охороняють три танки й ракетна машина, вони передають, де ти.
+mission.holdthebridge.short;Зупини головний танк
+mission.holdthebridge.easy;у головного танка слабкий лоб, а ракетна машина стріляє рідко.
+mission.holdthebridge.medium;два танки прийдуть твоїм берегом, лоб головного міцніший.
+mission.holdthebridge.hard;чотири танки прийдуть твоїм берегом, у головного динамічний захист.
+mission.pursuit.short;Дожени командирську машину
+mission.pursuit.easy;ціль їде повільно, її супроводжує лише легка машина.
+mission.pursuit.medium;ціль швидша, на зупинках її захищають танки.
+mission.pursuit.hard;ціль їде швидко, її захищають три танки й ракетна машина.
+debrief.downgrade;На ремонт бракує грошей. Майстерня полагодить танк в обмін на один рівень машини.
+downgrade.title;Полагодити й повернутися на рівень {0}?
+downgrade.nothing;Спорядження на танку не зміниться.
+downgrade.stored;З танка на склад піде: {0}.
+downgrade.back;Гроші залишаться. Повернутися на нинішній рівень коштуватиме {0}.
+downgrade.yes;Так, полагодити
+material.alloy;сплав
+material.steel;сталь
+material.composite;композит
+material.alloy.detail;удвічі легший, слабший
+material.steel.detail;найменше зношується
+material.composite.detail;найкращий проти ракет
+item.thickness;{0} {1:0} мм
+item.era;Динамічний захист: {0}
+item.slats;Решітки: {0}
+item.aps;Активний захист (КАЗ)
+item.camouflage;Маскування
+item.training;{0}, рівень {1}
+item.level;Рівень машини {0}
+workshop.title;Майстерня
+workshop.reserve;Рекомендований запас {0}
+workshop.tab.armor;Броня
+workshop.tab.addons;Доповнення
+workshop.tab.crew;Екіпаж
+workshop.tab.vehicle;Машина
+workshop.tab.store;Склад ({0})
+workshop.to_base;На базу
+workshop.hint;Куплене залишається в тебе, змінювати збірку можна безкоштовно. Надто важку збірку поставити не можна.
+workshop.hint.repair;Танк пошкоджено. Майстерня продає лише після ремонту, він оплачується на базі.
+workshop.level;Рівень {0}
+workshop.now;Зараз
+workshop.now_and_then;Зараз і після заміни
+workshop.battle;Що це означає в бою
+workshop.mass;Маса
+workshop.load;Маса броні
+workshop.capacity;Ходова несе
+workshop.speed;Макс. швидкість
+workshop.shell;Бронебійний снаряд
+workshop.power;Потужність двигуна
+workshop.tons;{0:0.0} т
+workshop.mm;{0:0} мм
+workshop.percent;{0:0} %
+workshop.times;{0:0.##}×
+workshop.material;Матеріал
+workshop.thickness;Товщина зон
+workshop.thickness.hint;зону можна вибрати й на малюнку танка
+workshop.next;далі за {0}
+workshop.state.worn;на танку
+workshop.state.owned;є
+workshop.state.all;куплено все
+workshop.state.price;за {0}
+workshop.state.level;з рівня {0}
+workshop.era;Динамічний захист (ДЗ)
+workshop.era.detail;сильно послаблює ракету, кожен блок лише раз за завдання
+workshop.slats;Решітки
+workshop.slats.detail;послаблюють три ракети, від снарядів гармати не допомагають
+workshop.others;Інше
+workshop.others.detail;на всю машину
+workshop.crew;Навчання екіпажу
+workshop.crew.detail;Діє в ролях, які зараз виконує екіпаж. Збільшення прицілу служить і тобі.
+workshop.crew.level;Рівень {0}
+workshop.skill.speed;Швидкість їзди
+workshop.skill.spread;Розкид
+workshop.skill.reload;Заряджання
+workshop.skill.zoom;Збільшення
+workshop.skill.range;Огляд
+workshop.levels;Рівні машини
+workshop.levels.detail;Вищий рівень поліпшує вантажопідйомність, двигун і гармату та відкриває новий захист.
+workshop.level.numbers;Ходова несе {0:0} т броні, двигун {1:0} %, бронебійний снаряд {2:0} мм
+workshop.battle.level;Середня: лоб головного танка 220 мм.
+workshop.battle.level.1;Сплав і сталь, решітки й маскування.
+workshop.battle.level.2;Плюс динамічний захист і поворот корпусу із заглушеним двигуном.
+workshop.battle.level.3;Плюс композитна броня.
+workshop.battle.level.4;Плюс активний захист від ракет.
+workshop.battle.training;Навчання залишиться, навіть якщо втратиш рівень машини.
+workshop.battle.training.driver;За заданим маршрутом мехвод поїде швидше.
+workshop.battle.training.gunner;Навідник стане точнішим і швидше зарядить. Сильніше збільшення служить і тобі.
+workshop.battle.training.navigator;Екіпаж помітить противника з більшої відстані.
+workshop.battle.aps;Зіб’є {0} ракети за завдання. Від снарядів гармати не допоможе.
+workshop.battle.camouflage;Помітять тебе лише зблизька, але швидка їзда й постріл тебе викажуть.
+workshop.forecast.shell;Снаряд танка {0:0} мм
+workshop.forecast.missile;Ракета {0:0} мм
+workshop.forecast.stops;не проб’є
+workshop.forecast.holes;проб’є
+workshop.forecast.will_stop;зараз проб’є, після заміни ні
+workshop.forecast.will_not_stop;зараз не проб’є, після заміни так
+workshop.spare;Ходова витримає ще {0:0.0} т.
+workshop.over;Збірка на {0:0.0} т важча, ніж витримає ходова.
+workshop.buy;Купити за {0}
+workshop.wear;Поставити
+workshop.take_off;Зняти
+workshop.sell;Продати за {0}
+workshop.worn;Це стоїть на танку
+workshop.top;Вищого рівня немає
+workshop.trained;Вищого рівня немає
+workshop.thinner_first;Спершу купи попередню товщину
+workshop.from_level;Лише з рівня машини {0}
+workshop.too_heavy;Надто важко
+workshop.repair_first;Спершу полагодь танк на базі
+workshop.no_money;Коштує {0}, бракує {1}
+workshop.store;Склад
+workshop.store.empty;Усе спорядження на танку.
+workshop.store.detail;Твоє спорядження, якого немає на танку. Поставити можна безкоштовно, продаж поверне половину ціни.
+workshop.below_reserve;Справді витратити й запас?
+workshop.below_reserve.detail;Залишиться {0}. На два ремонти після невдачі потрібно {1}.
+downgrade.thinner;{0} {1:0} → {2:0} мм
+key.space;пробіл
+key.tab;Tab
+key.enter;Enter
+key.backspace;Backspace
+key.leftshift;лівий Shift
+key.rightshift;правий Shift
+key.leftctrl;лівий Ctrl
+key.rightctrl;правий Ctrl
+key.leftalt;лівий Alt
+key.rightalt;правий Alt
+key.uparrow;стрілка вгору
+key.downarrow;стрілка вниз
+key.leftarrow;стрілка вліво
+key.rightarrow;стрілка вправо
+key.capslock;Caps Lock
+key.delete;Delete
+key.insert;Insert
+key.home;Home
+key.end;End
+key.pageup;Page Up
+key.pagedown;Page Down
+key.escape;Esc
+key.mouse.leftbutton;ліва кнопка
+key.mouse.rightbutton;права кнопка
+key.mouse.delta;миша
+key.mouse.position;миша
+key.mouse.y;коліщатко
+pause.lesson;Завершити урок (U)
+pause.lesson.sure;Справді завершити урок? До нього можна повернутися будь-коли.
+lesson.step;Крок {0} з {1}
+lesson.done;Чудово
+lesson.finished;Урок {0} завершено
+lesson.paid;Нагорода {0}
+lesson.paid_before;Нагороду за цей урок уже отримано.
+lesson.rescue;Інструктор полагодив танк, продовжуй
+lesson.resupply;Інструктор додав снарядів
+lesson.drive.title;1. Перший виїзд
+lesson.drive.role;Мехвод
+lesson.drive.short;Навчися керувати танком і передавати керування екіпажу.
+lesson.drive.seen;Дозор тебе бачить, перемкни двигун на Тихий хід
+lesson.drive.1;Запусти двигун
+lesson.drive.1.text;Без двигуна танк не їде, а башта обертається повільно. Натисни клавішу на клавіатурі:
+lesson.drive.1.keys;[Common/Engine] запуск
+lesson.drive.2;Проїдь крізь жовті ворота
+lesson.drive.2.text;Оглядайся мишею, танком керуй із клавіатури. Він уміє розвертатися й на місці.
+lesson.drive.2.keys;[Driver/Drive:up] [Driver/Drive:down] вперед і назад | [Driver/Drive:left] [Driver/Drive:right] поворот
+lesson.drive.3;Зупинися в колі
+lesson.drive.3.text;Важкий танк ще трохи котиться, коли відпустиш газ. Гальмо зупинить його раніше.
+lesson.drive.3.keys;[Driver/Brake] гальмо
+lesson.drive.4;Проїдь крізь ворота в режимі Потужність
+lesson.drive.4.text;Режим Потужність найшвидший, але двигун у ньому гріється. Перегрітий двигун тимчасово слабшає. Нагрів видно праворуч унизу.
+lesson.drive.4.keys;[Driver/ModeUp] режим вище
+lesson.drive.5;Проїдь повз дозор непомітно
+lesson.drive.5.text;У режимі Тихий хід танк їде повільно, зате противник помічає його лише зблизька. Дістанься так до наступних воріт.
+lesson.drive.5.keys;[Driver/ModeDown] режим нижче, з Потужності двічі
+lesson.drive.6;Передай керування екіпажу
+lesson.drive.6.text;Їдь прямо. Тримай газ, поки не перейдеш на місце штурмана. Мехвод поїде далі в тому самому напрямку й зупиниться перед перешкодою.
+lesson.drive.6.keys;[Driver/Drive:up] газ, поки не відпускай | [Common/Role3] при цьому перейди до штурмана
+lesson.drive.7;Повернися за важелі й доїдь до фінішу
+lesson.drive.7.text;Змінювати ролі можна будь-коли. Залишене місце одразу займає екіпаж.
+lesson.drive.7.keys;[Common/Role1] назад на місце мехвода
+lesson.shoot.title;2. Стрільбище
+lesson.shoot.role;Навідник
+lesson.shoot.short;Вивчи властивості снарядів і знайди місце, де снаряд проб’є броню.
+lesson.shoot.1;Уразь ціль
+lesson.shoot.1.text;Перейди на місце навідника. Хрест: куди цілишся ти. Жовта точка: куди поки дивиться гармата. Стріляй, коли вони зійдуться.
+lesson.shoot.1.keys;[Common/Role2] місце навідника | [Gunner/FireCannon] постріл
+lesson.shoot.2;Уразь далеку ціль
+lesson.shoot.2.text;До цілі понад чотириста метрів, наблизь її. Падіння снаряда приціл враховує сам.
+lesson.shoot.2.keys;[Gunner/Magnify] збільшення й назад
+lesson.shoot.3;Вистріль танку в лоб
+lesson.shoot.3.text;У цього танка дуже міцний лоб. Результат кожного влучання видно вгорі посередині.
+lesson.shoot.3.keys;[Gunner/FireCannon] постріл
+lesson.shoot.4;Тепер уразь його в борт
+lesson.shoot.4.text;Броня бортів і корми набагато слабша. Снаряд, що не пробив лоб, тут пройде.
+lesson.shoot.4.keys;[Gunner/FireCannon] постріл
+lesson.shoot.5;Знищ бункер фугасними снарядами
+lesson.shoot.5.text;На бункер вистачить двох фугасних снарядів, бронебійних знадобилося б чотири. Призначення кожного типу видно внизу.
+lesson.shoot.5.keys;[Gunner/AmmoNext] наступний снаряд, двічі | [Gunner/FireCannon] постріл
+lesson.shoot.6;Виведи з ладу легку машину кулеметом
+lesson.shoot.6.text;Слабку броню проб’є і кулемет, а снаряди залишаться. Стріляй, поки не виведеш машину з ладу.
+lesson.shoot.6.keys;[Gunner/FireMachineGun] кулемет
+lesson.shoot.7;Уразь рухому ціль
+lesson.shoot.7.text;Поки снаряд долетить, ціль зміститься, тому цілься трохи попереду неї. Найкраще бронебійний.
+lesson.shoot.7.keys;[Gunner/AmmoPrevious] попередній снаряд, двічі | [Gunner/FireCannon] постріл
+lesson.scout.title;3. Розвідка
+lesson.scout.role;Штурман
+lesson.scout.short;Знайди в перископ приховану ціль і передай її навіднику.
+lesson.scout.1;Проклади маршрут на карті
+lesson.scout.1.text;Перейди на місце штурмана й натисни на карті жовту позначку. Мехвод поїде туди сам.
+lesson.scout.1.keys;[Common/Role3] місце штурмана | [Map/Select] точка маршруту
+lesson.scout.2;Перемкнися на перископ
+lesson.scout.2.text;Перископ бачить поверх кущів і валів та обертається незалежно від башти. Мехвод тим часом їде далі.
+lesson.scout.2.keys;[Common/ToggleView] карта або перископ
+lesson.scout.3;Знайди приховану позицію
+lesson.scout.3.text;Шукай низький бурий насип, на карті він праворуч угорі від тебе. Трохи потримай його в центрі, інакше екіпаж його не розпізнає.
+lesson.scout.3.keys;[Periscope/Magnify] збільшення й назад
+lesson.scout.4;Познач ціль навіднику
+lesson.scout.4.text;Екіпаж сам стріляє лише по тих, хто загрожує танку. Решту цілей треба позначити.
+lesson.scout.4.keys;[Periscope/Mark] позначити ціль
+lesson.scout.5;Дозволь навіднику фугасні снаряди
+lesson.scout.5.text;Вони йому заборонені, тому він стріляє бронебійними. Відкрий панель снарядів, вибери «Фугасний» і зміни «Ні» на «Лише позначені цілі».
+lesson.scout.5.keys;[Common/CrewPanel] панель снарядів | [Common/PanelDown] вибір рядка | [Common/PanelLeft] зміна дозволу
+lesson.scout.6;Дай екіпажу знищити позицію
+lesson.scout.6.text;Якщо пострілу заважає перешкода, наведи перископ на краще місце й відправ туди мехвода. Стріляти можеш і ти.
+lesson.scout.6.keys;[Periscope/DriveThere] відправити мехвода у вказане місце
+lesson.underfire.title;4. Під вогнем
+lesson.underfire.role;Увесь екіпаж
+lesson.underfire.short;Поверни до противника лоб, полагодь гусеницю й закінчи бій.
+lesson.underfire.1;Поверни до противника лоб
+lesson.underfire.1.text;Праворуч по тобі стріляє танк. Борт його снаряди проб’ють, лоб ні. Повернися до нього.
+lesson.underfire.1.keys;[Driver/Drive:right] розворот праворуч на місці
+lesson.underfire.2;Полагодь гусеницю
+lesson.underfire.2.text;Без гусениці танк не їде. Її ремонт безкоштовний, а двигун, гармата чи привід башти потребують ремкомплекту. Під час ремонту танк має стояти.
+lesson.underfire.2.keys;[Common/Repair] ремонт
+lesson.underfire.3;Сховайся за низьким валом
+lesson.underfire.3.text;Вал прикриє корпус, а гармата стріляє поверх нього. На карті це світла лінія.
+lesson.underfire.3.keys;[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] їзда
+lesson.underfire.4;Виведи противника з ладу
+lesson.underfire.4.text;Вибір за тобою: перейди на місце навідника або познач ціль і залиш стрільбу екіпажу.
+lesson.underfire.4.keys;[Common/Role2] місце навідника | [Common/Role3] місце штурмана
+menu.settings;Налаштування
+menu.about;Про гру
+lessons.title;Навчання
+lessons.subtitle;Чотири короткі уроки. Вони не обов’язкові, танк у них не постраждає, і повернутися до них можна будь-коли.
+lessons.start;Почати
+lessons.again;Пройти знову
+lessons.length;3–5 хвилин, нагорода {0}
+lessons.length.paid;3–5 хвилин
+lessons.range;Вільна гра: полігон
+lessons.range.detail;Бій без нагороди й без наслідків. На паузі можна вибрати одну з шести збірок броні.
+lessons.range.go;На полігон
+lessons.to_base;На базу
+lessons.skip;Пропустити навчання й отримати нагороду {0}
+lessons.skipped;Навчання завершено
+lessons.skip.question;Пропустити навчання?
+lessons.skip.detail;Нагороду {0} отримаєш одразу. Уроки можна пройти й пізніше, але вже без нагороди.
+lessons.skip.yes;Так, пропустити
+lesson.of;{0} з {1}
+workshop.tour.1;Тут збирається броня
+workshop.tour.1.text;Ліворуч вибираються матеріал, товщина й доповнення. Куплене залишається в тебе, а змінювати збірку можна безкоштовно.
+workshop.tour.2;Тут видно ефект у бою
+workshop.tour.2.text;Ще до покупки майстерня покаже, чи зупинить броня снаряд противника.
+workshop.tour.3;Маса броні обмежена
+workshop.tour.3.text;Важча броня сповільнює танк, а понад вантажопідйомність її не поставити. Машина вищого рівня несе більше. Завжди залишай гроші на ремонт.
+workshop.tour.next;Далі
+workshop.tour.end;Зрозуміло
+settings.title;Налаштування
+settings.back;Назад
+settings.tab.controls;Керування
+settings.tab.screen;Екран
+settings.tab.sound;Звук
+settings.tab.hints;Підказки
+settings.on;Так
+settings.off;Ні
+settings.mouse;Миша
+settings.look;Огляд мехвода
+settings.aim;Приціл і перископ
+settings.invert;Інверсія миші по вертикалі
+settings.keys;Клавіші
+settings.keys.how;клацни клавішу й натисни нову, Esc скасовує
+settings.keys.note;Підказки в грі завжди показують твої клавіші. Мишу, Esc і стрілки в панелях змінити не можна.
+settings.press;натисни…
+settings.defaults;Скинути керування
+settings.defaults.done;Керування знову типове.
+settings.changed;{0}: нова клавіша {1}.
+settings.exchanged;{0}: нова клавіша {1}. Клавіша {3} тепер для дії «{2}».
+settings.taken;Клавішу використовує: {0}, поміняти її не можна. Дві дії мали б одну клавішу.
+settings.language;Мова
+settings.language.auto;Як у Windows ({0})
+settings.size;Роздільність
+settings.size.value;{0} × {1}
+settings.mode;Режим екрана
+settings.mode.full;На весь екран
+settings.mode.window;Вікно
+settings.apply;Застосувати
+settings.vsync;Вертикальна синхронізація
+settings.vsync.note;Усуває розриви кадру та зменшує навантаження на відеокарту. Без неї гра відгукується трохи швидше.
+settings.quality;Якість графіки
+settings.quality.auto;Авто
+settings.quality.saving;Низька
+settings.quality.balanced;Середня
+settings.quality.full;Висока
+settings.quality.auto.note;Гра вибирає за відеокартою, зараз: {0}.
+settings.quality.note;Нижча якість: менше трави й пилу, простіші тіні, грубіша картинка. Дальність огляду в тебе й противника не змінюється.
+settings.volume;Загальна гучність
+settings.volume.battle;Машини й бій
+settings.volume.ambient;Довкілля
+settings.volume.signals;Повідомлення й кнопки
+settings.volume.note;Навідник і штурман сидять усередині танка, тому чують довкілля приглушено.
+settings.keep;Залишити ці налаштування екрана?
+settings.keep.left;Через {0} с повернуться попередні.
+settings.keep.yes;Залишити
+settings.keep.no;Повернути
+settings.tips;Поради під час гри
+settings.tips.note;Коли щось трапляється вперше, з’являється коротка порада. Кожна лише один раз.
+settings.tooltips;Пояснення біля миші
+settings.tooltips.note;Затримай курсор над чимось, і з’явиться пояснення.
+settings.slow;Сповільнення для підказок
+settings.slow.note;Новий крок уроку ненадовго сповільнює гру, щоб був час його прочитати.
+settings.forget;Показати поради заново
+settings.forget.done;Поради з’являться заново
+settings.key.common.role1;Мехвод
+settings.key.common.role2;Навідник
+settings.key.common.role3;Штурман
+settings.key.common.toggleview;Карта й перископ
+settings.key.common.engine;Двигун
+settings.key.common.hold;Тримати позицію
+settings.key.common.firemode;Режим вогню
+settings.key.common.follow;Переслідувати ціль
+settings.key.common.repair;Ремонт
+settings.key.common.crewpanel;Дозволені снаряди
+settings.key.system.help;Довідка
+settings.key.driver.drive.up;Вперед
+settings.key.driver.drive.down;Назад
+settings.key.driver.drive.left;Ліворуч
+settings.key.driver.drive.right;Праворуч
+settings.key.driver.brake;Гальмо
+settings.key.driver.modedown;Режим двигуна нижче
+settings.key.driver.modeup;Режим двигуна вище
+settings.key.gunner.firemachinegun;Кулемет
+settings.key.gunner.ammoprevious;Попередній снаряд
+settings.key.gunner.ammonext;Наступний снаряд
+settings.key.map.acceptroute;Прийняти маршрут, їхати
+settings.key.map.clearroute;Видалити маршрут
+settings.key.periscope.clearroute;Видалити маршрут
+repair.rack;Боєукладку полагодять лише на базі
+repair.only_damaged;Пошкоджені частини ще працюють, їх полагодять на базі
+driver.repair.delayed;, пробиття заважають
+tip.track;Гусеницю збито
+tip.track.text;Танк не їде, але башта обертається і гармата стріляє. Клавіша [Common/Repair] полагодить гусеницю за 15 секунд, без ремкомплекту.
+tip.kit;Важлива частина не працює
+tip.kit.text;Полагодь її клавішею [Common/Repair], це забере один ремкомплект. Утримуй клавішу, щоб вибрати, що лагодити.
+tip.no_kits;Ремкомплекти скінчилися
+tip.no_kits.text;Двигун, гармату й привід башти вже не полагодити, лише гусениці. Без двигуна до цілі не дістатися, бережи корму.
+tip.rack;Влучання в боєукладку
+tip.rack.text;Частину снарядів знищено. Боєукладка в кормі башти, тому тримайся до противника лобом.
+tip.repair_under_fire;Під вогнем ремонт не закінчити
+tip.repair_under_fire.text;Кожне пробиття відкидає його на 5 секунд. Спершу виведи противника з ладу або хоча б повернися до нього лобом.
+tip.era;Динамічний захист спрацював
+tip.era.text;Він послабив один снаряд і це місце більше не захищає. Перед наступним завданням майстерня замінить його безкоштовно.
+tip.missile;Броню пробила ракета
+tip.missile.text;Ракета летить повільно. Встигнеш сховатися за пагорбом чи будинком, і вона пролетить повз. З майстерні допоможуть решітки й динамічний захист.
+tip.strong_front;Лоб тримає твої снаряди
+tip.strong_front.text;Спробуй кумулятивний снаряд, бий по гусеницях або об’їдь танк і уразь його в борт.
+tip.reserve;Навідник береже снаряди
+tip.reserve.text;Останні 15 бронебійних снарядів він витрачає лише на позначені цілі. Познач ціль або стріляй з місця навідника.
+tip.overheated;Двигун перегрівся
+tip.overheated.text;Він тимчасово ослаб. Режим Потужність годиться лише для коротких ривків, нижчий режим вмикає [Driver/ModeDown].
+tip.barrel;Ствол уперся в перешкоду
+tip.barrel.text;Башту так не повернути. Трохи від’їдь або поверни її з іншого боку.
+note.money;Гроші за завдання та навчання. Спершу оплати ремонт, решту можна витратити в майстерні.
+note.lessons;Чотири короткі уроки й полігон. Танк у них не постраждає.
+note.workshop;Броня, доповнення, навчання екіпажу й нові рівні машини.
+note.difficulty;Карта й мета залишаються, змінюються кількість, озброєння та поведінка противників.
+note.difficulty.done;Цю складність уже пройдено. Повтор принесе половину нагороди.
+note.difficulty.locked;Відкриється, коли виконаєш це завдання на меншій складності.
+note.tank;Танк згори. Зелений: справне, помаранчевий: пошкоджено, червоний: не працює.
+note.crew;Рівні навчання. Діють у ролях, які зараз виконує екіпаж.
+note.repair;Поки танк не полагоджено, на завдання не виїхати. Після невдачі ремонт коштує вдвічі менше.
+note.refill;Кумулятивні й фугасні снаряди купуються. Бронебійні та набої до кулемета база видає безкоштовно.
+note.reserve;Цієї суми вистачить на два ремонти після невдачі, і рівень машини не пропаде.
+note.role.driver;Мехвод веде танк, повертає броню до противника й вибирає режим двигуна. Без тебе їде за маршрутом з карти.
+note.role.gunner;Навідник цілиться і стріляє. Без тебе б’є по позначених цілях і по тих, хто загрожує танку.
+note.role.navigator;Штурман прокладає маршрут, шукає цілі в перископ і позначає їх навіднику.
+note.holdfire;Навідник не вистрілить навіть в обороні. Стане в пригоді, щоб проїхати непомітно.
+note.defend;Навідник б’є по позначених цілях і по тих, хто стріляє або цілиться в танк.
+note.freefire;Навідник б’є по всіх противниках, яких бачить екіпаж.
+note.vehicle;Танк згори: по краю броня, всередині важливі частини. Зелений: справне, помаранчевий: пошкоджено, червоний: не працює.
+note.objective;Мета завдання й хід його виконання.
+note.crew_use;Навіднику дозволено: {0}
+note.workshop.mass;Маса всього танка. Що він важчий, то повільніший.
+note.workshop.load;Загальна маса броні й доповнень.
+note.workshop.capacity;Гранична маса броні й доповнень. Зростає з рівнем машини.
+note.workshop.speed;Найбільша швидкість у режимі Потужність.
+note.workshop.shell;Скільки міліметрів сталі бронебійний снаряд пробиває зблизька.
+note.workshop.power;Потужніший двигун краще розганяє важкий танк.
+note.workshop.zone;Товщина броні в цьому місці. Від влучань під кутом захищає краще.
+note.material.alloy;Танк стане легшим і швидшим, але пробити його буде простіше будь-якому снаряду.
+note.material.steel;Збалансований вибір. Від влучань зношується менше за інші матеріали.
+note.material.composite;Тримає ракети й кумулятивні снаряди вдвічі краще за сталь, але швидше зношується.
+note.item.thickness;Товстіша броня зупинить більше снарядів, але вона важча. Найчастіше влучають у лоб і борти.
+note.item.era;Блок сильно послаблює ракету або кумулятивний снаряд і при цьому витрачається. У кожній зоні їх чотири.
+note.item.slats;Решітки послаблять три ракети. Від снарядів гармати не допоможуть.
+note.item.aps;Активний захист сам зіб’є три ракети за завдання.
+note.item.camouflage;Поки їдеш повільно й не стріляєш, противник помітить тебе лише зблизька.
+note.item.level;Вищий рівень несе більше броні, має потужніші двигун і гармату та відкриває новий захист.
+note.training.driver;Швидше їде за маршрутом з карти. Коли кермуєш ти, танк завжди їде на повну силу.
+note.training.gunner;Точніше цілиться і швидше заряджає. Сильніше збільшення служить і тобі.
+note.training.navigator;Екіпаж помічає противника з більшої відстані.
+settings.key.common.panelup;керування панелями
+settings.key.common.paneldown;керування панелями
+settings.key.common.panelleft;керування панелями
+settings.key.common.panelright;керування панелями
+lesson.remind;{0}: {1}
+lesson.drive.let_go;Танк просто котиться. Повернись: [Common/Role1], тримай [Driver/Drive:up] і натисни [Common/Role3]
+about.title;Про гру
+about.game;Гру створив Claude Code з моделлю Opus 5.6 за завданням і за підсумками перевірок із гравцями. Машини, будинки, ефекти й програму зроблено для неї. Решту створили автори нижче, дякуємо їм.
+about.look;Поверхні, дерева й небо
+about.sounds;Звуки
+about.font;Шрифт та інструменти
+about.files;Повний список файлів і ліцензій лежить у теці з грою.

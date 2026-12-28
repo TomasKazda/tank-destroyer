@@ -44,7 +44,7 @@ namespace TankDestroyer.Tests
             string Line(ChassisSource s, RepairView r, DriveOrderKind o = DriveOrderKind.None) => CrewStatus.DriverLine(s, o, OrderEndReason.None, true, Texts, repair: r);
             Assert.AreEqual("Oprava motoru 9 s", Line(ChassisSource.Repair, new RepairView { Repairing = VehiclePart.Engine, Running = true, SecondsLeft = 8.2f }));
             Assert.AreEqual("Zastavuje kvůli opravě", Line(ChassisSource.Repair, new RepairView { Repairing = VehiclePart.Engine }));
-            Assert.AreEqual("Stojí: pravý pás vyřazený, R ho opraví", Line(ChassisSource.Broken, new RepairView { Broken = VehiclePart.RightTrack, CanFix = true }));
+            Assert.AreEqual("Stojí: pravý pás vyřazen, R ho opraví", Line(ChassisSource.Broken, new RepairView { Broken = VehiclePart.RightTrack, CanFix = true }));
         }
 
         [Test] public void Every_part_and_state_has_a_text()

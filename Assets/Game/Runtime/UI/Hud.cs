@@ -108,7 +108,17 @@ namespace TankDestroyer.Game
         void NameKeys()
         {
             _keys.text = Texts.Get("hud.keys");
+            _messageUntil = 0; // what stands there may be in another language
             for (var i = 0; i < _seatKeys.Length; i++) _seatKeys[i] = Controls.Name("Common/Role" + (i + 1), Texts);
+            var x = 20f;
+            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++) // side by side, however long they are in this language
+            {
+                var label = _roles[(int)role];
+                var width = Mathf.Ceil(label.GetPreferredValues($"<b>{_seatKeys[(int)role]} {Texts.Get("role." + role.ToString().ToLowerInvariant())}</b>", 1000, 0).x) + 4;
+                label.rectTransform.anchoredPosition = new Vector2(x, label.rectTransform.anchoredPosition.y);
+                label.rectTransform.sizeDelta = new Vector2(width, label.rectTransform.sizeDelta.y);
+                x += width + 22;
+            }
         }
 
         public HintPanel Hint { get; private set; }

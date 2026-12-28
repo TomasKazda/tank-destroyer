@@ -52,7 +52,7 @@ namespace TankDestroyer.Game
         {
             var screens = FindAnyObjectByType<BaseScreens>();
             _station = FindAnyObjectByType<CrewStation>();
-            Texts ??= screens ? screens.Texts : _station ? _station.Texts : null;
+            if (Texts == null && (screens ? screens.Texts : _station ? _station.Texts : null) != null) Texts = Languages.Czech;
             if (Texts == null) return;
             _book ??= new PlayLogBook(Texts);
             if (!_station)
@@ -71,7 +71,7 @@ namespace TankDestroyer.Game
             }
             _station.GetComponent<Hud>().Tips.Given += key => Write(Texts.Get("log.tip", Texts.Get(key)));
             _station.RoleChanged += OnRole;
-            _station.Announced += Write; // they die with the scene, nothing to unsubscribe
+            _station.Announced += said => Write(Languages.InCzech(said)); // they die with the scene, nothing to unsubscribe
             _health.WasHit += OnHit;
             BattleRegistry.Active.TargetKnockedOut += OnKnockOut;
         }

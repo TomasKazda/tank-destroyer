@@ -13,6 +13,8 @@ namespace TankDestroyer.Game
 
         /// <summary>Keys were changed, everybody with a copy of their own takes them over.</summary>
         public static event Action Changed;
+        /// <summary>The names of the keys have changed without the keys: another language.</summary>
+        internal static void Announce() => Changed?.Invoke();
 
         /// <summary>The controls of the game. Called by whoever has them, more calls do nothing.</summary>
         public static void Use(InputActionAsset source)
@@ -211,6 +213,7 @@ namespace TankDestroyer.Game
             var name = "key." + key.ToLowerInvariant();
             if (texts.Has(name)) return texts.Get(name);
             var printed = InputSystem.FindControl(path)?.displayName; // Y and Z change places there, and there are Ů and Ú
+            if (!string.IsNullOrEmpty(printed) && printed[0] is >= '\u0400' and <= '\u052F') return key.ToUpperInvariant(); // Russian and Ukrainian keys carry both alphabets, everybody says WASD
             return string.IsNullOrEmpty(printed) ? key.ToUpperInvariant() : printed.Length == 1 ? printed.ToUpperInvariant() : printed;
         }
 

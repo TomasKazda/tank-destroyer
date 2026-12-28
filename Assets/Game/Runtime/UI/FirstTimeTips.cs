@@ -36,6 +36,7 @@ namespace TankDestroyer.Game
 
         public void Init(CrewStation station, Hud hud)
         {
+            Controls.Changed += Write;
             _station = station;
             _hud = hud;
             _health = station.GetComponent<VehicleHealth>();
@@ -57,6 +58,7 @@ namespace TankDestroyer.Game
 
         void OnDestroy()
         {
+            Controls.Changed -= Write;
             if (_health)
             {
                 _health.PartChanged -= OnPart;
@@ -136,13 +138,24 @@ namespace TankDestroyer.Game
             Given?.Invoke("tip." + tip);
             _until = Time.time + ShownSeconds;
             _nextAt = Time.time + ApartSeconds;
+            _tip = tip;
+            Write();
+            SettingsFile.Current.Seen = SettingsFile.Current.Seen.Append(tip).ToArray();
+            SettingsFile.Save();
+        }
+
+        string _tip;
+
+        /// <summary>Again after a change of the keys or of the language.</summary>
+        void Write()
+        {
+            if (_tip == null) return;
+            var tip = _tip;
             _title.text = $"<b>{_station.Texts.Get("tip." + tip)}</b>";
             var text = _text.text = _station.Texts.Get($"tip.{tip}.text");
             var height = _text.GetPreferredValues(text, Width - 48, 0).y;
             _text.rectTransform.sizeDelta = new Vector2(Width - 48, height);
             _box.sizeDelta = new Vector2(Width, height + 74);
-            SettingsFile.Current.Seen = SettingsFile.Current.Seen.Append(tip).ToArray();
-            SettingsFile.Save();
         }
     }
 }

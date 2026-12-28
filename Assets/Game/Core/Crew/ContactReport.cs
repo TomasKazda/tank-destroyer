@@ -16,7 +16,7 @@ namespace TankDestroyer.Core
         {
             var way = Vector3.ProjectOnPlane(target - from, Vector3.up);
             var metres = Mathf.Max(1, Mathf.RoundToInt(way.magnitude / Step)) * Step;
-            return texts.Get(key, texts.Get("side." + Side(forward, way)), metres);
+            return texts.Get($"{key}.{Side(forward, way)}", metres);
         }
 
         /// <summary>"Raketa zprava": where from, never how far.</summary>

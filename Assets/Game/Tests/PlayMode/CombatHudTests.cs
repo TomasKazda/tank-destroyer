@@ -68,8 +68,9 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.f1Key); yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); StringAssert.Contains("Tříštivá: na stavby", help.text); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1);
         }
 
-        [UnityTest] public IEnumerator Help_of_every_seat_fits([Values(CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator)] CrewRole role)
+        [UnityTest] public IEnumerator Help_of_every_seat_fits([Values(CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator)] CrewRole role, [Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
+            Speak(language);
             yield return Screen(role); yield return Tap(Keys.f1Key); for (var i = 0; i < 2; i++) { yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1); Assert.LessOrEqual(((RectTransform)help.transform.parent).rect.height, 800); Station.ToggleNavigatorView(); }
         }
 

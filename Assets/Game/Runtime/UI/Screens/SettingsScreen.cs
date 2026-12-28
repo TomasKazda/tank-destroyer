@@ -251,6 +251,19 @@ namespace TankDestroyer.Game
             Button(box, "Richer", "→", 790, 376, 60, () => Choose(quality + 1), height: 46, enabled: quality < Quality.Full);
             BaseScreens.Label(box, quality == Quality.Auto ? T("settings.quality.auto.note", T(NameOf(PictureQuality.Suitable()))) : T("settings.quality.note"), 30, 440, 820, 20, Grey, lines: 3);
 
+            var language = Settings.Language;
+            BaseScreens.Label(box, T("settings.language"), 30, 548, 300, 23);
+            Button(box, "PreviousLanguage", "←", 380, 540, 60, () => Speak(language - 1), height: 46, enabled: language > Language.Auto);
+            BaseScreens.Label(box, $"<b>{(language == Language.Auto ? T("settings.language.auto", Languages.NameOf(Languages.Suitable())) : Languages.NameOf(language))}</b>", 445, 548, 340, 21, align: TextAlignmentOptions.Top);
+            Button(box, "NextLanguage", "→", 790, 540, 60, () => Speak(language + 1), height: 46, enabled: language < Language.Ukrainian);
+
+            void Speak(Language chosen)
+            {
+                Settings.Language = chosen;
+                Languages.Apply();
+                Build();
+            }
+
             string NameOf(Quality q) => "settings.quality." + q.ToString().ToLowerInvariant();
 
             void Choose(Quality chosen)

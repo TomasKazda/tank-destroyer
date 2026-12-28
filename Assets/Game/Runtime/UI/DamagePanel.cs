@@ -37,7 +37,7 @@ namespace TankDestroyer.Game
             var panel = Panel = Ui.Box("Vehicle", transform, Vector2.right, new Vector2(-24, 24), new Vector2(360, 470));
             _picture = new TankPicture(panel, new Vector2(.5f, 1), new Vector2(0, -135), 1);
 
-            _damage = Ui.Label(panel, new Vector2(20, 122), 230, 18, 100);
+            _damage = Ui.Label(panel, new Vector2(20, 122), 244, 17, 100);
             _damage.alignment = TextAlignmentOptions.BottomLeft;
             _supplies = Ui.Label(panel, new Vector2(-16, 122), 130, 18, 100, Vector2.right, TextAlignmentOptions.BottomRight);
             _drive = Ui.Label(panel, new Vector2(20, 8), 330, 22, 112);

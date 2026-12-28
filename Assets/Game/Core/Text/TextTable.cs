@@ -4,14 +4,17 @@ using System.Globalization;
 
 namespace TankDestroyer.Core
 {
-    /// <summary>All player-facing texts. Source: texts.csv, "key;cs" per line.</summary>
+    /// <summary>All player-facing texts. Source: texts.csv, "key;text" per line, one table for each language.</summary>
     public sealed class TextTable
     {
-        readonly Dictionary<string, string> _texts = new();
+        Dictionary<string, string> _texts = new();
+        CultureInfo _numbers = Numbers("cs-CZ");
 
         public IEnumerable<string> Keys => _texts.Keys;
         /// <summary>What to write instead of "[Common/Engine]"; null = leave it as it is.</summary>
         public Func<string, string> KeyName { get; set; }
+        /// <summary>Told what was asked for and what came out of it.</summary>
+        public Action<string, string, object[]> Given { get; set; }
         public bool Has(string key) => _texts.ContainsKey(key);
         /// <summary>As it is in the table, with the marks of keys.</summary>
         public string Raw(string key) => _texts.TryGetValue(key, out var text) ? text : "#" + key;
@@ -37,8 +40,31 @@ namespace TankDestroyer.Core
         public string Get(string key, params object[] args)
         {
             if (!_texts.TryGetValue(key, out var text)) return "#" + key;
-            if (args.Length > 0) text = string.Format(CultureInfo.GetCultureInfo("cs-CZ"), text, args);
-            return KeyName == null ? text : KeyNames.Fill(text, KeyName);
+            if (args.Length > 0) text = string.Format(_numbers, text, args);
+            if (KeyName != null) text = KeyNames.Fill(text, KeyName);
+            Given?.Invoke(text, key, args);
+            return text;
+        }
+
+        /// <summary>The same table in another language: whoever holds it reads the new texts from now on.</summary>
+        /// <param name="culture">How the language writes numbers, "ru-RU".</param>
+        public void Become(TextTable other, string culture)
+        {
+            _texts = other._texts;
+            _numbers = Numbers(culture);
+        }
+
+        /// <summary>A computer without that culture writes numbers with a point.</summary>
+        static CultureInfo Numbers(string culture)
+        {
+            try
+            {
+                return CultureInfo.GetCultureInfo(culture);
+            }
+            catch (CultureNotFoundException)
+            {
+                return CultureInfo.InvariantCulture;
+            }
         }
 
         static bool AddUnique(Dictionary<string, string> texts, string key, string text)

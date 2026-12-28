@@ -1,0 +1,389 @@
+workshop.title~Workshop~Мастерская~Майстерня
+workshop.reserve~Recommended reserve {0}~Рекомендуемый запас {0}~Рекомендований запас {0}
+workshop.tab.armor~Armour~Броня~Броня
+workshop.tab.addons~Add-ons~Дополнения~Доповнення
+workshop.tab.crew~Crew~Экипаж~Екіпаж
+workshop.tab.vehicle~Vehicle~Машина~Машина
+workshop.tab.store~Storage ({0})~Склад ({0})~Склад ({0})
+workshop.to_base~Back to the base~На базу~На базу
+workshop.hint~Bought equipment stays yours and changing the setup is free. A setup that is too heavy can't be fitted.~Купленное остаётся у тебя, менять сборку можно бесплатно. Слишком тяжёлую сборку поставить нельзя.~Куплене залишається в тебе, змінювати збірку можна безкоштовно. Надто важку збірку поставити не можна.
+workshop.hint.repair~The tank is damaged. The workshop sells only after the repair, pay for it at the base.~Танк повреждён. Мастерская продаёт только после ремонта, он оплачивается на базе.~Танк пошкоджено. Майстерня продає лише після ремонту, він оплачується на базі.
+workshop.level~Tier {0}~Уровень {0}~Рівень {0}
+workshop.now~Now~Сейчас~Зараз
+workshop.now_and_then~Now and after the change~Сейчас и после замены~Зараз і після заміни
+workshop.battle~What it means in battle~Что это значит в бою~Що це означає в бою
+workshop.mass~Weight~Масса~Маса
+workshop.load~Armour weight~Масса брони~Маса броні
+workshop.capacity~Chassis carries~Ходовая несёт~Ходова несе
+workshop.speed~Top speed~Макс. скорость~Макс. швидкість
+workshop.shell~Armour-piercing shell~Пробитие брони~Бронебійний снаряд
+workshop.power~Engine power~Мощность двигателя~Потужність двигуна
+workshop.tons~{0:0.0} t~{0:0.0} т~{0:0.0} т
+workshop.mm~{0:0} mm~{0:0} мм~{0:0} мм
+workshop.percent~{0:0}%~{0:0} %~{0:0} %
+workshop.times~{0:0.##}×~{0:0.##}×~{0:0.##}×
+workshop.material~Material~Материал~Матеріал
+workshop.thickness~Zone thickness~Толщина зон~Товщина зон
+workshop.thickness.hint~you can also click a zone in the picture of the tank~зону можно выбрать и на рисунке танка~зону можна вибрати й на малюнку танка
+workshop.next~next for {0}~улучшить за {0}~далі за {0}
+workshop.state.worn~fitted~на танке~на танку
+workshop.state.owned~owned~есть~є
+workshop.state.all~you have it all~куплено всё~куплено все
+workshop.state.price~for {0}~за {0}~за {0}
+workshop.state.level~from tier {0}~с уровня {0}~з рівня {0}
+workshop.era~Reactive blocks (ERA)~Динамическая защита (ДЗ)~Динамічний захист (ДЗ)
+workshop.era.detail~greatly weakens a missile, each block only once per mission~сильно ослабляет ракету, каждый блок лишь раз за задание~сильно послаблює ракету, кожен блок лише раз за завдання
+workshop.slats~Slats~Решётки~Решітки
+workshop.slats.detail~weaken three missiles, no help against cannon shells~ослабляют три ракеты, от снарядов пушки не помогают~послаблюють три ракети, від снарядів гармати не допомагають
+workshop.others~Other~Прочее~Інше
+workshop.others.detail~for the whole vehicle~на всю машину~на всю машину
+workshop.crew~Crew training~Обучение экипажа~Навчання екіпажу
+workshop.crew.detail~Applies to the roles you are not playing. The sight zoom helps you too.~Действует в ролях, которые сейчас играешь не ты. Увеличение прицела служит и тебе.~Діє в ролях, які зараз виконує екіпаж. Збільшення прицілу служить і тобі.
+workshop.crew.level~Level {0}~Уровень {0}~Рівень {0}
+workshop.skill.speed~Driving speed~Скорость езды~Швидкість їзди
+workshop.skill.spread~Spread~Разброс~Розкид
+workshop.skill.reload~Reloading~Заряжание~Заряджання
+workshop.skill.zoom~Zoom~Увеличение~Збільшення
+workshop.skill.range~View range~Обзор~Огляд
+workshop.levels~Vehicle tiers~Уровни машины~Рівні машини
+workshop.levels.detail~A higher tier improves the load capacity, engine and cannon and unlocks more protection.~Новый уровень улучшает грузоподъёмность, двигатель и пушку и открывает новую защиту.~Вищий рівень поліпшує вантажопідйомність, двигун і гармату та відкриває новий захист.
+workshop.level.numbers~Chassis carries {0:0} t of armour, engine {1:0}%, armour-piercing shell {2:0} mm~Ходовая несёт {0:0} т брони, двигатель {1:0} %, пробитие {2:0} мм~Ходова несе {0:0} т броні, двигун {1:0} %, бронебійний снаряд {2:0} мм
+workshop.battle.level~On Medium the main tank's front is 220 mm thick.~Средняя сложность: лоб главного танка 220 мм.~Середня: лоб головного танка 220 мм.
+workshop.battle.level.1~Alloy and steel, slats and camouflage.~Сплав и сталь, решётки и маскировка.~Сплав і сталь, решітки й маскування.
+workshop.battle.level.2~Adds reactive blocks and turning the hull with the engine off.~Плюс динамическая защита и поворот корпуса с заглушённым двигателем.~Плюс динамічний захист і поворот корпусу із заглушеним двигуном.
+workshop.battle.level.3~Adds composite armour.~Плюс композитная броня.~Плюс композитна броня.
+workshop.battle.level.4~Adds active protection against missiles.~Плюс активная защита от ракет.~Плюс активний захист від ракет.
+workshop.battle.training~Training stays with you even if you lose a vehicle tier.~Обучение останется, даже если потеряешь уровень машины.~Навчання залишиться, навіть якщо втратиш рівень машини.
+workshop.battle.training.driver~The driver will follow the given route faster.~По заданному маршруту мехвод поедет быстрее.~За заданим маршрутом мехвод поїде швидше.
+workshop.battle.training.gunner~The gunner will be more accurate and reload faster. The stronger zoom helps you too.~Наводчик станет точнее и быстрее. Увеличение прицела служит и тебе.~Навідник стане точнішим і швидше зарядить. Сильніше збільшення служить і тобі.
+workshop.battle.training.navigator~The crew will notice enemies from farther away.~Экипаж заметит противника с большего расстояния.~Екіпаж помітить противника з більшої відстані.
+workshop.battle.aps~Shoots down {0} missiles per mission. No help against cannon shells.~Собьёт {0} ракеты за задание. От снарядов пушки не поможет.~Зіб’є {0} ракети за завдання. Від снарядів гармати не допоможе.
+workshop.battle.camouflage~Enemies will only notice you from closer up. Fast driving and firing still give you away.~Противник заметит тебя только вблизи. Но быстрая езда и выстрел выдадут.~Помітять тебе лише зблизька, але швидка їзда й постріл тебе викажуть.
+workshop.forecast.shell~Tank shell {0:0} mm~Снаряд танка {0:0} мм~Снаряд танка {0:0} мм
+workshop.forecast.missile~Missile {0:0} mm~Ракета {0:0} мм~Ракета {0:0} мм
+workshop.forecast.stops~won't penetrate~не пробьёт~не проб’є
+workshop.forecast.holes~penetrates~пробьёт~проб’є
+workshop.forecast.will_stop~penetrates now, not after the change~сейчас пробьёт, после замены нет~зараз проб’є, після заміни ні
+workshop.forecast.will_not_stop~stopped now, penetrates after the change~сейчас не пробьёт, после замены да~зараз не проб’є, після заміни так
+workshop.spare~The chassis can carry {0:0.0} t more.~Ходовая выдержит ещё {0:0.0} т.~Ходова витримає ще {0:0.0} т.
+workshop.over~The setup is {0:0.0} t heavier than the chassis can carry.~Сборка на {0:0.0} т тяжелее, чем выдержит ходовая.~Збірка на {0:0.0} т важча, ніж витримає ходова.
+workshop.buy~Buy for {0}~Купить за {0}~Купити за {0}
+workshop.wear~Fit~Поставить~Поставити
+workshop.take_off~Remove~Снять~Зняти
+workshop.sell~Sell for {0}~Продать за {0}~Продати за {0}
+workshop.worn~This is on the tank~Это стоит на танке~Це стоїть на танку
+workshop.top~There is no higher tier~Выше уровня нет~Вищого рівня немає
+workshop.trained~There is no higher level~Выше уровня нет~Вищого рівня немає
+workshop.thinner_first~Buy the previous thickness first~Сначала купи предыдущую толщину~Спершу купи попередню товщину
+workshop.from_level~Only from vehicle tier {0}~Только с уровня машины {0}~Лише з рівня машини {0}
+workshop.too_heavy~Too heavy~Слишком тяжело~Надто важко
+workshop.repair_first~Repair the tank at the base first~Сначала почини танк на базе~Спершу полагодь танк на базі
+workshop.no_money~Costs {0}, you need {1} more~Стоит {0}, не хватает {1}~Коштує {0}, бракує {1}
+workshop.store~Storage~Склад~Склад
+workshop.store.empty~All your equipment is on the tank.~Всё снаряжение на танке.~Усе спорядження на танку.
+workshop.store.detail~Equipment you own that is not on the tank. Fitting it is free, selling it returns half the price.~Твоё снаряжение, которого нет на танке. Поставить можно бесплатно, продажа вернёт половину цены.~Твоє спорядження, якого немає на танку. Поставити можна безкоштовно, продаж поверне половину ціни.
+workshop.below_reserve~Really spend the reserve too?~Действительно потратить и запас?~Справді витратити й запас?
+workshop.below_reserve.detail~You will have {0} left. Two repairs after a failure take {1}.~Останется {0}. На два ремонта после неудачи нужно {1}.~Залишиться {0}. На два ремонти після невдачі потрібно {1}.
+downgrade.thinner~{0} {1:0} → {2:0} mm~{0} {1:0} → {2:0} мм~{0} {1:0} → {2:0} мм
+key.space~space bar~пробел~пробіл
+key.tab~Tab~Tab~Tab
+key.enter~Enter~Enter~Enter
+key.backspace~Backspace~Backspace~Backspace
+key.leftshift~left Shift~левый Shift~лівий Shift
+key.rightshift~right Shift~правый Shift~правий Shift
+key.leftctrl~left Ctrl~левый Ctrl~лівий Ctrl
+key.rightctrl~right Ctrl~правый Ctrl~правий Ctrl
+key.leftalt~left Alt~левый Alt~лівий Alt
+key.rightalt~right Alt~правый Alt~правий Alt
+key.uparrow~up arrow~стрелка вверх~стрілка вгору
+key.downarrow~down arrow~стрелка вниз~стрілка вниз
+key.leftarrow~left arrow~стрелка влево~стрілка вліво
+key.rightarrow~right arrow~стрелка вправо~стрілка вправо
+key.capslock~Caps Lock~Caps Lock~Caps Lock
+key.delete~Delete~Delete~Delete
+key.insert~Insert~Insert~Insert
+key.home~Home~Home~Home
+key.end~End~End~End
+key.pageup~Page Up~Page Up~Page Up
+key.pagedown~Page Down~Page Down~Page Down
+key.escape~Esc~Esc~Esc
+key.mouse.leftbutton~left button~левая кнопка~ліва кнопка
+key.mouse.rightbutton~right button~правая кнопка~права кнопка
+key.mouse.delta~mouse~мышь~миша
+key.mouse.position~mouse~мышь~миша
+key.mouse.y~wheel~колесо~коліщатко
+pause.lesson~End the lesson (U)~Завершить урок (U)~Завершити урок (U)
+pause.lesson.sure~Really end the lesson? You can come back to it any time.~Действительно завершить урок? К нему можно вернуться в любой момент.~Справді завершити урок? До нього можна повернутися будь-коли.
+lesson.step~Step {0} of {1}~Шаг {0} из {1}~Крок {0} з {1}
+lesson.done~Well done~Отлично~Чудово
+lesson.finished~Lesson {0} is complete~Урок {0} завершён~Урок {0} завершено
+lesson.paid~Reward {0}~Награда {0}~Нагорода {0}
+lesson.paid_before~You already have the reward for this lesson.~Награда за этот урок уже получена.~Нагороду за цей урок уже отримано.
+lesson.rescue~The instructor repaired the tank, carry on~Инструктор починил танк, продолжай~Інструктор полагодив танк, продовжуй
+lesson.resupply~The instructor restocked your ammunition~Инструктор подвёз снаряды~Інструктор додав снарядів
+lesson.drive.title~1. First drive~1. Первый выезд~1. Перший виїзд
+lesson.drive.role~Driver~Мехвод~Мехвод
+lesson.drive.short~Learn to handle the tank and hand the driving over to the crew.~Научись управлять танком и передавать управление экипажу.~Навчися керувати танком і передавати керування екіпажу.
+lesson.drive.seen~The lookout sees you, switch the engine to Quiet running~Дозор тебя видит, переключи двигатель на Тихий ход~Дозор тебе бачить, перемкни двигун на Тихий хід
+lesson.drive.1~Start the engine~Запусти двигатель~Запусти двигун
+lesson.drive.1.text~Without the engine the tank can't move and the turret turns slowly. Press this key on the keyboard:~Без двигателя танк не едет, а башня вращается медленно. Нажми клавишу на клавиатуре:~Без двигуна танк не їде, а башта обертається повільно. Натисни клавішу на клавіатурі:
+lesson.drive.1.keys~[Common/Engine] start~[Common/Engine] запуск~[Common/Engine] запуск
+lesson.drive.2~Drive through the yellow gate~Проезжай в жёлтые ворота~Проїдь крізь жовті ворота
+lesson.drive.2.text~Look around with the mouse, drive with the keys. The tank can even turn on the spot.~Осматривайся мышью, танком управляй с клавиатуры. Он умеет разворачиваться и на месте.~Оглядайся мишею, танком керуй із клавіатури. Він уміє розвертатися й на місці.
+lesson.drive.2.keys~[Driver/Drive:up] [Driver/Drive:down] forward and back | [Driver/Drive:left] [Driver/Drive:right] steering~[Driver/Drive:up] [Driver/Drive:down] вперёд и назад | [Driver/Drive:left] [Driver/Drive:right] поворот~[Driver/Drive:up] [Driver/Drive:down] вперед і назад | [Driver/Drive:left] [Driver/Drive:right] поворот
+lesson.drive.3~Stop in the circle~Остановись в круге~Зупинися в колі
+lesson.drive.3.text~A heavy tank keeps rolling for a while when you let go of the throttle. The brake stops it sooner.~Тяжёлый танк ещё немного катится, когда отпустишь газ. Тормоз остановит его раньше.~Важкий танк ще трохи котиться, коли відпустиш газ. Гальмо зупинить його раніше.
+lesson.drive.3.keys~[Driver/Brake] brake~[Driver/Brake] тормоз~[Driver/Brake] гальмо
+lesson.drive.4~Drive through the gate in Power mode~Проезжай в ворота в режиме Мощность~Проїдь крізь ворота в режимі Потужність
+lesson.drive.4.text~Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom right.~В режиме Мощность танк быстрее всего, но двигатель греется. Перегретый двигатель на время слабеет. Нагрев виден справа внизу.~Режим Потужність найшвидший, але двигун у ньому гріється. Перегрітий двигун тимчасово слабшає. Нагрів видно праворуч унизу.
+lesson.drive.4.keys~[Driver/ModeUp] higher engine mode~[Driver/ModeUp] режим выше~[Driver/ModeUp] режим вище
+lesson.drive.5~Drive past the lookout unnoticed~Незаметно проберись мимо дозора~Проїдь повз дозор непомітно
+lesson.drive.5.text~In Quiet running the tank is slow, but the enemy only notices it from closer up. Drive to the next gate this way.~В режиме Тихий ход танк едет медленно, зато противник замечает его только вблизи. Доберись так до следующих ворот.~У режимі Тихий хід танк їде повільно, зате противник помічає його лише зблизька. Дістанься так до наступних воріт.
+lesson.drive.5.keys~[Driver/ModeDown] lower mode, press twice from Power~[Driver/ModeDown] режим ниже, из Мощности дважды~[Driver/ModeDown] режим нижче, з Потужності двічі
+lesson.drive.6~Hand the driving over to the crew~Передай управление экипажу~Передай керування екіпажу
+lesson.drive.6.text~Drive straight ahead. Hold the throttle until you have moved to the navigator's seat. The driver then keeps going the same way and stops before an obstacle.~Поезжай прямо. Держи газ, пока не перейдёшь на место штурмана. Мехвод поедет дальше в том же направлении и остановится перед препятствием.~Їдь прямо. Тримай газ, поки не перейдеш на місце штурмана. Мехвод поїде далі в тому самому напрямку й зупиниться перед перешкодою.
+lesson.drive.6.keys~[Driver/Drive:up] throttle, don't let go yet | [Common/Role3] still holding, move to navigator~[Driver/Drive:up] газ, пока не отпускай | [Common/Role3] при этом перейди к штурману~[Driver/Drive:up] газ, поки не відпускай | [Common/Role3] при цьому перейди до штурмана
+lesson.drive.7~Take the wheel again and drive to the finish~Вернись за рычаги и доберись до финиша~Повернися за важелі й доїдь до фінішу
+lesson.drive.7.text~You can change roles at any time. The crew takes over your old seat at once.~Менять роли можно в любой момент. Оставленное место сразу занимает экипаж.~Змінювати ролі можна будь-коли. Залишене місце одразу займає екіпаж.
+lesson.drive.7.keys~[Common/Role1] back to the driver's seat~[Common/Role1] назад на место мехвода~[Common/Role1] назад на місце мехвода
+lesson.shoot.title~2. Shooting range~2. Стрельбище~2. Стрільбище
+lesson.shoot.role~Gunner~Наводчик~Навідник
+lesson.shoot.short~Learn what each shell can do and find the spot where it penetrates the armour.~Изучи свойства снарядов и найди место, где снаряд пробьёт броню.~Вивчи властивості снарядів і знайди місце, де снаряд проб’є броню.
+lesson.shoot.1~Hit the target~Порази цель~Уразь ціль
+lesson.shoot.1.text~Move to the gunner's seat. The cross shows where you aim, the yellow dot where the cannon points now. Fire when they meet.~Перейди на место наводчика. Крест показывает, куда целишься ты, жёлтая точка, куда пока смотрит пушка. Стреляй, когда они сойдутся.~Перейди на місце навідника. Хрест: куди цілишся ти. Жовта точка: куди поки дивиться гармата. Стріляй, коли вони зійдуться.
+lesson.shoot.1.keys~[Common/Role2] gunner's seat | [Gunner/FireCannon] fire~[Common/Role2] место наводчика | [Gunner/FireCannon] выстрел~[Common/Role2] місце навідника | [Gunner/FireCannon] постріл
+lesson.shoot.2~Hit the distant target~Порази дальнюю цель~Уразь далеку ціль
+lesson.shoot.2.text~The target is over four hundred metres away, zoom in on it. The sight corrects the drop of the shell by itself.~До цели больше четырёхсот метров, приблизь её. Падение снаряда прицел учитывает сам.~До цілі понад чотириста метрів, наблизь її. Падіння снаряда приціл враховує сам.
+lesson.shoot.2.keys~[Gunner/Magnify] zoom and back~[Gunner/Magnify] увеличение и обратно~[Gunner/Magnify] збільшення й назад
+lesson.shoot.3~Fire at the front of the tank~Выстрели танку в лоб~Вистріль танку в лоб
+lesson.shoot.3.text~This tank has a very strong front. The result of every hit is shown at the top in the middle.~У этого танка очень прочный лоб. Результат каждого попадания виден вверху посередине.~У цього танка дуже міцний лоб. Результат кожного влучання видно вгорі посередині.
+lesson.shoot.3.keys~[Gunner/FireCannon] fire~[Gunner/FireCannon] выстрел~[Gunner/FireCannon] постріл
+lesson.shoot.4~Now hit it from the side~Теперь порази его в борт~Тепер уразь його в борт
+lesson.shoot.4.text~The side and rear armour is much weaker. A shell stopped by the front goes through here.~Броня бортов и кормы гораздо слабее. Снаряд, не пробивший лоб, здесь пробьёт.~Броня бортів і корми набагато слабша. Снаряд, що не пробив лоб, тут пройде.
+lesson.shoot.4.keys~[Gunner/FireCannon] fire~[Gunner/FireCannon] выстрел~[Gunner/FireCannon] постріл
+lesson.shoot.5~Destroy the bunker with high-explosive shells~Уничтожь бункер фугасными снарядами~Знищ бункер фугасними снарядами
+lesson.shoot.5.text~Two high-explosive shells are enough for the bunker, armour-piercing would take four. What each type is good for is shown at the bottom.~На бункер хватит двух фугасных снарядов, бронебойных понадобилось бы четыре. Назначение каждого типа видно внизу.~На бункер вистачить двох фугасних снарядів, бронебійних знадобилося б чотири. Призначення кожного типу видно внизу.
+lesson.shoot.5.keys~[Gunner/AmmoNext] next ammunition, twice | [Gunner/FireCannon] fire~[Gunner/AmmoNext] следующий снаряд, дважды | [Gunner/FireCannon] выстрел~[Gunner/AmmoNext] наступний снаряд, двічі | [Gunner/FireCannon] постріл
+lesson.shoot.6~Knock out the light vehicle with the machine gun~Выведи из строя лёгкую машину пулемётом~Виведи з ладу легку машину кулеметом
+lesson.shoot.6.text~A machine gun penetrates weak armour too and saves cannon shells. Keep firing until the vehicle is knocked out.~Слабую броню пробьёт и пулемёт, а снаряды сэкономишь. Стреляй, пока не выведешь машину из строя.~Слабку броню проб’є і кулемет, а снаряди залишаться. Стріляй, поки не виведеш машину з ладу.
+lesson.shoot.6.keys~[Gunner/FireMachineGun] machine gun~[Gunner/FireMachineGun] пулемёт~[Gunner/FireMachineGun] кулемет
+lesson.shoot.7~Hit the moving target~Порази движущуюся цель~Уразь рухому ціль
+lesson.shoot.7.text~The target moves a little before the shell arrives, so aim just ahead of it. An armour-piercing shell is best.~Пока снаряд долетит, цель сместится, поэтому целься чуть впереди неё. Лучше всего бронебойный.~Поки снаряд долетить, ціль зміститься, тому цілься трохи попереду неї. Найкраще бронебійний.
+lesson.shoot.7.keys~[Gunner/AmmoPrevious] previous ammunition, twice | [Gunner/FireCannon] fire~[Gunner/AmmoPrevious] предыдущий снаряд, дважды | [Gunner/FireCannon] выстрел~[Gunner/AmmoPrevious] попередній снаряд, двічі | [Gunner/FireCannon] постріл
+lesson.scout.title~3. Reconnaissance~3. Разведка~3. Розвідка
+lesson.scout.role~Navigator~Штурман~Штурман
+lesson.scout.short~Find a hidden target with the periscope and pass it to the gunner.~Найди в перископ скрытую цель и передай её наводчику.~Знайди в перископ приховану ціль і передай її навіднику.
+lesson.scout.1~Plan a route on the map~Проложи маршрут на карте~Проклади маршрут на карті
+lesson.scout.1.text~Move to the navigator's seat and click the yellow mark on the map. The driver will go there by himself.~Перейди на место штурмана и нажми на карте жёлтую метку. Мехвод поедет туда сам.~Перейди на місце штурмана й натисни на карті жовту позначку. Мехвод поїде туди сам.
+lesson.scout.1.keys~[Common/Role3] navigator's seat | [Map/Select] route point~[Common/Role3] место штурмана | [Map/Select] точка маршрута~[Common/Role3] місце штурмана | [Map/Select] точка маршруту
+lesson.scout.2~Switch to the periscope~Переключись на перископ~Перемкнися на перископ
+lesson.scout.2.text~The periscope sees over bushes and banks and turns independently of the turret. The driver keeps driving meanwhile.~Перископ видит поверх кустов и валов и вращается независимо от башни. Мехвод тем временем едет дальше.~Перископ бачить поверх кущів і валів та обертається незалежно від башти. Мехвод тим часом їде далі.
+lesson.scout.2.keys~[Common/ToggleView] map or periscope~[Common/ToggleView] карта или перископ~[Common/ToggleView] карта або перископ
+lesson.scout.3~Find the hidden site~Найди скрытую позицию~Знайди приховану позицію
+lesson.scout.3.text~Look for a low brown mound, on the map it is to the upper right of you. Hold it in the middle of the view for a moment, or the crew won't identify it.~Ищи низкую бурую насыпь, на карте она справа вверху от тебя. Немного подержи её в центре, иначе экипаж её не опознает.~Шукай низький бурий насип, на карті він праворуч угорі від тебе. Трохи потримай його в центрі, інакше екіпаж його не розпізнає.
+lesson.scout.3.keys~[Periscope/Magnify] zoom and back~[Periscope/Magnify] увеличение и обратно~[Periscope/Magnify] збільшення й назад
+lesson.scout.4~Mark the target for the gunner~Отметь цель для наводчика~Познач ціль навіднику
+lesson.scout.4.text~The crew fires on its own only at enemies that threaten the tank. You have to mark other targets.~Экипаж сам стреляет только по тем, кто угрожает танку. Остальные цели нужно отметить.~Екіпаж сам стріляє лише по тих, хто загрожує танку. Решту цілей треба позначити.
+lesson.scout.4.keys~[Periscope/Mark] mark the target~[Periscope/Mark] отметить цель~[Periscope/Mark] позначити ціль
+lesson.scout.5~Allow the gunner high-explosive ammunition~Разреши наводчику фугасные снаряды~Дозволь навіднику фугасні снаряди
+lesson.scout.5.text~He may not use it yet, so he fires armour-piercing shells. Open the ammunition panel, choose “High-explosive” and change “No” to “Marked targets only”.~Они ему запрещены, поэтому он стреляет бронебойными. Открой панель снарядов, выбери «Фугасный» и смени «Нет» на «Только отмеченные цели».~Вони йому заборонені, тому він стріляє бронебійними. Відкрий панель снарядів, вибери «Фугасний» і зміни «Ні» на «Лише позначені цілі».
+lesson.scout.5.keys~[Common/CrewPanel] ammunition panel | [Common/PanelDown] choose the row | [Common/PanelLeft] change the permission~[Common/CrewPanel] панель снарядов | [Common/PanelDown] выбор строки | [Common/PanelLeft] смена разрешения~[Common/CrewPanel] панель снарядів | [Common/PanelDown] вибір рядка | [Common/PanelLeft] зміна дозволу
+lesson.scout.6~Let the crew destroy the site~Дай экипажу уничтожить позицию~Дай екіпажу знищити позицію
+lesson.scout.6.text~If an obstacle keeps the gunner from firing, look at a better place with the periscope and send the driver there. You can take the shot too.~Если выстрелу мешает препятствие, наведи перископ на место получше и отправь туда мехвода. Стрелять можешь и ты.~Якщо пострілу заважає перешкода, наведи перископ на краще місце й відправ туди мехвода. Стріляти можеш і ти.
+lesson.scout.6.keys~[Periscope/DriveThere] send the driver where you are looking~[Periscope/DriveThere] отправить мехвода в указанное место~[Periscope/DriveThere] відправити мехвода у вказане місце
+lesson.underfire.title~4. Under fire~4. Под огнём~4. Під вогнем
+lesson.underfire.role~The whole crew~Весь экипаж~Увесь екіпаж
+lesson.underfire.short~Turn the front to the enemy, repair the track and finish the fight.~Поверни к противнику лоб, почини гусеницу и закончи бой.~Поверни до противника лоб, полагодь гусеницю й закінчи бій.
+lesson.underfire.1~Turn the front towards the enemy~Поверни к противнику лоб~Поверни до противника лоб
+lesson.underfire.1.text~A tank is firing at you from the right. Its shells penetrate the side, not the front. Turn towards it.~Справа по тебе стреляет танк. Борт его снаряды пробьют, лоб нет. Повернись к нему.~Праворуч по тобі стріляє танк. Борт його снаряди проб’ють, лоб ні. Повернися до нього.
+lesson.underfire.1.keys~[Driver/Drive:right] turn right on the spot~[Driver/Drive:right] разворот вправо на месте~[Driver/Drive:right] розворот праворуч на місці
+lesson.underfire.2~Repair the track~Почини гусеницу~Полагодь гусеницю
+lesson.underfire.2.text~Without a track the tank can't move. Repairing a track is free, but the engine, cannon and turret drive each take a repair kit. The tank must stand still during repairs.~Без гусеницы танк не едет. Её ремонт бесплатный, а двигатель, пушка или привод башни требуют ремкомплекта. Во время ремонта танк должен стоять.~Без гусениці танк не їде. Її ремонт безкоштовний, а двигун, гармата чи привід башти потребують ремкомплекту. Під час ремонту танк має стояти.
+lesson.underfire.2.keys~[Common/Repair] repair~[Common/Repair] ремонт~[Common/Repair] ремонт
+lesson.underfire.3~Take cover behind the low bank~Укройся за низким валом~Сховайся за низьким валом
+lesson.underfire.3.text~The bank covers the hull and the cannon fires over it. On the map it is a light line.~Вал прикроет корпус, а пушка стреляет поверх него. На карте это светлая линия.~Вал прикриє корпус, а гармата стріляє поверх нього. На карті це світла лінія.
+lesson.underfire.3.keys~[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] drive~[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] езда~[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] їзда
+lesson.underfire.4~Knock out the enemy~Выведи противника из строя~Виведи противника з ладу
+lesson.underfire.4.text~How is up to you: move to the gunner's seat, or mark the target and leave the shooting to the crew.~Выбор за тобой: перейди на место наводчика или отметь цель и оставь стрельбу экипажу.~Вибір за тобою: перейди на місце навідника або познач ціль і залиш стрільбу екіпажу.
+lesson.underfire.4.keys~[Common/Role2] gunner's seat | [Common/Role3] navigator's seat~[Common/Role2] место наводчика | [Common/Role3] место штурмана~[Common/Role2] місце навідника | [Common/Role3] місце штурмана
+menu.settings~Settings~Настройки~Налаштування
+menu.about~About~Об игре~Про гру
+lessons.title~Training~Обучение~Навчання
+lessons.subtitle~Four short lessons. They are optional, the tank takes no lasting damage in them and you can come back to them any time.~Четыре коротких урока. Они не обязательны, танк в них не пострадает, и вернуться к ним можно в любой момент.~Чотири короткі уроки. Вони не обов’язкові, танк у них не постраждає, і повернутися до них можна будь-коли.
+lessons.start~Start~Начать~Почати
+lessons.again~Play again~Пройти снова~Пройти знову
+lessons.length~3 to 5 minutes, reward {0}~3–5 минут, награда {0}~3–5 хвилин, нагорода {0}
+lessons.length.paid~3 to 5 minutes~3–5 минут~3–5 хвилин
+lessons.range~Free play: training battlefield~Свободная игра: полигон~Вільна гра: полігон
+lessons.range.detail~A battle without reward and without consequences. In the pause menu you choose one of six armour setups.~Бой без награды и без последствий. На паузе можно выбрать одну из шести сборок брони.~Бій без нагороди й без наслідків. На паузі можна вибрати одну з шести збірок броні.
+lessons.range.go~To the battlefield~На полигон~На полігон
+lessons.to_base~To the base~На базу~На базу
+lessons.skip~Skip the training and take the reward of {0}~Пропустить обучение и получить награду {0}~Пропустити навчання й отримати нагороду {0}
+lessons.skipped~The training is complete~Обучение завершено~Навчання завершено
+lessons.skip.question~Skip the training?~Пропустить обучение?~Пропустити навчання?
+lessons.skip.detail~You get the reward of {0} at once. You can still play the lessons later, but without a reward.~Награду {0} получишь сразу. Уроки можно пройти и позже, но уже без награды.~Нагороду {0} отримаєш одразу. Уроки можна пройти й пізніше, але вже без нагороди.
+lessons.skip.yes~Yes, skip it~Да, пропустить~Так, пропустити
+lesson.of~{0} of {1}~{0} из {1}~{0} з {1}
+workshop.tour.1~Build your armour here~Здесь собирается броня~Тут збирається броня
+workshop.tour.1.text~On the left you choose the material, thickness and add-ons. What you buy stays yours and changing the setup is free.~Слева выбираются материал, толщина и дополнения. Купленное остаётся у тебя, а менять сборку можно бесплатно.~Ліворуч вибираються матеріал, товщина й доповнення. Куплене залишається в тебе, а змінювати збірку можна безкоштовно.
+workshop.tour.2~See the effect in battle here~Здесь виден эффект в бою~Тут видно ефект у бою
+workshop.tour.2.text~Before you buy, the workshop shows whether the armour will stop an enemy shell or not.~Ещё до покупки мастерская покажет, остановит броня снаряд противника или нет.~Ще до покупки майстерня покаже, чи зупинить броня снаряд противника.
+workshop.tour.3~The chassis has a load limit~У ходовой есть предел массы~Маса броні обмежена
+workshop.tour.3.text~Heavier armour slows the tank down and it can't be fitted above the load capacity. A higher vehicle tier carries more. Always keep money for repairs.~Тяжёлая броня замедляет танк, а сверх предела её не поставить. Машина уровнем выше несёт больше. Всегда оставляй деньги на ремонт.~Важча броня сповільнює танк, а понад вантажопідйомність її не поставити. Машина вищого рівня несе більше. Завжди залишай гроші на ремонт.
+workshop.tour.next~Next~Дальше~Далі
+workshop.tour.end~Got it~Понятно~Зрозуміло
+settings.title~Settings~Настройки~Налаштування
+settings.back~Back~Назад~Назад
+settings.tab.controls~Controls~Управление~Керування
+settings.tab.screen~Graphics~Экран~Екран
+settings.tab.sound~Sound~Звук~Звук
+settings.tab.hints~Hints~Подсказки~Підказки
+settings.on~Yes~Да~Так
+settings.off~No~Нет~Ні
+settings.mouse~Mouse~Мышь~Миша
+settings.look~Driver's view~Обзор мехвода~Огляд мехвода
+settings.aim~Sight and periscope~Прицел и перископ~Приціл і перископ
+settings.invert~Invert the vertical mouse axis~Инверсия мыши по вертикали~Інверсія миші по вертикалі
+settings.keys~Keys~Клавиши~Клавіші
+settings.keys.how~click a key and press a new one, Esc cancels~щёлкни по клавише и нажми новую, Esc отменяет~клацни клавішу й натисни нову, Esc скасовує
+settings.keys.note~Hints in the game always show your own keys. The mouse, Esc and the arrows in panels can't be changed.~Подсказки в игре всегда показывают твои клавиши. Мышь, Esc и стрелки в панелях изменить нельзя.~Підказки в грі завжди показують твої клавіші. Мишу, Esc і стрілки в панелях змінити не можна.
+settings.press~press…~нажми…~натисни…
+settings.defaults~Restore the default controls~Сбросить управление~Скинути керування
+settings.defaults.done~The controls are back to default.~Управление снова по умолчанию.~Керування знову типове.
+settings.changed~{0}: new key {1}.~{0}: новая клавиша {1}.~{0}: нова клавіша {1}.
+settings.exchanged~{0}: new key {1}. The former key {3} now belongs to: {2}.~{0}: новая клавиша {1}. Прежняя клавиша {3} теперь у действия: {2}.~{0}: нова клавіша {1}. Клавіша {3} тепер для дії «{2}».
+settings.taken~This key belongs to: {0}. It can't be swapped, two actions would share one key.~Клавиша занята: {0}. Обмен невозможен, у двух действий оказалась бы одна клавиша.~Клавішу використовує: {0}, поміняти її не можна. Дві дії мали б одну клавішу.
+settings.language~Language~Язык~Мова
+settings.language.auto~As in Windows ({0})~Как в Windows ({0})~Як у Windows ({0})
+settings.size~Resolution~Разрешение~Роздільність
+settings.size.value~{0} × {1}~{0} × {1}~{0} × {1}
+settings.mode~Display~Режим экрана~Режим екрана
+settings.mode.full~Full screen~Полный экран~На весь екран
+settings.mode.window~Window~Окно~Вікно
+settings.apply~Apply~Применить~Застосувати
+settings.vsync~Vertical sync~Вертикальная синхронизация~Вертикальна синхронізація
+settings.vsync.note~Prevents screen tearing and eases the load on the graphics card. Without it the game reacts a little faster.~Убирает разрывы кадра и снижает нагрузку на видеокарту. Без неё игра откликается чуть быстрее.~Усуває розриви кадру та зменшує навантаження на відеокарту. Без неї гра відгукується трохи швидше.
+settings.quality~Graphics quality~Качество графики~Якість графіки
+settings.quality.auto~Automatic~Авто~Авто
+settings.quality.saving~Low~Низкое~Низька
+settings.quality.balanced~Medium~Среднее~Середня
+settings.quality.full~High~Высокое~Висока
+settings.quality.auto.note~The game chooses to suit your graphics card, now: {0}.~Игра выбирает по видеокарте, сейчас: {0}.~Гра вибирає за відеокартою, зараз: {0}.
+settings.quality.note~Lower quality means less grass and dust, simpler shadows and a coarser picture. How far you and the enemies see does not change.~При низком качестве меньше травы и пыли, проще тени, грубее картинка. Дальность обзора у тебя и противника не меняется.~Нижча якість: менше трави й пилу, простіші тіні, грубіша картинка. Дальність огляду в тебе й противника не змінюється.
+settings.volume~Master volume~Общая громкость~Загальна гучність
+settings.volume.battle~Vehicles and battle~Машины и бой~Машини й бій
+settings.volume.ambient~Surroundings~Окружение~Довкілля
+settings.volume.signals~Messages and buttons~Сообщения и кнопки~Повідомлення й кнопки
+settings.volume.note~The gunner and the navigator sit inside the tank, so outside sounds are muffled.~Наводчик и штурман сидят внутри танка, поэтому слышат окружение приглушённо.~Навідник і штурман сидять усередині танка, тому чують довкілля приглушено.
+settings.keep~Keep these settings?~Оставить эти настройки экрана?~Залишити ці налаштування екрана?
+settings.keep.left~The old ones return in {0} s.~Через {0} с вернутся прежние.~Через {0} с повернуться попередні.
+settings.keep.yes~Keep~Оставить~Залишити
+settings.keep.no~Restore~Вернуть~Повернути
+settings.tips~Tips during play~Советы во время игры~Поради під час гри
+settings.tips.note~When something happens for the first time, a short tip appears. Each one only once.~Когда что-то случается впервые, появляется короткий совет. Каждый только один раз.~Коли щось трапляється вперше, з’являється коротка порада. Кожна лише один раз.
+settings.tooltips~Tooltips~Пояснения у мыши~Пояснення біля миші
+settings.tooltips.note~Hold the cursor over something for a moment and an explanation appears.~Задержи курсор над чем-нибудь, и появится пояснение.~Затримай курсор над чимось, і з’явиться пояснення.
+settings.slow~Slow down for hints~Замедление при подсказке~Сповільнення для підказок
+settings.slow.note~A new step of a lesson slows the game for a moment, so that you have time to read it.~Новый шаг урока ненадолго замедляет игру, чтобы было время его прочитать.~Новий крок уроку ненадовго сповільнює гру, щоб був час його прочитати.
+settings.forget~Show the tips from the beginning again~Показать советы заново~Показати поради заново
+settings.forget.done~The tips will be shown from the beginning~Советы появятся заново~Поради з’являться заново
+settings.key.common.role1~Driver~Мехвод~Мехвод
+settings.key.common.role2~Gunner~Наводчик~Навідник
+settings.key.common.role3~Navigator~Штурман~Штурман
+settings.key.common.toggleview~Map and periscope~Карта и перископ~Карта й перископ
+settings.key.common.engine~Engine~Двигатель~Двигун
+settings.key.common.hold~Hold position~Держать позицию~Тримати позицію
+settings.key.common.firemode~Fire mode~Режим огня~Режим вогню
+settings.key.common.follow~Follow the target~Преследовать цель~Переслідувати ціль
+settings.key.common.repair~Repair~Ремонт~Ремонт
+settings.key.common.crewpanel~Allowed ammunition~Разрешённые снаряды~Дозволені снаряди
+settings.key.system.help~Help~Справка~Довідка
+settings.key.driver.drive.up~Forward~Вперёд~Вперед
+settings.key.driver.drive.down~Reverse~Назад~Назад
+settings.key.driver.drive.left~Left~Влево~Ліворуч
+settings.key.driver.drive.right~Right~Вправо~Праворуч
+settings.key.driver.brake~Brake~Тормоз~Гальмо
+settings.key.driver.modedown~Lower engine mode~Режим двигателя ниже~Режим двигуна нижче
+settings.key.driver.modeup~Higher engine mode~Режим двигателя выше~Режим двигуна вище
+settings.key.gunner.firemachinegun~Machine gun~Пулемёт~Кулемет
+settings.key.gunner.ammoprevious~Previous ammunition~Предыдущий снаряд~Попередній снаряд
+settings.key.gunner.ammonext~Next ammunition~Следующий снаряд~Наступний снаряд
+settings.key.map.acceptroute~Accept route, send driver~Принять маршрут, ехать~Прийняти маршрут, їхати
+settings.key.map.clearroute~Delete the route~Удалить маршрут~Видалити маршрут
+settings.key.periscope.clearroute~Delete the route~Удалить маршрут~Видалити маршрут
+repair.rack~The ammunition rack can only be repaired at the base~Боеукладку починят только на базе~Боєукладку полагодять лише на базі
+repair.only_damaged~Damaged parts still work, only the base repairs them~Повреждённые части ещё работают, их починят на базе~Пошкоджені частини ще працюють, їх полагодять на базі
+driver.repair.delayed~, delayed by hits~, пробития мешают~, пробиття заважають
+tip.track~A track is broken~Гусеница сбита~Гусеницю збито
+tip.track.text~The tank can't move, but the turret turns and the cannon fires. [Common/Repair] repairs the track in 15 seconds, without a repair kit.~Танк не едет, но башня вращается и пушка стреляет. Клавиша [Common/Repair] починит гусеницу за 15 секунд, без ремкомплекта.~Танк не їде, але башта обертається і гармата стріляє. Клавіша [Common/Repair] полагодить гусеницю за 15 секунд, без ремкомплекту.
+tip.kit~An important part is disabled~Важная часть не работает~Важлива частина не працює
+tip.kit.text~Repair it with [Common/Repair], it takes one repair kit. Hold the key to choose what to repair.~Почини её клавишей [Common/Repair], на это уйдёт один ремкомплект. Удерживай клавишу, чтобы выбрать, что чинить.~Полагодь її клавішею [Common/Repair], це забере один ремкомплект. Утримуй клавішу, щоб вибрати, що лагодити.
+tip.no_kits~You are out of repair kits~Ремкомплекты кончились~Ремкомплекти скінчилися
+tip.no_kits.text~You can't repair the engine, cannon or turret drive any more, only tracks. Without the engine you can't reach the objective, so protect the rear.~Двигатель, пушку и привод башни уже не починить, только гусеницы. Без двигателя до цели не добраться, береги корму.~Двигун, гармату й привід башти вже не полагодити, лише гусениці. Без двигуна до цілі не дістатися, бережи корму.
+tip.rack~The ammunition rack was hit~Попадание в боеукладку~Влучання в боєукладку
+tip.rack.text~Some shells are destroyed. The rack is in the rear of the turret, so keep the front towards the enemy.~Часть снарядов уничтожена. Боеукладка в корме башни, поэтому держись к противнику лбом.~Частину снарядів знищено. Боєукладка в кормі башти, тому тримайся до противника лобом.
+tip.repair_under_fire~Repairs fail under fire~Под огнём ремонт не закончить~Під вогнем ремонт не закінчити
+tip.repair_under_fire.text~Every penetration sets it back by 5 seconds. Knock out the enemy first, or at least turn the front towards it.~Каждое пробитие отбрасывает его на 5 секунд. Сначала выведи противника из строя или хотя бы повернись к нему лбом.~Кожне пробиття відкидає його на 5 секунд. Спершу виведи противника з ладу або хоча б повернися до нього лобом.
+tip.era~A reactive block is used up~Динамическая защита сработала~Динамічний захист спрацював
+tip.era.text~It weakened one shell and no longer protects this spot. The workshop replaces it for free before the next mission.~Блок ослабил один снаряд и больше не защищает это место. Перед следующим заданием мастерская заменит его бесплатно.~Він послабив один снаряд і це місце більше не захищає. Перед наступним завданням майстерня замінить його безкоштовно.
+tip.missile~A missile penetrated the armour~Броню пробила ракета~Броню пробила ракета
+tip.missile.text~A missile flies slowly. If you get behind a hill or a house in time, it misses. From the workshop, slats and reactive blocks help against it.~Ракета летит медленно. Успеешь скрыться за холмом или домом, и она пролетит мимо. Из мастерской помогут решётки и динамическая защита.~Ракета летить повільно. Встигнеш сховатися за пагорбом чи будинком, і вона пролетить повз. З майстерні допоможуть решітки й динамічний захист.
+tip.strong_front~Front armour stops your shells~Твой снаряд не берёт лоб~Лоб тримає твої снаряди
+tip.strong_front.text~Try a shaped-charge shell, aim at the tracks, or go around the tank and hit it from the side.~Попробуй кумулятивный снаряд, бей по гусеницам или обойди танк и порази его в борт.~Спробуй кумулятивний снаряд, бий по гусеницях або об’їдь танк і уразь його в борт.
+tip.reserve~The gunner is saving ammunition~Наводчик бережёт снаряды~Навідник береже снаряди
+tip.reserve.text~The last 15 armour-piercing shells are only for marked targets. Mark a target, or fire from the gunner's seat yourself.~Последние 15 бронебойных снарядов он тратит только на отмеченные цели. Отметь цель или стреляй с места наводчика.~Останні 15 бронебійних снарядів він витрачає лише на позначені цілі. Познач ціль або стріляй з місця навідника.
+tip.overheated~The engine is overheated~Двигатель перегрет~Двигун перегрівся
+tip.overheated.text~It is weaker for a while. Use Power mode only for short moves, [Driver/ModeDown] switches to a lower mode.~На время он ослаб. Режим Мощность годится только для коротких рывков, режим ниже включает [Driver/ModeDown].~Він тимчасово ослаб. Режим Потужність годиться лише для коротких ривків, нижчий режим вмикає [Driver/ModeDown].
+tip.barrel~The barrel hit an obstacle~Ствол упёрся в препятствие~Ствол уперся в перешкоду
+tip.barrel.text~The turret can't turn this way. Move a little, or turn it the other way round.~Башню так не повернуть. Немного сдвинься или поверни её с другой стороны.~Башту так не повернути. Трохи від’їдь або поверни її з іншого боку.
+note.money~Money from missions and training. Pay for repairs first, the rest can be spent in the workshop.~Деньги за задания и обучение. Сначала оплати ремонт, остальное можно потратить в мастерской.~Гроші за завдання та навчання. Спершу оплати ремонт, решту можна витратити в майстерні.
+note.lessons~Four short lessons and the training battlefield. The tank takes no lasting damage in them.~Четыре коротких урока и полигон. Танк в них не пострадает.~Чотири короткі уроки й полігон. Танк у них не постраждає.
+note.workshop~Armour, add-ons, crew training and higher vehicle tiers.~Броня, дополнения, обучение экипажа и новые уровни машины.~Броня, доповнення, навчання екіпажу й нові рівні машини.
+note.difficulty~The map and the objective stay the same, the number, weapons and behaviour of the enemies change.~Карта и цель остаются, меняются число, вооружение и поведение противников.~Карта й мета залишаються, змінюються кількість, озброєння та поведінка противників.
+note.difficulty.done~You have completed this difficulty. Playing it again earns half the reward.~Эта сложность уже пройдена. Повтор принесёт половину награды.~Цю складність уже пройдено. Повтор принесе половину нагороди.
+note.difficulty.locked~Unlocks when you complete this mission on a lower difficulty.~Откроется, когда выполнишь это задание на меньшей сложности.~Відкриється, коли виконаєш це завдання на меншій складності.
+note.tank~The tank from above. Green means fine, orange damaged, red disabled.~Танк сверху. Зелёный: в порядке, оранжевый: повреждено, красный: не работает.~Танк згори. Зелений: справне, помаранчевий: пошкоджено, червоний: не працює.
+note.crew~Training levels. They apply to the roles you are not playing.~Уровни обучения. Действуют в ролях, которые сейчас играешь не ты.~Рівні навчання. Діють у ролях, які зараз виконує екіпаж.
+note.repair~You can't set out on a mission until you repair the tank. After a failure repairs cost half.~Пока танк не починен, на задание не выехать. После неудачи ремонт стоит вдвое меньше.~Поки танк не полагоджено, на завдання не виїхати. Після невдачі ремонт коштує вдвічі менше.
+note.refill~Shaped-charge and high-explosive shells cost money. Armour-piercing shells and machine gun rounds are restocked for free.~Кумулятивные и фугасные снаряды покупаются. Бронебойные и патроны к пулемёту база выдаёт бесплатно.~Кумулятивні й фугасні снаряди купуються. Бронебійні та набої до кулемета база видає безкоштовно.
+note.reserve~This much covers two repairs after a failure, so you won't lose a vehicle tier.~Этой суммы хватит на два ремонта после неудачи, и уровень машины не пропадёт.~Цієї суми вистачить на два ремонти після невдачі, і рівень машини не пропаде.
+note.role.driver~The driver drives, turns the armour towards the enemy and picks the engine mode. Without you he follows the route from the map.~Мехвод ведёт танк, поворачивает броню к противнику и выбирает режим двигателя. Без тебя едет по маршруту с карты.~Мехвод веде танк, повертає броню до противника й вибирає режим двигуна. Без тебе їде за маршрутом з карти.
+note.role.gunner~The gunner aims and fires. Without you he fires at marked targets and at enemies that threaten the tank.~Наводчик целится и стреляет. Без тебя бьёт по отмеченным целям и по тем, кто угрожает танку.~Навідник цілиться і стріляє. Без тебе б’є по позначених цілях і по тих, хто загрожує танку.
+note.role.navigator~The navigator plans the route, looks for targets with the periscope and marks them for the gunner.~Штурман прокладывает маршрут, ищет цели в перископ и отмечает их для наводчика.~Штурман прокладає маршрут, шукає цілі в перископ і позначає їх навіднику.
+note.holdfire~The gunner won't fire even in defence. Good for moving unnoticed.~Наводчик не выстрелит даже в обороне. Пригодится, чтобы проехать незаметно.~Навідник не вистрілить навіть в обороні. Стане в пригоді, щоб проїхати непомітно.
+note.defend~The gunner fires at marked targets and at enemies that shoot or aim at the tank.~Наводчик бьёт по отмеченным целям и по тем, кто стреляет или целится в танк.~Навідник б’є по позначених цілях і по тих, хто стріляє або цілиться в танк.
+note.freefire~The gunner fires at every enemy the crew can see.~Наводчик бьёт по всем противникам, которых видит экипаж.~Навідник б’є по всіх противниках, яких бачить екіпаж.
+note.vehicle~The tank from above: armour around the edge, important parts inside. Green means fine, orange damaged, red disabled.~Танк сверху: по краю броня, внутри важные части. Зелёный: в порядке, оранжевый: повреждено, красный: не работает.~Танк згори: по краю броня, всередині важливі частини. Зелений: справне, помаранчевий: пошкоджено, червоний: не працює.
+note.objective~The objective of the mission and how it is going.~Цель задания и ход его выполнения.~Мета завдання й хід його виконання.
+note.crew_use~The gunner may use it: {0}~Наводчику разрешено: {0}~Навіднику дозволено: {0}
+note.workshop.mass~Weight of the whole tank. The heavier it is, the slower it gets.~Масса всего танка. Чем он тяжелее, тем медленнее.~Маса всього танка. Що він важчий, то повільніший.
+note.workshop.load~Weight of the armour and add-ons together.~Общая масса брони и дополнений.~Загальна маса броні й доповнень.
+note.workshop.capacity~The maximum weight of armour and add-ons. A higher vehicle tier raises it.~Предельная масса брони и дополнений. Растёт с уровнем машины.~Гранична маса броні й доповнень. Зростає з рівнем машини.
+note.workshop.speed~Top speed in Power mode.~Наибольшая скорость в режиме Мощность.~Найбільша швидкість у режимі Потужність.
+note.workshop.shell~How many millimetres of steel an armour-piercing shell penetrates at close range.~Сколько миллиметров стали бронебойный снаряд пробивает вблизи.~Скільки міліметрів сталі бронебійний снаряд пробиває зблизька.
+note.workshop.power~A stronger engine gets a heavy tank moving better.~Более мощный двигатель лучше разгоняет тяжёлый танк.~Потужніший двигун краще розганяє важкий танк.
+note.workshop.zone~Armour thickness at this spot. It protects better when hit at an angle.~Толщина брони в этом месте. При попадании под углом защищает лучше.~Товщина броні в цьому місці. Від влучань під кутом захищає краще.
+note.material.alloy~The tank will be lighter and faster, but every shell penetrates it more easily.~Танк станет легче и быстрее, но пробить его будет проще любому снаряду.~Танк стане легшим і швидшим, але пробити його буде простіше будь-якому снаряду.
+note.material.steel~A balanced choice. It wears the least of all materials when hit.~Сбалансированный выбор. От попаданий изнашивается меньше других материалов.~Збалансований вибір. Від влучань зношується менше за інші матеріали.
+note.material.composite~Twice as good as steel against missiles and shaped-charge shells, but wears faster.~Держит ракеты и кумулятивные снаряды вдвое лучше стали, но быстрее изнашивается.~Тримає ракети й кумулятивні снаряди вдвічі краще за сталь, але швидше зношується.
+note.item.thickness~Thicker armour stops more shells but weighs more. The front and sides are hit most often.~Более толстая броня остановит больше снарядов, но она тяжелее. Чаще всего попадают в лоб и борта.~Товстіша броня зупинить більше снарядів, але вона важча. Найчастіше влучають у лоб і борти.
+note.item.era~A block greatly weakens a missile or shaped-charge shell and is used up. Each zone has four.~Блок сильно ослабляет ракету или кумулятивный снаряд и при этом расходуется. В каждой зоне их четыре.~Блок сильно послаблює ракету або кумулятивний снаряд і при цьому витрачається. У кожній зоні їх чотири.
+note.item.slats~Slats weaken three missiles. They don't help against cannon shells.~Решётки ослабят три ракеты. От снарядов пушки не помогут.~Решітки послаблять три ракети. Від снарядів гармати не допоможуть.
+note.item.aps~Active protection shoots down three missiles per mission by itself.~Активная защита сама собьёт три ракеты за задание.~Активний захист сам зіб’є три ракети за завдання.
+note.item.camouflage~While you drive slowly and don't fire, the enemy only notices you from closer up.~Пока едешь медленно и не стреляешь, противник заметит тебя только вблизи.~Поки їдеш повільно й не стріляєш, противник помітить тебе лише зблизька.
+note.item.level~A higher tier carries more armour, has a stronger engine and cannon and unlocks more protection.~На новом уровне машина несёт больше брони, двигатель и пушка мощнее, доступна новая защита.~Вищий рівень несе більше броні, має потужніші двигун і гармату та відкриває новий захист.
+note.training.driver~Faster driving along the route from the map. When you drive, you always get the tank's full speed.~Быстрее едет по маршруту с карты. Когда ведёшь ты, танк всегда едет в полную силу.~Швидше їде за маршрутом з карти. Коли кермуєш ти, танк завжди їде на повну силу.
+note.training.gunner~More accurate aiming and faster reloading. The stronger zoom helps you too.~Точнее целится и быстрее заряжает. Более сильное увеличение служит и тебе.~Точніше цілиться і швидше заряджає. Сильніше збільшення служить і тобі.
+note.training.navigator~The crew notices enemies from farther away.~Экипаж замечает противника с большего расстояния.~Екіпаж помічає противника з більшої відстані.
+settings.key.common.panelup~panel controls~управление панелями~керування панелями
+settings.key.common.paneldown~panel controls~управление панелями~керування панелями
+settings.key.common.panelleft~panel controls~управление панелями~керування панелями
+settings.key.common.panelright~panel controls~управление панелями~керування панелями
+lesson.remind~{0}: {1}~{0}: {1}~{0}: {1}
+lesson.drive.let_go~The tank is only coasting. Go back with [Common/Role1], hold [Driver/Drive:up] and press [Common/Role3] while holding it~Танк просто катится. Вернись клавишей [Common/Role1], держи [Driver/Drive:up] и нажми [Common/Role3]~Танк просто котиться. Повернись: [Common/Role1], тримай [Driver/Drive:up] і натисни [Common/Role3]
+about.title~About the game~Об игре~Про гру
+about.game~The game was made by Claude Code with the Opus 5.6 model from a brief and player tests. The vehicle models, houses, effects and program were made for it. The rest comes from the authors below, thank you.~Игру создал Claude Code с моделью Opus 5.6 по заданию и по итогам проверок с игроками. Машины, дома, эффекты и программа сделаны для неё. Остальное создали авторы ниже, спасибо им.~Гру створив Claude Code з моделлю Opus 5.6 за завданням і за підсумками перевірок із гравцями. Машини, будинки, ефекти й програму зроблено для неї. Решту створили автори нижче, дякуємо їм.
+about.look~Surfaces, trees and sky~Поверхности, деревья и небо~Поверхні, дерева й небо
+about.sounds~Sounds~Звуки~Звуки
+about.font~Font and tools~Шрифт и инструменты~Шрифт та інструменти
+about.files~The full list of files and licences is in the game folder.~Полный список файлов и лицензий лежит в папке с игрой.~Повний список файлів і ліцензій лежить у теці з грою.

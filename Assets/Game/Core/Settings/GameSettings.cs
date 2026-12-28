@@ -5,6 +5,9 @@ namespace TankDestroyer.Core
 {
     public enum Quality { Auto, Saving, Balanced, Full }
 
+    /// <summary>Auto = the one Windows speaks.</summary>
+    public enum Language { Auto, Czech, English, Russian, Ukrainian }
+
     /// <summary>What the player has set up for himself. Has nothing to do with the progress in the game.</summary>
     [Serializable]
     public sealed class GameSettings
@@ -16,6 +19,7 @@ namespace TankDestroyer.Core
         /// <summary>0 = whatever the screen has.</summary>
         public int Width, Height;
         public bool FullScreen = true, VSync = true;
+        public Language Language;
         /// <summary>How rich the picture is; not chosen = by the graphics card.</summary>
         public Quality Quality;
         [Tooltip("0 to 1")] public float Volume = .75f, BattleVolume = 1, AmbientVolume = .5f, SignalVolume = 1;
@@ -49,6 +53,7 @@ namespace TankDestroyer.Core
             LookSpeed = Speed(LookSpeed);
             AimSpeed = Speed(AimSpeed);
             if (Width < 640 || Height < 480) Width = Height = 0;
+            if (Language is < Language.Auto or > Language.Ukrainian) Language = Language.Auto;
             if (Quality is < Quality.Auto or > Quality.Full) Quality = Quality.Auto;
             (Volume, BattleVolume, AmbientVolume, SignalVolume) = (Loud(Volume, .75f), Loud(BattleVolume), Loud(AmbientVolume, .5f), Loud(SignalVolume));
             Keys ??= "";

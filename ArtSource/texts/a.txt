@@ -1,0 +1,383 @@
+contact.front~Enemy ahead, {0} metres~Противник впереди, {0} метров~Противник попереду, {0} метрів
+contact.right~Enemy on the right, {0} metres~Противник справа, {0} метров~Противник праворуч, {0} метрів
+contact.back~Enemy behind, {0} metres~Противник сзади, {0} метров~Противник позаду, {0} метрів
+contact.left~Enemy on the left, {0} metres~Противник слева, {0} метров~Противник ліворуч, {0} метрів
+contact.far.front~Movement ahead, about {0} metres~Движение впереди, около {0} метров~Рух попереду, близько {0} метрів
+contact.far.right~Movement on the right, about {0} metres~Движение справа, около {0} метров~Рух праворуч, близько {0} метрів
+contact.far.back~Movement behind, about {0} metres~Движение сзади, около {0} метров~Рух позаду, близько {0} метрів
+contact.far.left~Movement on the left, about {0} metres~Движение слева, около {0} метров~Рух ліворуч, близько {0} метрів
+follow.no_mark~Mark a target first~Сначала отметь цель~Спершу познач ціль
+map.unreachable~We can't get there~Туда не проехать~Туди не проїхати
+role.driver~Driver~Мехвод~Мехвод
+role.gunner~Gunner~Наводчик~Навідник
+role.navigator~Navigator~Штурман~Штурман
+driver.player~You are driving~Ведёшь ты~Кермуєш ти
+driver.player.waits~You are driving, the order is waiting~Ведёшь ты, приказ ждёт~Кермуєш ти, наказ чекає
+driver.engine_off~Engine off, press [Common/Engine] to start it~Двигатель заглушён, запуск: [Common/Engine]~Двигун заглушено, запуск: [Common/Engine]
+driver.hold~Holding position, [Common/Hold] to cancel~Держит позицию, отмена: [Common/Hold]~Тримає позицію, скасувати: [Common/Hold]
+driver.last_direction~Keeping the same direction~Едет в прежнем направлении~Їде в тому самому напрямку
+driver.defensive_turn~Turning the front towards the threat~Поворачивает лоб к угрозе~Повертає лоб до загрози
+driver.repair~Repairing {0}, {1} s~Ремонт {0}, {1} с~Ремонт {0}, {1} с
+driver.repair.then_route~, then the route~, затем маршрут~, потім маршрут
+driver.repair.then_follow~, then the target~, затем погоня~, потім погоня
+driver.repair.stopping~Stopping for repairs~Останавливается для ремонта~Зупиняється для ремонту
+driver.broken~Stopped: {0}, [Common/Repair] to repair~Стоит: {0}, ремонт: [Common/Repair]~Стоїть: {0}, ремонт: [Common/Repair]
+driver.broken.no_kit~Stopped: {0}, no repair kit~Стоит: {0}, нет ремкомплекта~Стоїть: {0}, немає ремкомплекту
+driver.route.broken~Route paused: {0}, [Common/Repair] to repair~Маршрут ждёт: {0}, ремонт: [Common/Repair]~Маршрут чекає: {0}, ремонт: [Common/Repair]
+driver.follow.broken~Following paused: {0}, [Common/Repair] to repair~Погоня ждёт: {0}, ремонт: [Common/Repair]~Погоня чекає: {0}, ремонт: [Common/Repair]
+driver.idle~Stopped, waiting for orders~Стоит, ждёт приказа~Стоїть, чекає наказу
+driver.route~Following the route~Едет по маршруту~Їде за маршрутом
+driver.route.hold~Route paused: holding position~Маршрут ждёт: держим позицию~Маршрут чекає: тримаємо позицію
+driver.route.engine_off~Route paused: engine off, [Common/Engine] to start~Маршрут ждёт: двигатель заглушён, запуск: [Common/Engine]~Маршрут чекає: двигун заглушено, запуск: [Common/Engine]
+driver.follow~Following the marked target~Преследует отмеченную цель~Переслідує позначену ціль
+driver.follow.hold~Following paused: holding position~Погоня ждёт: держим позицию~Погоня чекає: тримаємо позицію
+driver.follow.engine_off~Following paused: engine off, [Common/Engine] to start~Погоня ждёт: двигатель заглушён, запуск: [Common/Engine]~Погоня чекає: двигун заглушено, запуск: [Common/Engine]
+end.route.manual~Route cancelled, you took the controls~Маршрут отменён: управляешь ты~Маршрут скасовано: кермуєш ти
+end.follow.manual~Stopped following, you took the controls~Преследование отменено: управляешь ты~Погоню скасовано: кермуєш ти
+end.completed~Arrived at the destination~Прибыл на место~Прибув на місце
+end.blocked~The way is blocked~Путь перекрыт~Шлях перекрито
+end.target_lost~Lost sight of the target~Цель пропала из виду~Ціль зникла з поля зору
+end.target_destroyed~The followed target is knocked out~Преследуемая цель выведена из строя~Переслідувану ціль виведено з ладу
+end.unmarked~Target unmarked~Отметка цели снята~Позначку цілі знято
+end.cancelled~Order cancelled~Приказ отменён~Наказ скасовано
+gunner.player~You are shooting~Стреляешь ты~Стріляєш ти
+gunner.hold_fire~Not firing: fire is forbidden~Не стреляет: огонь запрещён~Не стріляє: вогонь заборонено
+gunner.watching~Watching the surroundings~Следит за местностью~Стежить за місцевістю
+gunner.searching~Looking for targets~Ищет цели~Шукає цілі
+gunner.aiming~Aiming at the target~Наводится на цель~Наводиться на ціль
+gunner.no_clear_shot~Can't fire: the target is behind an obstacle~Не может стрелять: цель за препятствием~Не може стріляти: ціль за перешкодою
+gunner.barrel_stuck~Can't fire: an obstacle blocks the barrel~Не может стрелять: ствол упёрся в препятствие~Не може стріляти: ствол уперся в перешкоду
+hud.barrel_stuck~An obstacle blocks the barrel~Ствол упёрся в препятствие~Ствол уперся в перешкоду
+gunner.reloading~Has a target, reloading~Цель есть, заряжает~Ціль є, заряджає
+fire.hold~Fire: forbidden~Огонь: запрещён~Вогонь: заборонено
+fire.defend~Fire: in defence only~Огонь: только в обороне~Вогонь: лише в обороні
+fire.free~Fire: at will~Огонь: свободный~Вогонь: вільний
+mode.quiet~Quiet running~Тихий ход~Тихий хід
+mode.normal~Normal~Обычный~Звичайний
+mode.power~Power~Мощность~Потужність
+engine.off~Engine off~Мотор заглушён~Двигун заглушено
+engine.overheated~Engine overheated~Перегрев~Двигун перегрівся
+hud.speed~{0} km/h~{0} км/ч~{0} км/год
+hud.heat~heat {0}%~нагрев {0} %~нагрів {0} %
+hud.ready~Loaded~Заряжено~Заряджено
+hud.reload~Reloading {0:0.0} s~Заряжание {0:0.0} с~Заряджання {0:0.0} с
+hud.distance~{0:0} m~{0:0} м~{0:0} м
+hud.keys~[System/Help] help, Esc pause~[System/Help] справка, Esc пауза~[System/Help] довідка, Esc пауза
+pause.title~Pause~Пауза~Пауза
+pause.resume~Back to the game (Esc)~Продолжить игру (Esc)~Продовжити гру (Esc)
+help.common~[Common/Role1] [Common/Role2] [Common/Role3] roles | [Common/Engine] engine | [Common/Hold] hold position | [Common/FireMode] fire mode | [Common/Follow] follow the marked target | [Common/Repair] repair, hold to choose | [Common/CrewPanel] allowed ammunition~[Common/Role1] [Common/Role2] [Common/Role3] роли | [Common/Engine] двигатель | [Common/Hold] держать позицию | [Common/FireMode] режим огня | [Common/Follow] преследовать отмеченную цель | [Common/Repair] ремонт, удерживай для выбора | [Common/CrewPanel] разрешённые снаряды~[Common/Role1] [Common/Role2] [Common/Role3] ролі | [Common/Engine] двигун | [Common/Hold] тримати позицію | [Common/FireMode] режим вогню | [Common/Follow] переслідувати позначену ціль | [Common/Repair] ремонт, утримуй для вибору | [Common/CrewPanel] дозволені снаряди
+help.driver~[Driver/Drive:up] [Driver/Drive:down] forward and reverse | [Driver/Drive:left] [Driver/Drive:right] steering | [Driver/Brake] brake | [Driver/ModeDown] [Driver/ModeUp] engine mode | mouse look around | wheel zoom~[Driver/Drive:up] [Driver/Drive:down] вперёд и назад | [Driver/Drive:left] [Driver/Drive:right] поворот | [Driver/Brake] тормоз | [Driver/ModeDown] [Driver/ModeUp] режим двигателя | мышь обзор | колесо расстояние~[Driver/Drive:up] [Driver/Drive:down] вперед і назад | [Driver/Drive:left] [Driver/Drive:right] поворот | [Driver/Brake] гальмо | [Driver/ModeDown] [Driver/ModeUp] режим двигуна | миша огляд | коліщатко відстань
+help.gunner~mouse aim | left button cannon | [Gunner/FireMachineGun] machine gun | [Gunner/AmmoPrevious] [Gunner/AmmoNext] ammunition type | wheel or right button zoom~мышь наведение | левая кнопка пушка | [Gunner/FireMachineGun] пулемёт | [Gunner/AmmoPrevious] [Gunner/AmmoNext] тип снаряда | колесо или правая кнопка увеличение~миша наведення | ліва кнопка гармата | [Gunner/FireMachineGun] кулемет | [Gunner/AmmoPrevious] [Gunner/AmmoNext] тип снаряда | коліщатко або права кнопка збільшення
+help.map~left button route point or gunner's target | right button deletes the last point | [Map/ClearRoute] deletes the route | [Map/AcceptRoute] accepts the suggested route | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] move | wheel zoom | roles, fire mode and ammunition can be clicked too | a light line is a low bank, it covers the hull and the cannon fires over it | [Common/ToggleView] periscope~левая кнопка точка маршрута или цель наводчика | правая кнопка удаляет последнюю точку | [Map/ClearRoute] удаляет маршрут | [Map/AcceptRoute] принимает предложенный маршрут | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] сдвиг | колесо масштаб | нажимать можно и на роли, режим огня и снаряды | светлая линия: низкий вал, он прикрывает корпус, а пушка стреляет поверх него | [Common/ToggleView] перископ~ліва кнопка точка маршруту або ціль навідника | права кнопка видаляє останню точку | [Map/ClearRoute] видаляє маршрут | [Map/AcceptRoute] приймає запропонований маршрут | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] зсув | коліщатко масштаб | натискати можна й на ролі, режим вогню та снаряди | світла лінія означає низький вал, він прикриває корпус, а гармата стріляє поверх нього | [Common/ToggleView] перископ
+help.periscope~mouse look around | left button marks a target for the gunner, another click unmarks it | [Periscope/DriveThere] sends the driver where you are looking | [Periscope/ClearRoute] deletes the route | wheel zoom up to 16× | right button zoom and back | hold a target in the middle to identify it, hold a marked one for a precise aim | [Common/ToggleView] map~мышь обзор | левая кнопка отмечает цель для наводчика, повторное нажатие снимает отметку | [Periscope/DriveThere] отправляет мехвода в указанное место | [Periscope/ClearRoute] удаляет маршрут | колесо увеличение до 16× | правая кнопка увеличение и обратно | цель, удержанную в центре, экипаж опознаёт, а отмеченную берёт на точный прицел | [Common/ToggleView] карта~миша огляд | ліва кнопка позначає ціль для навідника, повторне натискання знімає позначку | [Periscope/DriveThere] відправляє мехвода у вказане місце | [Periscope/ClearRoute] видаляє маршрут | коліщатко збільшення до 16× | права кнопка збільшення й назад | ціль, утриману в центрі, екіпаж розпізнає, а позначену бере на точний приціл | [Common/ToggleView] карта
+end.obstacle_ahead~Stopped, no way through ahead~Остановился, впереди нет проезда~Зупинився, попереду немає проїзду
+crew.under_fire_engine_off~Under fire, engine off~Под огнём, двигатель заглушён~Під вогнем, двигун заглушено
+recovery.done~The tank has been recovered~Танк вытащили~Танк витягли
+repair.nothing~Everything works, nothing to repair~Всё исправно, чинить нечего~Усе справне, лагодити нічого
+repair.no_kit~No repair kit~Нет ремкомплекта~Немає ремкомплекту
+repair.delayed~A penetration delayed the repair. You won't finish it under fire.~Пробитие задержало ремонт. Под огнём его не закончить.~Пробиття затримало ремонт. Під вогнем його не закінчити.
+repair.done~Repaired: {0}~Отремонтировано: {0}~Відремонтовано: {0}
+part.engine~engine~двигатель~двигун
+part.engine.of~the engine~двигателя~двигуна
+part.engine.damaged~engine damaged~двигатель повреждён~двигун пошкоджено
+part.engine.disabled~engine disabled~двигатель не работает~двигун не працює
+part.lefttrack~left track~левая гусеница~ліва гусениця
+part.lefttrack.of~the left track~левой гусеницы~лівої гусениці
+part.lefttrack.damaged~left track damaged~левая гусеница повреждена~ліву гусеницю пошкоджено
+part.lefttrack.disabled~left track broken~левая гусеница сбита~ліву гусеницю збито
+part.righttrack~right track~правая гусеница~права гусениця
+part.righttrack.of~the right track~правой гусеницы~правої гусениці
+part.righttrack.damaged~right track damaged~правая гусеница повреждена~праву гусеницю пошкоджено
+part.righttrack.disabled~right track broken~правая гусеница сбита~праву гусеницю збито
+part.turretdrive~turret drive~привод башни~привід башти
+part.turretdrive.of~the turret drive~привода башни~приводу башти
+part.turretdrive.damaged~turret drive damaged~привод башни повреждён~привід башти пошкоджено
+part.turretdrive.disabled~turret drive disabled~привод башни сломан~привід башти не працює
+part.cannon~cannon~пушка~гармата
+part.cannon.of~the cannon~пушки~гармати
+part.cannon.damaged~cannon damaged~пушка повреждена~гармату пошкоджено
+part.cannon.disabled~cannon disabled~пушка не работает~гармата не працює
+part.machinegun~machine gun~пулемёт~кулемет
+part.machinegun.of~the machine gun~пулемёта~кулемета
+part.machinegun.damaged~machine gun damaged~пулемёт повреждён~кулемет пошкоджено
+part.machinegun.disabled~machine gun disabled~пулемёт не работает~кулемет не працює
+part.optics~optics~оптика~оптика
+part.optics.of~the optics~оптики~оптики
+part.optics.damaged~optics damaged~оптика повреждена~оптику пошкоджено
+part.optics.disabled~optics disabled~оптика разбита~оптику розбито
+part.aps~active protection~КАЗ~КАЗ
+part.aps.of~the active protection~КАЗ~КАЗ
+part.aps.damaged~active protection damaged~КАЗ повреждён~КАЗ пошкоджено
+part.aps.disabled~active protection disabled~КАЗ не работает~КАЗ не працює
+part.ammorack~ammunition rack~боеукладка~боєукладка
+part.ammorack.of~the ammunition rack~боеукладки~боєукладки
+part.ammorack.damaged~ammunition rack damaged~боеукладка повреждена~боєукладку пошкоджено
+part.ammorack.disabled~ammunition rack destroyed~боеукладка уничтожена~боєукладку знищено
+gunner.cannon_broken~Not firing: the cannon is disabled~Не стреляет: пушка не работает~Не стріляє: гармата не працює
+gunner.saves_reserve~Not firing: saving the last shells~Не стреляет: бережёт последние снаряды~Не стріляє: береже останні снаряди
+gunner.no_ammo~Not firing: no ammunition allowed~Не стреляет: нет разрешённых снарядов~Не стріляє: немає дозволених снарядів
+crew.saves_reserve~The gunner is saving the last shells, mark a target~Наводчик бережёт последние снаряды, отметь ему цель~Навідник береже останні снаряди, познач йому ціль
+crew.no_ammo~The gunner may not use any ammunition~У наводчика нет разрешённых снарядов~У навідника немає дозволених снарядів
+navigator.no_optics~The optics are disabled, only the map works~Оптика разбита, доступна только карта~Оптику розбито, доступна лише карта
+missile.from.front~Missile from the front~Ракета спереди~Ракета спереду
+missile.from.right~Missile from the right~Ракета справа~Ракета справа
+missile.from.back~Missile from behind~Ракета сзади~Ракета ззаду
+missile.from.left~Missile from the left~Ракета слева~Ракета зліва
+aps.intercepted~Missile shot down, charges left: {0}~Ракета сбита, осталось зарядов: {0}~Ракету збито, залишилося зарядів: {0}
+hit.bounced~Ricochet~Рикошет~Рикошет
+hit.dud~The shell did not explode~Снаряд не взорвался~Снаряд не вибухнув
+hit.stopped~No penetration~Не пробито~Не пробито
+hit.penetrated~Penetration~Пробитие~Пробиття
+hit.era~reactive block used up~блок динамической защиты израсходован~блок динамічного захисту витрачено
+hit.slats~weakened by the slats~решётки ослабили ракету~решітка спрацювала
+target.bounced~Hit: ricochet~Попадание: рикошет~Влучання: рикошет
+target.dud~Hit: the shell did not explode~Попадание: снаряд не взорвался~Влучання: снаряд не вибухнув
+target.stopped~Hit: no penetration~Попадание: не пробито~Влучання: не пробито
+target.penetrated~Hit: penetration~Попадание: пробитие~Влучання: пробиття
+target.out~Target knocked out~Цель выведена из строя~Ціль виведено з ладу
+zone.hullfront~front~лоб~лоб
+zone.hullleft~left side~левый борт~лівий борт
+zone.hullright~right side~правый борт~правий борт
+zone.hullrear~rear~корма~корма
+zone.roof~roof~крыша~дах
+zone.turretfront~turret front~лоб башни~лоб башти
+zone.turretsides~turret side~борт башни~борт башти
+zone.turretrear~turret rear~корма башни~корма башти
+ammo.armorpiercing~Armour-piercing~Бронебойный~Бронебійний
+ammo.heat~Shaped-charge~Кумулятивный~Кумулятивний
+ammo.highexplosive~High-explosive~Фугасный~Фугасний
+ammo.machinegun~Machine gun~Пулемёт~Кулемет
+ammo.armorpiercing.use~tanks and vehicles~танки и машины~танки й машини
+ammo.heat.use~thick armour~толстая броня~товста броня
+ammo.highexplosive.use~structures, tracks~постройки, гусеницы~споруди, гусениці
+ammo.machinegun.use~light vehicles~лёгкие машины~легкі машини
+ammo.armorpiercing.detail~the basic shell for tanks and vehicles, weaker with distance~основной снаряд против танков и машин, вдали слабеет~основний снаряд проти танків і машин, з відстанню слабшає
+ammo.heat.detail~for thick armour, it penetrates the most, and at any distance~по толстой броне, лучшее пробитие на любой дистанции~проти товстої броні, найсильніший на будь-якій відстані
+ammo.highexplosive.detail~for structures, tracks and optics, not for thick armour~против построек, гусениц и оптики, толстую броню не пробьёт~проти споруд, гусениць і оптики, товстої броні не проб’є
+ammo.machinegun.detail~for light vehicles only, best within 500 metres~только против лёгких машин, лучше всего до 500 метров~лише проти легких машин, найкраще до 500 метрів
+use.yes~Yes~Да~Так
+use.markedonly~Marked targets only~Только отмеченные цели~Лише позначені цілі
+use.no~No~Нет~Ні
+panel.title~Ammunition the gunner may use~Разрешённые наводчику снаряды~Дозволені навіднику снаряди
+panel.keys~arrows select and change, the mouse works on the map too, [Common/CrewPanel] closes~стрелки выбирают и меняют, на карте работает и мышь, [Common/CrewPanel] закрывает~стрілки вибирають і змінюють, на карті працює й миша, [Common/CrewPanel] закриває
+repair.title~What to repair~Что чинить~Що лагодити
+repair.keys~choose with the arrows, release [Common/Repair] to confirm~выбери стрелками, отпусти [Common/Repair] для подтверждения~вибери стрілками, відпусти [Common/Repair] для підтвердження
+repair.free~15 s, no kit needed~15 с, без комплекта~15 с, без комплекту
+repair.with_kit~25 s, one kit~25 с, один комплект~25 с, один комплект
+repair.missing_kit~no kit~нет ремкомплекта~немає ремкомплекту
+hud.kits~Kits {0}~Ремонт {0}~Компл. {0}
+hud.aps~APS {0}~КАЗ {0}~КАЗ {0}
+end.won~Battlefield cleared~Поле боя зачищено~Поле бою зачищено
+end.no_engine~The engine is disabled and there is no repair kit, the tank won't move again~Двигатель не работает, ремкомплекта нет, танк больше не поедет~Двигун не працює, ремкомплекту немає, танк більше не поїде
+end.no_weapon~There is nothing left to knock out the enemies with~Поражать противника больше нечем~Уражати противника більше нічим
+end.new_battle~Esc, then N: new battle~Esc, затем N: новый бой~Esc, потім N: новий бій
+build.basic~Basic steel~Базовая сталь~Базова сталь
+build.alloy~Alloy~Сплав~Сплав
+build.steel~Steel~Сталь~Сталь
+build.composite~Composite~Композит~Композит
+build.steel_era~Steel with reactive blocks and slats~Сталь с динамической защитой и решётками~Сталь із динамічним захистом і решіткою
+build.composite_aps~Composite with active protection and camouflage~Композит с активной защитой и маскировкой~Композит з активним захистом і маскуванням
+pause.builds~Armour for a new battle, use mouse or arrows~Броня для нового боя, мышью или стрелками~Броня для нового бою, мишею або стрілками
+pause.build_numbers~{0:0} t, up to {1:0} km/h~{0:0} т, до {1:0} км/ч~{0:0} т, до {1:0} км/год
+pause.new_battle~Start a new battle (N)~Начать новый бой (N)~Почати новий бій (N)
+hud.magnification~{0}×~{0}×~{0}×
+hud.precise_aim~Precise aim, lasts {0} s~Точный прицел, ещё {0} с~Точний приціл, ще {0} с
+gunner.turret_stuck~Turret turns by hand, [Common/Repair] to repair~Башня только вручную, ремонт: [Common/Repair]~Башта лише вручну, ремонт: [Common/Repair]
+gunner.turret_stuck.choose~Turret turns by hand: hold [Common/Repair], pick turret drive~Башня вручную: держи [Common/Repair], выбери привод башни~Башта вручну: тримай [Common/Repair], вибери привід башти
+gunner.turret_stuck.no_kit~Turret turns by hand, no repair kit~Башня только вручную, нет ремкомплекта~Башта лише вручну, немає ремкомплекту
+gunner.no_optics~The optics are disabled, the sight is full of static~Оптика разбита, в прицеле сильные помехи~Оптику розбито, у прицілі сильні завади
+hit.ammo_lost~part of the ammunition destroyed~часть боекомплекта уничтожена~частину боєкомплекту знищено
+driver.aim_hull~Turning the tank to aim at the target~Поворачивает танк, чтобы навести пушку на цель~Повертає танк, щоб навести гармату на ціль
+crew.helpless~The tank is helpless, another penetration will finish it~Танк беспомощен, следующее пробитие его добьёт~Танк беззахисний, наступне пробиття його доб’є
+end.abandoned~The crew abandoned the helpless tank~Экипаж покинул беспомощный танк~Екіпаж покинув беззахисний танк
+fire.from.front~Fire from the front~Огонь спереди~Вогонь спереду
+fire.from.right~Fire from the right~Огонь справа~Вогонь справа
+fire.from.back~Fire from behind~Огонь сзади~Вогонь ззаду
+fire.from.left~Fire from the left~Огонь слева~Вогонь зліва
+periscope.hull~front~лоб~лоб
+periscope.gun~cannon~пушка~гармата
+crew.engine_off~engine off~двигатель заглушён~двигун заглушено
+crew.abandoned~The crew has abandoned the tank~Экипаж покинул танк~Екіпаж покинув танк
+hud.no_shells~No shells~Нет снарядов~Немає снарядів
+mission.end.success~Objective complete~Цель достигнута~Мети досягнуто
+mission.end.nomovement~The engine is disabled and there is no repair kit, the tank can't reach the objective.~Двигатель не работает, ремкомплекта нет, танк не доберётся до цели.~Двигун не працює, ремкомплекту немає, танк не дістанеться цілі.
+mission.end.noweapon~The tank has nothing left to destroy the target with.~Уничтожить цель танку больше нечем.~Знищити ціль танку більше нічим.
+mission.end.abandoned~The tank could neither fire nor move, the crew abandoned it.~Танк не мог ни стрелять, ни ехать, экипаж его покинул.~Танк не міг ні стріляти, ні їхати, екіпаж його покинув.
+mission.end.bridgecrossed~The main tank crossed the bridge.~Главный танк переехал мост.~Головний танк переїхав міст.
+mission.end.withdrawn~You withdrew from the mission.~Экипаж отступил.~Екіпаж відступив.
+mission.advice.success~Choose the next mission at the base.~Выбери на базе следующее задание.~Вибери на базі наступне завдання.
+mission.advice.nomovement~Next time: save a repair kit for the engine and protect the rear. Tracks can be repaired without a kit.~В следующий раз: сбереги ремкомплект для двигателя и береги корму. Гусеницы чинятся и без него.~Наступного разу: збережи ремкомплект для двигуна й бережи корму. Гусениці лагодяться і без нього.
+mission.advice.noweapon~Next time: limit the gunner's fire in the ammunition panel ([Common/CrewPanel]) and protect the turret front.~В следующий раз: ограничь огонь наводчика в панели снарядов ([Common/CrewPanel]) и береги лоб башни.~Наступного разу: обмеж вогонь навідника в панелі снарядів ([Common/CrewPanel]) і бережи лоб башти.
+mission.advice.abandoned~Next time: keep the front towards the enemy and repair the damaged tank in cover with [Common/Repair].~В следующий раз: держись к противнику лбом и чини повреждённый танк в укрытии клавишей [Common/Repair].~Наступного разу: тримайся до противника лобом і лагодь пошкоджений танк в укритті клавішею [Common/Repair].
+mission.advice.bridgecrossed~Next time: two hits on the same track stop the main tank. That is enough to win.~В следующий раз: два попадания в одну гусеницу остановят главный танк. Для победы этого хватит.~Наступного разу: два влучання в одну гусеницю зупинять головний танк. Для перемоги цього досить.
+mission.advice.withdrawn~Repairs after a withdrawal cost half, try again.~Ремонт после отступления стоит вдвое меньше, попробуй снова.~Ремонт після відступу коштує вдвічі менше, спробуй ще раз.
+mission.end.targetescaped~The command vehicle left the map.~Командирская машина покинула карту.~Командирська машина залишила карту.
+mission.advice.targetescaped~Next time: don't chase it along the road. It passes the junction by the bridge twice, wait for it there.~В следующий раз: не гонись за ней по дороге. Перекрёсток у моста она проедет дважды, жди её там.~Наступного разу: не ганяйся за нею дорогою. Перехрестя біля мосту вона проїде двічі, чекай на неї там.
+pursuit.halts~The command vehicle has stopped~Командирская машина остановилась~Командирська машина зупинилася
+pursuit.leaves~The command vehicle is moving again~Командирская машина снова едет~Командирська машина знову їде
+pursuit.last_leg~The command vehicle is heading for the edge of the map~Командирская машина идёт к краю карты~Командирська машина прямує до краю карти
+objective.pursuit~Catch the command vehicle~Догони командирскую машину~Дожени командирську машину
+objective.leg~Leg {0} of {1}~Участок {0} из {1}~Етап {0} з {1}
+objective.target.flees~Fleeing along the road, red on the map~Уходит по дороге, на карте красным~Тікає дорогою, на карті червоним
+objective.target.halts~Stopped for about {0} s more~Стоит ещё около {0} с~Стоїть ще близько {0} с
+objective.target.out~The command vehicle is knocked out~Командирская машина выведена из строя~Командирську машину виведено з ладу
+mission.pursuit.title~Pursuit~Преследование~Переслідування
+mission.pursuit.goal~Knock out the command vehicle before it leaves the map~Подбей командирскую машину, пока она не покинула карту~Виведи з ладу командирську машину, поки вона не втекла
+mission.pursuit.hint1~It drives along the roads in three legs and stops twice.~Она проедет по дорогам три участка и дважды остановится.~Вона їде дорогами в три етапи й двічі зупиняється.
+mission.pursuit.hint2~The map shows which way it will go. A shortcut can put you ahead of it.~Карта покажет её путь. Срезав дорогу, её можно опередить.~Карта покаже її шлях. Можеш зрізати кут і випередити її.
+mission.pursuit.hint3~Its tracks are protected by skirts and take several hits. Your tank is faster when you drive it yourself.~Её гусеницы прикрыты экранами и выдержат несколько попаданий. Когда ведёшь ты, танк едет быстрее, чем с экипажем.~Її гусениці прикриті екранами й витримають кілька влучань. Коли кермуєш ти, танк їде швидше, ніж з екіпажем.
+mission.wave~Wave {0} of {1} is coming~Приближается волна {0} из {1}~Наближається хвиля {0} з {1}
+mission.wave.behind~Wave {0} of {1}, some of it along our bank~Волна {0} из {1}, часть идёт по нашему берегу~Хвиля {0} з {1}, частина йде нашим берегом
+mission.main_tank~The main tank is coming~Приближается главный танк~Наближається головний танк
+mission.main_tank.behind~The main tank is coming, others along our bank~Приближается главный танк, другие идут по нашему берегу~Наближається головний танк, інші йдуть нашим берегом
+objective.hold_bridge~Stop the main tank from crossing the bridge~Не дай главному танку переехать мост~Не дай головному танку переїхати міст
+objective.wave~Wave {0} of {1}~Волна {0} из {1}~Хвиля {0} з {1}
+objective.main.not_yet~The main tank has not arrived yet~Главный танк ещё не появился~Головний танк ще не з’явився
+objective.main.comes~The main tank is approaching~Главный танк приближается~Головний танк наближається
+objective.main.immobile~The main tank is immobile~Главный танк обездвижен~Головний танк знерухомлено
+objective.main.retreats~The main tank is retreating~Главный танк отступает~Головний танк відступає
+objective.main.out~The main tank is knocked out~Главный танк выведен из строя~Головний танк виведено з ладу
+objective.destroy_site~Destroy the hidden launch site~Уничтожь скрытую пусковую позицию~Знищ приховану пускову позицію
+objective.site_hidden~Find it with the periscope: [Common/Role3], then [Common/ToggleView]~Найди её в перископ: [Common/Role3], затем [Common/ToggleView]~Знайди її в перископ: [Common/Role3], потім [Common/ToggleView]
+objective.site_destroyed~The site is destroyed~Позиция уничтожена~Позицію знищено
+pause.withdraw~Withdraw from the mission (U)~Отступить (U)~Відступити (U)
+pause.withdraw.sure~Really withdraw from the mission?~Действительно отступить?~Справді відступити?
+pause.menu~Back to the menu (U)~Выйти в меню (U)~Вийти в меню (U)
+pause.menu.sure~Really quit to the menu?~Действительно выйти в меню?~Справді вийти в меню?
+pause.yes~Yes, leave (U)~Да, выйти (U)~Так, вийти (U)
+pause.no~No, go back~Нет, вернуться~Ні, повернутися
+menu.title~Tank Destroyer~Tank Destroyer~Tank Destroyer
+menu.subtitle~Three missions, one crew, one tank~Три задания, один экипаж, один танк~Три завдання, один екіпаж, один танк
+menu.continue~Continue~Продолжить~Продовжити
+menu.new_game~New game~Новая игра~Нова гра
+menu.range~Training battlefield~Полигон~Полігон
+menu.quit~Quit~Выход~Вихід
+menu.lose_progress~Start again from the beginning?~Начать с самого начала?~Почати із самого початку?
+menu.lose_progress.detail~You will lose the completed missions and your money ({0}).~Ты потеряешь выполненные задания и деньги ({0}).~Ти втратиш виконані завдання та гроші ({0}).
+menu.lose_progress.yes~Yes, start again~Да, начать заново~Так, почати заново
+menu.lose_progress.no~No, go back~Нет, вернуться~Ні, повернутися
+base.title~Base~База~База
+base.money~Money {0}~Деньги {0}~Гроші {0}
+base.reward~Reward {0}~Награда {0}~Нагорода {0}
+base.done~done~выполнено~виконано
+base.repair_first~The tank is damaged, repair it first.~Танк повреждён, сначала почини его.~Танк пошкоджено, спершу полагодь його.
+base.repair_first.detail~Repairs are on the right. Then you can set out on the next mission.~Ремонт справа. После него можно отправляться на следующее задание.~Ремонт праворуч. Після нього можна вирушати на наступне завдання.
+base.repair_first.poor~The workshop repairs the tank for whatever you have left, even for nothing. Repairs are on the right.~Мастерская починит танк за оставшиеся деньги, хоть бесплатно. Ремонт справа.~Майстерня полагодить танк за гроші, що залишилися, навіть безкоштовно. Ремонт праворуч.
+base.to_menu~Back to the menu~В меню~У меню
+base.go~Set out~В бой~До бою
+base.tank~Your tank, tier {0}~Твой танк, уровень {0}~Твій танк, рівень {0}
+base.tank.build~{0}, {1:0.0} t, up to {2:0} km/h~{0}, {1:0.0} т, до {2:0} км/ч~{0}, {1:0.0} т, до {2:0} км/год
+base.repair~Repair for {0}~Починить за {0}~Полагодити за {0}
+base.repair.done~Repaired~Исправен~Справний
+base.repair.none~The tank needs nothing.~Танку ничего не нужно.~Танку нічого не потрібно.
+base.repair.full~Repairs after a completed mission~Ремонт после выполненного задания~Ремонт після виконаного завдання
+base.repair.half~Repairs after a failure, half price~Ремонт после неудачи, полцены~Ремонт після невдачі, пів ціни
+base.repair.emergency~Repairs cost {0}, the workshop takes only what you have.~Ремонт стоит {0}, мастерская возьмёт только то, что есть.~Ремонт коштує {0}, майстерня візьме лише те, що є.
+base.refill~Restock ammunition for {0}~Докупить снаряды за {0}~Докупити снаряди за {0}
+base.refill.done~Ammunition is full~Боекомплект полный~Боєкомплект повний
+difficulty.easy~Easy~Лёгкая~Легка
+tank.undamaged~Undamaged~Без повреждений~Без пошкоджень
+briefing.title~Briefing~Задача~Складність
+briefing.controls~Start the engine with [Common/Engine], change roles with [Common/Role1], [Common/Role2] and [Common/Role3]. [System/Help] shows help for the role, Esc pauses the game and lets you withdraw.~Запуск двигателя: [Common/Engine], смена роли: [Common/Role1], [Common/Role2] и [Common/Role3]. Справка по роли: [System/Help], пауза и отступление: Esc.~Двигун запускає [Common/Engine], ролі перемикають [Common/Role1], [Common/Role2] і [Common/Role3]. Довідку щодо ролі покаже [System/Help], паузу й відступ Esc.
+briefing.back~Back~Назад~Назад
+briefing.start~Start the mission~Начать задание~Почати завдання
+debrief.success~Mission complete~Задание выполнено~Завдання виконано
+debrief.failure~Mission failed~Задание провалено~Завдання провалено
+debrief.goals~Objectives~Цели~Цілі
+debrief.yes~yes~да~так
+debrief.no~no~нет~ні
+debrief.of~{0} of {1}~{0} из {1}~{0} з {1}
+debrief.enemies~Enemies knocked out~Подбито противников~Виведено з ладу
+debrief.hits~Cannon hits~Попадания из пушки~Влучання з гармати
+debrief.time~Mission time~Время задания~Час завдання
+debrief.money~Money~Деньги~Гроші
+debrief.reward~Reward~Награда~Нагорода
+debrief.repair~Repairs~Ремонт~Ремонт
+debrief.repair.half~Repairs, half price~Ремонт, полцены~Ремонт, пів ціни
+debrief.account~Balance~На счету~На рахунку
+debrief.damage~Damage~Повреждения~Пошкодження
+debrief.emergency~The workshop repairs the tank for whatever you have left, even for nothing.~Мастерская починит танк за оставшиеся деньги, хоть бесплатно.~Майстерня полагодить танк за гроші, що залишилися, навіть безкоштовно.
+debrief.repair_and_retry~Repair and try again~Починить и повторить~Полагодити й повторити
+debrief.retry~Try again~Повторить~Повторити
+debrief.to_base~Back to the base~На базу~На базу
+mission.findanddestroy.title~Find and destroy~Найти и уничтожить~Знайти й знищити
+mission.findanddestroy.goal~Destroy the hidden launch site~Уничтожь скрытую пусковую позицию~Знищ приховану пускову позицію
+mission.findanddestroy.hint1~It is hidden inside the red circle on the map.~Она скрыта в красном круге на карте.~Вона прихована в червоному колі на карті.
+mission.findanddestroy.hint2~Hold it in the middle of the periscope for a moment, then mark it.~Немного подержи её в центре перископа, затем отметь.~Трохи потримай її в центрі перископа, потім познач.
+mission.findanddestroy.hint3~High-explosive shells destroy it fastest, armour-piercing ones will do too. The navigator will suggest a safe route.~Быстрее всего её уничтожат фугасные снаряды, хватит и бронебойных. Штурман предложит безопасный маршрут.~Найшвидше її знищать фугасні снаряди, вистачить і бронебійних. Штурман запропонує безпечний маршрут.
+mission.holdthebridge.title~Hold the bridge~Удержать мост~Утримати міст
+mission.holdthebridge.goal~Stop the main tank from crossing the bridge~Не дай главному танку переехать мост~Не дай головному танку переїхати міст
+mission.holdthebridge.hint1~Three waves come from two directions, the main tank is in the last one.~Придут три волны с двух сторон, главный танк в последней.~Прийдуть три хвилі з двох боків, головний танк в останній.
+mission.holdthebridge.hint2~Stopping the main tank is enough, you don't have to destroy it.~Главный танк достаточно остановить, уничтожать его не обязательно.~Головний танк досить зупинити, знищувати його не обов’язково.
+mission.holdthebridge.hint3~A low bank (a light line on the map) covers the hull and the cannon fires over it. From the side of the bridge you can hit the tracks.~Низкий вал (светлая линия на карте) прикроет корпус, а пушка стреляет поверх него. Сбоку от моста удобно бить по гусеницам.~Низький вал (світла лінія на карті) прикриє корпус, а гармата стріляє поверх нього. Збоку від мосту зручно бити по гусеницях.
+route.offer~The navigator suggests a safe route, accept it on the map with [Map/AcceptRoute]~Штурман предлагает безопасный маршрут, принять на карте: [Map/AcceptRoute]~Штурман пропонує безпечний маршрут, прийняти на карті: [Map/AcceptRoute]
+periscope.hold_first~Hold the target in the middle for a moment first~Сначала немного подержи цель в центре~Спершу трохи потримай ціль у центрі
+menu.quit_question~Really quit?~Действительно выйти?~Справді вийти?
+menu.quit_question.detail~Your progress could not be saved to the disk, you will lose the last steps when you quit.~Прогресс не удалось сохранить на диск, после выхода последние действия пропадут.~Прогрес не вдалося зберегти на диск, після виходу останні дії буде втрачено.
+menu.quit_question.yes~Yes, quit~Да, выйти~Так, вийти
+kind.tank~Tank~Танк~Танк
+kind.light~Light vehicle~Лёгкая машина~Легка машина
+kind.structure~Structure~Позиция~Пускова позиція
+shape.intact~undamaged~без повреждений~без пошкоджень
+shape.damaged~already damaged~есть повреждения~є пошкодження
+shape.nearlyout~nearly knocked out~на грани уничтожения~на межі знищення
+shape.immobile~can't move~не едет~не їде
+shape.unarmed~can't fire~не стреляет~не стріляє
+target.is.damaged~the target is already damaged~у цели есть повреждения~ціль має пошкодження
+target.is.nearlyout~the target is nearly knocked out~цель еле держится~ціль ледь тримається
+target.chosen~Marked target~Отмеченная цель~Позначена ціль
+target.aimed~The gunner is aiming here~Сюда целится наводчик~Сюди цілиться навідник
+target.aimed_precisely~The gunner is aiming here, precisely~Сюда целится наводчик, точный прицел~Сюди цілиться навідник, точний приціл
+target.use~Best shell: {0}~Лучший снаряд: {0}~Найкращий снаряд: {0}
+periscope.drive_there~Route to where you are looking, {0:0} m~Новый маршрут к указанному месту, {0:0} м~Новий маршрут до вказаного місця, {0:0} м
+save.from_backup~The last save was damaged. You continue from the one before it.~Последнее сохранение повреждено. Игра продолжается с предыдущего.~Останнє збереження пошкоджено. Гра триває з попереднього.
+save.damaged~The saved progress can't be read. The file stays on the disk, you can start a new game.~Сохранение не читается. Файл остался на диске, можно начать новую игру.~Збереження не читається. Файл залишився на диску, можна почати нову гру.
+save.newer~The saved progress comes from a newer version of the game. It stays on the disk even if you start a new game.~Сохранение создано более новой версией игры. Оно останется на диске и после начала новой игры.~Збереження створено новішою версією гри. Воно залишиться на диску й після початку нової гри.
+save.failed~Your progress can't be saved to the disk. You can go on playing, but it will be lost when you quit.~Прогресс не сохраняется на диск. Играть можно дальше, но после выхода он пропадёт.~Прогрес не зберігається на диск. Грати можна далі, але після виходу його буде втрачено.
+base.is_locked~locked~закрыто~закрито
+base.locked~This difficulty is still locked.~Эта сложность ещё закрыта.~Ця складність ще закрита.
+base.locked.detail~First complete the same mission on {0}.~Сначала выполни это же задание на сложности «{0}».~Спершу виконай це саме завдання на складності «{0}».
+base.workshop~Workshop~Мастерская~Майстерня
+base.lessons~Training~Обучение~Навчання
+base.lessons.left~Training ({0} of {1})~Обучение ({0} из {1})~Навчання ({0} з {1})
+base.crew~Driver {0}, gunner {1}, navigator {2}~Мехвод {0}, наводчик {1}, штурман {2}~Мехвод {0}, навідник {1}, штурман {2}
+base.ammo~Shaped-charge {0} of {1}, high-explosive {2} of {3}. The rest is free.~Кумулятивные {0} из {1}, фугасные {2} из {3}. Остальные бесплатно.~Кумулятивні {0} з {1}, фугасні {2} з {3}. Решта безкоштовно.
+base.repair.short~Repairs cost {0} and you can't afford them.~Ремонт стоит {0}, денег не хватает.~Ремонт коштує {0}, грошей бракує.
+base.downgrade~Repair for one vehicle tier~Починить ценой одного уровня машины~Полагодити ціною одного рівня машини
+base.repair_first.downgrade~Trade one vehicle tier for the repair, or sell stored equipment in the workshop.~Отдай за ремонт один уровень машины или продай в мастерской снаряжение со склада.~Обміняй ремонт на один рівень машини або продай у майстерні спорядження зі складу.
+difficulty.medium~Medium~Средняя~Середня
+difficulty.hard~Hard~Тяжёлая~Важка
+difficulty.easy.tip~The crew can take over both driving and shooting.~И вождение, и стрельбу может взять на себя экипаж.~І водіння, і стрільбу може взяти на себе екіпаж.
+difficulty.medium.tip~Enemy tanks will flank you, watch your sides. You aim at tracks and sides better than the automatic gunner.~Танки противника будут обходить тебя, следи за бортами. По гусеницам и бортам ты целишься точнее автоматического наводчика.~Танки противника обходитимуть тебе, стеж за бортами. У гусениці й борти ти цілишся точніше за автоматичного навідника.
+difficulty.hard.tip~Enemies will flank you from several directions at once. Without stronger sides and a trained crew it will be very hard.~Противник будет обходить тебя сразу с нескольких сторон. Без усиленных бортов и обученного экипажа будет очень тяжело.~Противник обходитиме тебе одразу з кількох боків. Без посилених бортів і навченого екіпажу буде дуже важко.
+mission.findanddestroy.short~Destroy the hidden site~Уничтожь скрытую позицию~Знищ приховану позицію
+mission.findanddestroy.easy~the site is guarded only by a light vehicle.~позицию охраняет только лёгкая машина.~позицію охороняє лише легка машина.
+mission.findanddestroy.medium~two tanks, a light vehicle and a missile carrier guard the site.~позицию охраняют два танка, лёгкая и ракетная машины.~ціль охороняють два танки, легка й ракетна машини.
+mission.findanddestroy.hard~three tanks and a missile carrier guard the site and share your position.~позицию охраняют три танка и ракетная машина, они сообщают, где ты.~ціль охороняють три танки й ракетна машина, вони передають, де ти.
+mission.holdthebridge.short~Stop the main tank at the bridge~Останови главный танк~Зупини головний танк
+mission.holdthebridge.easy~the main tank has a weak front and the missile carrier fires rarely.~у главного танка слабый лоб, а ракетная машина стреляет редко.~у головного танка слабкий лоб, а ракетна машина стріляє рідко.
+mission.holdthebridge.medium~two tanks come along your bank, the main one has a stronger front.~два танка придут по твоему берегу, лоб главного прочнее.~два танки прийдуть твоїм берегом, лоб головного міцніший.
+mission.holdthebridge.hard~four tanks come along your bank, the main one has reactive blocks.~четыре танка на твоём берегу, у главного динамическая защита.~чотири танки прийдуть твоїм берегом, у головного динамічний захист.
+mission.pursuit.short~Catch the command vehicle~Догони командирскую машину~Дожени командирську машину
+mission.pursuit.easy~the target is slow and only a light vehicle escorts it.~цель едет медленно, её сопровождает только лёгкая машина.~ціль їде повільно, її супроводжує лише легка машина.
+mission.pursuit.medium~the target is faster and tanks defend it at its stops.~цель быстрее, на остановках её защищают танки.~ціль швидша, на зупинках її захищають танки.
+mission.pursuit.hard~the target is fast, three tanks and a missile carrier defend it.~цель едет быстро, её защищают три танка и ракетная машина.~ціль їде швидко, її захищають три танки й ракетна машина.
+debrief.downgrade~You can't afford the repair. The workshop will do it in exchange for one vehicle tier.~На ремонт не хватает денег. Мастерская починит танк в обмен на один уровень машины.~На ремонт бракує грошей. Майстерня полагодить танк в обмін на один рівень машини.
+downgrade.title~Repair and go back to tier {0}?~Починить и вернуться на уровень {0}?~Полагодити й повернутися на рівень {0}?
+downgrade.nothing~The equipment on the tank stays the same.~Снаряжение на танке не изменится.~Спорядження на танку не зміниться.
+downgrade.stored~Goes from the tank into storage: {0}.~С танка на склад уйдёт: {0}.~З танка на склад піде: {0}.
+downgrade.back~You keep your money. Regaining your current tier will cost {0}.~Деньги останутся. Вернуться на нынешний уровень будет стоить {0}.~Гроші залишаться. Повернутися на нинішній рівень коштуватиме {0}.
+downgrade.yes~Yes, repair~Да, починить~Так, полагодити
+material.alloy~alloy~сплав~сплав
+material.steel~steel~сталь~сталь
+material.composite~composite~композит~композит
+material.alloy.detail~half the weight, weaker~вдвое легче, слабее~удвічі легший, слабший
+material.steel.detail~balanced, wears the least~меньше изнашивается~найменше зношується
+material.composite.detail~best against missiles~лучший против ракет~найкращий проти ракет
+item.thickness~{0} {1:0} mm~{0} {1:0} мм~{0} {1:0} мм
+item.era~Reactive blocks: {0}~Динамическая защита: {0}~Динамічний захист: {0}
+item.slats~Slats: {0}~Решётки: {0}~Решітки: {0}
+item.aps~Active protection (APS)~Активная защита (КАЗ)~Активний захист (КАЗ)
+item.camouflage~Camouflage~Маскировка~Маскування
+item.training~{0}, level {1}~{0}, уровень {1}~{0}, рівень {1}
+item.level~Vehicle tier {0}~Уровень машины {0}~Рівень машини {0}

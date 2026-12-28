@@ -50,8 +50,9 @@ namespace TankDestroyer.Tests
         [Test] public void Window_is_always_smaller_than_the_desktop()
         { var sizes = new[] { new Vector2Int(1280, 720), new Vector2Int(1920, 1080), new Vector2Int(2560, 1440), new Vector2Int(2560, 1080) }; var desktop = new Vector2Int(2560, 1440); CollectionAssert.AreEqual(new[] { new Vector2Int(1280, 720), new Vector2Int(1920, 1080) }, SettingsScreen.Fitting(sizes, false, desktop)); CollectionAssert.AreEqual(sizes, SettingsScreen.Fitting(sizes, true, desktop)); }
 
-        [UnityTest] public IEnumerator Every_tab_fits_and_the_slider_moves()
+        [UnityTest] public IEnumerator Every_tab_fits_and_the_slider_moves([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
+            SettingsFile.Current.Language = language; Languages.Apply();
             yield return Open(); yield return Click("Settings");
             foreach (var tab in new[] { "Controls", "Screen", "Sound", "Hints" })
             {

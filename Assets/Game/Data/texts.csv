@@ -1,10 +1,12 @@
 key;cs
-contact;Nepřítel {0}, {1} metrů
-contact.far;Pohyb {0}, asi {1} metrů
-side.front;vpředu
-side.right;vpravo
-side.back;vzadu
-side.left;vlevo
+contact.front;Nepřítel vpředu, {0} metrů
+contact.right;Nepřítel vpravo, {0} metrů
+contact.back;Nepřítel vzadu, {0} metrů
+contact.left;Nepřítel vlevo, {0} metrů
+contact.far.front;Pohyb vpředu, asi {0} metrů
+contact.far.right;Pohyb vpravo, asi {0} metrů
+contact.far.back;Pohyb vzadu, asi {0} metrů
+contact.far.left;Pohyb vlevo, asi {0} metrů
 follow.no_mark;Nejdřív označ cíl
 map.unreachable;Tam se nedostaneme
 role.driver;Řidič
@@ -20,10 +22,10 @@ driver.repair;Oprava {0} {1} s
 driver.repair.then_route;, potom trasa
 driver.repair.then_follow;, potom sledování cíle
 driver.repair.stopping;Zastavuje kvůli opravě
-driver.broken;Stojí: {0} vyřazený, [Common/Repair] ho opraví
-driver.broken.no_kit;Stojí: {0} vyřazený a sada chybí
-driver.route.broken;Trasa čeká: {0} vyřazený, [Common/Repair] ho opraví
-driver.follow.broken;Sledování čeká: {0} vyřazený, [Common/Repair] ho opraví
+driver.broken;Stojí: {0}, [Common/Repair] ho opraví
+driver.broken.no_kit;Stojí: {0}, chybí opravná sada
+driver.route.broken;Trasa čeká: {0}, [Common/Repair] ho opraví
+driver.follow.broken;Sledování čeká: {0}, [Common/Repair] ho opraví
 driver.idle;Stojí, čeká na povel
 driver.route;Jede po trase
 driver.route.hold;Trasa čeká: držet pozici
@@ -333,7 +335,8 @@ shape.damaged;už má poškození
 shape.nearlyout;těsně před vyřazením
 shape.immobile;nejede
 shape.unarmed;nestřílí
-target.is;cíl
+target.is.damaged;cíl už má poškození
+target.is.nearlyout;cíl těsně před vyřazením
 target.chosen;Označený cíl
 target.aimed;Střelec sem míří
 target.aimed_precisely;Střelec sem míří, přesně zaměřeno
@@ -608,6 +611,7 @@ lesson.underfire.4;Vyřaď nepřítele
 lesson.underfire.4.text;Způsob je na tobě: přejdi na místo střelce, nebo cíl označ a střelbu nech na posádce.
 lesson.underfire.4.keys;[Common/Role2] místo střelce | [Common/Role3] místo navigátora
 menu.settings;Nastavení
+menu.about;O hře
 lessons.title;Výuka
 lessons.subtitle;Čtyři krátké lekce. Nejsou povinné, tank se v nich nepoškodí a můžeš se k nim kdykoli vrátit.
 lessons.start;Začít
@@ -653,6 +657,8 @@ settings.defaults.done;Ovládání má zase výchozí nastavení.
 settings.changed;{0}: nová klávesa {1}.
 settings.exchanged;{0}: nová klávesa {1}. Původní klávesu {3} teď má: {2}.
 settings.taken;Klávesu používá {0} a vyměnit ji nejde. Dvě akce by pak měly stejnou klávesu.
+settings.language;Jazyk
+settings.language.auto;Podle Windows ({0})
 settings.size;Rozlišení
 settings.size.value;{0} × {1}
 settings.mode;Zobrazení
@@ -667,7 +673,7 @@ settings.quality.saving;Úsporná
 settings.quality.balanced;Vyvážená
 settings.quality.full;Plná
 settings.quality.auto.note;Hra vybírá podle grafické karty, teď používá úroveň {0}.
-settings.quality.note;Nižší kvalita ubere trávu, stíny a kouř a obraz vykreslí hruběji. Dohled nepřátel ani posádky se nemění.
+settings.quality.note;Nižší kvalita ubere trávu, stíny a prach a obraz vykreslí hruběji. Dohled nepřátel ani posádky se nemění.
 settings.volume;Celková hlasitost
 settings.volume.battle;Vozidla a boj
 settings.volume.ambient;Prostředí
@@ -784,3 +790,9 @@ settings.key.common.panelleft;ovládání panelů
 settings.key.common.panelright;ovládání panelů
 lesson.remind;{0}: {1}
 lesson.drive.let_go;Tank jen dojíždí. Vrať se klávesou [Common/Role1], drž [Driver/Drive:up] a přitom stiskni [Common/Role3]
+about.title;O hře
+about.game;Hru vytvořil Claude Code s modelem Opus 5.6 podle zadání a zkoušek hráčů. Modely vozidel, domy, efekty a program vznikly pro ni. Ostatní pochází od autorů níže, děkujeme.
+about.look;Povrchy, stromy a obloha
+about.sounds;Zvuky
+about.font;Písmo a nástroje
+about.files;Úplný seznam souborů a licencí je ve složce se hrou.

@@ -36,8 +36,8 @@ namespace TankDestroyer.Game
             {
                 var progress = _lesson.Progress;
                 _box.gameObject.SetActive(!Covered);
-                _box.sizeDelta = new Vector2(496, 82);
                 _text.text = $"<b>{_station.Texts.Get(_lesson.Lesson.TextKey + ".title")}</b>\n{_station.Texts.Get("lesson.step", Mathf.Min(progress.Index + 1, progress.Count), progress.Count)}";
+                Fit();
                 return;
             }
             if (!_director) _director = FindAnyObjectByType<MissionDirector>();
@@ -46,13 +46,21 @@ namespace TankDestroyer.Game
             if (!shown) return;
 
             var t = _station.Texts;
-            var bridge = _director.Mission.Goal != MissionGoal.DestroySite; // three lines
+            var bridge = _director.Mission.Goal != MissionGoal.DestroySite;
             _text.text = _director.Pursuit is { } pursuit && pursuit
                 ? $"<b>{t.Get("objective.pursuit")}</b>\n{t.Get("objective.leg", pursuit.Leg, pursuit.Legs)}\n{t.Get(!_director.MainTank.Alive ? "objective.target.out" : pursuit.HaltLeft > 0 ? "objective.target.halts" : "objective.target.flees", Mathf.CeilToInt(pursuit.HaltLeft))}"
                 : bridge
                 ? $"<b>{t.Get("objective.hold_bridge")}</b>\n{t.Get("objective.wave", _director.Wave, _director.Setup.Waves)}\n{t.Get(MainTankKey())}"
                 : $"<b>{t.Get("objective.destroy_site")}</b>\n{t.Get(_director.Site && _director.Site.Alive ? "objective.site_hidden" : "objective.site_destroyed")}";
-            _box.sizeDelta = new Vector2(496, bridge ? 112 : 82);
+            Fit();
+        }
+
+        /// <summary>A long objective takes two lines in some languages.</summary>
+        void Fit()
+        {
+            var height = _text.GetPreferredValues(_text.text, _text.rectTransform.sizeDelta.x, 0).y;
+            _text.rectTransform.sizeDelta = new Vector2(_text.rectTransform.sizeDelta.x, height);
+            _box.sizeDelta = new Vector2(496, height + 24);
         }
 
         string MainTankKey()

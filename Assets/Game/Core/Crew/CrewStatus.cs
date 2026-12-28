@@ -32,7 +32,7 @@ namespace TankDestroyer.Core
             {
                 var key = !repair.CanFix ? "driver.broken.no_kit"
                     : order == DriveOrderKind.Route ? "driver.route.broken" : order == DriveOrderKind.Follow ? "driver.follow.broken" : "driver.broken";
-                return t.Get(key, PartName(broken, null, t));
+                return t.Get(key, PartName(broken, "disabled", t));
             }
             return t.Get(DriverKey(source, order, lastEnd, engineOn, ended));
         }

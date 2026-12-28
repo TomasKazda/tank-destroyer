@@ -1,0 +1,773 @@
+key;text
+contact.front;Enemy ahead, {0} metres
+contact.right;Enemy on the right, {0} metres
+contact.back;Enemy behind, {0} metres
+contact.left;Enemy on the left, {0} metres
+contact.far.front;Movement ahead, about {0} metres
+contact.far.right;Movement on the right, about {0} metres
+contact.far.back;Movement behind, about {0} metres
+contact.far.left;Movement on the left, about {0} metres
+follow.no_mark;Mark a target first
+map.unreachable;We can't get there
+role.driver;Driver
+role.gunner;Gunner
+role.navigator;Navigator
+driver.player;You are driving
+driver.player.waits;You are driving, the order is waiting
+driver.engine_off;Engine off, press [Common/Engine] to start it
+driver.hold;Holding position, [Common/Hold] to cancel
+driver.last_direction;Keeping the same direction
+driver.defensive_turn;Turning the front towards the threat
+driver.repair;Repairing {0}, {1} s
+driver.repair.then_route;, then the route
+driver.repair.then_follow;, then the target
+driver.repair.stopping;Stopping for repairs
+driver.broken;Stopped: {0}, [Common/Repair] to repair
+driver.broken.no_kit;Stopped: {0}, no repair kit
+driver.route.broken;Route paused: {0}, [Common/Repair] to repair
+driver.follow.broken;Following paused: {0}, [Common/Repair] to repair
+driver.idle;Stopped, waiting for orders
+driver.route;Following the route
+driver.route.hold;Route paused: holding position
+driver.route.engine_off;Route paused: engine off, [Common/Engine] to start
+driver.follow;Following the marked target
+driver.follow.hold;Following paused: holding position
+driver.follow.engine_off;Following paused: engine off, [Common/Engine] to start
+end.route.manual;Route cancelled, you took the controls
+end.follow.manual;Stopped following, you took the controls
+end.completed;Arrived at the destination
+end.blocked;The way is blocked
+end.target_lost;Lost sight of the target
+end.target_destroyed;The followed target is knocked out
+end.unmarked;Target unmarked
+end.cancelled;Order cancelled
+gunner.player;You are shooting
+gunner.hold_fire;Not firing: fire is forbidden
+gunner.watching;Watching the surroundings
+gunner.searching;Looking for targets
+gunner.aiming;Aiming at the target
+gunner.no_clear_shot;Can't fire: the target is behind an obstacle
+gunner.barrel_stuck;Can't fire: an obstacle blocks the barrel
+hud.barrel_stuck;An obstacle blocks the barrel
+gunner.reloading;Has a target, reloading
+fire.hold;Fire: forbidden
+fire.defend;Fire: in defence only
+fire.free;Fire: at will
+mode.quiet;Quiet running
+mode.normal;Normal
+mode.power;Power
+engine.off;Engine off
+engine.overheated;Engine overheated
+hud.speed;{0} km/h
+hud.heat;heat {0}%
+hud.ready;Loaded
+hud.reload;Reloading {0:0.0} s
+hud.distance;{0:0} m
+hud.keys;[System/Help] help, Esc pause
+pause.title;Pause
+pause.resume;Back to the game (Esc)
+help.common;[Common/Role1] [Common/Role2] [Common/Role3] roles | [Common/Engine] engine | [Common/Hold] hold position | [Common/FireMode] fire mode | [Common/Follow] follow the marked target | [Common/Repair] repair, hold to choose | [Common/CrewPanel] allowed ammunition
+help.driver;[Driver/Drive:up] [Driver/Drive:down] forward and reverse | [Driver/Drive:left] [Driver/Drive:right] steering | [Driver/Brake] brake | [Driver/ModeDown] [Driver/ModeUp] engine mode | mouse look around | wheel zoom
+help.gunner;mouse aim | left button cannon | [Gunner/FireMachineGun] machine gun | [Gunner/AmmoPrevious] [Gunner/AmmoNext] ammunition type | wheel or right button zoom
+help.map;left button route point or gunner's target | right button deletes the last point | [Map/ClearRoute] deletes the route | [Map/AcceptRoute] accepts the suggested route | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] move | wheel zoom | roles, fire mode and ammunition can be clicked too | a light line is a low bank, it covers the hull and the cannon fires over it | [Common/ToggleView] periscope
+help.periscope;mouse look around | left button marks a target for the gunner, another click unmarks it | [Periscope/DriveThere] sends the driver where you are looking | [Periscope/ClearRoute] deletes the route | wheel zoom up to 16× | right button zoom and back | hold a target in the middle to identify it, hold a marked one for a precise aim | [Common/ToggleView] map
+end.obstacle_ahead;Stopped, no way through ahead
+crew.under_fire_engine_off;Under fire, engine off
+recovery.done;The tank has been recovered
+repair.nothing;Everything works, nothing to repair
+repair.no_kit;No repair kit
+repair.delayed;A penetration delayed the repair. You won't finish it under fire.
+repair.done;Repaired: {0}
+part.engine;engine
+part.engine.of;the engine
+part.engine.damaged;engine damaged
+part.engine.disabled;engine disabled
+part.lefttrack;left track
+part.lefttrack.of;the left track
+part.lefttrack.damaged;left track damaged
+part.lefttrack.disabled;left track broken
+part.righttrack;right track
+part.righttrack.of;the right track
+part.righttrack.damaged;right track damaged
+part.righttrack.disabled;right track broken
+part.turretdrive;turret drive
+part.turretdrive.of;the turret drive
+part.turretdrive.damaged;turret drive damaged
+part.turretdrive.disabled;turret drive disabled
+part.cannon;cannon
+part.cannon.of;the cannon
+part.cannon.damaged;cannon damaged
+part.cannon.disabled;cannon disabled
+part.machinegun;machine gun
+part.machinegun.of;the machine gun
+part.machinegun.damaged;machine gun damaged
+part.machinegun.disabled;machine gun disabled
+part.optics;optics
+part.optics.of;the optics
+part.optics.damaged;optics damaged
+part.optics.disabled;optics disabled
+part.aps;active protection
+part.aps.of;the active protection
+part.aps.damaged;active protection damaged
+part.aps.disabled;active protection disabled
+part.ammorack;ammunition rack
+part.ammorack.of;the ammunition rack
+part.ammorack.damaged;ammunition rack damaged
+part.ammorack.disabled;ammunition rack destroyed
+gunner.cannon_broken;Not firing: the cannon is disabled
+gunner.saves_reserve;Not firing: saving the last shells
+gunner.no_ammo;Not firing: no ammunition allowed
+crew.saves_reserve;The gunner is saving the last shells, mark a target
+crew.no_ammo;The gunner may not use any ammunition
+navigator.no_optics;The optics are disabled, only the map works
+missile.from.front;Missile from the front
+missile.from.right;Missile from the right
+missile.from.back;Missile from behind
+missile.from.left;Missile from the left
+aps.intercepted;Missile shot down, charges left: {0}
+hit.bounced;Ricochet
+hit.dud;The shell did not explode
+hit.stopped;No penetration
+hit.penetrated;Penetration
+hit.era;reactive block used up
+hit.slats;weakened by the slats
+target.bounced;Hit: ricochet
+target.dud;Hit: the shell did not explode
+target.stopped;Hit: no penetration
+target.penetrated;Hit: penetration
+target.out;Target knocked out
+zone.hullfront;front
+zone.hullleft;left side
+zone.hullright;right side
+zone.hullrear;rear
+zone.roof;roof
+zone.turretfront;turret front
+zone.turretsides;turret side
+zone.turretrear;turret rear
+ammo.armorpiercing;Armour-piercing
+ammo.heat;Shaped-charge
+ammo.highexplosive;High-explosive
+ammo.machinegun;Machine gun
+ammo.armorpiercing.use;tanks and vehicles
+ammo.heat.use;thick armour
+ammo.highexplosive.use;structures, tracks
+ammo.machinegun.use;light vehicles
+ammo.armorpiercing.detail;the basic shell for tanks and vehicles, weaker with distance
+ammo.heat.detail;for thick armour, it penetrates the most, and at any distance
+ammo.highexplosive.detail;for structures, tracks and optics, not for thick armour
+ammo.machinegun.detail;for light vehicles only, best within 500 metres
+use.yes;Yes
+use.markedonly;Marked targets only
+use.no;No
+panel.title;Ammunition the gunner may use
+panel.keys;arrows select and change, the mouse works on the map too, [Common/CrewPanel] closes
+repair.title;What to repair
+repair.keys;choose with the arrows, release [Common/Repair] to confirm
+repair.free;15 s, no kit needed
+repair.with_kit;25 s, one kit
+repair.missing_kit;no kit
+hud.kits;Kits {0}
+hud.aps;APS {0}
+end.won;Battlefield cleared
+end.no_engine;The engine is disabled and there is no repair kit, the tank won't move again
+end.no_weapon;There is nothing left to knock out the enemies with
+end.new_battle;Esc, then N: new battle
+build.basic;Basic steel
+build.alloy;Alloy
+build.steel;Steel
+build.composite;Composite
+build.steel_era;Steel with reactive blocks and slats
+build.composite_aps;Composite with active protection and camouflage
+pause.builds;Armour for a new battle, use mouse or arrows
+pause.build_numbers;{0:0} t, up to {1:0} km/h
+pause.new_battle;Start a new battle (N)
+hud.magnification;{0}×
+hud.precise_aim;Precise aim, lasts {0} s
+gunner.turret_stuck;Turret turns by hand, [Common/Repair] to repair
+gunner.turret_stuck.choose;Turret turns by hand: hold [Common/Repair], pick turret drive
+gunner.turret_stuck.no_kit;Turret turns by hand, no repair kit
+gunner.no_optics;The optics are disabled, the sight is full of static
+hit.ammo_lost;part of the ammunition destroyed
+driver.aim_hull;Turning the tank to aim at the target
+crew.helpless;The tank is helpless, another penetration will finish it
+end.abandoned;The crew abandoned the helpless tank
+fire.from.front;Fire from the front
+fire.from.right;Fire from the right
+fire.from.back;Fire from behind
+fire.from.left;Fire from the left
+periscope.hull;front
+periscope.gun;cannon
+crew.engine_off;engine off
+crew.abandoned;The crew has abandoned the tank
+hud.no_shells;No shells
+mission.end.success;Objective complete
+mission.end.nomovement;The engine is disabled and there is no repair kit, the tank can't reach the objective.
+mission.end.noweapon;The tank has nothing left to destroy the target with.
+mission.end.abandoned;The tank could neither fire nor move, the crew abandoned it.
+mission.end.bridgecrossed;The main tank crossed the bridge.
+mission.end.withdrawn;You withdrew from the mission.
+mission.advice.success;Choose the next mission at the base.
+mission.advice.nomovement;Next time: save a repair kit for the engine and protect the rear. Tracks can be repaired without a kit.
+mission.advice.noweapon;Next time: limit the gunner's fire in the ammunition panel ([Common/CrewPanel]) and protect the turret front.
+mission.advice.abandoned;Next time: keep the front towards the enemy and repair the damaged tank in cover with [Common/Repair].
+mission.advice.bridgecrossed;Next time: two hits on the same track stop the main tank. That is enough to win.
+mission.advice.withdrawn;Repairs after a withdrawal cost half, try again.
+mission.end.targetescaped;The command vehicle left the map.
+mission.advice.targetescaped;Next time: don't chase it along the road. It passes the junction by the bridge twice, wait for it there.
+pursuit.halts;The command vehicle has stopped
+pursuit.leaves;The command vehicle is moving again
+pursuit.last_leg;The command vehicle is heading for the edge of the map
+objective.pursuit;Catch the command vehicle
+objective.leg;Leg {0} of {1}
+objective.target.flees;Fleeing along the road, red on the map
+objective.target.halts;Stopped for about {0} s more
+objective.target.out;The command vehicle is knocked out
+mission.pursuit.title;Pursuit
+mission.pursuit.goal;Knock out the command vehicle before it leaves the map
+mission.pursuit.hint1;It drives along the roads in three legs and stops twice.
+mission.pursuit.hint2;The map shows which way it will go. A shortcut can put you ahead of it.
+mission.pursuit.hint3;Its tracks are protected by skirts and take several hits. Your tank is faster when you drive it yourself.
+mission.wave;Wave {0} of {1} is coming
+mission.wave.behind;Wave {0} of {1}, some of it along our bank
+mission.main_tank;The main tank is coming
+mission.main_tank.behind;The main tank is coming, others along our bank
+objective.hold_bridge;Stop the main tank from crossing the bridge
+objective.wave;Wave {0} of {1}
+objective.main.not_yet;The main tank has not arrived yet
+objective.main.comes;The main tank is approaching
+objective.main.immobile;The main tank is immobile
+objective.main.retreats;The main tank is retreating
+objective.main.out;The main tank is knocked out
+objective.destroy_site;Destroy the hidden launch site
+objective.site_hidden;Find it with the periscope: [Common/Role3], then [Common/ToggleView]
+objective.site_destroyed;The site is destroyed
+pause.withdraw;Withdraw from the mission (U)
+pause.withdraw.sure;Really withdraw from the mission?
+pause.menu;Back to the menu (U)
+pause.menu.sure;Really quit to the menu?
+pause.yes;Yes, leave (U)
+pause.no;No, go back
+menu.title;Tank Destroyer
+menu.subtitle;Three missions, one crew, one tank
+menu.continue;Continue
+menu.new_game;New game
+menu.range;Training battlefield
+menu.quit;Quit
+menu.lose_progress;Start again from the beginning?
+menu.lose_progress.detail;You will lose the completed missions and your money ({0}).
+menu.lose_progress.yes;Yes, start again
+menu.lose_progress.no;No, go back
+base.title;Base
+base.money;Money {0}
+base.reward;Reward {0}
+base.done;done
+base.repair_first;The tank is damaged, repair it first.
+base.repair_first.detail;Repairs are on the right. Then you can set out on the next mission.
+base.repair_first.poor;The workshop repairs the tank for whatever you have left, even for nothing. Repairs are on the right.
+base.to_menu;Back to the menu
+base.go;Set out
+base.tank;Your tank, tier {0}
+base.tank.build;{0}, {1:0.0} t, up to {2:0} km/h
+base.repair;Repair for {0}
+base.repair.done;Repaired
+base.repair.none;The tank needs nothing.
+base.repair.full;Repairs after a completed mission
+base.repair.half;Repairs after a failure, half price
+base.repair.emergency;Repairs cost {0}, the workshop takes only what you have.
+base.refill;Restock ammunition for {0}
+base.refill.done;Ammunition is full
+difficulty.easy;Easy
+tank.undamaged;Undamaged
+briefing.title;Briefing
+briefing.controls;Start the engine with [Common/Engine], change roles with [Common/Role1], [Common/Role2] and [Common/Role3]. [System/Help] shows help for the role, Esc pauses the game and lets you withdraw.
+briefing.back;Back
+briefing.start;Start the mission
+debrief.success;Mission complete
+debrief.failure;Mission failed
+debrief.goals;Objectives
+debrief.yes;yes
+debrief.no;no
+debrief.of;{0} of {1}
+debrief.enemies;Enemies knocked out
+debrief.hits;Cannon hits
+debrief.time;Mission time
+debrief.money;Money
+debrief.reward;Reward
+debrief.repair;Repairs
+debrief.repair.half;Repairs, half price
+debrief.account;Balance
+debrief.damage;Damage
+debrief.emergency;The workshop repairs the tank for whatever you have left, even for nothing.
+debrief.repair_and_retry;Repair and try again
+debrief.retry;Try again
+debrief.to_base;Back to the base
+mission.findanddestroy.title;Find and destroy
+mission.findanddestroy.goal;Destroy the hidden launch site
+mission.findanddestroy.hint1;It is hidden inside the red circle on the map.
+mission.findanddestroy.hint2;Hold it in the middle of the periscope for a moment, then mark it.
+mission.findanddestroy.hint3;High-explosive shells destroy it fastest, armour-piercing ones will do too. The navigator will suggest a safe route.
+mission.holdthebridge.title;Hold the bridge
+mission.holdthebridge.goal;Stop the main tank from crossing the bridge
+mission.holdthebridge.hint1;Three waves come from two directions, the main tank is in the last one.
+mission.holdthebridge.hint2;Stopping the main tank is enough, you don't have to destroy it.
+mission.holdthebridge.hint3;A low bank (a light line on the map) covers the hull and the cannon fires over it. From the side of the bridge you can hit the tracks.
+route.offer;The navigator suggests a safe route, accept it on the map with [Map/AcceptRoute]
+periscope.hold_first;Hold the target in the middle for a moment first
+menu.quit_question;Really quit?
+menu.quit_question.detail;Your progress could not be saved to the disk, you will lose the last steps when you quit.
+menu.quit_question.yes;Yes, quit
+kind.tank;Tank
+kind.light;Light vehicle
+kind.structure;Structure
+shape.intact;undamaged
+shape.damaged;already damaged
+shape.nearlyout;nearly knocked out
+shape.immobile;can't move
+shape.unarmed;can't fire
+target.is.damaged;the target is already damaged
+target.is.nearlyout;the target is nearly knocked out
+target.chosen;Marked target
+target.aimed;The gunner is aiming here
+target.aimed_precisely;The gunner is aiming here, precisely
+target.use;Best shell: {0}
+periscope.drive_there;Route to where you are looking, {0:0} m
+save.from_backup;The last save was damaged. You continue from the one before it.
+save.damaged;The saved progress can't be read. The file stays on the disk, you can start a new game.
+save.newer;The saved progress comes from a newer version of the game. It stays on the disk even if you start a new game.
+save.failed;Your progress can't be saved to the disk. You can go on playing, but it will be lost when you quit.
+base.is_locked;locked
+base.locked;This difficulty is still locked.
+base.locked.detail;First complete the same mission on {0}.
+base.workshop;Workshop
+base.lessons;Training
+base.lessons.left;Training ({0} of {1})
+base.crew;Driver {0}, gunner {1}, navigator {2}
+base.ammo;Shaped-charge {0} of {1}, high-explosive {2} of {3}. The rest is free.
+base.repair.short;Repairs cost {0} and you can't afford them.
+base.downgrade;Repair for one vehicle tier
+base.repair_first.downgrade;Trade one vehicle tier for the repair, or sell stored equipment in the workshop.
+difficulty.medium;Medium
+difficulty.hard;Hard
+difficulty.easy.tip;The crew can take over both driving and shooting.
+difficulty.medium.tip;Enemy tanks will flank you, watch your sides. You aim at tracks and sides better than the automatic gunner.
+difficulty.hard.tip;Enemies will flank you from several directions at once. Without stronger sides and a trained crew it will be very hard.
+mission.findanddestroy.short;Destroy the hidden site
+mission.findanddestroy.easy;the site is guarded only by a light vehicle.
+mission.findanddestroy.medium;two tanks, a light vehicle and a missile carrier guard the site.
+mission.findanddestroy.hard;three tanks and a missile carrier guard the site and share your position.
+mission.holdthebridge.short;Stop the main tank at the bridge
+mission.holdthebridge.easy;the main tank has a weak front and the missile carrier fires rarely.
+mission.holdthebridge.medium;two tanks come along your bank, the main one has a stronger front.
+mission.holdthebridge.hard;four tanks come along your bank, the main one has reactive blocks.
+mission.pursuit.short;Catch the command vehicle
+mission.pursuit.easy;the target is slow and only a light vehicle escorts it.
+mission.pursuit.medium;the target is faster and tanks defend it at its stops.
+mission.pursuit.hard;the target is fast, three tanks and a missile carrier defend it.
+debrief.downgrade;You can't afford the repair. The workshop will do it in exchange for one vehicle tier.
+downgrade.title;Repair and go back to tier {0}?
+downgrade.nothing;The equipment on the tank stays the same.
+downgrade.stored;Goes from the tank into storage: {0}.
+downgrade.back;You keep your money. Regaining your current tier will cost {0}.
+downgrade.yes;Yes, repair
+material.alloy;alloy
+material.steel;steel
+material.composite;composite
+material.alloy.detail;half the weight, weaker
+material.steel.detail;balanced, wears the least
+material.composite.detail;best against missiles
+item.thickness;{0} {1:0} mm
+item.era;Reactive blocks: {0}
+item.slats;Slats: {0}
+item.aps;Active protection (APS)
+item.camouflage;Camouflage
+item.training;{0}, level {1}
+item.level;Vehicle tier {0}
+workshop.title;Workshop
+workshop.reserve;Recommended reserve {0}
+workshop.tab.armor;Armour
+workshop.tab.addons;Add-ons
+workshop.tab.crew;Crew
+workshop.tab.vehicle;Vehicle
+workshop.tab.store;Storage ({0})
+workshop.to_base;Back to the base
+workshop.hint;Bought equipment stays yours and changing the setup is free. A setup that is too heavy can't be fitted.
+workshop.hint.repair;The tank is damaged. The workshop sells only after the repair, pay for it at the base.
+workshop.level;Tier {0}
+workshop.now;Now
+workshop.now_and_then;Now and after the change
+workshop.battle;What it means in battle
+workshop.mass;Weight
+workshop.load;Armour weight
+workshop.capacity;Chassis carries
+workshop.speed;Top speed
+workshop.shell;Armour-piercing shell
+workshop.power;Engine power
+workshop.tons;{0:0.0} t
+workshop.mm;{0:0} mm
+workshop.percent;{0:0}%
+workshop.times;{0:0.##}×
+workshop.material;Material
+workshop.thickness;Zone thickness
+workshop.thickness.hint;you can also click a zone in the picture of the tank
+workshop.next;next for {0}
+workshop.state.worn;fitted
+workshop.state.owned;owned
+workshop.state.all;you have it all
+workshop.state.price;for {0}
+workshop.state.level;from tier {0}
+workshop.era;Reactive blocks (ERA)
+workshop.era.detail;greatly weakens a missile, each block only once per mission
+workshop.slats;Slats
+workshop.slats.detail;weaken three missiles, no help against cannon shells
+workshop.others;Other
+workshop.others.detail;for the whole vehicle
+workshop.crew;Crew training
+workshop.crew.detail;Applies to the roles you are not playing. The sight zoom helps you too.
+workshop.crew.level;Level {0}
+workshop.skill.speed;Driving speed
+workshop.skill.spread;Spread
+workshop.skill.reload;Reloading
+workshop.skill.zoom;Zoom
+workshop.skill.range;View range
+workshop.levels;Vehicle tiers
+workshop.levels.detail;A higher tier improves the load capacity, engine and cannon and unlocks more protection.
+workshop.level.numbers;Chassis carries {0:0} t of armour, engine {1:0}%, armour-piercing shell {2:0} mm
+workshop.battle.level;On Medium the main tank's front is 220 mm thick.
+workshop.battle.level.1;Alloy and steel, slats and camouflage.
+workshop.battle.level.2;Adds reactive blocks and turning the hull with the engine off.
+workshop.battle.level.3;Adds composite armour.
+workshop.battle.level.4;Adds active protection against missiles.
+workshop.battle.training;Training stays with you even if you lose a vehicle tier.
+workshop.battle.training.driver;The driver will follow the given route faster.
+workshop.battle.training.gunner;The gunner will be more accurate and reload faster. The stronger zoom helps you too.
+workshop.battle.training.navigator;The crew will notice enemies from farther away.
+workshop.battle.aps;Shoots down {0} missiles per mission. No help against cannon shells.
+workshop.battle.camouflage;Enemies will only notice you from closer up. Fast driving and firing still give you away.
+workshop.forecast.shell;Tank shell {0:0} mm
+workshop.forecast.missile;Missile {0:0} mm
+workshop.forecast.stops;won't penetrate
+workshop.forecast.holes;penetrates
+workshop.forecast.will_stop;penetrates now, not after the change
+workshop.forecast.will_not_stop;stopped now, penetrates after the change
+workshop.spare;The chassis can carry {0:0.0} t more.
+workshop.over;The setup is {0:0.0} t heavier than the chassis can carry.
+workshop.buy;Buy for {0}
+workshop.wear;Fit
+workshop.take_off;Remove
+workshop.sell;Sell for {0}
+workshop.worn;This is on the tank
+workshop.top;There is no higher tier
+workshop.trained;There is no higher level
+workshop.thinner_first;Buy the previous thickness first
+workshop.from_level;Only from vehicle tier {0}
+workshop.too_heavy;Too heavy
+workshop.repair_first;Repair the tank at the base first
+workshop.no_money;Costs {0}, you need {1} more
+workshop.store;Storage
+workshop.store.empty;All your equipment is on the tank.
+workshop.store.detail;Equipment you own that is not on the tank. Fitting it is free, selling it returns half the price.
+workshop.below_reserve;Really spend the reserve too?
+workshop.below_reserve.detail;You will have {0} left. Two repairs after a failure take {1}.
+downgrade.thinner;{0} {1:0} → {2:0} mm
+key.space;space bar
+key.tab;Tab
+key.enter;Enter
+key.backspace;Backspace
+key.leftshift;left Shift
+key.rightshift;right Shift
+key.leftctrl;left Ctrl
+key.rightctrl;right Ctrl
+key.leftalt;left Alt
+key.rightalt;right Alt
+key.uparrow;up arrow
+key.downarrow;down arrow
+key.leftarrow;left arrow
+key.rightarrow;right arrow
+key.capslock;Caps Lock
+key.delete;Delete
+key.insert;Insert
+key.home;Home
+key.end;End
+key.pageup;Page Up
+key.pagedown;Page Down
+key.escape;Esc
+key.mouse.leftbutton;left button
+key.mouse.rightbutton;right button
+key.mouse.delta;mouse
+key.mouse.position;mouse
+key.mouse.y;wheel
+pause.lesson;End the lesson (U)
+pause.lesson.sure;Really end the lesson? You can come back to it any time.
+lesson.step;Step {0} of {1}
+lesson.done;Well done
+lesson.finished;Lesson {0} is complete
+lesson.paid;Reward {0}
+lesson.paid_before;You already have the reward for this lesson.
+lesson.rescue;The instructor repaired the tank, carry on
+lesson.resupply;The instructor restocked your ammunition
+lesson.drive.title;1. First drive
+lesson.drive.role;Driver
+lesson.drive.short;Learn to handle the tank and hand the driving over to the crew.
+lesson.drive.seen;The lookout sees you, switch the engine to Quiet running
+lesson.drive.1;Start the engine
+lesson.drive.1.text;Without the engine the tank can't move and the turret turns slowly. Press this key on the keyboard:
+lesson.drive.1.keys;[Common/Engine] start
+lesson.drive.2;Drive through the yellow gate
+lesson.drive.2.text;Look around with the mouse, drive with the keys. The tank can even turn on the spot.
+lesson.drive.2.keys;[Driver/Drive:up] [Driver/Drive:down] forward and back | [Driver/Drive:left] [Driver/Drive:right] steering
+lesson.drive.3;Stop in the circle
+lesson.drive.3.text;A heavy tank keeps rolling for a while when you let go of the throttle. The brake stops it sooner.
+lesson.drive.3.keys;[Driver/Brake] brake
+lesson.drive.4;Drive through the gate in Power mode
+lesson.drive.4.text;Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom right.
+lesson.drive.4.keys;[Driver/ModeUp] higher engine mode
+lesson.drive.5;Drive past the lookout unnoticed
+lesson.drive.5.text;In Quiet running the tank is slow, but the enemy only notices it from closer up. Drive to the next gate this way.
+lesson.drive.5.keys;[Driver/ModeDown] lower mode, press twice from Power
+lesson.drive.6;Hand the driving over to the crew
+lesson.drive.6.text;Drive straight ahead. Hold the throttle until you have moved to the navigator's seat. The driver then keeps going the same way and stops before an obstacle.
+lesson.drive.6.keys;[Driver/Drive:up] throttle, don't let go yet | [Common/Role3] still holding, move to navigator
+lesson.drive.7;Take the wheel again and drive to the finish
+lesson.drive.7.text;You can change roles at any time. The crew takes over your old seat at once.
+lesson.drive.7.keys;[Common/Role1] back to the driver's seat
+lesson.shoot.title;2. Shooting range
+lesson.shoot.role;Gunner
+lesson.shoot.short;Learn what each shell can do and find the spot where it penetrates the armour.
+lesson.shoot.1;Hit the target
+lesson.shoot.1.text;Move to the gunner's seat. The cross shows where you aim, the yellow dot where the cannon points now. Fire when they meet.
+lesson.shoot.1.keys;[Common/Role2] gunner's seat | [Gunner/FireCannon] fire
+lesson.shoot.2;Hit the distant target
+lesson.shoot.2.text;The target is over four hundred metres away, zoom in on it. The sight corrects the drop of the shell by itself.
+lesson.shoot.2.keys;[Gunner/Magnify] zoom and back
+lesson.shoot.3;Fire at the front of the tank
+lesson.shoot.3.text;This tank has a very strong front. The result of every hit is shown at the top in the middle.
+lesson.shoot.3.keys;[Gunner/FireCannon] fire
+lesson.shoot.4;Now hit it from the side
+lesson.shoot.4.text;The side and rear armour is much weaker. A shell stopped by the front goes through here.
+lesson.shoot.4.keys;[Gunner/FireCannon] fire
+lesson.shoot.5;Destroy the bunker with high-explosive shells
+lesson.shoot.5.text;Two high-explosive shells are enough for the bunker, armour-piercing would take four. What each type is good for is shown at the bottom.
+lesson.shoot.5.keys;[Gunner/AmmoNext] next ammunition, twice | [Gunner/FireCannon] fire
+lesson.shoot.6;Knock out the light vehicle with the machine gun
+lesson.shoot.6.text;A machine gun penetrates weak armour too and saves cannon shells. Keep firing until the vehicle is knocked out.
+lesson.shoot.6.keys;[Gunner/FireMachineGun] machine gun
+lesson.shoot.7;Hit the moving target
+lesson.shoot.7.text;The target moves a little before the shell arrives, so aim just ahead of it. An armour-piercing shell is best.
+lesson.shoot.7.keys;[Gunner/AmmoPrevious] previous ammunition, twice | [Gunner/FireCannon] fire
+lesson.scout.title;3. Reconnaissance
+lesson.scout.role;Navigator
+lesson.scout.short;Find a hidden target with the periscope and pass it to the gunner.
+lesson.scout.1;Plan a route on the map
+lesson.scout.1.text;Move to the navigator's seat and click the yellow mark on the map. The driver will go there by himself.
+lesson.scout.1.keys;[Common/Role3] navigator's seat | [Map/Select] route point
+lesson.scout.2;Switch to the periscope
+lesson.scout.2.text;The periscope sees over bushes and banks and turns independently of the turret. The driver keeps driving meanwhile.
+lesson.scout.2.keys;[Common/ToggleView] map or periscope
+lesson.scout.3;Find the hidden site
+lesson.scout.3.text;Look for a low brown mound, on the map it is to the upper right of you. Hold it in the middle of the view for a moment, or the crew won't identify it.
+lesson.scout.3.keys;[Periscope/Magnify] zoom and back
+lesson.scout.4;Mark the target for the gunner
+lesson.scout.4.text;The crew fires on its own only at enemies that threaten the tank. You have to mark other targets.
+lesson.scout.4.keys;[Periscope/Mark] mark the target
+lesson.scout.5;Allow the gunner high-explosive ammunition
+lesson.scout.5.text;He may not use it yet, so he fires armour-piercing shells. Open the ammunition panel, choose “High-explosive” and change “No” to “Marked targets only”.
+lesson.scout.5.keys;[Common/CrewPanel] ammunition panel | [Common/PanelDown] choose the row | [Common/PanelLeft] change the permission
+lesson.scout.6;Let the crew destroy the site
+lesson.scout.6.text;If an obstacle keeps the gunner from firing, look at a better place with the periscope and send the driver there. You can take the shot too.
+lesson.scout.6.keys;[Periscope/DriveThere] send the driver where you are looking
+lesson.underfire.title;4. Under fire
+lesson.underfire.role;The whole crew
+lesson.underfire.short;Turn the front to the enemy, repair the track and finish the fight.
+lesson.underfire.1;Turn the front towards the enemy
+lesson.underfire.1.text;A tank is firing at you from the right. Its shells penetrate the side, not the front. Turn towards it.
+lesson.underfire.1.keys;[Driver/Drive:right] turn right on the spot
+lesson.underfire.2;Repair the track
+lesson.underfire.2.text;Without a track the tank can't move. Repairing a track is free, but the engine, cannon and turret drive each take a repair kit. The tank must stand still during repairs.
+lesson.underfire.2.keys;[Common/Repair] repair
+lesson.underfire.3;Take cover behind the low bank
+lesson.underfire.3.text;The bank covers the hull and the cannon fires over it. On the map it is a light line.
+lesson.underfire.3.keys;[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] drive
+lesson.underfire.4;Knock out the enemy
+lesson.underfire.4.text;How is up to you: move to the gunner's seat, or mark the target and leave the shooting to the crew.
+lesson.underfire.4.keys;[Common/Role2] gunner's seat | [Common/Role3] navigator's seat
+menu.settings;Settings
+menu.about;About
+lessons.title;Training
+lessons.subtitle;Four short lessons. They are optional, the tank takes no lasting damage in them and you can come back to them any time.
+lessons.start;Start
+lessons.again;Play again
+lessons.length;3 to 5 minutes, reward {0}
+lessons.length.paid;3 to 5 minutes
+lessons.range;Free play: training battlefield
+lessons.range.detail;A battle without reward and without consequences. In the pause menu you choose one of six armour setups.
+lessons.range.go;To the battlefield
+lessons.to_base;To the base
+lessons.skip;Skip the training and take the reward of {0}
+lessons.skipped;The training is complete
+lessons.skip.question;Skip the training?
+lessons.skip.detail;You get the reward of {0} at once. You can still play the lessons later, but without a reward.
+lessons.skip.yes;Yes, skip it
+lesson.of;{0} of {1}
+workshop.tour.1;Build your armour here
+workshop.tour.1.text;On the left you choose the material, thickness and add-ons. What you buy stays yours and changing the setup is free.
+workshop.tour.2;See the effect in battle here
+workshop.tour.2.text;Before you buy, the workshop shows whether the armour will stop an enemy shell or not.
+workshop.tour.3;The chassis has a load limit
+workshop.tour.3.text;Heavier armour slows the tank down and it can't be fitted above the load capacity. A higher vehicle tier carries more. Always keep money for repairs.
+workshop.tour.next;Next
+workshop.tour.end;Got it
+settings.title;Settings
+settings.back;Back
+settings.tab.controls;Controls
+settings.tab.screen;Graphics
+settings.tab.sound;Sound
+settings.tab.hints;Hints
+settings.on;Yes
+settings.off;No
+settings.mouse;Mouse
+settings.look;Driver's view
+settings.aim;Sight and periscope
+settings.invert;Invert the vertical mouse axis
+settings.keys;Keys
+settings.keys.how;click a key and press a new one, Esc cancels
+settings.keys.note;Hints in the game always show your own keys. The mouse, Esc and the arrows in panels can't be changed.
+settings.press;press…
+settings.defaults;Restore the default controls
+settings.defaults.done;The controls are back to default.
+settings.changed;{0}: new key {1}.
+settings.exchanged;{0}: new key {1}. The former key {3} now belongs to: {2}.
+settings.taken;This key belongs to: {0}. It can't be swapped, two actions would share one key.
+settings.language;Language
+settings.language.auto;As in Windows ({0})
+settings.size;Resolution
+settings.size.value;{0} × {1}
+settings.mode;Display
+settings.mode.full;Full screen
+settings.mode.window;Window
+settings.apply;Apply
+settings.vsync;Vertical sync
+settings.vsync.note;Prevents screen tearing and eases the load on the graphics card. Without it the game reacts a little faster.
+settings.quality;Graphics quality
+settings.quality.auto;Automatic
+settings.quality.saving;Low
+settings.quality.balanced;Medium
+settings.quality.full;High
+settings.quality.auto.note;The game chooses to suit your graphics card, now: {0}.
+settings.quality.note;Lower quality means less grass and dust, simpler shadows and a coarser picture. How far you and the enemies see does not change.
+settings.volume;Master volume
+settings.volume.battle;Vehicles and battle
+settings.volume.ambient;Surroundings
+settings.volume.signals;Messages and buttons
+settings.volume.note;The gunner and the navigator sit inside the tank, so outside sounds are muffled.
+settings.keep;Keep these settings?
+settings.keep.left;The old ones return in {0} s.
+settings.keep.yes;Keep
+settings.keep.no;Restore
+settings.tips;Tips during play
+settings.tips.note;When something happens for the first time, a short tip appears. Each one only once.
+settings.tooltips;Tooltips
+settings.tooltips.note;Hold the cursor over something for a moment and an explanation appears.
+settings.slow;Slow down for hints
+settings.slow.note;A new step of a lesson slows the game for a moment, so that you have time to read it.
+settings.forget;Show the tips from the beginning again
+settings.forget.done;The tips will be shown from the beginning
+settings.key.common.role1;Driver
+settings.key.common.role2;Gunner
+settings.key.common.role3;Navigator
+settings.key.common.toggleview;Map and periscope
+settings.key.common.engine;Engine
+settings.key.common.hold;Hold position
+settings.key.common.firemode;Fire mode
+settings.key.common.follow;Follow the target
+settings.key.common.repair;Repair
+settings.key.common.crewpanel;Allowed ammunition
+settings.key.system.help;Help
+settings.key.driver.drive.up;Forward
+settings.key.driver.drive.down;Reverse
+settings.key.driver.drive.left;Left
+settings.key.driver.drive.right;Right
+settings.key.driver.brake;Brake
+settings.key.driver.modedown;Lower engine mode
+settings.key.driver.modeup;Higher engine mode
+settings.key.gunner.firemachinegun;Machine gun
+settings.key.gunner.ammoprevious;Previous ammunition
+settings.key.gunner.ammonext;Next ammunition
+settings.key.map.acceptroute;Accept route, send driver
+settings.key.map.clearroute;Delete the route
+settings.key.periscope.clearroute;Delete the route
+repair.rack;The ammunition rack can only be repaired at the base
+repair.only_damaged;Damaged parts still work, only the base repairs them
+driver.repair.delayed;, delayed by hits
+tip.track;A track is broken
+tip.track.text;The tank can't move, but the turret turns and the cannon fires. [Common/Repair] repairs the track in 15 seconds, without a repair kit.
+tip.kit;An important part is disabled
+tip.kit.text;Repair it with [Common/Repair], it takes one repair kit. Hold the key to choose what to repair.
+tip.no_kits;You are out of repair kits
+tip.no_kits.text;You can't repair the engine, cannon or turret drive any more, only tracks. Without the engine you can't reach the objective, so protect the rear.
+tip.rack;The ammunition rack was hit
+tip.rack.text;Some shells are destroyed. The rack is in the rear of the turret, so keep the front towards the enemy.
+tip.repair_under_fire;Repairs fail under fire
+tip.repair_under_fire.text;Every penetration sets it back by 5 seconds. Knock out the enemy first, or at least turn the front towards it.
+tip.era;A reactive block is used up
+tip.era.text;It weakened one shell and no longer protects this spot. The workshop replaces it for free before the next mission.
+tip.missile;A missile penetrated the armour
+tip.missile.text;A missile flies slowly. If you get behind a hill or a house in time, it misses. From the workshop, slats and reactive blocks help against it.
+tip.strong_front;Front armour stops your shells
+tip.strong_front.text;Try a shaped-charge shell, aim at the tracks, or go around the tank and hit it from the side.
+tip.reserve;The gunner is saving ammunition
+tip.reserve.text;The last 15 armour-piercing shells are only for marked targets. Mark a target, or fire from the gunner's seat yourself.
+tip.overheated;The engine is overheated
+tip.overheated.text;It is weaker for a while. Use Power mode only for short moves, [Driver/ModeDown] switches to a lower mode.
+tip.barrel;The barrel hit an obstacle
+tip.barrel.text;The turret can't turn this way. Move a little, or turn it the other way round.
+note.money;Money from missions and training. Pay for repairs first, the rest can be spent in the workshop.
+note.lessons;Four short lessons and the training battlefield. The tank takes no lasting damage in them.
+note.workshop;Armour, add-ons, crew training and higher vehicle tiers.
+note.difficulty;The map and the objective stay the same, the number, weapons and behaviour of the enemies change.
+note.difficulty.done;You have completed this difficulty. Playing it again earns half the reward.
+note.difficulty.locked;Unlocks when you complete this mission on a lower difficulty.
+note.tank;The tank from above. Green means fine, orange damaged, red disabled.
+note.crew;Training levels. They apply to the roles you are not playing.
+note.repair;You can't set out on a mission until you repair the tank. After a failure repairs cost half.
+note.refill;Shaped-charge and high-explosive shells cost money. Armour-piercing shells and machine gun rounds are restocked for free.
+note.reserve;This much covers two repairs after a failure, so you won't lose a vehicle tier.
+note.role.driver;The driver drives, turns the armour towards the enemy and picks the engine mode. Without you he follows the route from the map.
+note.role.gunner;The gunner aims and fires. Without you he fires at marked targets and at enemies that threaten the tank.
+note.role.navigator;The navigator plans the route, looks for targets with the periscope and marks them for the gunner.
+note.holdfire;The gunner won't fire even in defence. Good for moving unnoticed.
+note.defend;The gunner fires at marked targets and at enemies that shoot or aim at the tank.
+note.freefire;The gunner fires at every enemy the crew can see.
+note.vehicle;The tank from above: armour around the edge, important parts inside. Green means fine, orange damaged, red disabled.
+note.objective;The objective of the mission and how it is going.
+note.crew_use;The gunner may use it: {0}
+note.workshop.mass;Weight of the whole tank. The heavier it is, the slower it gets.
+note.workshop.load;Weight of the armour and add-ons together.
+note.workshop.capacity;The maximum weight of armour and add-ons. A higher vehicle tier raises it.
+note.workshop.speed;Top speed in Power mode.
+note.workshop.shell;How many millimetres of steel an armour-piercing shell penetrates at close range.
+note.workshop.power;A stronger engine gets a heavy tank moving better.
+note.workshop.zone;Armour thickness at this spot. It protects better when hit at an angle.
+note.material.alloy;The tank will be lighter and faster, but every shell penetrates it more easily.
+note.material.steel;A balanced choice. It wears the least of all materials when hit.
+note.material.composite;Twice as good as steel against missiles and shaped-charge shells, but wears faster.
+note.item.thickness;Thicker armour stops more shells but weighs more. The front and sides are hit most often.
+note.item.era;A block greatly weakens a missile or shaped-charge shell and is used up. Each zone has four.
+note.item.slats;Slats weaken three missiles. They don't help against cannon shells.
+note.item.aps;Active protection shoots down three missiles per mission by itself.
+note.item.camouflage;While you drive slowly and don't fire, the enemy only notices you from closer up.
+note.item.level;A higher tier carries more armour, has a stronger engine and cannon and unlocks more protection.
+note.training.driver;Faster driving along the route from the map. When you drive, you always get the tank's full speed.
+note.training.gunner;More accurate aiming and faster reloading. The stronger zoom helps you too.
+note.training.navigator;The crew notices enemies from farther away.
+settings.key.common.panelup;panel controls
+settings.key.common.paneldown;panel controls
+settings.key.common.panelleft;panel controls
+settings.key.common.panelright;panel controls
+lesson.remind;{0}: {1}
+lesson.drive.let_go;The tank is only coasting. Go back with [Common/Role1], hold [Driver/Drive:up] and press [Common/Role3] while holding it
+about.title;About the game
+about.game;The game was made by Claude Code with the Opus 5.6 model from a brief and player tests. The vehicle models, houses, effects and program were made for it. The rest comes from the authors below, thank you.
+about.look;Surfaces, trees and sky
+about.sounds;Sounds
+about.font;Font and tools
+about.files;The full list of files and licences is in the game folder.

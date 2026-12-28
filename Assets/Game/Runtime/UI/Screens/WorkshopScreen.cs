@@ -24,7 +24,7 @@ namespace TankDestroyer.Game
             {
                 var open = tab;
                 var name = s.Text("workshop.tab." + tab.ToString().ToLowerInvariant(), stored);
-                s.Button(page, "Tab_" + tab, name, 60 + 182 * (int)tab, 122, 172, () =>
+                s.Button(page, "Tab_" + tab, name, 60 + 200 * (int)tab, 122, 190, () =>
                 {
                     s.Workshop.Open(open);
                     s.Show(BaseScreens.Page.Workshop);
