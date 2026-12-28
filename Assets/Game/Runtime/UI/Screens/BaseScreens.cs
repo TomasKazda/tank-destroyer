@@ -94,6 +94,7 @@ namespace TankDestroyer.Game
         public void Show(Page page)
         {
             Current = page;
+            if (page is not (Page.Workshop or Page.ReserveQuestion)) Tour = 0;
             if (_page) DestroyImmediate(_page.gameObject);
             _page = Ui.Rect("Page", Area, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1920, 1080));
             switch (page)

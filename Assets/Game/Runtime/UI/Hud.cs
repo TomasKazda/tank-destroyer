@@ -103,7 +103,13 @@ namespace TankDestroyer.Game
             if (_root) Destroy(_root);
         }
 
-        void NameKeys() => _keys.text = Texts.Get("hud.keys");
+        readonly string[] _seatKeys = new string[3];
+
+        void NameKeys()
+        {
+            _keys.text = Texts.Get("hud.keys");
+            for (var i = 0; i < _seatKeys.Length; i++) _seatKeys[i] = Controls.Name("Common/Role" + (i + 1), Texts);
+        }
 
         public HintPanel Hint { get; private set; }
         public FirstTimeTips Tips { get; private set; }
@@ -144,7 +150,7 @@ namespace TankDestroyer.Game
                 }
             if (On(_fireMode)) _gunner.CycleMode();
             else if (On(Ammo.Panel)) Crew.Toggle();
-            else return Crew.TakesClick(pixel) || On(_crewBox) || On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(_help.transform);
+            else return Crew.TakesClick(pixel) || On(_crewBox) || On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(Hint.Panel) || On(Tips.Panel) || On(_help.transform);
             return true;
         }
 
@@ -309,7 +315,7 @@ namespace TankDestroyer.Game
         {
             for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
             {
-                var name = $"{(int)role + 1} {Texts.Get("role." + role.ToString().ToLowerInvariant())}";
+                var name = $"{_seatKeys[(int)role]} {Texts.Get("role." + role.ToString().ToLowerInvariant())}";
                 _roles[(int)role].text = _station.Role == role ? $"<b>{name}</b>" : name;
                 _roles[(int)role].color = _station.Role == role ? Ui.Accent : Ui.Dim;
             }
@@ -339,7 +345,7 @@ namespace TankDestroyer.Game
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
         void ShowBattle()
         {
-            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
+            _lesson = LessonDirector.Active;
             if (_lesson && _lesson.Lesson)
             {
                 _end.text = !_lesson.Ended ? "" : $"{Texts.Get("lesson.finished", Texts.Get(_lesson.Lesson.TextKey + ".title"))}\n{(GameSession.LessonPaid > 0 ? Texts.Get("lesson.paid", GameSession.LessonPaid) : Texts.Get("lesson.paid_before"))}";

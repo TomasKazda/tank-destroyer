@@ -26,6 +26,15 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Two_tips_keep_their_distance_and_an_old_one_is_dropped()
         { yield return Start(); Health.Parts.Damage(LeftTrack, 2); Health.Parts.Damage(Engine, 2); yield return Frame(); StringAssert.Contains("Pás je vyřazený", _hud.Tips.Text); yield return Seconds(FirstTimeTips.ApartSeconds + 1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown, "too late for the engine"); CollectionAssert.DoesNotContain(SettingsFile.Current.Seen, "kit"); Health.Parts.RepairToDamaged(Engine); Health.Parts.Damage(Engine, 2); yield return Frame(); StringAssert.Contains("Důležitá část je vyřazená", _hud.Tips.Text); }
 
+        [UnityTest] public IEnumerator Open_help_does_not_swallow_a_tip()
+        { yield return Start(CrewRole.Navigator); Station.ToggleNavigatorView(); yield return Tap(Keys.f1Key); Health.Parts.Damage(LeftTrack, 2); yield return Seconds(1); yield return Frame(); CollectionAssert.IsEmpty(SettingsFile.Current.Seen, "both have the left side in the periscope"); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown); }
+
+        [UnityTest] public IEnumerator Saving_gunner_and_a_stuck_barrel_have_their_tips()
+        {
+            yield return Start(CrewRole.Navigator); SetMode(FireMode.FreeFire); while (Turret.Ammo.Count(AmmoType.ArmorPiercing) > TankDestroyer.Core.AmmoRack.Reserve) Turret.Ammo.TryUse(AmmoType.ArmorPiercing); var target = Target(new Vector3(0, 0, 200)); yield return Until(() => SettingsFile.Current.Seen.Contains("reserve"), 10, "reserve"); Object.Destroy(target.gameObject);
+            Station.SwitchTo(CrewRole.Gunner); Box("House", new Vector3(8, 3, 0), new Vector3(7, 6, 40)); Station.GetComponent<CameraRig>().LookAt(new Vector3(100, 3, 0)); yield return Until(() => SettingsFile.Current.Seen.Contains("barrel"), 40, "barrel");
+        }
+
         [UnityTest] public IEnumerator Switched_off_tips_stay_away() { yield return Start(); SettingsFile.Current.Tips = false; Health.Parts.Damage(LeftTrack, 2); yield return Seconds(1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown); }
 
         [UnityTest] public IEnumerator Every_tip_has_its_moment_and_fits()
@@ -42,7 +51,6 @@ namespace TankDestroyer.Tests
             {
                 yield return Seconds(FirstTimeTips.ApartSeconds + 2); yield return Frame(); happen(); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown, tip); CollectionAssert.Contains(SettingsFile.Current.Seen, tip); StringAssert.DoesNotContain("#", _hud.Tips.Text); StringAssert.DoesNotContain("?", _hud.Tips.Text); foreach (var text in _hud.Tips.Panel.GetComponentsInChildren<TMP_Text>()) { text.ForceMeshUpdate(); Assert.IsFalse(text.isTextOverflowing, text.text); Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.text); }
             }
-            foreach (var tip in new[] { "reserve", "barrel" }) { Assert.IsTrue(Station.Texts.Has("tip." + tip)); Assert.IsTrue(Station.Texts.Has($"tip.{tip}.text")); }
         }
 
         [UnityTest] public IEnumerator Delayed_repair_is_said_once_and_then_stays_in_the_driver_line()

@@ -49,7 +49,7 @@ namespace TankDestroyer.Game
             screen._sizes = Screen.resolutions.Select(r => new Vector2Int(r.width, r.height)).Distinct().OrderBy(r => r.x * r.y).ToList();
             screen._size = new Vector2Int(Screen.width, Screen.height);
             if (!screen._sizes.Contains(screen._size)) screen._sizes.Add(screen._size);
-            screen._full = Settings.FullScreen;
+            screen._full = FullNow;
             screen._opened = Settings.ToJson();
             Shown = screen;
             screen.Build();
@@ -209,21 +209,32 @@ namespace TankDestroyer.Game
 
         static string NameOf(string id) => "settings.key." + id.ToLowerInvariant().Replace('/', '.').Replace(':', '.');
 
+        /// <summary>The player may have switched it by Alt and Enter.</summary>
+        static bool FullNow => Application.isEditor ? Settings.FullScreen : Screen.fullScreenMode != FullScreenMode.Windowed;
+
+        /// <summary>A window as large as the desktop would have its edges outside.</summary>
+        internal static List<Vector2Int> Fitting(IEnumerable<Vector2Int> sizes, bool full, Vector2Int desktop) =>
+            sizes.Where(s => full || s.x < desktop.x && s.y < desktop.y).ToList();
+
+        List<Vector2Int> Sizes => Fitting(_sizes, _full, new Vector2Int(Display.main.systemWidth, Display.main.systemHeight)) is { Count: > 0 } some ? some : _sizes;
+
         void Picture()
         {
+            var sizes = Sizes;
+            if (!sizes.Contains(_size)) _size = sizes[^1];
             var box = BaseScreens.Box(_page, "Picture", 60, 190, 880, 690);
             BaseScreens.Label(box, T("settings.size"), 30, 24, 300, 23);
-            var at = _sizes.IndexOf(_size);
+            var at = sizes.IndexOf(_size);
             Button(box, "Smaller", "←", 440, 16, 60, () => Size(at - 1), height: 46, enabled: at > 0);
             BaseScreens.Label(box, $"<b>{T("settings.size.value", _size.x, _size.y)}</b>", 505, 24, 280, 23, align: TextAlignmentOptions.Top);
-            Button(box, "Larger", "→", 790, 16, 60, () => Size(at + 1), height: 46, enabled: at < _sizes.Count - 1);
+            Button(box, "Larger", "→", 790, 16, 60, () => Size(at + 1), height: 46, enabled: at < sizes.Count - 1);
             BaseScreens.Label(box, T("settings.mode"), 30, 88, 300, 23);
             Button(box, "Mode", T(_full ? "settings.mode.full" : "settings.mode.window"), 440, 80, 410, () =>
             {
                 _full = !_full;
                 Build();
             }, height: 46);
-            var changed = _size != new Vector2Int(Screen.width, Screen.height) || _full != Settings.FullScreen;
+            var changed = _size != new Vector2Int(Screen.width, Screen.height) || _full != FullNow;
             Button(box, "Apply", T("settings.apply"), 440, 144, 410, Apply, changed, 54, changed);
             Switch(box, "vsync", 236, Settings.VSync, v =>
             {
@@ -234,14 +245,14 @@ namespace TankDestroyer.Game
 
             void Size(int index)
             {
-                _size = _sizes[Mathf.Clamp(index, 0, _sizes.Count - 1)];
+                _size = sizes[Mathf.Clamp(index, 0, sizes.Count - 1)];
                 Build();
             }
         }
 
         void Apply()
         {
-            _before = (Screen.width, Screen.height, Settings.FullScreen);
+            _before = (Screen.width, Screen.height, FullNow);
             _keepUntil = Time.unscaledTime + KeepSeconds;
             Use(_size.x, _size.y, _full);
             Build();
@@ -250,7 +261,7 @@ namespace TankDestroyer.Game
         static void Use(int width, int height, bool full)
         {
             (Settings.Width, Settings.Height, Settings.FullScreen) = (width, height, full);
-            SettingsFile.ApplyScreen();
+            if (!Application.isEditor) Screen.SetResolution(width, height, full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
         }
 
         void Keep()
@@ -309,13 +320,13 @@ namespace TankDestroyer.Game
         {
             var id = _listening;
             _listening = null;
-            var done = Controls.Rebind(id, path, out var other);
+            var done = Controls.Rebind(id, path, out var others);
             Settings.Keys = Controls.Overrides;
             SettingsFile.Save();
             _noteIsBad = !done;
             var name = Controls.Name(id, _texts);
-            var whose = other == null ? null : T(NameOf(other));
-            _note = !done ? T("settings.taken", whose) : other == null ? T("settings.changed", T(NameOf(id)), name) : T("settings.exchanged", T(NameOf(id)), name, whose, Controls.Name(other, _texts));
+            var whose = string.Join(", ", others.Select(o => T(NameOf(o))).Distinct());
+            _note = !done ? T("settings.taken", whose) : others.Length == 0 ? T("settings.changed", T(NameOf(id)), name) : T("settings.exchanged", T(NameOf(id)), name, whose, Controls.Name(others[0], _texts));
             Build();
         }
     }

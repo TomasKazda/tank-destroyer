@@ -96,8 +96,7 @@ namespace TankDestroyer.Game
         public void Pause()
         {
             if (IsPaused || _locked) return;
-            Lesson = FindAnyObjectByType<LessonDirector>();
-            if (Lesson && !Lesson.Lesson) Lesson = null; // the map is the same, the lesson is not
+            Lesson = LessonDirector.Active;
             Mission = Lesson ? null : FindAnyObjectByType<MissionDirector>();
             AsksToLeave = false;
             IsPaused = true;

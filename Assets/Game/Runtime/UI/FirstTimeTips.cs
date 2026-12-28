@@ -108,7 +108,7 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
-            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
+            _lesson = LessonDirector.Active;
             if (_lesson && _lesson.Lesson || _crew.Abandoned)
             {
                 _box.gameObject.SetActive(false);
@@ -117,12 +117,13 @@ namespace TankDestroyer.Game
             }
             Watch();
             _waiting.RemoveAll(w => Time.time - w.at > StaleSeconds);
-            if (Time.time >= _nextAt && _waiting.Count > 0)
+            var covered = _hud.HelpOpen && _station.OnPeriscope || _hud.Pause.IsOpen;
+            if (Time.time >= _nextAt && _waiting.Count > 0 && !covered)
             {
                 Show(_waiting[0].tip);
                 _waiting.RemoveAt(0);
             }
-            var shown = Time.time < _until && !_hud.HelpOpen && !_hud.Pause.IsOpen;
+            var shown = Time.time < _until && !covered;
             _box.gameObject.SetActive(shown);
             if (!shown) return;
             var left = _station.OnPeriscope; // the small map has the right corner

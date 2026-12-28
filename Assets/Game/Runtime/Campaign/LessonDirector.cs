@@ -27,6 +27,8 @@ namespace TankDestroyer.Game
         float _slowFor, _normalScale, _shownFor, _endedAt;
         int _reminders;
 
+        /// <summary>The lesson that is running; null in missions and on the combat range.</summary>
+        public static LessonDirector Active { get; private set; }
         public LessonDefinition Lesson { get; private set; }
         public LessonProgress Progress { get; private set; }
         /// <summary>Everything is done, the base comes in a moment.</summary>
@@ -52,6 +54,7 @@ namespace TankDestroyer.Game
         public void Begin(LessonDefinition lesson, VehicleHealth player)
         {
             Lesson = lesson;
+            Active = this;
             Player = player;
             _build = player.Build.Copy();
             _station = player.GetComponent<CrewStation>();
@@ -69,6 +72,7 @@ namespace TankDestroyer.Game
         void OnDestroy()
         {
             _script?.Dispose();
+            if (Active == this) Active = null;
             if (_slowFor > 0) Time.timeScale = 1;
         }
 
@@ -132,15 +136,21 @@ namespace TankDestroyer.Game
             }
         }
 
+        /// <summary>As good as new, with full kits and shells.</summary>
+        public void Mend()
+        {
+            Player.Kits = 2;
+            _crew.TakeBack();
+            Player.Equip(_build);
+        }
+
         /// <summary>The instructor mends what would end the lesson, and brings more shells.</summary>
         void Rescue()
         {
             var parts = Player.Parts;
             if (KnockOut.Helpless(parts) || _crew.Abandoned || KnockOut.MobilityLostForGood(parts, Player.Kits) || !parts.CannonWorks && Player.Kits <= 0)
             {
-                Player.Kits = 2;
-                _crew.TakeBack();
-                Player.Equip(_build);
+                Mend();
                 _station.Announce("lesson.rescue");
                 return;
             }

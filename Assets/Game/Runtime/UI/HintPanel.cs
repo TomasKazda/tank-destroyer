@@ -65,8 +65,8 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
-            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
-            if (!_lesson || !_lesson.Lesson || _lesson.Ended || _hud.HelpOpen || _hud.Pause.IsOpen)
+            _lesson = LessonDirector.Active;
+            if (!_lesson || !_lesson.Lesson || _lesson.Ended || _hud.HelpOpen && _station.OnPeriscope || _hud.Pause.IsOpen)
             {
                 Hide();
                 return;

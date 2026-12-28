@@ -69,6 +69,25 @@ namespace TankDestroyer.Game
             {
                 _mine.RemoveAllBindingOverrides(); // nonsense in the file
             }
+            PartClashing();
+        }
+
+        /// <summary>A newer version may have put something new on a key the player already uses. The changed keys give way.</summary>
+        static void PartClashing()
+        {
+            foreach (var one in new List<string>(All))
+            {
+                if (!Clash()) return;
+                if (Find(one) is { } found && !string.IsNullOrEmpty(found.action.bindings[found.binding].overridePath) && Clashes(one)) found.action.RemoveBindingOverride(found.binding);
+            }
+            if (Clash()) _mine.RemoveAllBindingOverrides();
+        }
+
+        static bool Clashes(string id)
+        {
+            foreach (var other in All)
+                if (other != id && Meet(other, id) && Path(other) == Path(id)) return true;
+            return false;
         }
 
         /// <summary>What the player may change, in the order of the screen, and what changes with it.</summary>
@@ -82,6 +101,8 @@ namespace TankDestroyer.Game
 
         /// <summary>Keys with a fixed place that others must not take in the same seat.</summary>
         static readonly string[] Fixed = { "Map/ClearRoute", "Periscope/ClearRoute" };
+        /// <summary>Move with nobody: the arrows of the panels work in every seat.</summary>
+        static readonly string[] Rooted = { "Common/PanelUp", "Common/PanelDown", "Common/PanelLeft", "Common/PanelRight" };
 
         static string Path(string id) => Find(id) is { } found ? found.action.bindings[found.binding].effectivePath : null;
 
@@ -103,6 +124,7 @@ namespace TankDestroyer.Game
                     foreach (var twin in twins) yield return twin;
                 }
                 foreach (var id in Fixed) yield return id;
+                foreach (var id in Rooted) yield return id;
             }
         }
 
@@ -117,11 +139,11 @@ namespace TankDestroyer.Game
         /// <summary>
         /// Gives an action another key. Whoever had that key in the same seat gets the old one, so no action is ever left without a key.
         /// </summary>
-        /// <param name="other">Who had the key: exchanged when it worked, in the way when it did not; null = nobody.</param>
+        /// <param name="others">Who had the key: exchanged when it worked, in the way when it did not.</param>
         /// <returns>False when an exchange would only move the trouble elsewhere. Nothing has changed then.</returns>
-        public static bool Rebind(string id, string path, out string other)
+        public static bool Rebind(string id, string path, out string[] others)
         {
-            other = null;
+            others = Array.Empty<string>();
             var old = Path(id);
             if (old == path) return true;
             var before = Overrides;
@@ -129,12 +151,11 @@ namespace TankDestroyer.Game
             foreach (var one in All)
                 foreach (var mine in With(id))
                     if (one != mine && !losers.Contains(one) && Path(one) == path && Meet(one, mine)) losers.Add(one);
-            foreach (var loser in losers)
-                foreach (var (key, twins) in Changeable)
-                    if (key == loser || twins != null && Array.IndexOf(twins, loser) >= 0) other ??= key;
-            if (losers.Count > 0) other ??= losers[0];
+            others = losers.ConvertAll(Owner).ToArray();
+            others = Array.FindAll(others, o => o != id);
+            if (losers.Exists(l => Array.IndexOf(Rooted, l) >= 0)) return false;
             foreach (var mine in With(id)) Put(mine, path);
-            foreach (var loser in new List<string>(losers))
+            foreach (var loser in losers)
                 foreach (var one in With(Owner(loser))) Put(one, old);
             if (!Clash())
             {
@@ -186,11 +207,11 @@ namespace TankDestroyer.Game
             if (string.IsNullOrEmpty(path)) return "?";
             var key = path[(path.LastIndexOf('/') + 1)..];
             if (path.StartsWith("<Mouse>")) return texts.Get("key.mouse." + key.ToLowerInvariant());
-            if (key.Length == 1 && char.IsLetter(key[0])) // the letter printed on the key, Y and Z change places on a Czech keyboard
-                return InputSystem.FindControl(path)?.displayName is { Length: 1 } printed && char.IsLetter(printed[0]) ? printed.ToUpperInvariant() : key.ToUpperInvariant();
-            if (key.Length == 1 || key[0] == 'f' && char.IsDigit(key[^1])) return key.ToUpperInvariant();
+            if (key.Length == 1 && char.IsDigit(key[0])) return key; // the upper row says + ě š on a Czech keyboard
             var name = "key." + key.ToLowerInvariant();
-            return texts.Has(name) ? texts.Get(name) : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            if (texts.Has(name)) return texts.Get(name);
+            var printed = InputSystem.FindControl(path)?.displayName; // Y and Z change places there, and there are Ů and Ú
+            return string.IsNullOrEmpty(printed) ? key.ToUpperInvariant() : printed.Length == 1 ? printed.ToUpperInvariant() : printed;
         }
 
         internal static (InputAction action, int binding)? Find(string id) => _mine ? Find(_mine, id) : null;

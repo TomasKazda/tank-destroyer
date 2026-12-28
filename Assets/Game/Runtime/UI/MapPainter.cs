@@ -134,7 +134,7 @@ namespace TankDestroyer.Game
 
         void DrawLesson()
         {
-            if (!_lesson) _lesson = Object.FindAnyObjectByType<LessonDirector>();
+            _lesson = LessonDirector.Active;
             if (!_lesson || !_lesson.Lesson || _lesson.Goal is not { } goal) return;
             _overlay.Diamond(Target(goal), 13 * _scale, Color.black);
             _overlay.Diamond(Target(goal), 10 * _scale, Marked);

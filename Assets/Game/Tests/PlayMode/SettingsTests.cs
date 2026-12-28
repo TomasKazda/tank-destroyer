@@ -20,7 +20,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator New_key_works_at_once_and_after_a_restart()
         {
-            yield return Open(); yield return Click("Settings"); Assert.IsNotNull(Page); yield return Click("Key_Common/Engine"); Assert.IsTrue(Page.Listens); yield return Tap(Keys.vKey); yield return Ready(); Assert.IsFalse(Page.Listens); StringAssert.Contains("V", KeyOn("Common/Engine")); StringAssert.Contains("Motor: nově V", Shown); yield return Click("Key_Common/Hold"); yield return Tap(Keys.vKey); yield return Ready(); StringAssert.Contains("Tu měla akce Motor, ta má teď H", Shown); yield return Click("Back"); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsNull(Page);
+            yield return Open(); yield return Click("Settings"); Assert.IsNotNull(Page); yield return Click("Key_Common/Engine"); Assert.IsTrue(Page.Listens); yield return Tap(Keys.vKey); yield return Ready(); Assert.IsFalse(Page.Listens); StringAssert.Contains("V", KeyOn("Common/Engine")); StringAssert.Contains("Motor: nově V", Shown); yield return Click("Key_Common/Hold"); yield return Tap(Keys.vKey); yield return Ready(); StringAssert.Contains("Vyměněno s: Motor, tam je teď H", Shown); yield return Click("Back"); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsNull(Page);
             Again(); yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); var tank = Director.Player.GetComponent<TankChassis>(); yield return Tap(Keys.xKey); Assert.IsFalse(tank.Engine.IsOn); yield return Tap(Keys.hKey); Assert.IsTrue(tank.Engine.IsOn); yield return Tap(Keys.vKey); Assert.IsTrue(tank.GetComponent<CrewStation>().Orders.HoldPosition);
         }
 
@@ -43,6 +43,12 @@ namespace TankDestroyer.Tests
             yield return Open(); yield return Click("Settings"); yield return Click("Tab_Screen"); Assert.IsFalse(Find("Apply").interactable); yield return Click("Mode"); yield return Click("Apply"); Assert.IsTrue(Page.AsksToKeep); Assert.IsFalse(SettingsFile.Current.FullScreen); StringAssert.Contains("se vrátí původní", Shown); for (var until = Time.realtimeSinceStartup + 11; Time.realtimeSinceStartup < until && Page.AsksToKeep;) yield return null; Assert.IsFalse(Page.AsksToKeep); Assert.IsTrue(SettingsFile.Current.FullScreen);
             yield return Ready(); yield return Click("Mode"); yield return Click("Apply"); yield return Click("KeepYes"); Assert.IsFalse(SettingsFile.Current.FullScreen); SettingsFile.Forget(); Assert.IsFalse(SettingsFile.Current.FullScreen, "on the disk");
         }
+
+        [UnityTest] public IEnumerator Seats_on_the_screen_carry_the_player_s_keys()
+        { yield return Open(); yield return Click("Settings"); yield return Click("Key_Common/Role2"); yield return Tap(Keys.vKey); yield return Ready(); yield return Click("Key_Driver/Drive:up"); yield return Tap(Keys.upArrowKey); yield return Ready(); StringAssert.Contains("Nejde to", Shown); StringAssert.Contains("ovládání panelů", Shown); yield return Click("Back"); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); yield return Frame(); StringAssert.Contains("V Střelec", string.Join("|", GameObject.Find("Crew").GetComponentsInChildren<TMP_Text>().Select(t => t.text))); }
+
+        [Test] public void Window_is_always_smaller_than_the_desktop()
+        { var sizes = new[] { new Vector2Int(1280, 720), new Vector2Int(1920, 1080), new Vector2Int(2560, 1440), new Vector2Int(2560, 1080) }; var desktop = new Vector2Int(2560, 1440); CollectionAssert.AreEqual(new[] { new Vector2Int(1280, 720), new Vector2Int(1920, 1080) }, SettingsScreen.Fitting(sizes, false, desktop)); CollectionAssert.AreEqual(sizes, SettingsScreen.Fitting(sizes, true, desktop)); }
 
         [UnityTest] public IEnumerator Every_tab_fits_and_the_slider_moves()
         {

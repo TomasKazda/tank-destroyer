@@ -49,7 +49,7 @@ namespace TankDestroyer.Game
         {
             _alone = Station.Role == CrewRole.Navigator && Mathf.Abs(Tank.SpeedKmh) > MovingKmh ? _alone + dt : 0;
             _sayIn -= dt;
-            if (!_spotter || _sayIn > 0) return;
+            if (!_spotter || !_spotter.Alive || _sayIn > 0) return;
             var crew = Player.GetComponent<TankCrew>();
             var eye = _spotter.AimPoint + Vector3.up;
             if (Vector3.Distance(eye, crew.AimPoint) > Detection.Range(SpotterRange, crew.Visibility) || !crew.CanBeSeenFrom(eye, _spotter.GetComponent<Rigidbody>())) return;

@@ -540,7 +540,7 @@ lesson.drive.4.text;Výkon je nejrychlejší, ale motor se zahřívá. Přehřá
 lesson.drive.4.keys;[Driver/ModeUp] silnější režim
 lesson.drive.5;Proplíž se kolem hlídky
 lesson.drive.5.text;Na Tichý chod jedeš pomalu, ale nepřítel tě uvidí až z menší dálky. Dojeď tak k další bráně.
-lesson.drive.5.keys;[Driver/ModeDown] tišší režim
+lesson.drive.5.keys;[Driver/ModeDown] tišší režim, z Výkonu dvakrát
 lesson.drive.6;Nech tank jet sám
 lesson.drive.6.text;Rozjeď se rovně a za jízdy přesedni k navigátorovi. Řidič drží směr dál a před překážkou zastaví.
 lesson.drive.6.keys;[Driver/Drive:up] rozjezd | [Common/Role3] navigátor
@@ -564,13 +564,13 @@ lesson.shoot.4.text;Boky a záď jsou mnohem slabší. Stejná střela, která �
 lesson.shoot.4.keys;[Gunner/FireCannon] výstřel
 lesson.shoot.5;Znič bunkr tříštivou střelou
 lesson.shoot.5.text;Bunkr vydrží čtyři průbojné střely, tříštivé jen dvě. Dole vidíš, na co se která munice hodí.
-lesson.shoot.5.keys;[Gunner/AmmoNext] další munice | [Gunner/FireCannon] výstřel
+lesson.shoot.5.keys;[Gunner/AmmoNext] další munice, dvakrát | [Gunner/FireCannon] výstřel
 lesson.shoot.6;Vyřaď lehké vozidlo kulometem
 lesson.shoot.6.text;Na slabý pancíř kulomet stačí a šetříš střely. Drž palbu, dokud vozidlo nevyřadíš.
 lesson.shoot.6.keys;[Gunner/FireMachineGun] kulomet
 lesson.shoot.7;Zasaž jedoucí cíl
 lesson.shoot.7.text;Střela chvíli letí, miř kousek před vozidlo. Průbojná je na to nejlepší.
-lesson.shoot.7.keys;[Gunner/AmmoPrevious] předchozí munice | [Gunner/FireCannon] výstřel
+lesson.shoot.7.keys;[Gunner/AmmoPrevious] předchozí munice, dvakrát | [Gunner/FireCannon] výstřel
 lesson.scout.title;3. Průzkum
 lesson.scout.role;Navigátor
 lesson.scout.short;Najdi skrytý cíl periskopem a předej ho střelci.
@@ -650,8 +650,8 @@ settings.press;stiskni…
 settings.defaults;Vrátit výchozí ovládání
 settings.defaults.done;Ovládání je jako na začátku.
 settings.changed;{0}: nově {1}.
-settings.exchanged;{0}: nově {1}. Tu měla akce {2}, ta má teď {3}.
-settings.taken;Nejde to. Tuhle klávesu má {0} a výměnou by se dvě akce popraly o jednu klávesu.
+settings.exchanged;{0}: nově {1}. Vyměněno s: {2}, tam je teď {3}.
+settings.taken;Nejde to. Tuhle klávesu má {0} a vyměnit ji nejde, dvě akce by se popraly o jednu klávesu.
 settings.size;Rozlišení
 settings.size.value;{0} × {1}
 settings.mode;Zobrazení
@@ -765,3 +765,7 @@ log.lesson.step;Krok {0}: {1}
 log.lesson.given_up;Lekce ukončena před koncem
 log.tip;Rada: {0}
 log.settings;Nastavení: myš {0:0} % a {1:0} %, změněné klávesy {2}, rady {3}, vysvětlivky {4}, zpomalení {5}
+settings.key.common.panelup;ovládání panelů
+settings.key.common.paneldown;ovládání panelů
+settings.key.common.panelleft;ovládání panelů
+settings.key.common.panelright;ovládání panelů

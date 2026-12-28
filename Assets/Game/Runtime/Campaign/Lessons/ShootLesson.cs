@@ -7,7 +7,7 @@ namespace TankDestroyer.Game
     /// <summary>Lesson 2: aiming, magnification, where armor stops a shell and which ammunition is for what.</summary>
     sealed class ShootLesson : LessonScript
     {
-        const float StrongArmor = 1.4f, TurnDegPerSec = 45, MovingShare = .35f;
+        const float StrongArmor = 1.6f, TurnDegPerSec = 45, MovingShare = .35f;
         EnemyVehicle _target;
         bool _hit, _through;
         float _yaw;

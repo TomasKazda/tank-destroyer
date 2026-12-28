@@ -92,11 +92,26 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Enemy_of_the_last_step_can_be_left_to_the_crew()
         { yield return Open(LessonKind.UnderFire); var enemy = Target; yield return Jump("4"); yield return Put(Places[1], 84); yield return Tap(Keys.digit3Key); yield return Until(() => Station.GetComponent<AutoNavigator>().IsSpotted(enemy.Id), 20, "spotted"); Station.Marks.Toggle(enemy.Id); yield return Until(() => !enemy.Alive, 240, "the crew wins"); yield return FinishedAndPaid(); }
 
-        [Test] public void Weak_shells_lie_between_side_and_front([Values] ArmorMaterial material, [Values(1, 2, 3)] int side, [Values(1, 3)] int front)
+        [Test] public void Weak_shells_lie_between_side_and_front([Values] ArmorMaterial material, [Values(1, 2, 3)] int side, [Values(1, 3)] int front, [Values(false, true)] bool blocks)
         {
-            var rules = AssetDatabase.LoadAssetAtPath<CombatRules>("Assets/Game/Data/CombatRules.asset"); var build = new VehicleBuild { Material = material }; build.Thickness[(int)ArmorZone.HullLeft] = build.Thickness[(int)ArmorZone.HullRight] = side; build.Thickness[(int)ArmorZone.HullFront] = front; var mm = UnderFireLesson.WeakShellMm(build, rules);
+            var rules = AssetDatabase.LoadAssetAtPath<CombatRules>("Assets/Game/Data/CombatRules.asset"); var build = new VehicleBuild { Material = material }; build.Thickness[(int)ArmorZone.HullLeft] = build.Thickness[(int)ArmorZone.HullRight] = side; build.Thickness[(int)ArmorZone.HullFront] = front; build.Era[(int)ArmorZone.HullLeft] = blocks; var mm = UnderFireLesson.WeakShellMm(build, rules);
             HitOutcome At(ArmorZone zone) => new ArmorState(build, rules).Hit(new Shot { Ammo = AmmoType.ArmorPiercing, PenetrationMm = mm, Distance = 250 }, new ZoneHit { Zone = zone }).Outcome; Assert.AreEqual(HitOutcome.Penetrated, At(ArmorZone.HullLeft)); Assert.AreEqual(HitOutcome.Stopped, At(ArmorZone.HullFront)); Assert.AreEqual(HitOutcome.Stopped, At(ArmorZone.TurretFront));
         }
+
+        [UnityTest] public IEnumerator Enemy_without_a_gun_counts_as_beaten()
+        { yield return Open(LessonKind.UnderFire); yield return Jump("4"); Target.Health.Parts.Damage(VehiclePart.Cannon, 2); yield return FinishedAndPaid(); }
+
+        [UnityTest] public IEnumerator Lost_enemy_is_marked_and_never_runs_out_of_shells()
+        { yield return Open(LessonKind.UnderFire); var enemy = Target; yield return Jump("4"); yield return Put(new Vector3(-540, 0, -300), 90); yield return Seconds(25); Assert.IsNotNull(_lesson.Goal); Assert.Less(Flat(_lesson.Goal.Value, enemy.transform.position), 5); var gun = enemy.GetComponent<TankTurret>(); while (gun.Ammo.Count(AmmoType.ArmorPiercing) > 0) gun.Ammo.TryUse(AmmoType.ArmorPiercing); yield return Seconds(.2f); Assert.Greater(gun.Ammo.Count(AmmoType.ArmorPiercing), 0); }
+
+        [UnityTest] public IEnumerator Repair_is_taught_even_when_the_cannon_was_already_out()
+        { yield return Open(LessonKind.UnderFire); _health.Kits = 1; _health.Parts.Damage(VehiclePart.Cannon, 2); yield return Jump("2"); yield return Seconds(1); Assert.AreEqual("2", Now); Assert.IsFalse(_health.Parts.Works(VehiclePart.LeftTrack)); Assert.IsTrue(_health.Parts.CannonWorks); }
+
+        [UnityTest] public IEnumerator Destroyed_lookout_is_silent()
+        { yield return Open(LessonKind.Drive); yield return Jump("5"); var lookout = Target; lookout.Health.Parts.Damage(VehiclePart.Cannon, 2); lookout.Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); Assert.IsFalse(lookout.Alive); _said.Clear(); yield return Put(Places[4], 80); yield return Seconds(9); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, zpomal na Tichý chod"); }
+
+        [UnityTest] public IEnumerator Panels_take_the_click_on_the_map_and_stay_under_the_help()
+        { yield return Open(LessonKind.Scout); yield return Tap(Keys.digit3Key); yield return Frame(); var panel = _hud.Hint.Panel; Devices.Set(Mouse.position, (Vector2)panel.TransformPoint(panel.rect.center)); yield return Tap(Mouse.leftButton); Assert.AreEqual(0, Station.Orders.Route.Count); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Hint.IsShown); }
 
         [UnityTest] public IEnumerator Helpless_tank_is_mended_and_the_step_goes_on()
         {

@@ -31,7 +31,7 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
-            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
+            _lesson = LessonDirector.Active;
             if (_lesson && _lesson.Lesson)
             {
                 var progress = _lesson.Progress;
