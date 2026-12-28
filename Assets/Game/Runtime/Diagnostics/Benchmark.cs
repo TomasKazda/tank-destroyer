@@ -28,6 +28,14 @@ namespace TankDestroyer.Game
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
 
+            // The game starts in the menu, the mission with the forest is the hardest one to draw.
+            if (FindAnyObjectByType<BaseScreens>() is { } screens)
+            {
+                DontDestroyOnLoad(gameObject);
+                GameSession.NewGame(screens.Rules, screens.Weapons.Stock);
+                GameSession.StartMission(screens.Missions[0].Mission);
+                while (!FindAnyObjectByType<CrewStation>()) yield return null;
+            }
             var station = FindAnyObjectByType<CrewStation>();
             var tank = station.GetComponent<TankChassis>();
             var driver = station.GetComponent<AutoDriver>();
@@ -40,7 +48,7 @@ namespace TankDestroyer.Game
             station.SwitchTo(CrewRole.Navigator);
             yield return new WaitForSeconds(WarmUpSeconds);
 
-            foreach (var point in FindAnyObjectByType<BattleSetup>()
+            foreach (var point in GameSession.Mission ? GameSession.Mission.SafeRoute : FindAnyObjectByType<BattleSetup>()
                          ? new[] { new Vector3(-90, 0, -200), new Vector3(-90, 0, 0), new Vector3(60, 0, 130) } // into the middle of the enemies
                          : new[] { new Vector3(-30, 0, 30), new Vector3(60, 0, 80), new Vector3(100, 0, -20) }) driver.TryAddWaypoint(point);
             for (var ahead = 20; ahead <= 60 && station.Orders.Route.Count < 3; ahead += 10) // another map: just drive on

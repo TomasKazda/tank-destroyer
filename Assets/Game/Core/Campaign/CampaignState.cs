@@ -32,6 +32,9 @@ namespace TankDestroyer.Core
             Tank = VehicleCondition.Fresh(stock);
         }
 
+        /// <summary>"repair" or "refill" and how much.</summary>
+        public event Action<string, int> Paid;
+
         public int Money { get; private set; }
         public VehicleCondition Tank { get; private set; }
         public MissionResult LastResult { get; private set; }
@@ -64,9 +67,11 @@ namespace TankDestroyer.Core
         public void Repair()
         {
             if (!Tank.NeedsRepair) return;
-            Spend(Math.Min(Money, RepairPrice));
+            var price = Math.Min(Money, RepairPrice);
+            Spend(price);
             var ammo = Tank.Ammo;
             Tank = VehicleCondition.Fresh(ammo);
+            Paid?.Invoke("repair", price);
         }
 
         /// <returns>False when nothing was bought: repairs come first, or there is not enough money.</returns>
@@ -76,6 +81,7 @@ namespace TankDestroyer.Core
             if (Tank.NeedsRepair || price == 0 || Money < price) return false;
             Spend(price);
             Tank = VehicleCondition.Fresh(_stock);
+            Paid?.Invoke("refill", price);
             return true;
         }
 

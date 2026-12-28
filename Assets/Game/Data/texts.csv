@@ -284,3 +284,14 @@ mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v 
 mission.holdthebridge.hint2;Hlavní tank stačí zastavit, nemusíš ho zničit.
 mission.holdthebridge.hint3;Postav se za násep čelem k mostu a miř na pásy nebo na bok.
 route.offer;Navigátor navrhuje bezpečnou trasu, v mapě ji G přijme
+log.roles;Čas v rolích: řidič {0}, střelec {1}, navigátor {2}. Přepnutí: {3}
+log.base;Základna
+log.mission;Mise: {0}
+log.range;Zkušební bojiště
+log.new_game;Nová hra
+log.paid.repair;Oprava za {0}
+log.paid.refill;Munice za {0}
+log.map;mapa
+log.periscope;periskop
+log.hit;Zásah našeho tanku: {0}
+log.end;Konec mise: {0} Vyřazeno {1} z {2}, zásahy {3} z {4}.

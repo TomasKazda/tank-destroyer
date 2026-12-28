@@ -87,7 +87,8 @@ public static class BuildMissionMap
             float px = -260 + x * 28, pz = -190 + z * 28, height = 5 + map.Random.Next(3);
             map.Box($"House_{x}_{z}", map.On(px, pz, height / 2 - .6f), new Vector3(12, height, 14), wall);
         }
-        foreach (var (x, z, yaw) in new[] { (80f, -62f, 0f), (0, -40, 15), (130, 0, -20), (-60, -10, 10), (-420, -330, 60), (-60, -210, 20), (200, -210, 80), (330, -260, 30), (330, -20, 10), (-140, 260, 40), (120, 290, -40), (260, 200, 10) })
+        map.Box("Bank", map.On(80, -62, -.3f), new Vector3(26, 3.2f, 3), dirt); // low: the hull is covered, the gun looks over it to the bridge
+        foreach (var (x, z, yaw) in new[] { (0f, -40f, 15f), (130, 0, -20), (-60, -10, 10), (-420, -330, 60), (-60, -210, 20), (200, -210, 80), (330, -260, 30), (330, -20, 10), (-140, 260, 40), (120, 290, -40), (260, 200, 10) })
             map.Box("Bank", map.On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw);
         map.Navigation();
 
@@ -103,7 +104,7 @@ public static class BuildMissionMap
         find.SafeRoute = Path((-430, -470), (-250, -500), (-100, -430), (-20, -300));
         find.Enemies = new[] { Group("EnemyScout", 1, 1, (-120, -130), (60, -100), (180, -250), (-60, -170)) };
 
-        var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(80, -80), 0);
+        var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(80, -78), -18);
         hold.Enemies = new[]
         {
             Group("EnemyScout", 1, 1, (-380, 520), (-180, 330), (40, 160), (40, 30), (-20, -150)),
