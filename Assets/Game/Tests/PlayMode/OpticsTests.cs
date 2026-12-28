@@ -25,6 +25,13 @@ namespace TankDestroyer.Tests
             Assert.Less(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/EnemyTank.prefab").GetComponent<TankSockets>().Periscope.position.y, 3, "enemies see as before");
         }
 
+        [Test] public void Mast_stands_on_the_turret_and_carries_the_head_without_a_gap([Values("PlayerTank", "PlayerTankDetailed")] string name)
+        {
+            var tank = Track(Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Prefabs/{name}.prefab"))); var eye = tank.GetComponent<TankSockets>().Periscope; var spans = new List<(float low, float high)>();
+            foreach (var part in eye.parent.GetComponentsInChildren<MeshFilter>()) { var points = part.sharedMesh.vertices; var corners = part.sharedMesh.triangles; for (var i = 0; i < corners.Length; i += 3) { float a = part.transform.TransformPoint(points[corners[i]]).y, b = part.transform.TransformPoint(points[corners[i + 1]]).y, c = part.transform.TransformPoint(points[corners[i + 2]]).y; spans.Add((Mathf.Min(a, b, c), Mathf.Max(a, b, c))); } }
+            spans.Sort(); Assert.IsNotEmpty(spans); var top = spans[0].high; Assert.Less(spans[0].low, 2.54f, "on the roof"); foreach (var (low, high) in spans) { Assert.Less(low, top + .002f, $"gap at {top:0.00} m"); top = Mathf.Max(top, high); } Assert.Greater(top, eye.position.y);
+        }
+
         [UnityTest] public IEnumerator Periscope_sees_over_a_wall_that_blocks_the_gun()
         {
             yield return Periscope(); var wall = Box("Wall", new Vector3(0, 2.5f, 15), new Vector3(60, 5, 1)); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 200)); yield return LookAt(enemy.AimPoint, 1); Assert.IsFalse(_navigator.IsSpotted(enemy.Id), "5 m is too much");

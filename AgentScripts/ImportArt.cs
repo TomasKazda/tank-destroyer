@@ -75,9 +75,20 @@ public static class ImportArt
         importer.animationType = ModelImporterAnimationType.None;
         importer.preserveHierarchy = true;
         importer.importCameras = importer.importLights = false;
-        importer.isReadable = path.Contains("Grass"); // the terrain combines detail meshes
+        importer.isReadable = path.Contains("Grass") || path.Contains("Mast"); // the terrain combines detail meshes, a test looks for gaps in the mast
         foreach (var m in materials) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), m);
         importer.SaveAndReimport();
+    }
+
+    static Material Load(string path) => AssetDatabase.LoadAssetAtPath<Material>(path);
+
+    /// <summary>The navigator's mast, painted with a plain patch of the tank's texture.</summary>
+    public static string Mast()
+    {
+        AssetDatabase.Refresh();
+        var glass = Lit(Tank + "Materials/MastGlass.mat", null, null, null, .92f, new Color(.015f, .03f, .04f));
+        Model(Tank + "Mast.fbx", Load(Tank + "Materials/TankBody.mat"), glass);
+        return "mast imported";
     }
 
     public static string Run()
@@ -89,7 +100,7 @@ public static class ImportArt
             var t = Tank + "Textures/" + name;
             Lit(Tank + $"Materials/{name}.mat", Texture(t + "_BaseColor.png", true, size: size), Texture(t + "_Normal.png", false, true, size), Texture(t + "_Mask.png", false, size: size), 1);
         }
-        Material Load(string path) => AssetDatabase.LoadAssetAtPath<Material>(path);
+        Mast();
         Model(Tank + "Tank.fbx", Load(Tank + "Materials/TankBody.mat"), Load(Tank + "Materials/TankRunning.mat"));
 
         Material Nature(string name, string color, string normal, string mask, float smooth, Color? tint = null, bool cutout = false) =>

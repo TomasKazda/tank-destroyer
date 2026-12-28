@@ -56,5 +56,5 @@ Vše z Poly Haven, licence CC0 1.0, staženo 27. 12. 2026. Stromy, trávu, keře
 | zapečeno v `Art/Tank/Textures/*` | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/rust_coarse_01 |
 | zapečeno v `Art/Tank/Textures/*` | Rob Tuytel | https://polyhaven.com/a/green_metal_rust |
 
-Model tanku (`ArtSource/tank.blend`), jeho textury a zřícenina (`Ruin.fbx`) vznikly v tomto projektu.
+Model tanku (`ArtSource/tank.blend`), stožár periskopu (`Mast.fbx`), textury tanku a zřícenina (`Ruin.fbx`) vznikly v tomto projektu.
 Písmo Liberation Sans patří k balíčku TextMesh Pro (SIL Open Font License).
