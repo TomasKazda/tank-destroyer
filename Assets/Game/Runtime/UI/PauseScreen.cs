@@ -12,7 +12,7 @@ namespace TankDestroyer.Game
     /// <summary>Everything the pause offers, by mouse and by the keys written on the buttons.</summary>
     public sealed class PauseScreen : MonoBehaviour
     {
-        const float Width = 920, ButtonHeight = 56, Step = 64;
+        const float Width = 920, ButtonHeight = 56, Step = 64, IgnoreClicksSeconds = .3f;
 
         CrewStation _station;
         PauseController _pause;
@@ -20,7 +20,7 @@ namespace TankDestroyer.Game
         TankChassis _chassis;
         RectTransform _cover, _page;
         (int build, bool asks, bool open) _shown;
-        float _y;
+        float _y, _builtAt;
 
         public bool IsOpen => _cover.gameObject.activeSelf;
         public string Text => string.Join("\n", Array.ConvertAll(_cover.GetComponentsInChildren<TMP_Text>(), t => t.text));
@@ -51,7 +51,13 @@ namespace TankDestroyer.Game
 
         void Build()
         {
-            if (!EventSystem.current) new GameObject("EventSystem").AddComponent<EventSystem>().gameObject.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            if (!EventSystem.current)
+            {
+                var events = new GameObject("EventSystem");
+                events.transform.SetParent(transform, false); // goes away with the screen
+                events.AddComponent<EventSystem>();
+                events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            }
             if (_page)
             {
                 _page.gameObject.SetActive(false); // gone only at the end of the frame
@@ -59,12 +65,13 @@ namespace TankDestroyer.Game
             }
             _page = Ui.Rect("Page", _cover, new Vector2(.5f, .5f), Vector2.zero, new Vector2(Width, 900));
             _y = 40;
+            _builtAt = Time.unscaledTime;
             Label(T("pause.title"), 72, 110);
             if (_pause.AsksToLeave)
             {
                 Label(T(_pause.Mission ? "pause.withdraw.sure" : "pause.menu.sure"), 28, 70);
-                Add("LeaveYes", T("pause.yes"), _pause.Leave, true);
-                Add("LeaveNo", T("pause.no"), _pause.StayHere);
+                Add("LeaveNo", T("pause.no"), _pause.StayHere, true);
+                Add("LeaveYes", T("pause.yes"), _pause.Leave);
                 return;
             }
             Add("Resume", T("pause.resume"), _pause.Resume, true);
@@ -94,7 +101,10 @@ namespace TankDestroyer.Game
 
         void Add(string name, string text, Action click, bool main = false)
         {
-            UiButton.Add(_page, name, text, new Vector2(0, -_y), new Vector2(Width, ButtonHeight), main, true, click);
+            UiButton.Add(_page, name, text, new Vector2(0, -_y), new Vector2(Width, ButtonHeight), main, true, () =>
+            {
+                if (Time.unscaledTime - _builtAt >= IgnoreClicksSeconds) click(); // the second half of a double click
+            });
             _y += Step;
         }
     }

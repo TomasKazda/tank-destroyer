@@ -112,7 +112,7 @@ namespace TankDestroyer.Game
                 }
             if (On(_fireMode)) _gunner.CycleMode();
             else if (On(Ammo.Panel)) Crew.Toggle();
-            else return On(_crewBox) || Crew.TakesClick(pixel);
+            else return Crew.TakesClick(pixel) || On(_crewBox) || On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(_help.transform);
             return true;
         }
 

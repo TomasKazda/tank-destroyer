@@ -57,7 +57,7 @@ namespace TankDestroyer.Tests
         {
             Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("Palba zakázaná"); Assert.AreEqual(FireMode.Defend, Gunner.Mode); yield return ClickOn("Tříštivá"); Assert.IsTrue(hud.Crew.IsOpen);
             var panel = GameObject.Find("CrewPanel").GetComponentInChildren<TMPro.TMP_Text>(); panel.ForceMeshUpdate(); var line = panel.textInfo.lineInfo[2]; Devices.Set(Mouse.position, (Vector2)panel.rectTransform.TransformPoint(new Vector3(panel.rectTransform.rect.xMin + 60, (line.ascender + line.descender) / 2))); yield return null; yield return Tap(Mouse.leftButton);
-            Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(0, Route.Count); yield return ClickOn("2 Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
+            Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(0, Route.Count); yield return ClickOn("0 km/h"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.f1Key); yield return ClickOn("Tab periskop"); Assert.AreEqual(0, Route.Count); yield return ClickOn("2 Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
         }
 
         [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()
@@ -103,8 +103,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Level_1_does_not_identify_at_470_m() => Reports(CrewRole.Driver, 470, false, false);
         [UnityTest] public IEnumerator Movement_is_reported_from_farther_away_but_not_put_on_the_map()
         {
-            Ground(); yield return Player(CrewRole.Driver); var navigator = Station.GetComponent<AutoNavigator>(); var said = new List<string>(); navigator.Report += said.Add; var far = Target(new Vector3(0, 0, 660)); var tooFar = Target(new Vector3(0, 0, -700)); var hidden = Target(new Vector3(400, 0, 0)); hidden.Hidden = true;
-            yield return Seconds(30); CollectionAssert.AreEqual(new[] { "Pohyb vpředu, asi 650 metrů" }, said); Assert.IsFalse(navigator.IsSpotted(far.Id)); Assert.IsNull(navigator.LastSeen(far.Id)); far.transform.position += Vector3.back * 300; yield return Seconds(1); Assert.AreEqual("Nepřítel vpředu, 350 metrů", said[^1]); Assert.AreEqual(2, said.Count);
+            Ground(); yield return Player(CrewRole.Driver); var navigator = Station.GetComponent<AutoNavigator>(); var said = new List<string>(); navigator.Report += said.Add; var far = Target(new Vector3(0, 0, 660)); var tooFar = Target(new Vector3(0, 0, -700)); var hidden = Target(new Vector3(400, 0, 0)); hidden.Hidden = true; Target(new Vector3(-600, 0, 0));
+            far.SpeedKmh = 10; far.Path = new[] { new Vector3(4, 0, 660), new Vector3(0, 0, 660) }; tooFar.SpeedKmh = 10; tooFar.Path = new[] { new Vector3(4, 0, -700), new Vector3(0, 0, -700) }; yield return Seconds(30); CollectionAssert.AreEqual(new[] { "Pohyb vpředu, asi 650 metrů" }, said); Assert.IsFalse(navigator.IsSpotted(far.Id)); Assert.IsNull(navigator.LastSeen(far.Id)); far.SpeedKmh = 0; far.GetComponent<Rigidbody>().position = far.transform.position = far.transform.position + Vector3.back * 300; yield return Seconds(1); Assert.AreEqual("Nepřítel vpředu, 350 metrů", said[^1]); Assert.AreEqual(2, said.Count);
         }
 
         [UnityTest] public IEnumerator Periscope_spots_at_890_m() => Reports(CrewRole.Navigator, 890, true, true);

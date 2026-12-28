@@ -54,7 +54,7 @@ namespace TankDestroyer.Game
         public Vector3 Velocity => _body.linearVelocity;
         public bool AimingAtPlayer => SeesPlayer && State is EnemyState.Aim or EnemyState.Fire;
         public bool Alive => State != EnemyState.Out;
-        public TargetCondition Condition => Spec.Kind == TargetKind.Structure ? TargetCondition.OfBuilding(Health.StructureDamage) : TargetCondition.Of(Health.Parts, Health.Penetrations, Health.Rules.PenetrationsToKnockOut);
+        public TargetCondition Condition => Spec.Kind == TargetKind.Structure ? TargetCondition.OfBuilding(Health.StructureDamage) : TargetCondition.Of(Health.Parts, Health.Penetrations, Health.Rules.PenetrationsToKnockOut, WeaponWorks);
         public Vector3? GuidePoint => Alive && SeesPlayer && Player ? Player.PlaceSeenFrom(_sockets.Gun.position, _aimsAt, _body) : null;
         static TankCrew Player => BattleRegistry.Active.Player;
 
@@ -135,6 +135,7 @@ namespace TankDestroyer.Game
                 GiveUp();
                 return;
             }
+            _driver.HullAims = !Health.Parts.Works(VehiclePart.TurretDrive);
             _chassis.Input = _driver.Compute(State, KnownPlace, Path);
             _turret.Input = Aim(dt);
         }

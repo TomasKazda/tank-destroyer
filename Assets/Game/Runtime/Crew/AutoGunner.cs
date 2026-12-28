@@ -8,9 +8,10 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankTurret), typeof(AutoNavigator))]
     public sealed class AutoGunner : MonoBehaviour
     {
-        const float FireWithinDeg = .3f, MachineGunWithinDeg = .6f;
+        const float FireWithinDeg = .3f, MachineGunWithinDeg = .6f, BlockedAfterSeconds = 2;
 
         readonly List<TargetView> _views = new();
+        readonly Dictionary<int, float> _hiddenFor = new();
         CrewStation _station;
         TankInput _input;
         TankTurret _turret;
@@ -79,7 +80,7 @@ namespace TankDestroyer.Game
                 _views.Add(new TargetView
                 {
                     Id = t.Id, Position = t.AimPoint, Distance = distance, Ammo = ammo,
-                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked, FirstChoice = _station.Marks.Last == t.Id,
+                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked, FirstChoice = _station.Marks.Last == t.Id, Blocked = IsBlocked(t),
                     FiredAtUs = _crew.HasFiredAtUs(t.Id), AimingAtUs = t.AimingAtPlayer
                 });
             }
@@ -99,11 +100,20 @@ namespace TankDestroyer.Game
                 _health.Kits <= 0 ? GunnerBlock.TurretStuckForGood
                 : FieldRepair.MostImportant(_health.Parts, _health.Kits - (_health.Parts.Works(VehiclePart.Engine) ? 0 : 1), false) == VehiclePart.TurretDrive ? GunnerBlock.TurretStuck : GunnerBlock.TurretStuckChoose);
             var view = _views.Find(v => v.Id == chosen);
+            if (view.Blocked) SetBlock(GunnerBlock.NoClearShot);
             var machineGun = view.Ammo == AmmoType.MachineGun;
             if (!machineGun) Load(view.Ammo.Value, view.Marked);
             var clear = alreadyAiming && _turret.AimErrorDeg < (machineGun ? MachineGunWithinDeg : FireWithinDeg)
                                       && BattleRegistry.ClearLine(eye, aim, target, _body);
             return new GunInput { AimPoint = aim, FireMachineGun = clear && machineGun, FireCannon = clear && !machineGun && _turret.Ammo.MayUse(_turret.Ammo.Loaded, view.Marked) };
+        }
+
+        /// <summary>The periscope sees over what stops a shell. A moment behind something does not count.</summary>
+        bool IsBlocked(IBattleTarget target)
+        {
+            if (!_navigator.IsSpotted(target.Id) || BattleRegistry.ClearLine(_sockets.Gun.position, target.AimPoint, target, _body)) return _hiddenFor.Remove(target.Id) && false;
+            _hiddenFor.TryGetValue(target.Id, out var before);
+            return (_hiddenFor[target.Id] = before + Time.fixedDeltaTime) > BlockedAfterSeconds;
         }
 
         /// <summary>

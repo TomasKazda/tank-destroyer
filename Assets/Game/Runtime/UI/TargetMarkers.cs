@@ -32,10 +32,11 @@ namespace TankDestroyer.Game
         AutoNavigator _navigator;
         AutoGunner _gunner;
         TankTurret _turret;
+        VehicleHealth _health;
         RectTransform _area;
 
         /// <summary>Whom the gunner has; with the player at the gun the target marked last.</summary>
-        public int? Focus => _station.Role == CrewRole.Gunner ? _station.Marks.Last : _gunner.CurrentTarget;
+        public int? Focus => _station.Role == CrewRole.Gunner ? _station.Marks.Last : _gunner.CurrentTarget ?? _station.Marks.Last;
 
         public void Init(CrewStation station)
         {
@@ -44,6 +45,7 @@ namespace TankDestroyer.Game
             _navigator = station.GetComponent<AutoNavigator>();
             _gunner = station.GetComponent<AutoGunner>();
             _turret = station.GetComponent<TankTurret>();
+            _health = station.GetComponent<VehicleHealth>();
             _area = Ui.Rect("Targets", transform, Vector2.zero, Vector2.zero, Vector2.zero);
             _area.anchorMax = Vector2.one;
         }
@@ -82,14 +84,14 @@ namespace TankDestroyer.Game
         void LateUpdate()
         {
             var used = 0;
-            if (_rig.InOptics)
+            if (_rig.InOptics && _health.Parts.Works(VehiclePart.Optics))
             {
                 var middle = InTheMiddle();
                 foreach (var target in BattleRegistry.Active.Targets)
                 {
                     if (!_navigator.IsSpotted(target.Id)) continue;
                     var view = _rig.ToView(target.AimPoint);
-                    if (view.z <= 0 || view.x is < 0 or > 1 || view.y is < 0 or > 1) continue;
+                    if (view.z <= 0 || view.x is < 0 or > 1 || view.y is < 0 or > 1 || _station.OnPeriscope && !PeriscopeView.InTheHole(view)) continue;
                     Show(used < _markers.Count ? _markers[used] : Add(), target, view, target.Id == middle);
                     used++;
                 }
@@ -139,7 +141,7 @@ namespace TankDestroyer.Game
             var t = _station.Texts;
             var text = new StringBuilder();
             var atTheGun = _station.Role == CrewRole.Gunner;
-            if (first && !atTheGun) text.Append(Ui.Tint(t.Get(precise ? "target.aimed_precisely" : "target.aimed"), Ui.Accent)).Append('\n');
+            if (first && !atTheGun) text.Append(Ui.Tint(t.Get(_gunner.CurrentTarget != target.Id ? "target.chosen" : precise ? "target.aimed_precisely" : "target.aimed"), Ui.Accent)).Append('\n');
             else if (atTheGun && _turret.Ammo.BestShell(target.Kind) is { } shell) text.Append(Ui.Tint(t.Get("target.use", AmmoBar.Name(shell, t)), Ui.Accent)).Append('\n');
             text.Append(t.Get("kind." + target.Kind.ToString().ToLowerInvariant())).Append(", ").Append(Ui.Tint(t.Get("shape." + condition.Shape.ToString().ToLowerInvariant()), Of(condition.Shape)));
             if (condition.Immobile) text.Append(", ").Append(t.Get("shape.immobile"));

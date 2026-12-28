@@ -16,7 +16,7 @@ namespace TankDestroyer.Game
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
         float _goalAge, _halted, _moved, _idle, _backOff;
-        float _sideShownFor;
+        float _sideShownFor, _facedAt = float.NegativeInfinity;
         bool _facing;
         int _next, _side = 1, _failed;
 
@@ -27,6 +27,9 @@ namespace TankDestroyer.Game
             _transform = chassis.transform;
             _path = new PathDriver(chassis);
         }
+
+        /// <summary>The turret is stuck, the hull has to bring the gun to the target at once.</summary>
+        public bool HullAims { get; set; }
 
         /// <summary>ShootAndMove: time for another place.</summary>
         public void NextPost() => _next++;
@@ -150,8 +153,14 @@ namespace TankDestroyer.Game
         DriveInput Face(Vector3 place)
         {
             var off = Mathf.Abs(RouteFollower.AngleTo(_transform.forward, place - _transform.position));
+            if (Time.fixedTime - _facedAt > 2.5f * Time.fixedDeltaTime) // something else was going on
+            {
+                _sideShownFor = 0;
+                _facing = false;
+            }
+            _facedAt = Time.fixedTime;
             _sideShownFor = off > FaceBeyondDeg ? _sideShownFor + Time.fixedDeltaTime : 0;
-            _facing = _facing ? off > FaceWithinDeg : _sideShownFor > FaceAfterSeconds;
+            _facing = HullAims || (_facing ? off > FaceWithinDeg : _sideShownFor > FaceAfterSeconds);
             if (!_facing) return new DriveInput { Brake = true };
             var drive = RouteFollower.TurnTo(_transform.forward, place - _transform.position);
             drive.Brake = true;

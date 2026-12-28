@@ -46,7 +46,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Main_tank_shoots_at_the_player_and_goes_on()
         {
-            yield return Mission(MissionGoal.HoldBridge, Group("EnemyMainTank", 1, new Vector3(40, 0, 150), new Vector3(40, 0, -400))); Health.Rules = Object.Instantiate(Health.Rules); var shots = 0; _director.MainTank.GetComponent<TankTurret>().CannonFired += () => shots++; Health.Build.Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 };
+            yield return Mission(MissionGoal.HoldBridge, Group("EnemyMainTank", 1, new Vector3(40, 0, 150), new Vector3(40, 0, -400))); Health.WasHit += _ => Health.Equip(new VehicleBuild()); /* a new tank after every hit, it must not be given up */ var shots = 0; _director.MainTank.GetComponent<TankTurret>().CannonFired += () => shots++;
             yield return Until(() => _ends.Count > 0, 400, "end"); Assert.AreEqual(MissionEnd.BridgeCrossed, _ends[0]); Assert.Greater(shots, 0);
         }
 
@@ -83,10 +83,17 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.escapeKey); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); Assert.IsTrue(pause.IsPaused, "a new pause asks again"); yield return Tap(Keys.uKey); yield return Seconds(.2f); Assert.IsFalse(pause.IsPaused); CollectionAssert.AreEqual(new[] { MissionEnd.Withdrawn }, _ends); Assert.Greater(Time.timeScale, 0);
         }
 
+        [UnityTest] public IEnumerator Double_click_does_not_leave_the_mission()
+        {
+            yield return Mission(MissionGoal.DestroySite); UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus; var pause = Station.GetComponent<PauseController>(); yield return Tap(Keys.escapeKey); for (var until = Time.realtimeSinceStartup + .4f; Time.realtimeSinceStartup < until;) yield return null;
+            var rect = (RectTransform)GameObject.Find("Leave").transform; Devices.Set(Mouse.position, (Vector2)rect.TransformPoint(rect.rect.center)); yield return Frame(); yield return Tap(Mouse.leftButton); Assert.IsTrue(pause.AsksToLeave); yield return Tap(Mouse.leftButton); Assert.IsTrue(pause.IsPaused); for (var until = Time.realtimeSinceStartup + .4f; Time.realtimeSinceStartup < until;) yield return null; yield return Tap(Mouse.leftButton);
+            Assert.IsTrue(pause.IsPaused); Assert.IsFalse(pause.AsksToLeave, "the same place now means no"); Assert.AreEqual(0, _ends.Count);
+        }
+
         [UnityTest] public IEnumerator Last_shell_wins_when_it_hits()
         {
             yield return Mission(MissionGoal.DestroySite); foreach (var type in new[] { AmmoType.ArmorPiercing, AmmoType.Heat, AmmoType.HighExplosive }) while (Turret.Ammo.Count(type) > (type == AmmoType.HighExplosive ? 1 : 0)) Turret.Ammo.TryUse(type); _director.Site.Health.OnHit(new HitInfo { Shot = new Shot { Ammo = AmmoType.HighExplosive } });
-            Turret.Weapons = Object.Instantiate(Turret.Weapons); Turret.Weapons.SpreadDeg = 0; var target = _director.Site.AimPoint + Vector3.down * .8f; Station.GetComponent<CameraRig>().LookAt(target); Time.timeScale = 5; yield return Seconds(8); yield return Hold(Mouse.leftButton); yield return LetGo(Mouse.leftButton); yield return Seconds(3); Assert.AreEqual(1, _ends.Count); Assert.AreEqual(MissionEnd.Success, _ends[0]);
+            Turret.Weapons = Object.Instantiate(Turret.Weapons); Turret.Weapons.SpreadDeg = 0; var target = _director.Site.AimPoint + Vector3.down * .8f; Station.GetComponent<CameraRig>().LookAt(target); Time.timeScale = 5; yield return Frame(); /* the last frame at 100x may last longer than the wait */ yield return Seconds(8); yield return Hold(Mouse.leftButton); yield return LetGo(Mouse.leftButton); yield return Seconds(3); Assert.AreEqual(1, _ends.Count); Assert.AreEqual(MissionEnd.Success, _ends[0]);
         }
 
         [UnityTest] public IEnumerator Passing_scout_does_not_make_an_immobile_tank_lose()

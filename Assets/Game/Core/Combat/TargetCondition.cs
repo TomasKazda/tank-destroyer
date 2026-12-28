@@ -11,12 +11,13 @@ namespace TankDestroyer.Core
         public bool Immobile, Unarmed;
 
         /// <param name="limit">Penetrations that knock it out.</param>
-        public static TargetCondition Of(PartsState parts, float penetrations, float limit)
+        /// <param name="armed">Its main weapon can shoot, a machine gun with light vehicles.</param>
+        public static TargetCondition Of(PartsState parts, float penetrations, float limit, bool armed)
         {
-            var condition = new TargetCondition { Immobile = !parts.CanDrive, Unarmed = !parts.CannonWorks };
-            var worse = penetrations > 0;
+            var condition = new TargetCondition { Immobile = !parts.CanDrive, Unarmed = !armed };
+            var worse = penetrations > 0 || !armed;
             for (var part = VehiclePart.Engine; part <= VehiclePart.AmmoRack; part++) worse |= parts[part] != PartStatus.Ok;
-            condition.Shape = penetrations > limit - 1 - Rounding || condition.Immobile || condition.Unarmed ? TargetShape.NearlyOut
+            condition.Shape = penetrations > limit - 1 - Rounding ? TargetShape.NearlyOut
                 : worse ? TargetShape.Damaged : TargetShape.Intact;
             return condition;
         }

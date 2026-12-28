@@ -13,6 +13,7 @@ namespace TankDestroyer.Game
         TMP_Text _text;
 
         public string Text => _text.text;
+        public RectTransform Panel => _box;
         public bool IsShown => _box.gameObject.activeSelf;
         /// <summary>The help is in the same place.</summary>
         public bool Covered { get; set; }

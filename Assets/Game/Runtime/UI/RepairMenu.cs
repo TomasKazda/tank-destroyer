@@ -20,6 +20,7 @@ namespace TankDestroyer.Game
 
         public bool IsOpen => _panel.gameObject.activeSelf;
         public string Text => _text.text;
+        public RectTransform Panel => _panel;
 
         public void Init(CrewStation station)
         {

@@ -12,7 +12,7 @@ namespace TankDestroyer.Game
     {
         public const float BaseSpotRange = 600f, PeriscopeFactor = 1.5f;
         const float ScanSeconds = .2f, ReportAgainSeconds = 20, MarkWithinDeg = 1.5f;
-        const float IdentifyRange = 1500, IdentifySeconds = .5f, GlimpseFactor = 1.5f, GlimpseAgainSeconds = 60, TrackSeconds = 20, RememberSeconds = 60;
+        const float IdentifyRange = 1500, IdentifySeconds = .5f, GlimpseFactor = 1.5f, HiddenShare = .6f, GlimpseAgainSeconds = 60, TrackSeconds = 20, RememberSeconds = 60;
 
         readonly HashSet<int> _spotted = new(), _revealed = new();
         readonly Dictionary<int, Vector3> _lastSeen = new();
@@ -92,7 +92,8 @@ namespace TankDestroyer.Game
         /// <summary>Something moves far away: said, not put on the map. The periscope is there to find out more.</summary>
         void Glimpse(IBattleTarget target)
         {
-            if (target.Visibility.Hidden || _seenAt.TryGetValue(target.Id, out var seen) && Time.time - seen < GlimpseAgainSeconds
+            const float moving = 1;
+            if (target.Visibility.Hidden || target.Velocity.magnitude < moving || _seenAt.TryGetValue(target.Id, out var seen) && Time.time - seen < GlimpseAgainSeconds
                 || _glimpsedAt.TryGetValue(target.Id, out var before) && Time.time - before < GlimpseAgainSeconds
                 || !ClearTo(target, Detection.Range(Range * GlimpseFactor, target.Visibility))) return;
             _glimpsedAt[target.Id] = Time.time;
@@ -177,6 +178,7 @@ namespace TankDestroyer.Game
             if (_station.OnPeriscope && Vector3.Angle(_rig.SightDirection, way) <= _rig.FieldOfView) range *= PeriscopeFactor;
             var visibility = target.Visibility;
             visibility.Hidden &= !_revealed.Contains(target.Id);
+            if (visibility.Hidden && _station.Role != CrewRole.Navigator) range = Mathf.Min(range, BaseSpotRange * HiddenShare); // finding it is the player's job, its shot must not give it away from afar
             return ClearTo(target, Detection.Range(range, visibility));
         }
     }

@@ -21,6 +21,12 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(1, Choose(FireMode.Defend, T(1, 50, marked: true), T(2, 300, marked: true, first: true, ammo: null)));
         }
 
+        [Test] public void Blocked_target_waits_for_the_ones_that_can_be_hit()
+        {
+            var blocked = T(1, 50, marked: true, first: true); blocked.Blocked = true;
+            Assert.AreEqual(2, Choose(FireMode.Defend, blocked, T(2, 300, aiming: true))); Assert.AreEqual(1, Choose(FireMode.Defend, blocked, T(2, 300))); Assert.AreEqual(1, Choose(FireMode.FreeFire, blocked, T(2, 30)));
+        }
+
         [Test] public void Then_who_fired_at_us() =>
             Assert.AreEqual(2, Choose(FireMode.Defend, T(1, 50, aiming: true), T(2, 60, fired: true)));
 

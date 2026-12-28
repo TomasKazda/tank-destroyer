@@ -23,6 +23,7 @@ namespace TankDestroyer.Game
         TankPicture _picture;
         TMP_Text _damage, _supplies, _drive;
 
+        public RectTransform Panel { get; private set; }
         public string Text => _damage.text + "\n" + _supplies.text + "\n" + _drive.text;
 
         public void Init(CrewStation station)
@@ -33,7 +34,7 @@ namespace TankDestroyer.Game
             _chassis = station.GetComponent<TankChassis>();
             _protection = station.GetComponent<ActiveProtection>();
 
-            var panel = Ui.Box("Vehicle", transform, Vector2.right, new Vector2(-24, 24), new Vector2(360, 470));
+            var panel = Panel = Ui.Box("Vehicle", transform, Vector2.right, new Vector2(-24, 24), new Vector2(360, 470));
             _picture = new TankPicture(panel, new Vector2(.5f, 1), new Vector2(0, -135), 1);
 
             _damage = Ui.Label(panel, new Vector2(20, 122), 230, 18, 100);

@@ -27,6 +27,12 @@ namespace TankDestroyer.Tests
             Move(20); yield return Seconds(6); Assert.AreEqual(20, Off(), 4, "small changes are left to the turret"); Assert.Less(gun.AimErrorDeg, 3); Move(60); yield return Seconds(1.5f); Assert.Greater(Off(), 50, "not at once"); yield return Seconds(6); Assert.Less(Off(), 10);
         }
 
+        [UnityTest] public IEnumerator Hull_brings_the_gun_at_once_when_the_turret_is_stuck()
+        {
+            yield return Field(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 150)); yield return Seconds(1); enemy.Health.Parts.Damage(VehiclePart.TurretDrive, 2); var body = Tank.GetComponent<Rigidbody>(); body.position = Tank.transform.position = enemy.transform.position + Quaternion.Euler(0, 25, 0) * Vector3.back * 150;
+            yield return Seconds(4); Assert.Less(enemy.GetComponent<TankTurret>().AimErrorDeg, 1);
+        }
+
         [UnityTest] public IEnumerator Player_out_of_sight_is_searched_for_and_forgotten()
         {
             yield return Field(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 200)); yield return Until(() => enemy.State == EnemyState.Aim, 5, "seeing"); enemy.GetComponent<TankTurret>().CannonWorks = true;

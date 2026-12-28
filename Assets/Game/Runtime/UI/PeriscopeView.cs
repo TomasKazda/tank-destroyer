@@ -66,6 +66,10 @@ namespace TankDestroyer.Game
             _root.SetActive(false);
         }
 
+        /// <param name="view">0 to 1 across the screen.</param>
+        public static bool InTheHole(Vector2 view) =>
+            new Vector2((view.x - .5f) * 1080 * Screen.width / Screen.height / HalfWidth, (view.y - .5f) * 1080 / HalfHeight).magnitude < .97f;
+
         static (RectTransform, TMP_Text) Mark(RectTransform tape, Color color)
         {
             var mark = Ui.Rect("Mark", tape, new Vector2(.5f, .5f), Vector2.zero, new Vector2(4, 18));

@@ -44,6 +44,7 @@ gunner.hold_fire;Nestřílí: zakázaná palba
 gunner.watching;Hlídá okolí
 gunner.searching;Hledá cíle
 gunner.aiming;Míří na cíl
+gunner.no_clear_shot;Nemůže střílet: cíl je za překážkou
 gunner.reloading;Má cíl, nabíjí
 fire.hold;Palba zakázaná
 fire.defend;Bránit tank
@@ -147,10 +148,10 @@ ammo.armorpiercing.use;tanky a vozidla
 ammo.heat.use;silný pancíř
 ammo.highexplosive.use;stavby, pásy
 ammo.machinegun.use;lehká vozidla
-ammo.armorpiercing.detail;na tanky i vozidla, zblízka prorazí nejvíc
-ammo.heat.detail;na silný pancíř, prorazí stejně i zdálky
+ammo.armorpiercing.detail;základní střela na tanky i vozidla, s dálkou slábne
+ammo.heat.detail;na silný pancíř, prorazí nejvíc a stejně i zdálky
 ammo.highexplosive.detail;na stavby, pásy a optiku, silný pancíř neprorazí
-ammo.machinegun.detail;jen na lehká vozidla, do 500 metrů
+ammo.machinegun.detail;jen na lehká vozidla, nejlépe do 500 metrů
 use.yes;Ano
 use.markedonly;Jen na označené cíle
 use.no;Ne
@@ -319,8 +320,9 @@ shape.nearlyout;těsně před vyřazením
 shape.immobile;nejede
 shape.unarmed;nestřílí
 target.is;cíl
+target.chosen;Určený cíl
 target.aimed;Střelec míří sem
 target.aimed_precisely;Střelec míří sem, přesně zaměřeno
 target.use;Vhodná střela: {0}
-periscope.drive_there;Řidič jede na zaměřené místo, {0:0} m
+periscope.drive_there;Nová trasa na zaměřené místo, {0:0} m
 log.quit;Hra ukončena

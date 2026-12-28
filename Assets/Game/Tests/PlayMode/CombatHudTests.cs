@@ -63,8 +63,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Every_ammunition_says_what_it_is_for()
         {
             yield return Screen(CrewRole.Gunner); yield return Frame(); foreach (var use in new[] { "tanky a vozidla", "silný pancíř", "stavby, pásy", "lehká vozidla" }) StringAssert.Contains(use, _hud.Ammo.Text);
-            yield return Tap(Keys.eKey); Assert.AreEqual("Kumulativní: na silný pancíř, prorazí stejně i zdálky", _said[^1]); yield return Tap(Keys.eKey); Assert.AreEqual("Tříštivá: na stavby, pásy a optiku, silný pancíř neprorazí", _said[^1]);
-            yield return Tap(Keys.cKey); yield return Frame(); StringAssert.Contains("na tanky i vozidla, zblízka prorazí nejvíc", _hud.Crew.Text); yield return Tap(Keys.downArrowKey); yield return Frame(); StringAssert.Contains("prorazí stejně i zdálky", _hud.Crew.Text);
+            yield return Tap(Keys.eKey); Assert.AreEqual("Kumulativní: na silný pancíř, prorazí nejvíc a stejně i zdálky", _said[^1]); yield return Tap(Keys.eKey); Assert.AreEqual("Tříštivá: na stavby, pásy a optiku, silný pancíř neprorazí", _said[^1]);
+            yield return Tap(Keys.cKey); yield return Frame(); StringAssert.Contains("základní střela na tanky i vozidla, s dálkou slábne", _hud.Crew.Text); yield return Tap(Keys.downArrowKey); yield return Frame(); StringAssert.Contains("prorazí nejvíc a stejně i zdálky", _hud.Crew.Text);
             yield return Tap(Keys.f1Key); yield return Frame(); var help = GameObject.Find("Help").GetComponentInChildren<TMPro.TMP_Text>(); StringAssert.Contains("Tříštivá: na stavby", help.text); help.ForceMeshUpdate(); Assert.LessOrEqual(help.preferredHeight, help.rectTransform.rect.height + 1);
         }
 

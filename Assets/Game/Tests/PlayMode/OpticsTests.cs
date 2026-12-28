@@ -41,7 +41,18 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Damage_of_the_enemy_shows_in_the_optics()
         {
             yield return Periscope(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 780)); yield return LookAt(enemy.AimPoint, 1); Assert.IsTrue(_hud.Targets.Shows(enemy.Id)); Assert.AreEqual(Color.white, _hud.Targets.SignColor(enemy.Id)); StringAssert.Contains("Tank, ", _hud.Targets.TextOf(enemy.Id)); StringAssert.Contains("bez poškození", _hud.Targets.TextOf(enemy.Id));
-            enemy.Health.Parts.Damage(VehiclePart.Optics, 1); yield return LookAt(enemy.AimPoint, .1f); Assert.AreEqual(DamagePanel.Worse, _hud.Targets.SignColor(enemy.Id)); enemy.Health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return LookAt(enemy.AimPoint, .1f); Assert.AreEqual(DamagePanel.Bad, _hud.Targets.SignColor(enemy.Id)); StringAssert.Contains("nejede", _hud.Targets.TextOf(enemy.Id));
+            enemy.Health.Parts.Damage(VehiclePart.Optics, 1); yield return LookAt(enemy.AimPoint, .1f); Assert.AreEqual(DamagePanel.Worse, _hud.Targets.SignColor(enemy.Id)); enemy.Health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return LookAt(enemy.AimPoint, .1f); Assert.AreEqual(DamagePanel.Worse, _hud.Targets.SignColor(enemy.Id), "one more shell would not finish it"); StringAssert.Contains("nejede", _hud.Targets.TextOf(enemy.Id));
+            for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return LookAt(enemy.AimPoint, .3f); } Assert.IsTrue(enemy.Alive); Assert.AreEqual(DamagePanel.Bad, _hud.Targets.SignColor(enemy.Id));
+            Health.Parts.Damage(VehiclePart.Optics, 2); Station.SwitchTo(CrewRole.Gunner); yield return LookAt(enemy.AimPoint, .2f); Assert.IsFalse(_hud.Targets.Shows(enemy.Id), "nothing to read in destroyed optics");
+        }
+
+        [UnityTest] public IEnumerator Marked_target_is_framed_even_when_the_gunner_may_not_shoot()
+        { yield return Periscope(); var target = Target(new Vector3(0, 0, 250)); yield return LookAt(target.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return LookAt(target.AimPoint, .1f); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); Assert.IsTrue(_hud.Targets.Framed(target.Id)); StringAssert.Contains("Určený cíl", _hud.Targets.TextOf(target.Id)); }
+
+        [UnityTest] public IEnumerator Gunner_leaves_a_marked_target_behind_an_obstacle_when_another_one_attacks()
+        {
+            yield return Periscope(); SetMode(FireMode.Defend); Box("Low", new Vector3(0, 1.25f, 30), new Vector3(60, 2.5f, 1)); var marked = Target(new Vector3(0, 0, 200)); yield return LookAt(marked.AimPoint, 1); Assert.IsTrue(_navigator.IsSpotted(marked.Id)); Station.Marks.Toggle(marked.Id); yield return Seconds(3); yield return Frame(); Assert.AreEqual(marked.Id, Gunner.CurrentTarget, "nobody else to deal with"); Assert.AreEqual("Nemůže střílet: cíl je za překážkou", _hud.GunnerText);
+            var attacker = Target(new Vector3(200, 0, 0), aims: true); yield return Seconds(1); Assert.AreEqual(attacker.Id, Gunner.CurrentTarget); attacker.Aims = false; yield return Seconds(1); Assert.AreEqual(marked.Id, Gunner.CurrentTarget);
         }
 
         [UnityTest] public IEnumerator Words_stand_only_where_the_player_looks()
@@ -62,7 +73,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator G_in_the_periscope_sends_the_driver_to_the_place_in_the_middle()
         {
             yield return Periscope(); var said = new List<string>(); Station.Announced += said.Add; Station.GetComponent<AutoDriver>().TryAddWaypoint(new Vector3(-100, 0, 0)); yield return LookAt(new Vector3(60, 0, 120), .2f); yield return Tap(Keys.gKey);
-            Assert.AreEqual(1, Station.Orders.Route.Count, "instead of the old route"); Assert.Less(Flat(Station.Orders.Route[0], new Vector3(60, 0, 120)), 4); StringAssert.StartsWith("Řidič jede na zaměřené místo", said[^1]);
+            Assert.AreEqual(1, Station.Orders.Route.Count, "instead of the old route"); Assert.Less(Flat(Station.Orders.Route[0], new Vector3(60, 0, 120)), 4); StringAssert.StartsWith("Nová trasa na zaměřené místo", said[^1]);
             _rig.LookAt(new Vector3(0, 300, 400)); yield return Frame(); yield return Tap(Keys.gKey); Assert.AreEqual("Tam se nedostaneme", said[^1]); Assert.AreEqual(1, Station.Orders.Route.Count); yield return Tap(Keys.spaceKey); Assert.AreEqual(0, Station.Orders.Route.Count);
         }
     }
