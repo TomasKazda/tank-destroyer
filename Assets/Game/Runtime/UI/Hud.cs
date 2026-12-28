@@ -156,7 +156,7 @@ namespace TankDestroyer.Game
 
             var top = new Vector2(.5f, 1);
             (_hitBox, _hit) = Banner("Hit", top, -64, 860, 50, 30);
-            (_messageBox, _message) = Banner("Message", top, -120, 560, 38, 24);
+            (_messageBox, _message) = Banner("Message", top, -120, 860, 38, 24);
             (_endBox, _end) = Banner("End", new Vector2(.5f, .5f), 170, 900, 100, 28);
 
             var hint = Ui.Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);

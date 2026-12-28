@@ -38,6 +38,13 @@ namespace TankDestroyer.Tests
             yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
         }
 
+        [UnityTest] public IEnumerator Every_announcement_fits_its_banner()
+        {
+            yield return Screen(); Station.Announce("route.offer"); yield return Frame(); var label = GameObject.Find("Message").GetComponentInChildren<TMPro.TMP_Text>();
+            foreach (var file in System.IO.Directory.GetFiles("Assets/Game/Runtime", "*.cs", System.IO.SearchOption.AllDirectories)) foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), "Announce\\(\"([a-z0-9_.]+)\""))
+                Assert.LessOrEqual(label.GetPreferredValues(Station.Texts.Get(m.Groups[1].Value)).x, label.rectTransform.rect.width, m.Groups[1].Value);
+        }
+
         [UnityTest] public IEnumerator Silhouette_shows_zones_and_parts()
         {
             yield return Screen(); var panel = _hud.Damage; Assert.AreEqual(DamagePanel.Good, panel.ColorOf(ArmorZone.HullLeft)); Assert.AreEqual(DamagePanel.Good, panel.ColorOf(VehiclePart.Engine));
