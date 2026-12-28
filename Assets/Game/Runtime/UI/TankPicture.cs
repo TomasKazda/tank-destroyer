@@ -61,6 +61,26 @@ namespace TankDestroyer.Game
             return Ui.Fill(Ui.Rect("Piece", parent, new Vector2(.5f, .5f), at, size), color);
         }
 
+        /// <summary>Zones react to a click.</summary>
+        public void OnZone(Action<ArmorZone> click)
+        {
+            foreach (var (zone, images) in _zones)
+                foreach (var image in images)
+                {
+                    image.raycastTarget = true;
+                    image.name = "Zone_" + zone;
+                    var button = image.gameObject.AddComponent<Button>();
+                    button.transition = Selectable.Transition.None;
+                    button.navigation = new Navigation { mode = Navigation.Mode.None };
+                    button.onClick.AddListener(() => click(zone));
+                }
+        }
+
+        public void Mark(ArmorZone zone)
+        {
+            foreach (var image in _zones[zone]) image.color = Ui.Accent;
+        }
+
         public static Color Of(float condition) => condition switch { > .8f => DamagePanel.Good, > .6f => DamagePanel.Worse, _ => DamagePanel.Bad };
         public static Color Of(PartStatus status) => status switch { PartStatus.Ok => DamagePanel.Good, PartStatus.Damaged => DamagePanel.Worse, _ => DamagePanel.Bad };
 

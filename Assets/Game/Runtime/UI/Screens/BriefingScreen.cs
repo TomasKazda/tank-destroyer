@@ -10,7 +10,7 @@ namespace TankDestroyer.Game
         public static void Build(BaseScreens s, Transform page)
         {
             var box = BaseScreens.Box(page, "Briefing", 310, 90, 1300, 900, .88f);
-            BaseScreens.Label(box, s.Text("briefing.title"), 50, 28, 1200, 28, Ui.Dim);
+            BaseScreens.Label(box, $"{s.Text("briefing.title")}, {s.Text("difficulty." + s.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()}: {s.MissionText(s.Difficulty.ToString().ToLowerInvariant())}", 50, 28, 1200, 28, Ui.Dim);
             BaseScreens.Label(box, $"<b>{s.MissionText("title")}</b>", 50, 66, 1200, 60);
             var picture = Ui.Rect("Picture", box, Vector2.up, new Vector2(50, -170), new Vector2(1200, 300)).gameObject.AddComponent<RawImage>();
             picture.texture = s.Missions[s.Selected].Picture;

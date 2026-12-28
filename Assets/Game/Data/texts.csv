@@ -242,7 +242,7 @@ pause.menu.sure;Opravdu odejít do menu?
 pause.yes;Ano, odejít (U)
 pause.no;Ne, zpět
 menu.title;Tank Destroyer
-menu.subtitle;Zkušební verze: dvě mise, jedna posádka, jeden tank
+menu.subtitle;Tři mise, jedna posádka, jeden tank
 menu.continue;Pokračovat
 menu.new_game;Nová hra
 menu.range;Zkušební bojiště
@@ -254,25 +254,20 @@ menu.lose_progress.no;Ne, vrátit se
 base.title;Základna
 base.money;Peníze {0}
 base.reward;Odměna {0}
-base.done;Splněno
-base.not_done;Zatím nesplněno
+base.done;splněno
 base.repair_first;Tank je poškozený, nejdřív ho oprav.
 base.repair_first.detail;Oprava je vpravo. Potom můžeš vyrazit na další misi.
 base.repair_first.poor;Dílna opraví tank za to, co ti zbývá, třeba za nulu. Oprava je vpravo.
-base.ready;Tank je připravený.
-base.ready.detail;Vyber misi a vyraz.
 base.to_menu;Zpět do menu
 base.go;Vyrazit
-base.tank;Tvůj tank
-base.tank.build;Základní ocel, 45 t
+base.tank;Tvůj tank, stupeň {0}
+base.tank.build;{0}, {1:0.0} t, nejvýš {2:0} km/h
 base.repair;Opravit za {0}
 base.repair.done;Opraveno
 base.repair.none;Tank nic nepotřebuje.
 base.repair.full;Oprava po splněné misi
 base.repair.half;Oprava po neúspěchu, poloviční cena
 base.repair.emergency;Oprava stojí {0}, dílna vezme jen to, co máš.
-base.ammo.free;Průbojná {0}, kulomet {1}: doplněno zdarma
-base.ammo.bought;Kumulativní {0} z {1}, tříštivá {2} z {3}
 base.refill;Doplnit munici za {0}
 base.refill.done;Munice je plná
 difficulty.easy;Lehká
@@ -304,7 +299,7 @@ mission.findanddestroy.title;Najdi a znič
 mission.findanddestroy.goal;Znič skryté odpalovací stanoviště
 mission.findanddestroy.hint1;Skrývá se někde v červeném kruhu na mapě.
 mission.findanddestroy.hint2;V periskopu ho podrž chvíli uprostřed, pak ho označ.
-mission.findanddestroy.hint3;Zničí ho dvě tříštivé střely, stačí i čtyři průbojné. Bezpečnou trasu navrhne navigátor.
+mission.findanddestroy.hint3;Zničí ho tříštivé střely, stačí i průbojné. Bezpečnou trasu navrhne navigátor.
 mission.holdthebridge.title;Uzavři průjezd
 mission.holdthebridge.goal;Zabraň hlavnímu tanku přejet most
 mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v poslední.
@@ -345,3 +340,134 @@ save.damaged;Uložený postup nejde přečíst. Soubor zůstal na disku, může�
 save.newer;Uložený postup je z novější verze hry. Zůstane na disku i po začátku nové hry.
 save.failed;Postup se nedaří uložit na disk. Můžeš hrát dál, po vypnutí hry se ale ztratí.
 log.quit;Hra ukončena
+base.is_locked;zamčeno
+base.locked;Tahle obtížnost je ještě zamčená.
+base.locked.detail;Nejdřív splň stejnou misi na obtížnost {0}.
+base.workshop;Dílna
+base.crew;Řidič {0}, střelec {1}, navigátor {2}
+base.ammo;Kumulativní {0} z {1}, tříštivá {2} z {3}. Průbojná a kulomet jsou zdarma.
+base.repair.short;Oprava stojí {0} a peníze na ni nestačí.
+base.downgrade;Opravit za jeden stupeň vozidla
+base.repair_first.downgrade;Vyměň opravu za jeden stupeň vozidla, nebo v dílně prodej uložené vybavení.
+difficulty.medium;Střední
+difficulty.hard;Těžká
+difficulty.easy.tip;Řídit i střílet za tebe může posádka.
+difficulty.medium.tip;Automatický střelec míří na střed cíle. Na pásy a boky zamíříš líp ty.
+difficulty.hard.tip;Bez lepšího pancíře a výcviku to bude opravdu těžké. Kryj se za nízkými valy.
+mission.findanddestroy.short;Znič skryté stanoviště
+mission.findanddestroy.easy;stanoviště hlídá jen lehké vozidlo.
+mission.findanddestroy.medium;stanoviště vydrží víc a hlídá ho tank i raketové vozidlo.
+mission.findanddestroy.hard;opevněné stanoviště hlídají dva silné tanky a raketové vozidlo.
+mission.holdthebridge.short;Nepusť hlavní tank přes most
+mission.holdthebridge.easy;hlavní tank má slabé čelo a raketové vozidlo střílí málo.
+mission.holdthebridge.medium;tanky přijedou z obou stran a čelo hlavního tanku zastaví běžnou střelu.
+mission.holdthebridge.hard;hlavní tank má na čele reaktivní bloky a přijede s doprovodem.
+mission.pursuit.short;Dostihni velitelské vozidlo
+mission.pursuit.easy;cíl jede pomalu a doprovází ho jen lehké vozidlo.
+mission.pursuit.medium;cíl je rychlejší a u každé zastávky ho čeká tank.
+mission.pursuit.hard;cíl jede rychle, hlídají ho dva silné tanky a raketové vozidlo.
+debrief.downgrade;Na opravu nestačí peníze. Dílna tank opraví výměnou za jeden stupeň vozidla.
+downgrade.title;Opravit a vrátit se na stupeň {0}?
+downgrade.nothing;Vybavení na tanku zůstane stejné.
+downgrade.stored;Do skladu půjde: {0}.
+downgrade.back;Peníze ti zůstanou. Návrat na dnešní stupeň bude stát {0}.
+downgrade.yes;Ano, opravit
+material.alloy;slitina
+material.steel;ocel
+material.composite;kompozit
+material.alloy.detail;poloviční váha, slabší
+material.steel.detail;vyvážená, vydrží nejvíc
+material.composite.detail;nejlepší proti raketám
+item.thickness;{0} {1:0} mm
+item.era;Reaktivní bloky: {0}
+item.slats;Mříže: {0}
+item.aps;Aktivní ochrana (APS)
+item.camouflage;Maskování
+item.training;{0}, úroveň {1}
+item.level;Stupeň vozidla {0}
+workshop.title;Dílna
+workshop.reserve;Doporučená rezerva {0}
+workshop.tab.armor;Pancíř
+workshop.tab.addons;Doplňky
+workshop.tab.crew;Posádka
+workshop.tab.vehicle;Vozidlo
+workshop.tab.store;Sklad ({0})
+workshop.to_base;Zpět na základnu
+workshop.hint;Koupené zůstává a sestavu měníš zdarma. Co je příliš těžké, nejde nasadit.
+workshop.hint.repair;Tank je poškozený. Než ho opravíš na základně, dílna nic neprodá.
+workshop.level;Stupeň {0}
+workshop.now;Teď
+workshop.now_and_then;Teď a po změně
+workshop.battle;Co to znamená v boji
+workshop.mass;Hmotnost
+workshop.load;Váha pancíře
+workshop.capacity;Podvozek unese
+workshop.speed;Nejvyšší rychlost
+workshop.shell;Průbojná střela
+workshop.power;Výkon motoru
+workshop.tons;{0:0.0} t
+workshop.mm;{0:0} mm
+workshop.percent;{0:0} %
+workshop.times;{0:0.##}×
+workshop.material;Materiál
+workshop.thickness;Tloušťka zón
+workshop.thickness.hint;zónu vybereš i kliknutím v obrázku tanku
+workshop.next;další za {0}
+workshop.state.worn;použito
+workshop.state.owned;máš
+workshop.state.all;máš všechno
+workshop.state.price;za {0}
+workshop.state.level;od stupně {0}
+workshop.era;Reaktivní bloky (ERA)
+workshop.era.detail;výrazně zeslabí raketu, každý blok jednou za misi
+workshop.slats;Mříže
+workshop.slats.detail;zeslabí tři rakety, na střely z kanónu nepůsobí
+workshop.others;Ostatní
+workshop.others.detail;na celé vozidlo
+workshop.crew;Výcvik posádky
+workshop.crew.detail;Platí, když sedíš jinde. Přiblížení zaměřovače slouží i tobě.
+workshop.crew.level;Úroveň {0}
+workshop.skill.speed;Rychlost jízdy
+workshop.skill.spread;Rozptyl
+workshop.skill.reload;Nabíjení
+workshop.skill.zoom;Přiblížení
+workshop.skill.range;Dohled
+workshop.levels;Stupně vozidla
+workshop.levels.detail;Vyšší stupeň zlepší všechno najednou a otevře další ochranu.
+workshop.level.numbers;Podvozek unese {0:0} t pancíře, motor {1:0} %, průbojná střela {2:0} mm
+workshop.battle.level;Čelo hlavního tanku na Střední má 220 mm.
+workshop.battle.level.1;Slitina a ocel, mříže a maskování.
+workshop.battle.level.2;Navíc reaktivní bloky a otáčení trupu i s vypnutým motorem.
+workshop.battle.level.3;Navíc kompozitní pancíř.
+workshop.battle.level.4;Navíc aktivní ochrana proti raketám.
+workshop.battle.training;Výcvik zůstane, i když přijdeš o stupeň vozidla.
+workshop.battle.training.driver;Řidič pojede po trase rychleji, k tvojí rychlosti se přiblíží.
+workshop.battle.training.gunner;Střelec trefí víc a nabije dřív. Zaměřovač přiblíží víc i tobě.
+workshop.battle.training.navigator;Navigátor ti ohlásí nepřítele z větší dálky.
+workshop.battle.aps;Sestřelí {0} rakety za misi. Na střely z kanónu nepůsobí.
+workshop.battle.camouflage;Nepřátelé tě uvidí až z menší dálky. Rychlá jízda a výstřel účinek ruší.
+workshop.forecast.shell;Střela tanku {0:0} mm
+workshop.forecast.missile;Raketa {0:0} mm
+workshop.forecast.stops;zastaví se
+workshop.forecast.holes;prorazí
+workshop.forecast.will_stop;dnes prorazí, potom se zastaví
+workshop.forecast.will_not_stop;dnes se zastaví, potom prorazí
+workshop.spare;Podvozku zbude {0:0.0} t.
+workshop.over;Na podvozek je to o {0:0.0} t víc, než unese.
+workshop.buy;Koupit za {0}
+workshop.wear;Nasadit
+workshop.take_off;Sundat
+workshop.sell;Prodat za {0}
+workshop.worn;Tohle na tanku je
+workshop.top;Vyšší stupeň už není
+workshop.trained;Víc už se naučit nemůže
+workshop.thinner_first;Nejdřív kup předchozí tloušťku
+workshop.from_level;Až od stupně vozidla {0}
+workshop.too_heavy;Příliš těžké
+workshop.repair_first;Nejdřív oprav tank na základně
+workshop.no_money;Stojí {0}, chybí ti {1}
+workshop.store;Sklad
+workshop.store.empty;Všechno, co máš, je na tanku.
+workshop.store.detail;Věci, které vlastníš a nemáš na tanku. Nasadíš je zdarma, prodej vrátí polovinu ceny.
+workshop.below_reserve;Opravdu utratit i rezervu?
+workshop.below_reserve.detail;Zbude ti {0}. Na dvě opravy po neúspěchu je potřeba {1}.

@@ -16,7 +16,7 @@ namespace TankDestroyer.Game
             if (r == null) return;
             var end = r.End.ToString().ToLowerInvariant();
             var box = BaseScreens.Box(page, "Debriefing", 260, 90, 1400, 900, .88f);
-            BaseScreens.Label(box, s.Text(r.Mission.TextKey + ".title"), 50, 24, 1300, 28, Ui.Dim);
+            BaseScreens.Label(box, $"{s.Text(r.Mission.TextKey + ".title")}, {s.Text("difficulty." + r.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()}", 50, 24, 1300, 28, Ui.Dim);
             BaseScreens.Label(box, $"<b>{s.Text(r.Success ? "debrief.success" : "debrief.failure")}</b>", 50, 60, 1300, 60, r.Success ? DamagePanel.Good : DamagePanel.Bad);
             BaseScreens.Label(box, $"<b>{s.Text("mission.end." + end)}</b>", 50, 156, 1300, 32);
             BaseScreens.Label(box, s.Text("mission.advice." + end), 50, 206, 1300, 24, Ui.Accent);
@@ -39,8 +39,10 @@ namespace TankDestroyer.Game
             list.enableAutoSizing = true;
             (list.fontSizeMin, list.fontSizeMax) = (12, 23);
 
+            if (c.CanDowngrade) BaseScreens.Label(box, s.Text("debrief.downgrade"), 50, 748, 1300, 20, Grey);
             if (!r.Success && c.EmergencyRepair) BaseScreens.Label(box, s.Text("debrief.emergency"), 50, 748, 1300, 20, Grey);
-            if (!r.Success)
+            if (c.CanDowngrade) s.Button(box, "Downgrade", s.Text("base.downgrade"), 50, 790, 420, () => s.Show(BaseScreens.Page.DowngradeQuestion), true);
+            else if (!r.Success)
                 s.Button(box, "Retry", s.Text(needsRepair ? "debrief.repair_and_retry" : "debrief.retry"), 50, 790, 420, () =>
                 {
                     c.Repair();

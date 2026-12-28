@@ -14,6 +14,10 @@ namespace TankDestroyer.Core
         public float[] EnginePower = { 1, 1.08f, 1.16f, 1.25f }, Penetration = { 1, 1.1f, 1.2f, 1.3f };
         public int ElectricDriveLevel = 2, EraLevel = 2, CompositeLevel = 3, ApsLevel = 4;
 
+        [Header("What the enemy shoots with, for the forecast in the workshop")]
+        [Tooltip("By Difficulty, millimetres")] public float[] EnemyShell = { 120, 150, 180 };
+        public float EnemyMissile = 240;
+
         [Header("Prices")]
         [Tooltip("ArmorMaterial")] public int[] MaterialPrice = { 400, 0, 900 };
         [Tooltip("ArmorZone, for each step")] public int[] ThicknessPrice = { 240, 120, 120, 90, 120, 210, 120, 90 };

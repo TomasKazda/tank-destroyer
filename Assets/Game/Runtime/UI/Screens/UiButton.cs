@@ -7,7 +7,7 @@ namespace TankDestroyer.Game
 {
     static class UiButton
     {
-        static readonly Color Plain = new(.24f, .26f, .24f, .95f), Off = new(.17f, .18f, .17f, .9f), Ink = new(.08f, .08f, .06f);
+        static readonly Color Plain = new(.24f, .26f, .24f, .95f), Off = new(.17f, .18f, .17f, .9f);
 
         /// <param name="corner">Upper left = (0, 1); the position is measured from it.</param>
         public static Button Add(Transform parent, string name, string text, Vector2 position, Vector2 size, bool main, bool enabled, Action click)
@@ -28,7 +28,7 @@ namespace TankDestroyer.Game
             button.onClick.AddListener(() => click());
             var label = Ui.Label(rect, Vector2.zero, size.x - 16, 26, size.y, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
             label.text = $"<b>{text}</b>";
-            label.color = !enabled ? Ui.Dim : main ? Ink : Ui.Bright;
+            label.color = !enabled ? Ui.Dim : main ? Ui.Ink : Ui.Bright;
             return button;
         }
     }

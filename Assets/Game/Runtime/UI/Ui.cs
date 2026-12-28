@@ -7,7 +7,8 @@ namespace TankDestroyer.Game
     /// <summary>Small pieces the whole provisional screen is put together from.</summary>
     static class Ui
     {
-        public static readonly Color Panel = new(0, 0, 0, .68f), Bright = Color.white, Dim = new(1, 1, 1, .5f), Accent = new(1f, .85f, .2f);
+        public static readonly Color Panel = new(0, 0, 0, .68f), Bright = Color.white, Dim = new(1, 1, 1, .5f), Accent = new(1f, .85f, .2f),
+            Ink = new(.08f, .08f, .06f); // on the accent colour
 
         /// <summary>Anchor and pivot are the same corner, so position is always measured from it.</summary>
         public static RectTransform Rect(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)

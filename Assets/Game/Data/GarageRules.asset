@@ -28,6 +28,11 @@ MonoBehaviour:
   EraLevel: 2
   CompositeLevel: 3
   ApsLevel: 4
+  EnemyShell:
+  - 120
+  - 150
+  - 180
+  EnemyMissile: 240
   MaterialPrice: 900100000000000084030000i
   ThicknessPrice: f000000078000000780000005a00000078000000d2000000780000005a000000i
   EraPrice: 200

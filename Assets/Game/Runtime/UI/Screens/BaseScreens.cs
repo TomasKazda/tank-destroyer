@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>Everything outside the battle. Shows one page at a time and builds it anew from the state of the campaign.</summary>
     public sealed class BaseScreens : MonoBehaviour
     {
-        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing }
+        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion }
 
         [Serializable] public struct MissionCard { public MissionDefinition Mission; public Texture2D Picture; }
 
@@ -22,6 +22,8 @@ namespace TankDestroyer.Game
         public WeaponSpec Weapons;
         public GarageRules Prices;
         public CombatRules Combat;
+        public VehicleSpec Vehicle;
+        public CrewSkills Skills;
 
         TextTable _texts;
         RectTransform _page;
@@ -85,6 +87,9 @@ namespace TankDestroyer.Game
                 case Page.QuitQuestion: MenuScreen.BuildQuit(this, _page); break;
                 case Page.Base: BaseScreen.Build(this, _page); break;
                 case Page.Briefing: BriefingScreen.Build(this, _page); break;
+                case Page.Workshop: WorkshopScreen.Build(this, _page); break;
+                case Page.ReserveQuestion: WorkshopScreen.BuildReserveQuestion(this, _page); break;
+                case Page.DowngradeQuestion: BaseScreen.BuildDowngradeQuestion(this, _page); break;
                 case Page.Debriefing: DebriefScreen.Build(this, _page); break;
             }
             _shownAt = Time.unscaledTime;
@@ -105,14 +110,17 @@ namespace TankDestroyer.Game
             Show(Page.Base);
         }
 
+        /// <summary>What is open and chosen in the workshop, survives the page being built anew.</summary>
+        internal readonly WorkshopChoice Workshop = new();
+
         internal string Text(string key, params object[] args) => Texts.Get(key, args);
         internal string MissionText(string part) => Texts.Get($"{Mission.TextKey}.{part}");
 
         // --- small helpers of the pages, positions from the upper left corner of the area ---
 
         /// <summary>The second half of a double click must not press what has just appeared in the same place.</summary>
-        internal Button Button(Transform parent, string name, string text, float x, float y, float width, Action click, bool main = false, bool enabled = true) =>
-            UiButton.Add(parent, name, text, new Vector2(x, -y), new Vector2(width, 64), main, enabled, () =>
+        internal Button Button(Transform parent, string name, string text, float x, float y, float width, Action click, bool main = false, bool enabled = true, float height = 64) =>
+            UiButton.Add(parent, name, text, new Vector2(x, -y), new Vector2(width, height), main, enabled, () =>
             {
                 if (Time.unscaledTime - _shownAt >= IgnoreClicksSeconds) click();
             });
@@ -129,6 +137,7 @@ namespace TankDestroyer.Game
             var label = Ui.Label(parent, new Vector2(x, -y), width, size, size * 1.45f * lines, Vector2.up, align);
             label.text = text;
             label.color = color ?? Ui.Bright;
+            if (color == Ui.Ink) label.fontStyle = FontStyles.Bold; // thin dark letters get lost on yellow
             return label;
         }
 
@@ -147,7 +156,28 @@ namespace TankDestroyer.Game
             return lines.Count == 0 ? Text("tank.undamaged") : string.Join("\n", lines);
         }
 
-        internal static void Picture(Transform parent, VehicleCondition tank, float x, float y, float scale) =>
-            new TankPicture(parent, Vector2.up, new Vector2(x, -y), scale).Show(zone => tank.Zones[(int)zone], part => tank.Parts[(int)part], false, 0);
+        internal static TankPicture Picture(Transform parent, VehicleCondition tank, float x, float y, float scale, bool aps = false)
+        {
+            var picture = new TankPicture(parent, Vector2.up, new Vector2(x, -y), scale);
+            picture.Show(zone => tank.Zones[(int)zone], part => tank.Parts[(int)part], aps, 0);
+            return picture;
+        }
+
+        internal string Zone(int zone) => Text("zone." + ((ArmorZone)zone).ToString().ToLowerInvariant());
+
+        /// <summary>"Čelo věže 190 mm", "Reaktivní bloky: čelo"</summary>
+        internal string Name(Item item)
+        {
+            var key = "item." + item.Kind.ToString().ToLowerInvariant();
+            return item.Kind switch
+            {
+                ItemKind.Material => Text("material." + ((ArmorMaterial)item.Index).ToString().ToLowerInvariant()),
+                ItemKind.Thickness => Text(key, Ui.Capital(Zone(item.Index)), Combat.Of((ArmorZone)item.Index).Thickness(Campaign.Garage.Data.Thickness[item.Index])),
+                ItemKind.Era or ItemKind.Slats => Text(key, Zone(item.Index)),
+                _ => Text(key)
+            };
+        }
+
+        internal float TopSpeed(VehicleBuild build, int level) => Vehicle.TopSpeedAt(build.MassKg(Combat) / Prices.EnginePower[level - 1]);
     }
 }

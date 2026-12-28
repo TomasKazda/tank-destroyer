@@ -58,8 +58,9 @@ namespace TankDestroyer.Core
         public int RewardFor(MissionDefinition mission, Difficulty difficulty) => Mathf.RoundToInt(mission.At(difficulty).Reward * (IsDone(mission, difficulty) ? _rules.RepeatedReward : 1));
 
         public int RepairPrice => LastResult == null ? 0 : Economy.RepairCost(Tank, LastResult.Success ? LastResult.Reward : LastResult.Mission.At(LastResult.Difficulty).Reward, !LastResult.Success, _rules);
-        /// <summary>The money is not enough, the workshop takes what there is.</summary>
-        public bool EmergencyRepair => Money < RepairPrice;
+        bool TooPoor => Tank.NeedsRepair && Money < RepairPrice;
+        /// <summary>The money is not enough and there is no level to give up, the workshop takes what there is.</summary>
+        public bool EmergencyRepair => TooPoor && Garage.Level == 1;
         public int RefillPrice => Economy.RefillCost(Tank, _stock, _rules);
 
         public void Begin(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy)
@@ -116,7 +117,7 @@ namespace TankDestroyer.Core
 
         public void Repair()
         {
-            if (!Tank.NeedsRepair) return;
+            if (!Tank.NeedsRepair || CanDowngrade) return;
             var price = Math.Min(Money, RepairPrice);
             Spend(price);
             var ammo = Tank.Ammo;
@@ -126,7 +127,7 @@ namespace TankDestroyer.Core
         }
 
         /// <summary>The money is not enough and there is a level to give up.</summary>
-        public bool CanDowngrade => EmergencyRepair && Tank.NeedsRepair && Garage.Level > 1;
+        public bool CanDowngrade => TooPoor && Garage.Level > 1;
 
         /// <summary>The workshop mends everything and keeps one vehicle level; the money stays.</summary>
         public void RepairByDowngrade()

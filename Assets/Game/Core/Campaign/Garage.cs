@@ -223,6 +223,27 @@ namespace TankDestroyer.Core
             Data.Build = Fitted(Level);
         }
 
+        /// <summary>What coming back to the present level will cost.</summary>
+        public int ReturnPrice => (int)Math.Round(_rules.LevelPrice[Level - 1] * _rules.ReturnShare);
+
+        /// <summary>Things that would go to the store.</summary>
+        public IReadOnlyList<Item> LostByDowngrade
+        {
+            get
+            {
+                var after = new Garage(_rules, _combat, Copy(Data)) { Data = { Build = AfterDowngrade } };
+                var lost = new List<Item>(after.Stored);
+                foreach (var item in Stored) lost.Remove(item);
+                return lost;
+            }
+        }
+
+        static GarageData Copy(GarageData data) => new()
+        {
+            Level = data.Level, HighestLevel = data.HighestLevel, Materials = data.Materials, Thickness = data.Thickness, Training = data.Training,
+            Era = data.Era, Slats = data.Slats, Aps = data.Aps, Camouflage = data.Camouflage
+        };
+
         /// <summary>The tank after a downgrade, to show it before the player agrees.</summary>
         public VehicleBuild AfterDowngrade => Fitted(Math.Max(1, Level - 1));
 

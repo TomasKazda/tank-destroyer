@@ -40,11 +40,13 @@ public static class BuildBaseScene
         new GameObject("EventSystem").AddComponent<EventSystem>().gameObject.AddComponent<InputSystemUIInputModule>();
 
         var screens = new GameObject("Base").AddComponent<BaseScreens>();
-        screens.Missions = new[] { "FindAndDestroy", "HoldTheBridge" }.Select(n => new BaseScreens.MissionCard { Mission = Load<MissionDefinition>($"Data/Missions/{n}.asset"), Picture = Picture(n) }).ToArray();
+        screens.Missions = new[] { "FindAndDestroy", "HoldTheBridge", "Pursuit" }.Select(n => new BaseScreens.MissionCard { Mission = Load<MissionDefinition>($"Data/Missions/{n}.asset"), Picture = Picture(n) }).ToArray();
         screens.Background = Picture("Background");
         screens.TextSource = Load<TextAsset>("Data/texts.csv");
         screens.Rules = Load<EconomyRules>("Data/EconomyRules.asset");
         screens.Prices = MapKit.Asset<GarageRules>(Game + "Data/GarageRules.asset");
+        screens.Vehicle = Load<VehicleSpec>("Data/PlayerTank.asset");
+        screens.Skills = Load<CrewSkills>("Data/CrewSkills.asset");
         screens.Combat = Load<CombatRules>("Data/CombatRules.asset");
         screens.Weapons = Load<WeaponSpec>("Data/PlayerWeapons.asset");
         EditorSceneManager.SaveScene(scene, Game + "Scenes/Base.unity");

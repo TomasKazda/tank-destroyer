@@ -57,7 +57,7 @@ namespace TankDestroyer.Tests
 
         [Test] public void Downgrade_is_offered_only_when_the_money_is_short_and_there_is_a_level_to_give()
         {
-            Fail(); Assert.IsFalse(_state.CanDowngrade, "level 1 has the emergency repair"); _state.Repair(); Earn(1300); Buy(Level); Assert.IsFalse(_state.CanDowngrade, "nothing to repair"); Fail(); Assert.IsTrue(_state.CanDowngrade); _state.RepairByDowngrade(); Assert.AreEqual(1, _state.Garage.Level); Assert.AreEqual(100, _state.Money); Assert.IsTrue(_state.CanStart);
+            Fail(); Assert.IsFalse(_state.CanDowngrade, "level 1 has the emergency repair"); _state.Repair(); Earn(1300); Buy(Level); Assert.IsFalse(_state.CanDowngrade, "nothing to repair"); Fail(); Assert.IsTrue(_state.CanDowngrade); Assert.IsFalse(_state.EmergencyRepair); _state.Repair(); Assert.IsFalse(_state.CanStart, "a level or money, nothing in between"); _state.RepairByDowngrade(); Assert.AreEqual(1, _state.Garage.Level); Assert.AreEqual(100, _state.Money); Assert.IsTrue(_state.CanStart);
             Assert.AreEqual(480, _state.Garage.Price(Level)); Earn(2000); Fail(); Assert.IsFalse(_state.CanDowngrade, "enough money");
         }
 
