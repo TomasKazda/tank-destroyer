@@ -17,7 +17,7 @@ namespace TankDestroyer.Game
         [Tooltip("The links are drawn only while this part is on screen; a plain belt replaces them in the distance")] public Renderer Near;
 
         readonly TrackPath _path = new();
-        readonly Vector3[] _circles = new Vector3[9];
+        Vector3[] _circles;
         Matrix4x4[] _matrices;
         TankChassis _chassis;
         Transform[] _wheels;
@@ -29,6 +29,7 @@ namespace TankDestroyer.Game
             var sockets = GetComponentInParent<TankSockets>();
             _wheels = Left ? sockets.WheelsLeft : sockets.WheelsRight;
             _matrices = new Matrix4x4[Links];
+            _circles = new Vector3[_wheels.Length + 2];
         }
 
         void LateUpdate()

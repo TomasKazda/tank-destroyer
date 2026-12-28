@@ -216,7 +216,7 @@ namespace TankDestroyer.Editor
             return paint;
         }
 
-        bool InBelt(float x, float z)
+        public bool InBelt(float x, float z)
         {
             foreach (var b in Belts)
             {
@@ -226,7 +226,7 @@ namespace TankDestroyer.Editor
             return false;
         }
 
-        float ToRoad(Vector2 p)
+        public float ToRoad(Vector2 p)
         {
             var best = float.MaxValue;
             foreach (var road in Roads)

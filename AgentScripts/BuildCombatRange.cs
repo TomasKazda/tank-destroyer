@@ -76,13 +76,14 @@ public static class BuildCombatRange
         Enemy("EnemyMissileCarrier", new Vector2(30, 350), new Vector2(-120, 340));
 
         MapKit.Light();
+        new Scenery("CombatRange", map, new Scenery.Plan { Height = Height, Half = 450 }).Dress(0, 1);
         var tank = map.Player(0, -390);
         var setup = new GameObject("Battle").AddComponent<BattleSetup>();
         setup.Presets = presets;
         setup.Player = tank.GetComponent<VehicleHealth>();
         MapKit.Camera(map.On(-8, -402, 5));
 
-        EditorSceneManager.SaveScene(scene, MapKit.Scenes + "CombatRange.unity");
+        Scenery.Save(scene, "CombatRange");
         AssetDatabase.SaveAssets();
         return "CombatRange saved, " + string.Join(", ", presets.Select(p => $"{p.name} {p.Build.LoadKg(setup.Player.Rules) / 1000:0.0} t"));
 

@@ -636,6 +636,7 @@ settings.title;Nastavení
 settings.back;Zpět
 settings.tab.controls;Ovládání
 settings.tab.screen;Obraz
+settings.tab.sound;Zvuk
 settings.tab.hints;Nápovědy
 settings.on;Ano
 settings.off;Ne
@@ -660,6 +661,18 @@ settings.mode.window;Okno
 settings.apply;Použít
 settings.vsync;Svislá synchronizace
 settings.vsync.note;Zabrání trhání obrazu a sníží zátěž grafické karty. Bez ní hra reaguje o něco rychleji.
+settings.quality;Kvalita obrazu
+settings.quality.auto;Automatická
+settings.quality.saving;Úsporná
+settings.quality.balanced;Vyvážená
+settings.quality.full;Plná
+settings.quality.auto.note;Hra vybírá podle grafické karty, teď používá úroveň {0}.
+settings.quality.note;Nižší kvalita ubere trávu, stíny a kouř a obraz vykreslí hruběji. Dohled nepřátel ani posádky se nemění.
+settings.volume;Celková hlasitost
+settings.volume.battle;Vozidla a boj
+settings.volume.ambient;Prostředí
+settings.volume.signals;Hlášení a tlačítka
+settings.volume.note;Střelec a navigátor sedí uvnitř tanku, proto okolí slyší tlumeně.
 settings.keep;Ponechat toto nastavení obrazu?
 settings.keep.left;Za {0} s se vrátí původní.
 settings.keep.yes;Ponechat

@@ -43,6 +43,8 @@ namespace TankDestroyer.Game
         /// <summary>Buildings only: 1 = destroyed.</summary>
         public float StructureDamage { get; private set; }
         public event Action<HitReport> WasHit;
+        /// <summary>How the last hit ended.</summary>
+        public HitReport LastHit { get; private set; }
         public event Action AmmoRackHit;
         public event Action<VehiclePart> PartChanged;
         public event Action Equipped;
@@ -105,7 +107,7 @@ namespace TankDestroyer.Game
             {
                 StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo] / StructureStrength);
                 if (StructureDamage > .999f) StructureDamage = 1; // rounding of the shares
-                WasHit?.Invoke(new HitReport { Armor = new ArmorResult { Outcome = hit.MachineGun ? HitOutcome.Stopped : HitOutcome.Penetrated }, Parts = Array.Empty<VehiclePart>(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
+                WasHit?.Invoke(LastHit = new HitReport { Armor = new ArmorResult { Outcome = hit.MachineGun ? HitOutcome.Stopped : HitOutcome.Penetrated }, Parts = Array.Empty<VehiclePart>(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
                 return;
             }
             var turret = hit.Part && hit.Part.IsChildOf(_sockets.Turret);
@@ -127,7 +129,7 @@ namespace TankDestroyer.Game
                 HurtOutside(hit);
                 if (armor.Outcome == HitOutcome.Penetrated) rackHit = HurtInside(hit, armor);
             }
-            WasHit?.Invoke(new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, AmmoLost = rackHit, ShooterId = hit.ShooterId });
+            WasHit?.Invoke(LastHit = new HitReport { Armor = armor, Zone = zone, Parts = _worse.ToArray(), Ammo = hit.Shot.Ammo, AmmoLost = rackHit, ShooterId = hit.ShooterId });
             if (!rackHit) return;
             _turret.Ammo.Lose(Rules.RackLoss);
             AmmoRackHit?.Invoke();

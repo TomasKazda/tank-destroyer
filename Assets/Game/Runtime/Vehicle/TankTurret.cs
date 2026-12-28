@@ -154,9 +154,13 @@ namespace TankDestroyer.Game
             var direction = Scatter(Weapons.SpreadDeg * DamageSpread);
             var barrel = _sockets.Muzzle.position - _sockets.Gun.position;
             if (Ballistics.Raycast(_sockets.Gun.position, barrel.normalized, barrel.magnitude, _body, out var hit))
+            {
                 Ballistics.Report(hit, direction, shot, OwnerId); // the barrel already reaches into it
+                BattleEvents.Land(hit, direction, shot.Ammo);
+            }
             else if (shot.Ammo == AmmoType.Missile) Missile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, shot);
             else Projectile.Launch(_sockets.Muzzle.position, direction * Weapons.MuzzleSpeed, _body, OwnerId, shot);
+            BattleEvents.Fire(this, _sockets.Muzzle.position, direction, shot.Ammo);
             CannonFired?.Invoke();
         }
 
@@ -167,7 +171,12 @@ namespace TankDestroyer.Game
             var direction = Quaternion.AngleAxis(_lift, _sockets.Gun.right) * Scatter(Weapons.MgSpreadDeg);
             var from = _sockets.CoaxMuzzle.position;
             var found = Ballistics.Raycast(from, direction, Weapons.MgRange, _body, out var hit);
-            if (found) Ballistics.Report(hit, direction, Shot(AmmoType.MachineGun, hit.distance), OwnerId);
+            BattleEvents.Fire(this, from, direction, AmmoType.MachineGun);
+            if (found)
+            {
+                Ballistics.Report(hit, direction, Shot(AmmoType.MachineGun, hit.distance), OwnerId);
+                BattleEvents.Land(hit, direction, AmmoType.MachineGun);
+            }
 
             _mgTracer.SetPosition(0, from);
             _mgTracer.SetPosition(1, found ? hit.point : from + direction * Weapons.MgRange);

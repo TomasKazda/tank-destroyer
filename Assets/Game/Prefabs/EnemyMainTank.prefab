@@ -683,6 +683,7 @@ MonoBehaviour:
   Structure: 0
   StructureStrength: 1
   HitsPerTrackStep: 1
+  HolesPerDamage: 1
   Compartments: 0
   LayoutScale: {x: 1, y: 1, z: 1}
 --- !u!114 &2378316661411504338
@@ -736,7 +737,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.EnemyVehicle
   Spec: {fileID: 11400000, guid: 53ef581277a4b5f40ae82563b05755ee, type: 2}
   Path: []
+  Passive: 0
   TakesCover: 0
+  Flanks: 0
+  RackHits: 1
+  WeakSpots: 0
   Halted: 0
   FleeShare: 0.5
   _aimHeight: 1.3

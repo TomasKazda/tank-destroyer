@@ -75,7 +75,7 @@ public static class ImportArt
         importer.animationType = ModelImporterAnimationType.None;
         importer.preserveHierarchy = true;
         importer.importCameras = importer.importLights = false;
-        importer.isReadable = path.Contains("Grass") || path.Contains("Mast"); // the terrain combines detail meshes, a test looks for gaps in the mast
+        importer.isReadable = path.Contains("Grass") || path.Contains("Mast") || path.Contains("Fern") || path.Contains("House"); // the terrain combines detail meshes, a test looks for gaps in the mast
         foreach (var m in materials) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), m);
         importer.SaveAndReimport();
     }
@@ -107,14 +107,47 @@ public static class ImportArt
         Material Nature(string name, string color, string normal, string mask, float smooth, Color? tint = null, bool cutout = false) =>
             Lit(World + $"Materials/{name}.mat", Texture(World + "Textures/" + color, true, cutout: cutout), normal == null ? null : Texture(World + "Textures/" + normal, false, true),
                 mask == null ? null : Texture(World + "Textures/" + mask, false), smooth, tint, cutout);
-        var twigs = Nature("FirTwigs", "FirTwigs_BaseColor.png", "FirTwigs_Normal.jpg", null, .12f, new Color(.95f, 1f, .82f), true);
+        Material twigs, grass, shrub;
         var bark = Nature("FirBark", "FirBark_BaseColor.jpg", "FirBark_Normal.jpg", null, .1f);
-        var grass = Nature("Grass", "Grass_BaseColor.png", null, null, .1f, new Color(1f, .97f, .7f), true);
-        var shrub = Nature("Shrub", "Shrub_BaseColor.png", "Shrub_Normal.jpg", null, .12f, new Color(.85f, .9f, .7f), true);
         var rock = Nature("Rock", "Rock_BaseColor.jpg", "Rock_Normal.jpg", null, .12f);
         var trunk = Nature("Trunk", "Trunk_BaseColor.jpg", "Trunk_Normal.jpg", null, .1f);
         var brick = Nature("Brick", "Brick_BaseColor.jpg", "Brick_Normal.jpg", "Brick_Mask.png", .5f, new Color(1f, .84f, .7f));
         var plaster = Nature("Plaster", "Plaster_BaseColor.jpg", "Plaster_Normal.jpg", "Plaster_Mask.png", .8f, new Color(.74f, .69f, .59f));
+        var others = new System.Collections.Generic.List<Material>();
+        Material Leafy(string name, string color, Color tint, float sway, float flutter, float height, bool press = false, float vary = .25f)
+        {
+            var path = World + $"Materials/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m) AssetDatabase.CreateAsset(m = new Material(Shader.Find("Tank Destroyer/Plant")), path);
+            m.shader = Shader.Find("Tank Destroyer/Plant");
+            m.SetTexture("_BaseMap", Texture(World + "Textures/" + color, true, cutout: true));
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_Sway", sway);
+            m.SetFloat("_Flutter", flutter);
+            m.SetFloat("_Height", height);
+            m.SetFloat("_Press", press ? 1 : 0);
+            m.SetFloat("_Vary", vary);
+            m.renderQueue = 2450;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+        twigs = Leafy("FirTwigs", "FirTwigs_BaseColor.png", new Color(.95f, 1f, .82f), .22f, .02f, 9);
+        grass = Leafy("Grass", "Grass_BaseColor.png", new Color(1f, .97f, .7f), .1f, .012f, .6f, true, .35f);
+        shrub = Leafy("Shrub", "Shrub_BaseColor.png", new Color(.85f, .9f, .7f), .12f, .025f, 2.5f);
+        others.Add(Leafy("Leaves", "Leaves_BaseColor.png", new Color(.6f, .66f, .42f), .25f, .035f, 9));
+        others.Add(Leafy("Fern", "Fern_BaseColor.png", new Color(.9f, .95f, .75f), .04f, .012f, .6f));
+        others.Add(Nature("LeafBark", "LeafBark_BaseColor.jpg", null, null, .1f));
+        others.Add(Nature("Crate", "Crate_BaseColor.jpg", null, null, .12f));
+        others.Add(Nature("Barrel", "Barrel_BaseColor.jpg", "Barrel_Normal.jpg", null, .3f, new Color(.55f, .62f, .5f)));
+        others.Add(Nature("PoleWood", "PoleWood_BaseColor.jpg", null, null, .1f));
+        others.Add(Nature("PolePieces", "PolePieces_BaseColor.jpg", null, null, .3f));
+        foreach (var (name, smooth, tint) in new[] { ("Concrete", .55f, new Color(.8f, .78f, .74f)), ("RoofTiles", .6f, new Color(.72f, .66f, .62f)), ("Planks", .5f, new Color(.95f, .95f, .95f)), ("Iron", .75f, new Color(.9f, .86f, .82f)),
+                     ("DryMud", .5f, Color.white), ("Hessian", .4f, new Color(.95f, .92f, .82f)) })
+            others.Add(Nature(name, name + "_BaseColor.jpg", name + "_Normal.jpg", name + "_Mask.png", smooth, tint));
+        others.Add(Lit(World + "Materials/Glass.mat", null, null, null, .9f, new Color(.03f, .035f, .04f)));
+        others.Add(Lit(World + "Materials/Steel.mat", null, null, null, .35f, new Color(.16f, .15f, .14f)));
+        others.Add(Nature("Track", "Track_BaseColor.jpg", "Track_Normal.jpg", "Track_Mask.png", .4f, new Color(.92f, .86f, .78f)));
         Nature("Cliff", "Cliff_BaseColor.jpg", "Cliff_Normal.jpg", "Cliff_Mask.png", .8f);
         foreach (var name in new[] { "Meadow", "ForestFloor", "Mud", "Track" })
         {
@@ -123,7 +156,7 @@ public static class ImportArt
             Texture(World + $"Textures/{name}_Mask.png", false);
         }
         foreach (var path in Directory.GetFiles(World + "Models", "*.fbx").Select(p => p.Replace('\\', '/')))
-            Model(path, new[] { twigs, bark, grass, shrub, rock, trunk, brick, plaster });
+            Model(path, new[] { twigs, bark, grass, shrub, rock, trunk, brick, plaster }.Concat(others).ToArray());
 
         var sky = (TextureImporter)AssetImporter.GetAtPath(World + "Textures/Sky.exr");
         sky.maxTextureSize = 4096;

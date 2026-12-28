@@ -27,24 +27,14 @@ namespace TankDestroyer.Game
 
         public static Missile Launch(Vector3 position, Vector3 velocity, Rigidbody ownBody, int shooterId, in Shot shot)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var go = Instantiate(Resources.Load<GameObject>("Missile"));
             go.name = "Missile";
-            DestroyImmediate(go.GetComponent<Collider>());
             go.transform.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
-            go.transform.localScale = new Vector3(.18f, .18f, 1.2f);
             var missile = go.AddComponent<Missile>();
             missile._ownBody = ownBody;
             missile._shot = shot;
             missile._speed = velocity.magnitude;
             missile.ShooterId = shooterId;
-
-            var smoke = go.AddComponent<TrailRenderer>();
-            smoke.sharedMaterial = Projectile.TracerMaterial;
-            smoke.time = 1.2f;
-            smoke.startWidth = .25f;
-            smoke.endWidth = 1.1f;
-            smoke.startColor = new Color(1f, .9f, .75f, .9f);
-            smoke.endColor = new Color(.8f, .8f, .8f, 0);
             return missile;
         }
 
@@ -62,19 +52,20 @@ namespace TankDestroyer.Game
             {
                 _shot.Distance += hit.distance;
                 Ballistics.Report(hit, transform.forward, _shot, ShooterId);
-                Flash.Show(hit.point, 1.6f, new Color(1f, .7f, .3f, .9f));
+                BattleEvents.Land(hit, transform.forward, AmmoType.Missile);
                 Remove();
                 return;
             }
             transform.position += transform.forward * step;
             _shot.Distance += step;
+            Effects.Instance.MissileSmoke(transform.position - transform.forward * step, transform.position - transform.forward * .5f);
             _age += dt;
             if (_age > LifeSeconds) Remove();
         }
 
         public void ShootDown()
         {
-            Flash.Show(transform.position, 1.2f, new Color(1f, .9f, .6f, .9f));
+            BattleEvents.Explode(transform.position, 1.1f);
             Remove();
         }
 

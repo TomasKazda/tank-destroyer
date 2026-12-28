@@ -42,6 +42,7 @@ public static class RunTests
 
     public static string Run()
     {
+        UnityEditor.EditorUtility.audioMasterMute = true; // a battle a hundred times faster is not nice to hear
         var request = File.ReadAllText(Request).Trim().Split(new[] { ';' }, 2);
         File.Delete(Results);
         var api = ScriptableObject.CreateInstance<TestRunnerApi>();

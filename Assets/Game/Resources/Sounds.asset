@@ -1,0 +1,304 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4263acf8fb5a8864c8567c2d2df3f56f, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: TankDestroyer.Game::TankDestroyer.Game.SoundBank
+  Entries:
+  - Key: EngineIdle
+    Group: 0
+    Volume: 0.5
+    Near: 5
+    Far: 180
+    Clips:
+    - {fileID: 8300000, guid: 3f0efb395b8d4564e914e9a5c6c10ec6, type: 3}
+  - Key: EngineDrive
+    Group: 0
+    Volume: 0.6
+    Near: 6
+    Far: 320
+    Clips:
+    - {fileID: 8300000, guid: 566b2fb72f29c7e4aa4abb0033d71d07, type: 3}
+  - Key: Tracks
+    Group: 0
+    Volume: 0.5
+    Near: 6
+    Far: 260
+    Clips:
+    - {fileID: 8300000, guid: 15dade3b5786c644091e86f6cf1831b6, type: 3}
+  - Key: OtherEngine
+    Group: 0
+    Volume: 0.75
+    Near: 9
+    Far: 420
+    Clips:
+    - {fileID: 8300000, guid: 823b0544194da1c4bbd7aa27ca01ea8d, type: 3}
+  - Key: EngineStart
+    Group: 0
+    Volume: 0.8
+    Near: 6
+    Far: 250
+    Clips:
+    - {fileID: 8300000, guid: 52a269d9f24e67245be5adcb911eafbf, type: 3}
+  - Key: EngineStop
+    Group: 0
+    Volume: 0.7
+    Near: 6
+    Far: 250
+    Clips:
+    - {fileID: 8300000, guid: 0d6b7ac1475790d43827c622fd702761, type: 3}
+  - Key: EngineFail
+    Group: 0
+    Volume: 0.8
+    Near: 6
+    Far: 250
+    Clips:
+    - {fileID: 8300000, guid: 311ff8ff67e6adf459cfe3ecb45db5c7, type: 3}
+  - Key: TurretLoop
+    Group: 0
+    Volume: 0.28
+    Near: 3
+    Far: 60
+    Clips:
+    - {fileID: 8300000, guid: e9bfb14ff2a904a4cb5d8f1df7862cbe, type: 3}
+  - Key: TurretStop
+    Group: 0
+    Volume: 0.22
+    Near: 3
+    Far: 60
+    Clips:
+    - {fileID: 8300000, guid: caabf83e26f829449befae11138d9044, type: 3}
+  - Key: CannonFire
+    Group: 0
+    Volume: 1
+    Near: 26
+    Far: 1800
+    Clips:
+    - {fileID: 8300000, guid: 32652bc7fa5812f468148dfb79caf495, type: 3}
+    - {fileID: 8300000, guid: f4830d8201d118944a314cb53a32e15a, type: 3}
+    - {fileID: 8300000, guid: f5ee61db345d9c94bb7b3f69b60bb317, type: 3}
+  - Key: CannonFar
+    Group: 0
+    Volume: 0.95
+    Near: 120
+    Far: 2500
+    Clips:
+    - {fileID: 8300000, guid: b6f188e1b00baab40a926a6bd8c9a48d, type: 3}
+    - {fileID: 8300000, guid: 5f556b0fce8b2e642885de9a82e5eb4e, type: 3}
+    - {fileID: 8300000, guid: 944a2ca260fe7364fb20a7528e72d228, type: 3}
+    - {fileID: 8300000, guid: c781431e923241b4a8908e502ebacc26, type: 3}
+    - {fileID: 8300000, guid: 214b9e6278c1057479ab6d73afd4cebb, type: 3}
+  - Key: Reload
+    Group: 0
+    Volume: 0.5
+    Near: 3
+    Far: 40
+    Clips:
+    - {fileID: 8300000, guid: ca595866b8d481b4dbee7e41b0a650c0, type: 3}
+  - Key: ReloadDone
+    Group: 0
+    Volume: 0.55
+    Near: 3
+    Far: 40
+    Clips:
+    - {fileID: 8300000, guid: dcc609bbb9e1c3e479186aa4a5f0dd2a, type: 3}
+  - Key: MachineGun
+    Group: 0
+    Volume: 0.7
+    Near: 14
+    Far: 1000
+    Clips:
+    - {fileID: 8300000, guid: 6acf1ed926c5a034ea381314fdf4fe1d, type: 3}
+  - Key: MachineGunEnd
+    Group: 0
+    Volume: 0.7
+    Near: 14
+    Far: 1000
+    Clips:
+    - {fileID: 8300000, guid: 142c0563d521ec746963a3a7ede3e0f6, type: 3}
+  - Key: MissileFire
+    Group: 0
+    Volume: 0.95
+    Near: 22
+    Far: 1600
+    Clips:
+    - {fileID: 8300000, guid: 37a5a05bf52937e4e94c12188c28d161, type: 3}
+    - {fileID: 8300000, guid: 41cff005c84e2de43adf1859626b50cb, type: 3}
+  - Key: MissileFly
+    Group: 0
+    Volume: 0.8
+    Near: 9
+    Far: 500
+    Clips:
+    - {fileID: 8300000, guid: acad5d17a93df584db25f47f83372e72, type: 3}
+  - Key: Explosion
+    Group: 0
+    Volume: 0.9
+    Near: 22
+    Far: 1500
+    Clips:
+    - {fileID: 8300000, guid: cc6887667d441d4488845954824150ef, type: 3}
+    - {fileID: 8300000, guid: edad0c711baea14409098c5a4695e91a, type: 3}
+  - Key: ExplosionBig
+    Group: 0
+    Volume: 1
+    Near: 45
+    Far: 2400
+    Clips:
+    - {fileID: 8300000, guid: 0b41093b06aaa4e4c99110ee3a33a18a, type: 3}
+  - Key: ExplosionFar
+    Group: 0
+    Volume: 0.9
+    Near: 110
+    Far: 2500
+    Clips:
+    - {fileID: 8300000, guid: d939a34b80b11a04ba1a81692e5f563e, type: 3}
+    - {fileID: 8300000, guid: c9ce11383ca1f374693aedd39998b95f, type: 3}
+  - Key: HitGround
+    Group: 0
+    Volume: 0.8
+    Near: 15
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 9cc3b972364b8aa4a8aee745357dc501, type: 3}
+    - {fileID: 8300000, guid: 3c4bed72707e15445b61fd9d90602063, type: 3}
+  - Key: Ricochet
+    Group: 0
+    Volume: 0.8
+    Near: 12
+    Far: 700
+    Clips:
+    - {fileID: 8300000, guid: c9c78bb2c39e6754a9e4c06cc2a733dd, type: 3}
+    - {fileID: 8300000, guid: fd70b9778a14fe646bad8258898f1c00, type: 3}
+    - {fileID: 8300000, guid: 6836f098508831c4ba6f2cb93192c3ac, type: 3}
+  - Key: ArmorHit
+    Group: 0
+    Volume: 0.9
+    Near: 16
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 8a5c98a0934316249923ceadf3f85862, type: 3}
+    - {fileID: 8300000, guid: b1affe7a9ed557e4c820175a65c172f6, type: 3}
+  - Key: Penetration
+    Group: 0
+    Volume: 1
+    Near: 20
+    Far: 1100
+    Clips:
+    - {fileID: 8300000, guid: 08f2244365906bf478686b5d443a788d, type: 3}
+    - {fileID: 8300000, guid: 124b60f2711cb804ab4d38d6eaa6ec49, type: 3}
+  - Key: HitInside
+    Group: 0
+    Volume: 1
+    Near: 10
+    Far: 100
+    Clips:
+    - {fileID: 8300000, guid: efe40f1121b8c3f43aa6998270894bf7, type: 3}
+  - Key: Pebble
+    Group: 0
+    Volume: 0.35
+    Near: 6
+    Far: 200
+    Clips:
+    - {fileID: 8300000, guid: 08edb71b6d47d86419eb64b50e085b93, type: 3}
+    - {fileID: 8300000, guid: 118331746245a7245b8f720c3e7be5bf, type: 3}
+    - {fileID: 8300000, guid: 8097a13f46d9997478659f62549ca85d, type: 3}
+  - Key: Splash
+    Group: 0
+    Volume: 0.7
+    Near: 12
+    Far: 600
+    Clips:
+    - {fileID: 8300000, guid: a5226f9bb3ffddd469ecc0259a6bb863, type: 3}
+  - Key: PoleFalls
+    Group: 0
+    Volume: 0.8
+    Near: 9
+    Far: 300
+    Clips:
+    - {fileID: 8300000, guid: 2076f1836076bab4798cd085d800bc31, type: 3}
+  - Key: Repair
+    Group: 0
+    Volume: 0.5
+    Near: 4
+    Far: 60
+    Clips:
+    - {fileID: 8300000, guid: 786059fc7d15b10458e5810081d0efe8, type: 3}
+  - Key: Fire
+    Group: 1
+    Volume: 0.8
+    Near: 7
+    Far: 170
+    Clips:
+    - {fileID: 8300000, guid: 03aeb6f6258186a4b86ed1f5575e5bbf, type: 3}
+  - Key: Wind
+    Group: 1
+    Volume: 0.9
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: d35c268694180e54299dd219dfc45099, type: 3}
+  - Key: Birds
+    Group: 1
+    Volume: 0.9
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 902366be6b4c4ab4881af7874fe9ce1a, type: 3}
+  - Key: RadioIn
+    Group: 2
+    Volume: 0.35
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: baf1d782bc0184742ae1675b2c8237c6, type: 3}
+  - Key: Warning
+    Group: 2
+    Volume: 0.3
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 010748c8f1b2e0e408b23cb0bb6f5a6d, type: 3}
+  - Key: Click
+    Group: 2
+    Volume: 0.45
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: e5f29448624aecf4493acf430ce55e6e, type: 3}
+  - Key: Buy
+    Group: 2
+    Volume: 0.6
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 6040b5f5a82723e47b7daadc928d7cb8, type: 3}
+  - Key: Mark
+    Group: 2
+    Volume: 0.5
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 783007e5a1e9d3d429ae0ba2675a4e57, type: 3}
+  - Key: Won
+    Group: 2
+    Volume: 0.55
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: 9c441288bad15f346b2dc37a1f86aad1, type: 3}
+  - Key: Lost
+    Group: 2
+    Volume: 0.55
+    Near: 8
+    Far: 900
+    Clips:
+    - {fileID: 8300000, guid: d4674c051ef51804996cf90993bf676d, type: 3}

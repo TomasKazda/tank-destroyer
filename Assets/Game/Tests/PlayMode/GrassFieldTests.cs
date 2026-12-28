@@ -30,7 +30,7 @@ namespace TankDestroyer.Tests
             var mesh = tuft.GetComponent<MeshFilter>().sharedMesh;
             field.Levels = new[] { new GrassField.Detail { Distance = 100, Share = 1, Meshes = new[] { mesh } } }; field.Material = tuft.GetComponent<Renderer>().sharedMaterial;
             yield return null; yield return null;
-            Assert.AreEqual(3, field.Count);
+            Assert.AreEqual(3, System.Linq.Enumerable.Count(field.Places));
             foreach (var place in field.Places) Assert.AreEqual(5, place.y, .05f);
         }
     }

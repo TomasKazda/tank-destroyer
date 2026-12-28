@@ -222,8 +222,8 @@ namespace TankDestroyer.Game
             (_messageBox, _message) = Banner("Message", top, -120, 860, 38, 24);
             (_endBox, _end) = Banner("End", new Vector2(.5f, .5f), 170, 900, 100, 28);
 
-            _keys = Ui.Label(_root.transform, new Vector2(24, -24), 600, 20, 28, Vector2.up);
-            _keys.color = Ui.Dim;
+            _keys = Ui.Label(Ui.Box("Keys", _root.transform, Vector2.up, new Vector2(24, -20), new Vector2(240, 30)), new Vector2(10, -3), 224, 18, 26, Vector2.up);
+            _keys.color = new Color(1, 1, 1, .8f);
             NameKeys();
             Controls.Changed += NameKeys;
 

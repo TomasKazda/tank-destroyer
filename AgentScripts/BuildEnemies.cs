@@ -74,6 +74,7 @@ public static class BuildEnemies
         sockets.Muzzle = Empty("Muzzle", sockets.Gun, new Vector3(0, 0, barrel));
         sockets.CoaxMuzzle = sockets.Muzzle;
         sockets.CameraTarget = Empty("CameraTarget", root.transform, new Vector3(0, 2, 0));
+        sockets.TrackThickness = wheels > 0 ? Thickness : 0;
         sockets.WheelsLeft = Wheels(-halfTrack);
         sockets.WheelsRight = Wheels(halfTrack);
         root.AddComponent<TankChassis>().Spec = spec;
@@ -90,11 +91,165 @@ public static class BuildEnemies
             var all = new Transform[wheels];
             for (var i = 0; i < wheels; i++)
             {
-                all[i] = Empty("Wheel", root.transform, new Vector3(x, .35f, length / 2 - i * length / (wheels - 1)));
-                Shape(PrimitiveType.Cylinder, "Tyre", all[i], Vector3.zero, new Vector3(.7f, .15f, .7f), rubber, false, new Vector3(0, 0, 90));
+                all[i] = Empty("Wheel", root.transform, new Vector3(x, .35f + (wheels > 0 ? Thickness : 0), length / 2 - i * length / (wheels - 1)));
+                TankPart(x < 0 ? "Wheel_L_01" : "Wheel_R_01", all[i]);
             }
             return all;
         }
+    }
+
+    // --- looks -----------------------------------------------------------------------------
+    const string Look = "Assets/Art/Enemies/";
+    const float Thickness = .048f, Narrow = .74f; // of the track; its width compared to the tank's
+    static readonly TrackPath Path = new();
+
+    static Mesh TankMesh(string name) => System.Array.Find(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Tank/Tank.fbx").GetComponentsInChildren<MeshFilter>(true), f => f.name == name).sharedMesh;
+    static Material Running => AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Tank/Materials/EnemyTankRunning.mat");
+
+    static void TankPart(string name, Transform at)
+    {
+        var part = Empty(name, at, Vector3.zero);
+        part.localScale = new Vector3(Narrow, 1, 1);
+        part.gameObject.AddComponent<MeshFilter>().sharedMesh = TankMesh(name);
+        part.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Running;
+    }
+
+    static Material Painted(string name)
+    {
+        Texture2D Picture(string kind, bool color, bool normal = false)
+        {
+            var path = $"{Look}{name}_{kind}.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = color;
+            importer.streamingMipmaps = true;
+            importer.anisoLevel = 8;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            if (AssetDatabase.WriteImportSettingsIfDirty(path)) importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+        var file = $"{Look}{name}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(file);
+        if (!m) AssetDatabase.CreateAsset(m = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Tank/Materials/TankBody.mat")), file);
+        var mask = Picture("Mask", false);
+        m.SetTexture("_BaseMap", Picture("BaseColor", true));
+        m.SetTexture("_BumpMap", Picture("Normal", false, true));
+        m.SetTexture("_MetallicGlossMap", mask);
+        m.SetTexture("_OcclusionMap", mask);
+        m.SetColor("_BaseColor", Color.white);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>The model on its pivot; the plain boxes stay for the shells and are not drawn.</summary>
+    static void Dress(Transform part, string model, Material paint)
+    {
+        var path = Look + model + ".fbx";
+        var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+        importer.materialImportMode = ModelImporterMaterialImportMode.None;
+        importer.importNormals = ModelImporterNormals.Import;
+        importer.importTangents = ModelImporterTangents.CalculateMikk;
+        importer.importAnimation = false;
+        importer.preserveHierarchy = true;
+        if (AssetDatabase.WriteImportSettingsIfDirty(path)) importer.SaveAndReimport();
+        foreach (Transform child in part)
+            if (child.TryGetComponent<BoxCollider>(out _) && child.TryGetComponent<MeshRenderer>(out var plain))
+            {
+                Object.DestroyImmediate(plain);
+                Object.DestroyImmediate(child.GetComponent<MeshFilter>());
+            }
+        foreach (var source in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MeshFilter>(true))
+        {
+            var level = Empty(source.name, part, Vector3.zero);
+            level.gameObject.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+            level.gameObject.AddComponent<MeshRenderer>().sharedMaterial = paint;
+        }
+    }
+
+    /// <summary>Tracks from the links of the tank, plain belts for the distance.</summary>
+    static void Tracks(GameObject root, string name)
+    {
+        var sockets = root.GetComponent<TankSockets>();
+        var hull = root.transform.Find("Hull");
+        var link = Saved("NarrowLink", Object.Instantiate(TankMesh("TrackLink")), m => m.vertices = System.Array.ConvertAll(m.vertices, v => new Vector3(v.x * Narrow, v.y, v.z)));
+        foreach (var left in new[] { true, false })
+        {
+            var wheels = left ? sockets.WheelsLeft : sockets.WheelsRight;
+            float x = wheels[0].localPosition.x, reach = wheels[0].localPosition.z + .46f;
+            Transform front = Empty("Idler", root.transform, new Vector3(x, .7f, reach)), rear = Empty("Sprocket", root.transform, new Vector3(x, .7f, -reach));
+            TankPart(left ? "Idler_L" : "Idler_R", front);
+            TankPart(left ? "Sprocket_L" : "Sprocket_R", rear);
+            var track = Empty(left ? "Track_L" : "Track_R", root.transform, Vector3.zero).gameObject.AddComponent<TankTrack>();
+            (track.Left, track.Link, track.Material, track.Front, track.Rear) = (left, link, Running, front, rear);
+            var circles = new Vector3[wheels.Length + 2];
+            (circles[0], circles[1]) = (new Vector3(reach, .7f, track.EndRadius), new Vector3(-reach, .7f, track.EndRadius));
+            for (var i = 0; i < wheels.Length; i++) circles[i + 2] = new Vector3(wheels[i].localPosition.z, wheels[i].localPosition.y, track.WheelRadius);
+            Path.Build(circles);
+            track.Links = Mathf.RoundToInt(Path.Length / .145f);
+            track.Near = System.Array.Find(hull.GetComponentsInChildren<Renderer>(), r => r.name.EndsWith("_Hull"));
+
+            const int n = 60;
+            var vertices = new Vector3[n * 8];
+            var triangles = new System.Collections.Generic.List<int>();
+            for (var i = 0; i < n; i++)
+            {
+                var (point, along) = Path.At(Path.Length * i / n);
+                var outward = new Vector3(0, -along.x, along.y);
+                var at = new Vector3(x, point.y, point.x);
+                for (var k = 0; k < 8; k++) vertices[i * 8 + k] = at + Vector3.right * ((k % 4 is 0 or 3 ? -1 : 1) * .177f) + outward * (k % 4 < 2 ? 0 : Thickness);
+                for (var k = 0; k < 4; k++)
+                {
+                    int a = i * 8 + k + (k % 2 == 0 ? 0 : 4), b = i * 8 + (k + 1) % 4 + (k % 2 == 0 ? 0 : 4), c = (a + 8) % (n * 8), d = (b + 8) % (n * 8);
+                    triangles.AddRange(new[] { a, b, c, c, b, d });
+                }
+            }
+            var belt = Saved($"{name}Belt_{(left ? "L" : "R")}", new Mesh(), m =>
+            {
+                m.vertices = vertices;
+                m.triangles = triangles.ToArray();
+                m.uv = new Vector2[vertices.Length];
+                m.RecalculateNormals();
+                if (Vector3.Dot(m.normals[2], new Vector3(0, -Path.At(0).along.x, Path.At(0).along.y)) < 0)
+                {
+                    m.triangles = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Reverse(m.triangles));
+                    m.RecalculateNormals();
+                }
+                m.RecalculateBounds();
+            });
+            var far = Empty("Belt_LOD1", root.transform, Vector3.zero).gameObject;
+            far.AddComponent<MeshFilter>().sharedMesh = belt;
+            far.AddComponent<MeshRenderer>().sharedMaterial = Paint("M_Belt", new Color(.2f, .17f, .13f));
+        }
+    }
+
+    static Mesh Saved(string name, Mesh mesh, System.Action<Mesh> shape)
+    {
+        shape(mesh);
+        mesh.name = name;
+        var path = $"{Look}{name}.asset";
+        var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (!old)
+        {
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+        EditorUtility.CopySerialized(mesh, old);
+        return old;
+    }
+
+    static void Levels(GameObject root)
+    {
+        var levels = new[] { new System.Collections.Generic.List<Renderer>(), new(), new() };
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            if (r.name.EndsWith("_LOD2")) levels[2].Add(r);
+            else if (r.name == "Belt_LOD1") { levels[1].Add(r); levels[2].Add(r); }
+            else if (r.name.EndsWith("_LOD1")) levels[1].Add(r);
+            else if (r.name.StartsWith("Wheel_")) foreach (var level in levels) level.Add(r);
+            else if (r.name.StartsWith("Idler") || r.name.StartsWith("Sprocket")) { levels[0].Add(r); levels[1].Add(r); }
+            else levels[0].Add(r);
+        var group = root.AddComponent<LODGroup>();
+        group.SetLODs(new[] { new LOD(.22f, levels[0].ToArray()), new LOD(.07f, levels[1].ToArray()), new LOD(.004f, levels[2].ToArray()) });
+        group.RecalculateBounds();
     }
 
     static VehicleBuild LightArmor(float bareKg) => new() { Material = ArmorMaterial.Alloy, ThicknessScale = 1 / 3f, BareKg = bareKg };
@@ -117,7 +272,7 @@ public static class BuildEnemies
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m) AssetDatabase.CreateAsset(m = new Material(original), path);
             else m.CopyPropertiesFromMaterial(original);
-            m.SetColor("_BaseColor", new Color(1f, .78f, .5f));
+            m.SetColor("_BaseColor", new Color(.95f, .82f, .62f));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -151,7 +306,12 @@ public static class BuildEnemies
         Shape(PrimitiveType.Cube, "Body", hull, new Vector3(0, .95f, 0), new Vector3(1.8f, .7f, 5), paint);
         Shape(PrimitiveType.Cube, "Upper", hull, new Vector3(0, 1.3f, -.1f), new Vector3(2.3f, .4f, 4.2f), paint);
         Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .32f, 0), new Vector3(1.2f, .55f, 1.4f), paint);
-        Shape(PrimitiveType.Cylinder, "Barrel", hull.Find("Turret/Gun"), new Vector3(0, 0, .6f), new Vector3(.08f, .7f, .08f), rubber, false, new Vector3(90, 0, 0));
+        var scout = Painted("Scout");
+        Dress(hull, "Scout_Hull", scout);
+        Dress(hull.Find("Turret"), "Scout_Turret", scout);
+        Dress(hull.Find("Turret/Gun"), "Scout_Gun", scout);
+        Tracks(root, "Scout");
+        Levels(root);
         root.GetComponent<VehicleHealth>().Build = LightArmor(9000);
         Save(root, "EnemyScout", Asset<EnemySpec>("ScoutBehaviour", s =>
         {
@@ -173,6 +333,12 @@ public static class BuildEnemies
         Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .12f, 0), new Vector3(1.4f, .3f, 1.4f), paint);
         for (var side = -1; side <= 1; side += 2)
             Shape(PrimitiveType.Cube, "Tube", hull.Find("Turret/Gun"), new Vector3(side * .4f, 0, 0), new Vector3(.45f, .45f, 2), paint);
+        var carrier = Painted("Carrier");
+        Dress(hull, "Carrier_Hull", carrier);
+        Dress(hull.Find("Turret"), "Carrier_Turret", carrier);
+        Dress(hull.Find("Turret/Gun"), "Carrier_Gun", carrier);
+        Tracks(root, "Carrier");
+        Levels(root);
         root.GetComponent<VehicleHealth>().Build = LightArmor(12000);
         Save(root, "EnemyMissileCarrier", Asset<EnemySpec>("MissileCarrierBehaviour", s =>
         {
@@ -189,8 +355,10 @@ public static class BuildEnemies
         Shape(PrimitiveType.Cube, "Body", hull, new Vector3(0, .95f, 0), new Vector3(2.2f, .7f, 6), paint);
         Shape(PrimitiveType.Cube, "Upper", hull, new Vector3(0, 1.45f, -.4f), new Vector3(2.8f, .5f, 5), paint);
         Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .5f, -.3f), new Vector3(2.4f, 1, 3), paint);
-        foreach (var (x, z) in new[] { (-1f, -1.6f), (1f, -1.6f), (.9f, .9f) })
-            Shape(PrimitiveType.Cylinder, "Antenna", hull.Find("Turret"), new Vector3(x, 2.2f, z), new Vector3(.05f, 1.3f, .05f), rubber, false);
+        Dress(hull, "Carrier_Hull", carrier);
+        Dress(hull.Find("Turret"), "Command_Turret", Painted("Command"));
+        Tracks(root, "Command");
+        Levels(root);
         root.GetComponent<VehicleHealth>().Build = new VehicleBuild { BareKg = 5000, Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 } }; // a shell from the side damages it, but does not stop it at once
         root.GetComponent<VehicleHealth>().HitsPerTrackStep = 3;
         root.GetComponent<VehicleHealth>().Compartments = true;
@@ -210,12 +378,28 @@ public static class BuildEnemies
             Shape(PrimitiveType.Cube, "Bags", hull, Quaternion.Euler(0, i * 90, 0) * new Vector3(0, .45f, 2.1f), new Vector3(4.6f, .9f, .6f), earth, true, new Vector3(0, i * 90, 0));
         Shape(PrimitiveType.Cube, "TurretBody", hull.Find("Turret"), new Vector3(0, .05f, 0), new Vector3(.8f, .3f, .8f), paint);
         Shape(PrimitiveType.Cube, "Tube", hull.Find("Turret/Gun"), Vector3.zero, new Vector3(.4f, .4f, 2), paint);
+        var launcher = Painted("Launcher");
+        Dress(hull.Find("Turret"), "Launcher_Turret", launcher);
+        Dress(hull.Find("Turret/Gun"), "Launcher_Gun", launcher);
+        foreach (var plain in hull.GetComponentsInChildren<MeshRenderer>())
+            if (plain.name is "Bank" or "Bags") plain.enabled = false;
+        var site = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Environment/Models/Site.fbx"), hull);
+        site.transform.localPosition = Vector3.zero;
+        Levels(root);
         root.GetComponent<VehicleHealth>().Structure = true;
         root.GetComponent<VehicleSignature>().Hidden = true;
         Save(root, "EnemyLauncher", Asset<EnemySpec>("LauncherBehaviour", s =>
         {
             s.Kind = TargetKind.Structure; s.Style = EnemyStyle.Fixed; s.AimSeconds = 4; s.SpotRange = 550; s.SpreadFactor = 1;
         }), 1.2f);
+
+        root = new GameObject("Missile");
+        Dress(root.transform, "Missile", launcher);
+        Object.DestroyImmediate(root.transform.Find("Missile_LOD2").gameObject);
+        Object.DestroyImmediate(root.transform.Find("Missile_LOD1").gameObject);
+        Directory.CreateDirectory("Assets/Game/Resources");
+        PrefabUtility.SaveAsPrefabAsset(root, "Assets/Game/Resources/Missile.prefab");
+        Object.DestroyImmediate(root);
 
         AssetDatabase.SaveAssets();
         return "four enemies saved";

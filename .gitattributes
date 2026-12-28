@@ -23,4 +23,6 @@
 *-NavMesh.asset filter=lfs diff=lfs merge=lfs -text
 *-Near.asset filter=lfs diff=lfs merge=lfs -text
 *-Far.asset filter=lfs diff=lfs merge=lfs -text
+*-Land.asset filter=lfs diff=lfs merge=lfs -text
+*-Horizon.asset filter=lfs diff=lfs merge=lfs -text
 LightingData.asset filter=lfs diff=lfs merge=lfs -text

@@ -55,6 +55,7 @@ namespace TankDestroyer.Game
         {
             if (Application.isEditor || Array.IndexOf(Environment.GetCommandLineArgs(), "-benchmark") >= 0) return;
             ApplyScreen();
+            PictureQuality.Apply();
         }
 
         /// <summary>A size the screen does not have is left alone.</summary>

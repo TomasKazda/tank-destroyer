@@ -56,5 +56,60 @@ Vše z Poly Haven, licence CC0 1.0, staženo 27. 12. 2026. Stromy, trávu, keře
 | zapečeno v `Art/Tank/Textures/*` | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/rust_coarse_01 |
 | zapečeno v `Art/Tank/Textures/*` | Rob Tuytel | https://polyhaven.com/a/green_metal_rust |
 
+## Etapa 7
+
+Staženo 28. 12. 2026, povrchy a modely z Poly Haven, licence CC0 1.0. Úpravy: `ArtSource/scripts/build_surfaces.py` a `build_props.py`.
+
+| Soubor | Zdroj |
+|---|---|
+| `Art/Environment/Textures/Concrete_*` | https://polyhaven.com/a/cracked_concrete_wall |
+| `Art/Environment/Textures/RoofTiles_*` | https://polyhaven.com/a/clay_roof_tiles_02 |
+| `Art/Environment/Textures/Planks_*` | https://polyhaven.com/a/weathered_brown_planks |
+| `Art/Environment/Textures/Iron_*` | https://polyhaven.com/a/corrugated_iron_02 |
+| `Art/Environment/Textures/DryMud_*` | https://polyhaven.com/a/brown_mud_dry |
+| `Art/Environment/Textures/Hessian_*` | https://polyhaven.com/a/hessian_230 |
+| `Art/Environment/Models/Broadleaf_*`, `Textures/Leaves_*`, `Textures/LeafBark_*` | https://polyhaven.com/a/tree_small_02 |
+| `Art/Environment/Models/Fern_*`, `Textures/Fern_*` | https://polyhaven.com/a/fern_02 |
+| `Art/Environment/Models/Pole_*`, `Textures/PoleWood_*`, `Textures/PolePieces_*` | https://polyhaven.com/a/modular_electricity_poles |
+| `Art/Environment/Models/Barrel.fbx`, `Textures/Barrel_*` | https://polyhaven.com/a/Barrel_01 |
+| `Art/Environment/Models/Crate.fbx`, `Textures/Crate_*` | https://polyhaven.com/a/wooden_crate_01 |
+
+### Zvuky
+
+Všechny soubory v `Art/Sounds` jsou sestříhané a smíchané programem `ArtSource/scripts/build_sounds.py`. Původní nahrávky v projektu nejsou: licence Pixabay zakazuje šířit je samostatně.
+
+| Nahrávka | Autor | Licence | Zdroj |
+|---|---|---|---|
+| Driving Tank Engine | qubodup | CC0, původně https://freesound.org/people/qubodup/sounds/187676/ | https://pixabay.com/sound-effects/technology-driving-tank-engine-88503/ |
+| Tank Track Ratteling | u_3rdmeaw7un | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-tank-track-ratteling-197409/ |
+| Tank Turret Rotate | KieranKeegan | CC0, původně https://freesound.org/people/KieranKeegan/sounds/418881/ | https://pixabay.com/sound-effects/film-special-effects-tank-turret-rotate-14879/ |
+| Tank Reload | KieranKeegan | CC0, původně https://freesound.org/people/KieranKeegan/sounds/418882/ | https://pixabay.com/sound-effects/film-special-effects-tank-reload-47828/ |
+| Launching Anti-Tank Missiles | qubodup | CC0, původně https://freesound.org/people/qubodup/sounds/184274/ | https://pixabay.com/sound-effects/film-special-effects-launching-anti-tank-missiles-33736/ |
+| Distant Tank Shots | qubodup | CC0, původně https://freesound.org/people/qubodup/sounds/184275/ | https://pixabay.com/sound-effects/film-special-effects-distant-tank-shots-33735/ |
+| Tank Moving | DennisH18 | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-tank-moving-143104/ |
+| Tank Moving sfx | Kave_msri | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-tank-moving-sfx-319878/ |
+| Diesel engine starting revving and stopping | chlund | Pixabay Content License | https://pixabay.com/sound-effects/city-diesel-engine-starting-revving-and-stopping-66085/ |
+| diesel engine start | ElGeorgia | Pixabay Content License | https://pixabay.com/sound-effects/city-diesel-engine-start-86038/ |
+| Diesel Truck Idling Front | ibirdfilm | Pixabay Content License | https://pixabay.com/sound-effects/city-diesel-truck-idling-frontwav-14418/ |
+| 053893_Tank Shots | Freesound Community | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-053893-tank-shots-86181/ |
+| Artillery Gunfire | qubodup | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/ |
+| Cannon shot | SamsterBirdies | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-cannon-shot-14799/ |
+| Explosion | Bird_man | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-explosion-91872/ |
+| Distant Explosion | BBQGiraffe | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-distant-explosion-39685/ |
+| bullet ricochet | aust_paul | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-bullet-ricochet-108110/ |
+| 066496_Heavy Machine Gun | Freesound Community | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-066496-heavy-machine-gun-50-caliber-28243/ |
+| 071856_Hollow tank hit | Freesound Community | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-071856-hollow-tank-hit-47673/ |
+| Metal Impact | Rickplayer | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-metal-impact-6212/ |
+| Fire Burning Loop | midimagician | Pixabay Content License | https://pixabay.com/sound-effects/nature-fire-burning-loop-6135/ |
+| FM Radio Static | caculo | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-fm-radio-static-82334/ |
+| 25 CC0 bang / firework SFX | rubberduck | CC0 | https://opengameart.org/content/25-cc0-bang-firework-sfx |
+| 100 CC0 metal and wood SFX | rubberduck | CC0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| 100 CC0 SFX | rubberduck | CC0 | https://opengameart.org/content/100-cc0-sfx |
+| 30 CC0 SFX loops | rubberduck | CC0 | https://opengameart.org/content/30-cc0-sfx-loops |
+| wind1 | Luke.RUSTLTD | CC0 | https://opengameart.org/content/wind1 |
+| Forest Ambience | TinyWorlds | CC0 | https://opengameart.org/content/forest-ambience |
+
+Domy, most, zátarasy, nepřátelská vozidla (`ArtSource/scripts/build_buildings.py`, `build_vehicles.py`), obrázky kouře a stop (`make_effects.py`) a shadery vznikly v tomto projektu.
+
 Model tanku (`ArtSource/tank.blend`), stožár periskopu (`Mast.fbx`), textury tanku a zřícenina (`Ruin.fbx`) vznikly v tomto projektu.
 Písmo Liberation Sans patří k balíčku TextMesh Pro (SIL Open Font License).

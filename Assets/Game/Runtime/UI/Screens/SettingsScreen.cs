@@ -9,9 +9,9 @@ using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    public enum SettingsTab { Controls, Screen, Hints }
+    public enum SettingsTab { Controls, Screen, Sound, Hints }
 
-    /// <summary>The same page in the menu and in the pause: mouse and keys, picture, hints.</summary>
+    /// <summary>The same page in the menu and in the pause: mouse and keys, picture, sound, hints.</summary>
     public sealed class SettingsScreen : MonoBehaviour
     {
         const float IgnoreClicksSeconds = .3f, KeepSeconds = 10;
@@ -118,6 +118,7 @@ namespace TankDestroyer.Game
             {
                 case SettingsTab.Controls: Mouse(); Keys(); break;
                 case SettingsTab.Screen: Picture(); break;
+                case SettingsTab.Sound: Volumes(); break;
                 default: Hints(); break;
             }
             Button(_page, "Back", T("settings.back"), 60, 910, 300, Close, true);
@@ -150,7 +151,7 @@ namespace TankDestroyer.Game
             if (_note != null) BaseScreens.Label(box, _note, 30, 360, 820, 23, _noteIsBad ? DamagePanel.Worse : DamagePanel.Good, lines: 3);
         }
 
-        void Slide(Transform box, string name, float y, float value, Action<float> set)
+        void Slide(Transform box, string name, float y, float value, Action<float> set, float least = GameSettings.Slowest, float most = GameSettings.Fastest)
         {
             const float left = 340, width = 380;
             BaseScreens.Label(box, T("settings." + name), 30, y + 2, 300, 23);
@@ -170,7 +171,7 @@ namespace TankDestroyer.Game
             var slider = rect.gameObject.AddComponent<Slider>();
             (slider.fillRect, slider.handleRect) = (fill, handle);
             slider.navigation = new Navigation { mode = Navigation.Mode.None };
-            (slider.minValue, slider.maxValue, slider.wholeNumbers) = (GameSettings.Slowest * 20, GameSettings.Fastest * 20, true); // steps of 5 %
+            (slider.minValue, slider.maxValue, slider.wholeNumbers) = (least * 20, most * 20, true); // steps of 5 %
             slider.value = Mathf.Round(value * 20);
             slider.onValueChanged.AddListener(v =>
             {
@@ -241,13 +242,39 @@ namespace TankDestroyer.Game
                 Settings.VSync = v;
                 QualitySettings.vSyncCount = v ? 1 : 0;
             });
-            BaseScreens.Label(box, T("settings.vsync.note"), 30, 300, 820, 21, Grey, lines: 2);
+            BaseScreens.Label(box, T("settings.vsync.note"), 30, 296, 820, 20, Grey, lines: 2);
+
+            var quality = Settings.Quality;
+            BaseScreens.Label(box, T("settings.quality"), 30, 384, 300, 23);
+            Button(box, "Simpler", "←", 440, 376, 60, () => Choose(quality - 1), height: 46, enabled: quality > Quality.Auto);
+            BaseScreens.Label(box, $"<b>{T(NameOf(quality))}</b>", 505, 384, 280, 23, align: TextAlignmentOptions.Top);
+            Button(box, "Richer", "→", 790, 376, 60, () => Choose(quality + 1), height: 46, enabled: quality < Quality.Full);
+            BaseScreens.Label(box, quality == Quality.Auto ? T("settings.quality.auto.note", T(NameOf(PictureQuality.Suitable()))) : T("settings.quality.note"), 30, 440, 820, 20, Grey, lines: 3);
+
+            string NameOf(Quality q) => "settings.quality." + q.ToString().ToLowerInvariant();
+
+            void Choose(Quality chosen)
+            {
+                Settings.Quality = chosen;
+                PictureQuality.Apply();
+                Build();
+            }
 
             void Size(int index)
             {
                 _size = sizes[Mathf.Clamp(index, 0, sizes.Count - 1)];
                 Build();
             }
+        }
+
+        void Volumes()
+        {
+            var box = BaseScreens.Box(_page, "Sound", 60, 190, 880, 690);
+            Slide(box, "volume", 24, Settings.Volume, v => Settings.Volume = v, 0, 1);
+            Slide(box, "volume.battle", 96, Settings.BattleVolume, v => Settings.BattleVolume = v, 0, 1);
+            Slide(box, "volume.ambient", 158, Settings.AmbientVolume, v => Settings.AmbientVolume = v, 0, 1);
+            Slide(box, "volume.signals", 220, Settings.SignalVolume, v => Settings.SignalVolume = v, 0, 1);
+            BaseScreens.Label(box, T("settings.volume.note"), 30, 292, 820, 20, Grey, lines: 3);
         }
 
         void Apply()

@@ -2,6 +2,7 @@
     "name": "TankDestroyer.Tests.PlayMode",
     "rootNamespace": "TankDestroyer.Tests",
     "references": [
+        "Unity.Cinemachine",
         "TankDestroyer.Core",
         "TankDestroyer.Game",
         "Unity.InputSystem",

@@ -16,6 +16,8 @@ MonoBehaviour:
   Style: 2
   UsesMachineGun: 0
   SharesContacts: 0
+  SearchSeconds: 15
+  KeepSight: 1
   AimSeconds: 4
   SpotRange: 500
   SpreadFactor: 1

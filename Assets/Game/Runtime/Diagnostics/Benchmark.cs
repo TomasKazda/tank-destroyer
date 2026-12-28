@@ -31,11 +31,44 @@ namespace TankDestroyer.Game
             if (Asked) new GameObject("Benchmark").AddComponent<Benchmark>();
         }
 
+        /// <summary>The worst that can happen at once: eight vehicles around, half of them burning, and a hit every moment.</summary>
+        static IEnumerator Fight(Transform tank)
+        {
+            if (!GameSession.Mission) yield break;
+            var prefabs = GameSession.Mission.At(Difficulty.Hard).Enemies;
+            for (var i = 0; i < 8; i++)
+            {
+                var at = tank.position + Quaternion.Euler(0, -40 + i * 12, 0) * tank.forward * (45 + i % 3 * 25);
+                if (!Physics.Raycast(at + Vector3.up * 60, Vector3.down, out var ground, 120)) continue;
+                var enemy = Instantiate(prefabs[i % prefabs.Length].Prefab, ground.point + Vector3.up * .3f, Quaternion.Euler(0, i * 70, 0)).GetComponent<EnemyVehicle>();
+                enemy.Passive = true;
+                if (i % 2 == 0) BattleEvents.Destroy(enemy, i % 4 == 0);
+            }
+            yield return new WaitForSeconds(2);
+            var frames = new List<float>();
+            float next = 0;
+            for (var time = 0f; time < 12; time += Time.unscaledDeltaTime)
+            {
+                if (time > next)
+                {
+                    next = time + .35f;
+                    Effects.Instance.Explosion(tank.position + tank.forward * 40 + UnityEngine.Random.insideUnitSphere * 18, 2.2f);
+                }
+                yield return null;
+                frames.Add(Time.unscaledDeltaTime);
+            }
+            var (average, worst) = FrameStats.Summarize(frames);
+            Debug.Log($"[benchmark] Fight with eight: average {average:0} fps, worst 1 % {worst:0} fps, {PictureQuality.Used}, particles {Effects.Instance.Alive}");
+        }
+
         IEnumerator Start()
         {
             Application.runInBackground = true;
+            SettingsFile.Current.Volume = 0;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            var chosen = Array.IndexOf(Environment.GetCommandLineArgs(), "-quality");
+            PictureQuality.Use(chosen >= 0 ? (Quality)int.Parse(Environment.GetCommandLineArgs()[chosen + 1]) : Quality.Full);
 
             // The game starts in the menu, the mission with the forest is the hardest one to draw.
             if (FindAnyObjectByType<BaseScreens>() is { } screens)
@@ -76,8 +109,9 @@ namespace TankDestroyer.Game
                     frames.Add(Time.unscaledDeltaTime);
                 }
                 var (average, worst) = FrameStats.Summarize(frames);
-                Debug.Log($"[benchmark] {role} {view}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}");
+                Debug.Log($"[benchmark] {role} {view}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}, {PictureQuality.Used}, particles {Effects.Instance.Alive}");
             }
+            yield return Fight(tank.transform);
             Debug.Log($"[benchmark] drove {Vector3.Distance(start, tank.transform.position):0} m from start, "
                       + $"waypoints left {station.Orders.Route.Count}, shots {shots}, GPU {SystemInfo.graphicsDeviceName}");
             Application.Quit();

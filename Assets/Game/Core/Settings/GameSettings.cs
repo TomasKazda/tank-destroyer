@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace TankDestroyer.Core
 {
+    public enum Quality { Auto, Saving, Balanced, Full }
+
     /// <summary>What the player has set up for himself. Has nothing to do with the progress in the game.</summary>
     [Serializable]
     public sealed class GameSettings
@@ -14,6 +16,9 @@ namespace TankDestroyer.Core
         /// <summary>0 = whatever the screen has.</summary>
         public int Width, Height;
         public bool FullScreen = true, VSync = true;
+        /// <summary>How rich the picture is; not chosen = by the graphics card.</summary>
+        public Quality Quality;
+        [Tooltip("0 to 1")] public float Volume = .8f, BattleVolume = 1, AmbientVolume = 1, SignalVolume = 1;
         /// <summary>One piece of advice when something happens for the first time; notes at the mouse; slow time for a new hint.</summary>
         public bool Tips = true, Tooltips = true, SlowHints = true;
         /// <summary>Changed keys as the input system writes them, empty = the default ones.</summary>
@@ -44,9 +49,13 @@ namespace TankDestroyer.Core
             LookSpeed = Speed(LookSpeed);
             AimSpeed = Speed(AimSpeed);
             if (Width < 640 || Height < 480) Width = Height = 0;
+            if (Quality is < Quality.Auto or > Quality.Full) Quality = Quality.Auto;
+            (Volume, BattleVolume, AmbientVolume, SignalVolume) = (Loud(Volume, .8f), Loud(BattleVolume), Loud(AmbientVolume), Loud(SignalVolume));
             Keys ??= "";
             Seen ??= Array.Empty<string>();
         }
+
+        static float Loud(float value, float made = 1) => float.IsNaN(value) || value < 0 ? made : Mathf.Min(1, value);
 
         static float Speed(float value) => float.IsNaN(value) || value <= 0 ? 1 : Mathf.Clamp(value, Slowest, Fastest);
     }

@@ -1,0 +1,26 @@
+# Zvuky z Pixabay, které je potřeba stáhnout ručně
+
+Pixabay před stažením ověřuje, že nejde o robota. U každého odkazu stačí kliknout na zelené **Download** a soubor nechat ve složce Stažené soubory. Přejmenovávat ho není potřeba, poznám ho podle čísla v názvu. Přihlášení by nemělo být nutné.
+
+1. [Driving Tank Engine](https://pixabay.com/sound-effects/technology-driving-tank-engine-88503/) (motor za jízdy)
+2. [Tank Track Ratteling](https://pixabay.com/sound-effects/film-special-effects-tank-track-ratteling-197409/) (pásy)
+3. [Tank Turret Rotate](https://pixabay.com/sound-effects/film-special-effects-tank-turret-rotate-14879/) (otáčení věže)
+4. [Tank Reload](https://pixabay.com/sound-effects/film-special-effects-tank-reload-47828/) (nabití, jedna vrstva)
+5. [Launching Anti-Tank Missiles](https://pixabay.com/sound-effects/film-special-effects-launching-anti-tank-missiles-33736/) (odpal raket)
+6. [Distant Tank Shots](https://pixabay.com/sound-effects/film-special-effects-distant-tank-shots-33735/) (vzdálená palba)
+7. [Tank Moving](https://pixabay.com/sound-effects/film-special-effects-tank-moving-143104/) (jízda, druhá vrstva)
+8. [Tank Moving sfx](https://pixabay.com/sound-effects/film-special-effects-tank-moving-sfx-319878/) (nepřátelská vozidla)
+9. [Diesel engine starting revving and stopping](https://pixabay.com/sound-effects/city-diesel-engine-starting-revving-and-stopping-66085/) (start, přidání, zhasnutí motoru)
+10. [diesel engine start](https://pixabay.com/sound-effects/city-diesel-engine-start-86038/) (start poškozeného motoru)
+11. [Diesel Truck Idling Front](https://pixabay.com/sound-effects/city-diesel-truck-idling-frontwav-14418/) (volnoběh)
+12. [053893_Tank Shots](https://pixabay.com/sound-effects/film-special-effects-053893-tank-shots-86181/) (výstřel našeho kanonu)
+13. [Artillery Gunfire](https://pixabay.com/sound-effects/film-special-effects-artillery-gunfire-14607/) (výstřel našeho kanonu)
+14. [Cannon shot](https://pixabay.com/sound-effects/film-special-effects-cannon-shot-14799/) (úder výstřelu)
+15. [Explosion](https://pixabay.com/sound-effects/film-special-effects-explosion-91872/) (výbuch vozidla)
+16. [Distant Explosion](https://pixabay.com/sound-effects/film-special-effects-distant-explosion-39685/) (vzdálený výbuch)
+17. [bullet ricochet](https://pixabay.com/sound-effects/film-special-effects-bullet-ricochet-108110/) (odraz střely)
+18. [066496_Heavy Machine Gun](https://pixabay.com/sound-effects/film-special-effects-066496-heavy-machine-gun-50-caliber-28243/) (kulomet)
+19. [071856_Hollow tank hit](https://pixabay.com/sound-effects/film-special-effects-071856-hollow-tank-hit-47673/) (zásah slyšený zevnitř)
+20. [Metal Impact](https://pixabay.com/sound-effects/film-special-effects-metal-impact-6212/) (zásah bez průrazu)
+21. [Fire Burning Loop](https://pixabay.com/sound-effects/nature-fire-burning-loop-6135/) (hořící vrak)
+22. [FM Radio Static](https://pixabay.com/sound-effects/film-special-effects-fm-radio-static-82334/) (rádio u hlášek)

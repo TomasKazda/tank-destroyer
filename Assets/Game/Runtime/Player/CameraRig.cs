@@ -110,6 +110,7 @@ namespace TankDestroyer.Game
             walls.MinimumDistanceFromTarget = 2.5f;
 
             _optics = NewCamera("OpticsCamera", Magnifier.FieldOfView(1));
+            gameObject.AddComponent<CameraShake>();
         }
 
         static CinemachineCamera NewCamera(string name, float fov)

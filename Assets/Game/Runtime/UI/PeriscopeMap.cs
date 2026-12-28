@@ -52,17 +52,22 @@ namespace TankDestroyer.Game
         {
             _root.SetActive(_station.OnPeriscope);
             if (!IsOpen) return;
+            var tank = _station.transform.position;
+            _projection.Center = new Vector2(tank.x, tank.z);
+            if (!MapView.Picture(_camera, _image, _projection, 1)) Live(tank);
+            _painter.Draw(_projection, Vector2.one * Side, .75f);
+            _painter.DrawView(_rig.SightDirection, Camera.VerticalToHorizontalFieldOfView(_rig.FieldOfView, (float)Screen.width / Screen.height), Side);
+        }
+
+        void Live(Vector3 tank)
+        {
             var pixels = Mathf.Max(64, Mathf.RoundToInt(Side * Screen.height / 1080f));
             if (!_camera.targetTexture || _camera.targetTexture.width != pixels)
             {
                 Release();
                 _image.texture = _camera.targetTexture = new RenderTexture(pixels, pixels, 24) { name = "PeriscopeMap" };
             }
-            var tank = _station.transform.position;
-            _projection.Center = new Vector2(tank.x, tank.z);
             MapView.Place(_camera, _projection, tank.y);
-            _painter.Draw(_projection, Vector2.one * Side, .75f);
-            _painter.DrawView(_rig.SightDirection, Camera.VerticalToHorizontalFieldOfView(_rig.FieldOfView, (float)Screen.width / Screen.height), Side);
         }
     }
 }

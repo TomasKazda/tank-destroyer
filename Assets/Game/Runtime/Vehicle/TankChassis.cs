@@ -15,6 +15,16 @@ namespace TankDestroyer.Game
         [Tooltip("Stronger engine of a higher vehicle level")] public float EngineBoost = 1;
         [Tooltip("1 = undamaged, 0 = does not work")] public float PowerFactor = 1, SpeedFactor = 1;
 
+        static readonly System.Collections.Generic.List<TankChassis> Everyone = new();
+        public static System.Collections.Generic.IReadOnlyList<TankChassis> All => Everyone;
+
+        void OnEnable() => Everyone.Add(this);
+        void OnDisable() => Everyone.Remove(this);
+
+        /// <summary>From the middle to a track and from the first wheel to the last; 0 = a building.</summary>
+        public float HalfTrack { get; private set; }
+        public float TrackLength { get; private set; }
+
         EngineModel _engine;
         Rigidbody _body;
         float _trackThickness, _massKg;
@@ -70,6 +80,8 @@ namespace TankDestroyer.Game
                 var visual = left ? sockets.WheelsLeft[i] : sockets.WheelsRight[i - sockets.WheelsLeft.Length];
                 var rest = transform.InverseTransformPoint(visual.position) - Vector3.up * _trackThickness;
                 _wheels[i] = new Wheel { Visual = visual, Left = left, RestLocal = rest };
+                HalfTrack = Mathf.Max(HalfTrack, Mathf.Abs(rest.x));
+                TrackLength = Mathf.Max(TrackLength, 2 * Mathf.Abs(rest.z));
             }
         }
 

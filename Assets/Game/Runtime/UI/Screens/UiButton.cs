@@ -25,7 +25,11 @@ namespace TankDestroyer.Game
             colors.disabledColor = Color.white;
             button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() =>
+            {
+                Sounds.Instance.Signal("Click");
+                click();
+            });
             var label = Ui.Label(rect, Vector2.zero, size.x - 16, 26, size.y, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
             label.text = $"<b>{text}</b>";
             label.color = !enabled ? Ui.Dim : main ? Ui.Ink : Ui.Bright;

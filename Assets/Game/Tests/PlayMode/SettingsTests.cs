@@ -53,11 +53,12 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Every_tab_fits_and_the_slider_moves()
         {
             yield return Open(); yield return Click("Settings");
-            foreach (var tab in new[] { "Controls", "Screen", "Hints" })
+            foreach (var tab in new[] { "Controls", "Screen", "Sound", "Hints" })
             {
                 yield return Click("Tab_" + tab); Canvas.ForceUpdateCanvases(); StringAssert.DoesNotContain("#", Shown.Replace("<color=#", "")); foreach (var text in Page.GetComponentsInChildren<TMP_Text>()) { text.ForceMeshUpdate(); Assert.IsFalse(text.isTextOverflowing, text.text); Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 2, text.text); }
                 foreach (var rect in Page.GetComponentsInChildren<Image>().Select(i => i.rectTransform)) { var c = new Vector3[4]; rect.GetWorldCorners(c); foreach (var p in c.Select(Screens.Area.InverseTransformPoint)) { Assert.That(p.x, Is.InRange(-961f, 961f), rect.name); Assert.That(p.y, Is.InRange(-541f, 541f), rect.name); } }
             }
+            yield return Click("Tab_Screen"); Assert.IsFalse(Find("Simpler").interactable); yield return Click("Richer"); Assert.AreEqual(Quality.Saving, SettingsFile.Current.Quality); Assert.AreEqual(Quality.Saving, PictureQuality.Used); yield return Click("Simpler"); Assert.AreEqual(Quality.Auto, SettingsFile.Current.Quality); yield return Click("Tab_Hints");
             yield return Click("Switch_tips"); Assert.IsFalse(SettingsFile.Current.Tips); yield return Click("Tab_Controls"); var bar = (RectTransform)GameObject.Find("Slider_aim").transform; Devices.Set(Mouse.position, (Vector2)bar.TransformPoint(new Vector3(bar.rect.xMin + bar.rect.width * .6f, bar.rect.center.y))); yield return Frame(); yield return Hold(Mouse.leftButton); yield return LetGo(Mouse.leftButton); Assert.That(SettingsFile.Current.AimSpeed, Is.InRange(1.8f, 2f)); yield return Click("Defaults"); Assert.AreEqual(1, SettingsFile.Current.AimSpeed);
         }
     }

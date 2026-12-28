@@ -264,7 +264,7 @@ namespace TankDestroyer.Game
             var burnt = new MaterialPropertyBlock();
             burnt.SetColor("_BaseColor", new Color(.06f, .06f, .06f));
             foreach (var part in GetComponentsInChildren<Renderer>()) part.SetPropertyBlock(burnt);
-            Flash.Show(AimPoint, _exploded || Spec.Kind == TargetKind.Structure ? 6 : 2.5f, new Color(1f, .6f, .2f, .9f));
+            BattleEvents.Destroy(this, _exploded || Spec.Kind == TargetKind.Structure);
             if (Spec.Style != EnemyStyle.Fixed) // the launcher's banks are in the navigation from the start
             {
                 var obstacle = gameObject.AddComponent<NavMeshObstacle>();

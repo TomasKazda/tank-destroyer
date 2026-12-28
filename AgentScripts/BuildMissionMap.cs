@@ -169,6 +169,8 @@ public static class BuildMissionMap
         };
 
         MapKit.Light();
+        var look = new Scenery("Mission", map, new Scenery.Plan { Height = Height, Half = Half, River = River, WaterLevel = WaterLevel, RiverEdge = RiverEdge, Forests = forest });
+        look.Dress(0, 2);
         var tank = map.Player(-540, -300);
         var line = new GameObject("BridgeLine").AddComponent<BridgeLine>();
         line.transform.SetPositionAndRotation(new Vector3(BridgeX, RoadLevel, BridgeZ - BridgeHalf - 4), Quaternion.Euler(0, 180, 0));
@@ -181,7 +183,7 @@ public static class BuildMissionMap
         lessons.Prefabs = new[] { "EnemyTank", "EnemyLauncher", "EnemyScout", "LessonGate", "LessonRing" }.Select(n => MapKit.Load<GameObject>($"{MapKit.Prefabs}{n}.prefab")).ToArray();
         MapKit.Camera(map.On(-548, -312, 5));
 
-        EditorSceneManager.SaveScene(scene, MapKit.Scenes + "Mission.unity");
+        Scenery.Save(scene, "Mission");
         AssetDatabase.SaveAssets();
         return "Mission map saved";
     }

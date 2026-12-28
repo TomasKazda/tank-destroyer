@@ -22,6 +22,8 @@ namespace TankDestroyer.Game
         RawImage _image;
         MapPainter _painter;
         Hud _hud;
+        Camera _hidden;
+        int _seen;
         MapProjection _projection = new() { MetersPerView = 300 };
 
         /// <summary>The navigator's safe way is drawn.</summary>
@@ -69,6 +71,16 @@ namespace TankDestroyer.Game
             return camera;
         }
 
+        /// <summary>The drawn picture of the land instead of a live camera, if this map has one.</summary>
+        internal static bool Picture(Camera camera, RawImage image, in MapProjection projection, float aspect)
+        {
+            var picture = MapPicture.Active;
+            camera.enabled = !picture;
+            if (picture) picture.Show(image, projection, aspect);
+            else image.uvRect = new Rect(0, 0, 1, 1);
+            return picture;
+        }
+
         internal static void Place(Camera camera, in MapProjection projection, float height)
         {
             camera.orthographicSize = projection.MetersPerView / 2;
@@ -106,6 +118,7 @@ namespace TankDestroyer.Game
         void OnDestroy()
         {
             ReleaseTexture();
+            HideWorld(false);
             if (_root) Destroy(_root);
         }
 
@@ -113,9 +126,25 @@ namespace TankDestroyer.Game
         {
             if (IsOpen == _station.OnMap) return;
             _root.SetActive(_station.OnMap);
+            HideWorld(IsOpen && MapPicture.Active);
             if (!IsOpen) return;
             _projection.Center = new Vector2(transform.position.x, transform.position.z);
             Refresh();
+        }
+
+        /// <summary>The map covers the whole screen, so nothing has to be drawn behind it.</summary>
+        void HideWorld(bool hide)
+        {
+            if (hide && !_hidden && Camera.main is { } camera && camera)
+            {
+                (_hidden, _seen) = (camera, camera.cullingMask);
+                camera.cullingMask = 0;
+            }
+            else if (!hide && _hidden)
+            {
+                _hidden.cullingMask = _seen;
+                _hidden = null;
+            }
         }
 
         public Vector2 WorldToScreen(Vector3 world) => _projection.WorldToView(world, Aspect) * ScreenSize;
@@ -159,15 +188,18 @@ namespace TankDestroyer.Game
 
         void Refresh()
         {
-            MatchTextureToScreen();
-            Place(_camera, _projection, transform.position.y);
+            if (!Picture(_camera, _image, _projection, Aspect))
+            {
+                MatchTextureToScreen();
+                Place(_camera, _projection, transform.position.y);
+            }
             _painter.Draw(_projection, ScreenSize, PixelScale);
         }
 
         void MatchTextureToScreen()
         {
             var texture = _camera.targetTexture;
-            if (texture && texture.width == Screen.width && texture.height == Screen.height) return;
+            if (texture && _image.texture == texture && texture.width == Screen.width && texture.height == Screen.height) return;
             ReleaseTexture();
             _camera.targetTexture = new RenderTexture(Screen.width, Screen.height, 24) { name = "Map" };
             _image.texture = _camera.targetTexture;
