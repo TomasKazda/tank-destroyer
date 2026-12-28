@@ -426,3 +426,11 @@ Etapa 4, hráč bez výkladu:
 Etapy 3 a 5, vyvážení:
 - Hrají se slitina, ocel a kompozit odlišně při stejné nosnosti a podobném rozpočtu?
 - Nepřebíjí pravidlo tří průrazů význam poškození konkrétních částí? Pokud většina nepřátel končí jen počtem průrazů, limit se zvýší nebo zruší.
+
+## 17. Přání zadavatele po etapě 5
+
+Zapsáno 28. 12. 2026. Přesná podoba se schválí v plánu dané etapy.
+
+- **Jazyk hry [N], ke zvážení:** kromě češtiny angličtina, případně ruština a ukrajinština. Všechny texty už jsou v jedné tabulce, takže půjde o další sloupce, písmo s azbukou a volbu v nastavení. Nastavení vznikne v etapě 6, překlady až po ní, kdy budou texty hotové.
+- **Povrchy staveb a krytů [N]:** domy, valy, most a okraje mapy nesmí zůstat jednobarevné kvádry. Etapa 7.
+- **Úsporný režim [N]:** jednodušší zobrazení pro slabší grafické karty, volitelné v nastavení. Plná podoba musí zůstat vizuálně propracovaná, aby šlo hru prezentovat. Etapa 7, zároveň s finálním vzhledem, a změřit.

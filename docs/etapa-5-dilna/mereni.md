@@ -26,3 +26,17 @@
 | Dobrý, utrácí všechno | 4 / 7 / 9 | 92 % | 0,07 |
 
 Do slepé uličky se nedostal nikdo.
+
+## Po zpětné vazbě, 28. 12. 2026
+
+Místo hráče střílí zástupce, který míří na věže jako člověk (`AgentScripts/measure.sh "HoldTheBridge;5;Hard;3;3;hand"`, s `;trace` navíc píše průběh do `Temp/trace.txt`). Střední hraje na stupni 2 s výcvikem 2, Těžkou na stupni 3 s výcvikem 3.
+
+| Mise | Střední před | Střední po | Těžká před | Těžká po |
+|---|---|---|---|---|
+| Najdi a znič | 4 ze 4 | 6 ze 7 | 3 ze 4 | 5 ze 7 |
+| Uzavři průjezd | 6 ze 6 | 6 ze 7 | 6 ze 6 | 7 z 11 |
+| Pronásledování | 4 z 5 | 3 z 5 | 3 z 5 | 6 z 13 |
+
+- Lehká: 9 z 9, jako dřív.
+- Začátečník (stupeň 1, výcvik 1) na Střední: most 3 ze 4, Najdi a znič 4 ze 4, Pronásledování 1 ze 4.
+- Počty jsou malé, na přesná procenta nestačí. Skutečnou obtížnost ukáže hraní.
