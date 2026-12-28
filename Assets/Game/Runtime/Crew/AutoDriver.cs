@@ -9,9 +9,9 @@ namespace TankDestroyer.Game
     {
         const float FollowEase = 15, NoseLength = 3.5f, StopGap = 4, MaxDrop = 4, Deceleration = 5;
 
-        const float DegreesPerUnit = 57.3f, TryAgainDeg = 10;
+        const float DegreesPerUnit = 57.3f, TryAgainDeg = 10, TurnRoundSeconds = 15; // turning round where it stands takes about 6 s
 
-        readonly ProgressWatch _watch = new(), _turnWatch = new(5, 5); // the second one counts degrees
+        readonly ProgressWatch _watch = new(), _swayWatch = new(TurnRoundSeconds), _turnWatch = new(5, 5); // the last one counts degrees
         static readonly RaycastHit[] Hits = new RaycastHit[16];
         CrewStation _station;
         TankChassis _chassis;
@@ -66,9 +66,9 @@ namespace TankDestroyer.Game
 
             if (source is not (ChassisSource.DefensiveTurn or ChassisSource.AimHull)) _turnGivenUp = false;
             var turning = Mathf.Abs(_body.angularVelocity.y) * Mathf.Rad2Deg > 3;
-            var wants = source is ChassisSource.Order or ChassisSource.LastDirection
-                        && !turning && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
-            if (_watch.Tick(Time.fixedDeltaTime, transform.position, wants))
+            var wants = source is ChassisSource.Order or ChassisSource.LastDirection && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
+            var stuck = _watch.Tick(Time.fixedDeltaTime, transform.position, wants && !turning);
+            if (_swayWatch.Tick(Time.fixedDeltaTime, transform.position, wants) || stuck)
             {
                 if (source == ChassisSource.Order) _station.Orders.End(OrderEndReason.Blocked);
                 else _station.Orders.EndLastDirection();

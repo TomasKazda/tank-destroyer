@@ -27,6 +27,7 @@ namespace TankDestroyer.Game
         GunClearance _clearance;
         float _detour, _detourTo, _stuckFor; // which way round the turret goes when something stops it on the shorter way
         (Vector3 place, float yaw)? _deadEnd; // neither way leads there from here
+        float _yawBefore, _elevationBefore; // one step ago
         float _elevation, _lift, _nextMgRound, _mgTracerFor, _wantedYaw;
 
         public event Action CannonFired;
@@ -47,6 +48,7 @@ namespace TankDestroyer.Game
             _body = GetComponent<Rigidbody>();
 
             _clearance = new GunClearance(_sockets, _body);
+            gameObject.AddComponent<TurretSmoothing>();
 
             _mgTracer = new GameObject("MachineGunTracer").AddComponent<LineRenderer>();
             _mgTracer.transform.SetParent(transform, false);
@@ -98,14 +100,21 @@ namespace TankDestroyer.Game
             var rate = _chassis.Powered || _chassis.ElectricDrive ? _chassis.Spec.TurretDegPerSec : _chassis.Spec.TurretDegPerSecEngineOff;
             var wanted = point is { } target ? Aim(target, rate, dt, ref yaw, ref elevation) : null;
             float before = TurretYaw, turret = before;
+            (_yawBefore, _elevationBefore) = (TurretYaw, _elevation);
             BarrelBlocked = _clearance.Resolve(ref turret, ref _elevation, yaw, elevation, _chassis.Spec.GunMaxDeg, rate, dt);
             TurretYaw = turret;
             Detour(dt, Mathf.Abs(Mathf.DeltaAngle(before, turret)) > .001f);
 
-            _sockets.Turret.localRotation = Quaternion.Euler(0, TurretYaw, 0);
-            _sockets.Gun.localRotation = Quaternion.Euler(-_elevation, 0, 0);
+            Pose(1);
             if (wanted is { } way) AimErrorDeg = Vector3.Angle(_sockets.Gun.forward, way);
             else if (point == null) AimErrorDeg = 180;
+        }
+
+        /// <summary>Puts the turret between its last two positions, 1 = the last one, which is the only one for the rules.</summary>
+        internal void Pose(float share)
+        {
+            _sockets.Turret.localRotation = Quaternion.Euler(0, Mathf.LerpAngle(_yawBefore, TurretYaw, share), 0);
+            _sockets.Gun.localRotation = Quaternion.Euler(-Mathf.Lerp(_elevationBefore, _elevation, share), 0, 0);
         }
 
         /// <summary>Stopped by a tree or a corner, the turret tries it the other way round, but not again and again.</summary>

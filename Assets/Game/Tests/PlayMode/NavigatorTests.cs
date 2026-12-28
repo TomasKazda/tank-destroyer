@@ -72,6 +72,7 @@ namespace TankDestroyer.Tests
         {
             SmallGround(); yield return Map();
             yield return Tap(Keys.tabKey); Assert.IsFalse(_map.IsOpen); yield return Tap(Keys.tabKey); Assert.IsTrue(_map.IsOpen);
+            yield return Hold(Keys.leftAltKey); yield return Tap(Keys.tabKey); yield return LetGo(Keys.leftAltKey); Assert.IsTrue(_map.IsOpen, "Alt+Tab belongs to Windows");
             yield return Tap(Keys.digit1Key); Assert.IsFalse(_map.IsOpen);
         }
 

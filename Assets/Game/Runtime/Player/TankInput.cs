@@ -98,8 +98,11 @@ namespace TankDestroyer.Game
         void On(string path, Action handler)
         {
             var action = _asset.FindAction(path, true);
-            action.performed += _ => { if (!_waitForRelease.Contains(action)) handler(); };
+            action.performed += c => { if (!_waitForRelease.Contains(action) && !SwitchesWindows(c.control)) handler(); };
         }
+
+        /// <summary>Alt+Tab is not for the game.</summary>
+        static bool SwitchesWindows(InputControl control) => control.device is Keyboard keys && control == keys.tabKey && keys.altKey.isPressed;
 
         void OnEnable()
         {

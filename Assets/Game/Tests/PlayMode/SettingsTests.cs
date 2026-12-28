@@ -24,6 +24,9 @@ namespace TankDestroyer.Tests
             Again(); yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); var tank = Director.Player.GetComponent<TankChassis>(); yield return Tap(Keys.xKey); Assert.IsFalse(tank.Engine.IsOn); yield return Tap(Keys.hKey); Assert.IsTrue(tank.Engine.IsOn); yield return Tap(Keys.vKey); Assert.IsTrue(tank.GetComponent<CrewStation>().Orders.HoldPosition);
         }
 
+        [UnityTest] public IEnumerator Closing_the_game_from_the_settings_keeps_the_changes()
+        { yield return Open(); yield return Click("Settings"); yield return Click("Tab_Hints"); SettingsFile.Current.Tips = false; Page.SendMessage("OnApplicationQuit", SendMessageOptions.DontRequireReceiver); SettingsFile.Forget(); Assert.IsFalse(SettingsFile.Current.Tips); }
+
         [UnityTest] public IEnumerator Settings_from_the_pause_return_to_the_pause()
         {
             yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); var pause = Director.Player.GetComponent<PauseController>(); var hud = pause.GetComponent<Hud>(); yield return Tap(Keys.escapeKey); yield return Ready(); yield return Click("Settings"); Assert.IsNotNull(Page); yield return Click("Key_Common/Engine"); yield return Tap(Keys.uKey); yield return Ready(); Assert.IsTrue(pause.IsPaused); Assert.IsFalse(pause.AsksToLeave, "U was a key to choose, not the withdrawal"); StringAssert.Contains("U", KeyOn("Common/Engine"));

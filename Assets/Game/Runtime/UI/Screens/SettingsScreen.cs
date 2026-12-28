@@ -62,6 +62,13 @@ namespace TankDestroyer.Game
             if (Shown == this) Shown = null;
         }
 
+        /// <summary>Alt+F4 with the settings open.</summary>
+        void OnApplicationQuit()
+        {
+            if (AsksToKeep) TakeBack();
+            SettingsFile.Save();
+        }
+
         string T(string key, params object[] args) => _texts.Get(key, args);
 
         /// <summary>One step back: out of the choice of a key, or out of the page.</summary>

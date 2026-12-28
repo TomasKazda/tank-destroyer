@@ -409,7 +409,7 @@ workshop.times;{0:0.##}×
 workshop.material;Матеріал
 workshop.thickness;Товщина зон
 workshop.thickness.hint;зону можна вибрати й на малюнку танка
-workshop.next;далі за {0}
+workshop.next;поліпшити за {0}
 workshop.state.worn;на танку
 workshop.state.owned;є
 workshop.state.all;куплено все

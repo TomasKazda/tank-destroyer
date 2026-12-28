@@ -24,6 +24,13 @@ namespace TankDestroyer.Tests
             }
         }
 
+        [UnityTest] public IEnumerator Turret_turns_smoothly_between_the_steps_of_physics()
+        {
+            Ground(); yield return Tank(); _turret.Input = new GunInput { AimPoint = new Vector3(-100, 2, -100) }; yield return Seconds(1); Time.timeScale = .1f; for (var i = 0; i < 3; i++) yield return null;
+            var same = 0; var frames = 0; var last = _sockets.Turret.localEulerAngles.y; for (var until = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < until; frames++) { yield return null; var now = _sockets.Turret.localEulerAngles.y; if (Mathf.Abs(Mathf.DeltaAngle(now, last)) < 1e-5f) same++; Assert.Less(Mathf.Abs(Mathf.DeltaAngle(now, _turret.TurretYaw)), 36 * Dt * 1.1f, "never more than one step behind"); last = now; }
+            Assert.Greater(frames, 20); Assert.Less(same, frames / 10, $"{frames} frames"); yield return new WaitForFixedUpdate(); Assert.AreEqual(0, Mathf.DeltaAngle(_sockets.Turret.localEulerAngles.y, _turret.TurretYaw), .001f, "physics has the exact angle");
+        }
+
         [UnityTest] public IEnumerator Turret_stops_when_the_barrel_meets_a_wall()
         {
             Ground(); yield return Tank(); var wall = Box("House", new Vector3(8, 3, 0), new Vector3(7, 6, 40)).GetComponent<Collider>(); yield return Seconds(.1f); _turret.Input = new GunInput { AimPoint = new Vector3(100, 2, 0) }; yield return Watch(6, wall);

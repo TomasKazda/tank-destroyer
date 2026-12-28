@@ -25,7 +25,7 @@ workshop.times~{0:0.##}×~{0:0.##}×~{0:0.##}×
 workshop.material~Material~Материал~Матеріал
 workshop.thickness~Zone thickness~Толщина зон~Товщина зон
 workshop.thickness.hint~you can also click a zone in the picture of the tank~зону можно выбрать и на рисунке танка~зону можна вибрати й на малюнку танка
-workshop.next~next for {0}~улучшить за {0}~далі за {0}
+workshop.next~next for {0}~улучшить за {0}~поліпшити за {0}
 workshop.state.worn~fitted~на танке~на танку
 workshop.state.owned~owned~есть~є
 workshop.state.all~you have it all~куплено всё~куплено все
