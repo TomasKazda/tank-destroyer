@@ -25,7 +25,7 @@ namespace TankDestroyer.Game
         LineRenderer _mgTracer;
         AmmoRack _ammo;
         GunClearance _clearance;
-        float _detour, _stuckFor; // which way round the turret goes when something stops it on the shorter way
+        float _detour, _detourTo, _stuckFor; // which way round the turret goes when something stops it on the shorter way
         (Vector3 place, float yaw)? _deadEnd; // neither way leads there from here
         float _elevation, _lift, _nextMgRound, _mgTracerFor, _wantedYaw;
 
@@ -94,10 +94,10 @@ namespace TankDestroyer.Game
             float yaw = TurretYaw, elevation = _elevation;
             var rate = _chassis.Powered || _chassis.ElectricDrive ? _chassis.Spec.TurretDegPerSec : _chassis.Spec.TurretDegPerSecEngineOff;
             var wanted = point is { } target ? Aim(target, rate, dt, ref yaw, ref elevation) : null;
-            float turret = TurretYaw;
+            float before = TurretYaw, turret = before;
             BarrelBlocked = _clearance.Resolve(ref turret, ref _elevation, yaw, elevation, _chassis.Spec.GunMaxDeg, rate, dt);
             TurretYaw = turret;
-            Detour(dt);
+            Detour(dt, Mathf.Abs(Mathf.DeltaAngle(before, turret)) > .001f);
 
             _sockets.Turret.localRotation = Quaternion.Euler(0, TurretYaw, 0);
             _sockets.Gun.localRotation = Quaternion.Euler(-_elevation, 0, 0);
@@ -106,14 +106,15 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>Stopped by a tree or a corner, the turret tries it the other way round, but not again and again.</summary>
-        void Detour(float dt)
+        void Detour(float dt, bool turns)
         {
             const float there = 3, moved = 1, turned = 10;
             var left = Input.AimPoint == null ? 0 : Mathf.DeltaAngle(TurretYaw, _wantedYaw);
             if (_detour != 0)
             {
-                if (Mathf.Abs(left) > there && !BarrelBlocked) return;
-                if (BarrelBlocked) _deadEnd = (transform.position, _wantedYaw);
+                var other = Mathf.Abs(Mathf.DeltaAngle(_detourTo, _wantedYaw)) > turned; // somebody wants something else now
+                if (turns && !other && Mathf.Abs(left) > there) return;
+                if (!turns) _deadEnd = (transform.position, _wantedYaw);
                 _detour = 0;
                 return;
             }
@@ -121,6 +122,7 @@ namespace TankDestroyer.Game
             if (_deadEnd is { } end && (Vector3.Distance(end.place, transform.position) > moved || Mathf.Abs(Mathf.DeltaAngle(end.yaw, _wantedYaw)) > turned)) _deadEnd = null;
             if (_stuckFor < DetourAfterSeconds || _deadEnd != null || !_clearance.Free(_wantedYaw, _elevation)) return;
             _detour = -Mathf.Sign(left);
+            _detourTo = _wantedYaw;
             _stuckFor = 0;
         }
 

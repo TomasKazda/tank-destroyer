@@ -24,6 +24,7 @@ namespace TankDestroyer.Core
         [Tooltip("Seconds a hidden player is searched for")] public float EnemyMemory = 15;
         [Range(0, 1), Tooltip("Share of shots aimed at the tracks from the front and at the hull from the side")] public float WeakSpots;
         [Tooltip("Hits in the ammunition that blow a tank up, the main tank takes one more")] public int RackHits = 1;
+        [Tooltip("Inner walls of the main tank or the target of the pursuit: no single shell puts a part out")] public bool MainProtected;
         [Tooltip("The target of the pursuit, km/h")] public float FleeKmh = 25;
 
         public int Waves

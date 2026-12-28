@@ -10,7 +10,7 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(VehicleSignature), typeof(TankSockets))]
     public sealed class EnemyVehicle : MonoBehaviour, IBattleTarget, IMissileGuide
     {
-        const float ScanSeconds = .2f, TellRange = 600, RememberTold = 5, OverturnedSeconds = 4, MachineGunReportSeconds = 1;
+        const float ScanSeconds = .2f, TellRange = 600, RememberTold = 5, OverturnedSeconds = 4, MachineGunReportSeconds = 1, FarthestKept = 700, OtherSideDeg = 35;
         static readonly Vector3 TankCrewCentre = new(0, 1.3f, 0);
         const float FireWithinDeg = .3f, WideFireWithinDeg = .8f;
 
@@ -35,7 +35,7 @@ namespace TankDestroyer.Game
         float _seenAt = float.NegativeInfinity, _toldAt = float.NegativeInfinity;
         int _shotsHere, _hitsTaken, _rackHits;
         bool _exploded;
-        Vector3 _aimsAt = TankCrewCentre;
+        Vector3 _aimsAt = TankCrewCentre, _aimsFrom;
 
         public int Id { get; private set; }
         public VehicleHealth Health { get; private set; }
@@ -149,11 +149,14 @@ namespace TankDestroyer.Game
             }
         }
 
+        /// <summary>From where it sees the player, in the coordinates of his hull.</summary>
+        Vector3 FromPlayer => Vector3.ProjectOnPlane(Player.transform.InverseTransformDirection(transform.position - Player.transform.position), Vector3.up);
+
         /// <summary>Always the same spot would always break the same parts. A good gunner goes for the tracks when he sees only the strong front.</summary>
         Vector3 NextPlace()
         {
+            var way = _aimsFrom = FromPlayer;
             if (Random.value >= WeakSpots) return TankCrew.RandomPlace();
-            var way = Vector3.ProjectOnPlane(Player.transform.InverseTransformDirection(transform.position - Player.transform.position), Vector3.up);
             if (Vector3.Angle(Vector3.forward, way) < 40) return new Vector3(Random.value < .5f ? -1.5f : 1.5f, .55f, 3.2f);
             return Mathf.Abs(way.x) < Mathf.Abs(way.z) * .5f ? new Vector3(0, 1.2f, -3.4f) : new Vector3(Mathf.Sign(way.x) * 1.7f, 1.25f, Random.Range(-2.8f, 2.8f));
         }
@@ -184,6 +187,7 @@ namespace TankDestroyer.Game
             _driver.Flanks = Flanks;
             _driver.SeesPlayer = SeesPlayer;
             if (SeesPlayer && Player) _driver.PlayerFront = Player.transform.forward;
+            _driver.GunYaw = _turret.TurretYaw;
             _driver.HullAims = !Health.Parts.Works(VehiclePart.TurretDrive);
             _chassis.Input = _driver.Compute(State, KnownPlace, Path);
             _turret.Input = Aim(dt);
@@ -197,13 +201,19 @@ namespace TankDestroyer.Game
             ? Health.StructureDamage >= 1
             : KnockOut.EnemyIsOut(Health.Parts, Health.Penetrations, _exploded, Health.Rules.PenetrationsToKnockOut));
 
+        float SightRange()
+        {
+            var range = Detection.Range(Spec.SpotRange, Player.Visibility);
+            return SeesPlayer ? Mathf.Max(range, Mathf.Min(range * Spec.KeepSight, FarthestKept)) : range;
+        }
+
         void Look(float dt)
         {
             _nextScanIn -= dt;
             if (_nextScanIn > 0) return;
             _nextScanIn = ScanSeconds;
             var eye = _sockets.Periscope.position;
-            SeesPlayer = Player && !Player.Abandoned && Vector3.Distance(eye, Player.AimPoint) <= Detection.Range(Spec.SpotRange, Player.Visibility) * (SeesPlayer ? Spec.KeepSight : 1) && Player.CanBeSeenFrom(eye, _body);
+            SeesPlayer = Player && !Player.Abandoned && Vector3.Distance(eye, Player.AimPoint) <= SightRange() && Player.CanBeSeenFrom(eye, _body);
             if (!SeesPlayer) return;
             _seenAt = Time.time;
             KnownPlace = Player.transform.position;
@@ -218,6 +228,7 @@ namespace TankDestroyer.Game
             if (State is EnemyState.Patrol or EnemyState.Retreat || KnownPlace is not { } place) return default;
             if (!SeesPlayer) return new GunInput { AimPoint = place + Vector3.up };
 
+            if (WeakSpots > 0 && Vector3.Angle(_aimsFrom, FromPlayer) > OtherSideDeg) _aimsAt = NextPlace(); // chosen for another side
             var eye = _sockets.Gun.position;
             var target = Spec.UsesMachineGun ? Player.AimPoint : Player.PlaceSeenFrom(eye, _aimsAt, _body);
             var guided = _turret.Weapons.Guided;

@@ -67,6 +67,12 @@ namespace TankDestroyer.Tests
             CollectionAssert.Contains(said, "Přijíždí vlna 2 ze 3"); yield return Seconds(31); Assert.AreEqual(3, _director.Wave); Assert.IsNotNull(_director.MainTank); CollectionAssert.Contains(said, "Přijíždí hlavní tank"); Assert.AreEqual(0, _ends.Count);
         }
 
+        [UnityTest] public IEnumerator One_shell_into_the_engine_does_not_stop_the_main_tank_of_harder_missions()
+        {
+            yield return Mission(MissionGoal.DestroySite); Object.Destroy(_director.gameObject); foreach (var e in Object.FindObjectsByType<EnemyVehicle>()) Object.Destroy(e.gameObject); yield return null; var main = Group("EnemyMainTank", 1, new Vector3(500, 0, 300), new Vector3(500, 0, -400)); main.Front = 3; main.Armor = 1.25f; var mission = ScriptableObject.CreateInstance<MissionDefinition>(); mission.TextKey = "mission.test"; mission.Goal = MissionGoal.HoldBridge; mission.Harder = new[] { new DifficultySetup { Enemies = new[] { main }, MainProtected = true } };
+            _ends.Clear(); _director = Track(new GameObject("Director")).AddComponent<MissionDirector>(); _director.Ended += _ends.Add; _director.Begin(mission, Health, null, Difficulty.Medium); yield return Seconds(2); ShootAt(_director.MainTank, new Vector3(20, .95f, -2.3f), new Vector3(1, .95f, -2.3f), AmmoType.Heat, 312); yield return Seconds(1); Assert.AreEqual(1, _director.MainTank.Health.Penetrations); Assert.IsEmpty(_ends);
+        }
+
         [UnityTest] public IEnumerator Crew_is_told_about_a_tank_on_our_bank()
         {
             EnemyGroup Behind(EnemyGroup g) { g.Behind = true; return g; } yield return Mission(MissionGoal.HoldBridge, Group("EnemyTank", 1, new Vector3(0, 0, 600)), Behind(Group("EnemyTank", 2, new Vector3(600, 0, 0))), Group("EnemyMainTank", 3, new Vector3(-100, 0, 600), new Vector3(-100, 0, 500)), Behind(Group("EnemyTank", 3, new Vector3(-600, 0, 0)))); var said = new List<string>(); Station.Announced += said.Add;

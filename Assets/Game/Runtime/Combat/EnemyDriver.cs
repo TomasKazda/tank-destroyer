@@ -34,6 +34,8 @@ namespace TankDestroyer.Game
 
         /// <summary>The turret is stuck, the hull has to bring the gun to the target at once.</summary>
         public bool HullAims { get; set; }
+        /// <summary>Of the turret to the hull.</summary>
+        public float GunYaw { get; set; }
 
         /// <summary>Hit too often in the open: fights on from behind the nearest low bank. Patrol only, the others have a task.</summary>
         public bool WantsCover { get; set; }
@@ -83,6 +85,7 @@ namespace TankDestroyer.Game
             var stuck = _watch.Tick(dt, _transform.position, Mathf.Abs(drive.Throttle) > .1f);
             if (!stuck) return drive;
             _goal = null; // try something else than the same wall
+            if (!_stands) FlankPlace = null;
             _side = -_side;
             _watch.Reset();
             _backOff = BackOffSeconds;
@@ -126,7 +129,7 @@ namespace TankDestroyer.Game
             }
             if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);
             if (state == EnemyState.Patrol) WantsCover = false; // the player is gone, back to its duty until the next hit
-            if (Flanks && _spec.Style == EnemyStyle.Patrol && state != EnemyState.Patrol && player is { } prey) return Flank(prey) ?? Patrol(path);
+            if (Flanks && !HullAims && _spec.Style == EnemyStyle.Patrol && state != EnemyState.Patrol && player is { } prey) return Flank(prey) ?? Patrol(path);
             FlankPlace = null;
             if (WantsCover && _spec.Style == EnemyStyle.Patrol && player is { } from && BehindCover(from) is { } cover)
                 return Near(cover) ? Face(from) : DriveTo(cover, true, 1);
@@ -146,7 +149,9 @@ namespace TankDestroyer.Game
                 _noPlaceFor -= dt;
                 return SeesPlayer ? Face(player) : null;
             }
-            if (FlankPlace is { } goal && !_stands && (Near(goal) || _flankAge > FlankSeconds))
+            var late = !_stands && _flankAge > FlankSeconds;
+            if (late && !SeesPlayer) FlankPlace = null; // a long way, the player may be elsewhere by now
+            if (FlankPlace is { } goal && !_stands && (late || Near(goal)))
             {
                 (_stands, _flankAge) = (true, 0);
                 (_been[0], _been[1]) = (_been[1], _transform.position);
@@ -185,7 +190,7 @@ namespace TankDestroyer.Game
             foreach (var (_, place) in _places)
             {
                 if (++tries > 8) break; // the search is expensive
-                if (_path.WayTo(place) is { } length && length < FlankPlan.LongestWay) return place;
+                if (_path.WayTo(place, out var reached) is { } length && length < FlankPlan.LongestWay) return reached;
             }
             return null;
         }
@@ -297,7 +302,8 @@ namespace TankDestroyer.Game
         /// </summary>
         DriveInput Face(Vector3 place)
         {
-            var off = Mathf.Abs(RouteFollower.AngleTo(_transform.forward, place - _transform.position));
+            var way = Quaternion.Euler(0, HullAims ? -GunYaw : 0, 0) * (place - _transform.position); // a stuck turret points with the hull
+            var off = Mathf.Abs(RouteFollower.AngleTo(_transform.forward, way));
             if (Time.fixedTime - _facedAt > 2.5f * Time.fixedDeltaTime) // something else was going on
             {
                 _sideShownFor = 0;
@@ -307,7 +313,7 @@ namespace TankDestroyer.Game
             _sideShownFor = off > FaceBeyondDeg ? _sideShownFor + Time.fixedDeltaTime : 0;
             _facing = HullAims || (_facing ? off > FaceWithinDeg : _sideShownFor > FaceAfterSeconds);
             if (!_facing) return new DriveInput { Brake = true };
-            var drive = RouteFollower.TurnTo(_transform.forward, place - _transform.position);
+            var drive = RouteFollower.TurnTo(_transform.forward, way);
             drive.Brake = true;
             return drive;
         }

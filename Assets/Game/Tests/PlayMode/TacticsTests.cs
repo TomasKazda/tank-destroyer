@@ -21,6 +21,26 @@ namespace TankDestroyer.Tests
             Assert.GreaterOrEqual(shots.Count, 3); Assert.GreaterOrEqual(shots.FindAll(s => s.off > 50).Count, 2, string.Join("; ", shots)); var places = new List<Vector3>(); foreach (var shot in shots) if (places.TrueForAll(p => Flat(p, shot.place) > 30)) places.Add(shot.place); Assert.GreaterOrEqual(places.Count, 4, "not to and fro between two places"); Assert.Greater(Flat(enemy.transform.position, Tank.transform.position), 60, "keeps some distance");
         }
 
+        [UnityTest] public IEnumerator Flanker_on_a_long_way_does_not_halt_in_the_open()
+        {
+            yield return Field(CrewRole.Gunner); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 780), 180, new Vector3(0, 0, 780)); enemy.Spec = Object.Instantiate(enemy.Spec); enemy.Spec.SpotRange = 1; enemy.Flanks = true; var stood = 0; for (var i = 0; i < 50; i++) { enemy.Tell(Tank.transform.position); yield return Seconds(1); if (i > 5 && enemy.Velocity.magnitude < 1 && Flat(enemy.transform.position, Tank.transform.position) > 260) stood++; } Assert.Less(stood, 4, "seconds");
+        }
+
+        [UnityTest] public IEnumerator Flanker_with_a_stuck_turret_turns_the_hull_and_shoots()
+        {
+            yield return Field(CrewRole.Gunner); Unbreakable(); var enemy = Flanker(new Vector3(0, 0, 200)); yield return Seconds(3); enemy.transform.rotation = enemy.GetComponent<Rigidbody>().rotation = Quaternion.Euler(0, 90, 0); enemy.Health.Parts.Damage(VehiclePart.TurretDrive, 2); yield return Seconds(1); var shots = 0; enemy.GetComponent<TankTurret>().CannonFired += () => shots++; yield return Seconds(35); Assert.GreaterOrEqual(shots, 1); Assert.Less(enemy.GetComponent<TankTurret>().AimErrorDeg, 2);
+        }
+
+        [UnityTest] public IEnumerator Nobody_is_kept_in_sight_for_a_kilometre()
+        {
+            yield return Field(CrewRole.Gunner); var enemy = Eyes(Enemy("EnemyTank", new Vector3(0, 0, 780)), 600); enemy.Spec.KeepSight = 2.5f; var body = Tank.GetComponent<Rigidbody>(); void Move(float z) => body.position = Tank.transform.position = new Vector3(0, .1f, z); Move(450); yield return Seconds(1); Assert.IsTrue(enemy.SeesPlayer); Move(130); yield return Seconds(1); Assert.IsTrue(enemy.SeesPlayer, "650 m"); Move(0); yield return Seconds(1); Assert.IsFalse(enemy.SeesPlayer, "780 m");
+        }
+
+        [UnityTest] public IEnumerator Aim_follows_the_side_it_really_sees()
+        {
+            yield return Field(CrewRole.Gunner); Random.InitState(4); Station.Orders.ToggleHold(); Tank.transform.rotation = Quaternion.Euler(0, 90, 0); Physics.SyncTransforms(); var enemy = Eyes(Enemy("EnemyTank", new Vector3(0, 0, 150)), 500); enemy.WeakSpots = 1; var gun = enemy.GetComponent<TankTurret>(); var front = 0; gun.CannonFired += () => front++; yield return Until(() => front > 0, 20, "first shot"); yield return Seconds(.5f); Assert.Greater(gun.Input.AimPoint.Value.y, 1, "at the side of the hull"); Tank.transform.rotation = Tank.GetComponent<Rigidbody>().rotation = Quaternion.identity; yield return Seconds(1); Assert.Less(gun.Input.AimPoint.Value.y, .9f, "at a track, it sees the front now");
+        }
+
         [UnityTest] public IEnumerator Two_flankers_come_from_different_sides()
         {
             yield return Field(CrewRole.Gunner); Unbreakable(); EnemyVehicle a = Flanker(new Vector3(-15, 0, 260)), b = Flanker(new Vector3(15, 0, 260)); var apart = 0f;

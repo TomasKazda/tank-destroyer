@@ -69,12 +69,15 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>Metres to drive to a place on the mesh; null = there is no way.</summary>
-        public float? WayTo(Vector3 place)
+        /// <param name="reached">The end of that way, on the mesh.</param>
+        public float? WayTo(Vector3 place, out Vector3 reached)
         {
+            reached = place;
             if (!FindPath(_transform.position, place)) return null;
             _repathIn = 0; // the path now belongs to somebody else
             var corners = _path.corners;
             var length = 0f;
+            reached = corners[^1];
             for (var i = 1; i < corners.Length; i++) length += Vector3.Distance(corners[i - 1], corners[i]);
             return length;
         }

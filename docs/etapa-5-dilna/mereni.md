@@ -33,10 +33,11 @@ Místo hráče střílí zástupce, který míří na věže jako člověk (`Age
 
 | Mise | Střední před | Střední po | Těžká před | Těžká po |
 |---|---|---|---|---|
-| Najdi a znič | 4 ze 4 | 6 ze 7 | 3 ze 4 | 5 ze 7 |
-| Uzavři průjezd | 6 ze 6 | 6 ze 7 | 6 ze 6 | 7 z 11 |
-| Pronásledování | 4 z 5 | 3 z 5 | 3 z 5 | 6 z 13 |
+| Najdi a znič | 4 ze 4 | 5 z 5 | 3 ze 4 | 3 z 5 |
+| Uzavři průjezd | 6 ze 6 | 5 z 5 | 6 ze 6 | 3 z 5 |
+| Pronásledování | 4 z 5 | 5 z 6 | 3 z 5 | 2 z 6 |
 
+- Oprava po výhře stojí na Střední 140 až 400 a na Těžké 130 až 400. Dřív po obraně mostu na Těžké stačilo 110 až 170.
 - Lehká: 9 z 9, jako dřív.
 - Začátečník (stupeň 1, výcvik 1) na Střední: most 3 ze 4, Najdi a znič 4 ze 4, Pronásledování 1 ze 4.
 - Počty jsou malé, na přesná procenta nestačí. Skutečnou obtížnost ukáže hraní.

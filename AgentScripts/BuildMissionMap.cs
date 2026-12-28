@@ -108,7 +108,7 @@ public static class BuildMissionMap
         DifficultySetup Setup(int reward, float penetration, params EnemyGroup[] enemies) => new()
         {
             Reward = reward, TankPenetration = penetration, TakesCover = true, Enemies = enemies, EnemySight = reward > 2000 ? 1.4f : 1.3f, EnemySkill = reward > 2000 ? 1.5f : 1.35f,
-            Flankers = reward > 2000 ? 9 : 2, EnemyMemory = reward > 2000 ? 40 : 25, RackHits = 2, WeakSpots = reward > 2000 ? .5f : .2f, KeepSight = reward > 2000 ? 1.7f : 1.5f, Radio = true
+            Flankers = reward > 2000 ? 9 : 2, EnemyMemory = reward > 2000 ? 40 : 25, RackHits = 2, MainProtected = true, WeakSpots = reward > 2000 ? .5f : .2f, KeepSight = reward > 2000 ? 1.7f : 1.5f, Radio = true
         };
 
         var find = Mission("FindAndDestroy", MissionGoal.DestroySite, map.On(-540, -300), 75);

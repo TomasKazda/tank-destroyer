@@ -137,6 +137,8 @@ namespace TankDestroyer.Game
                 behind |= group.Behind;
                 enemy.GetComponent<TankTurret>().DelayFactor = group.ReloadFactor;
                 if (!group.MainTank) continue;
+                enemy.Health.Compartments |= Setup.MainProtected;
+                if (Setup.MainProtected && Mission.Goal == MissionGoal.Pursuit) enemy.Health.HolesPerDamage = 2; // it is seen from behind most of the time
                 MainTank = enemy;
                 main = _hadMainTank = true;
                 if (Mission.Goal != MissionGoal.Pursuit) continue;
@@ -159,7 +161,7 @@ namespace TankDestroyer.Game
             var spec = enemy.Learn();
             spec.SearchSeconds = Setup.EnemyMemory;
             spec.SharesContacts |= Setup.Radio;
-            spec.KeepSight = Setup.KeepSight;
+            if (spec.Style != EnemyStyle.Fixed) spec.KeepSight = Setup.KeepSight; // whoever backs off from the site must be able to get away
             spec.SpotRange = Mathf.Min(farthest, spec.SpotRange * Setup.EnemySight);
             spec.AimSeconds /= Setup.EnemySkill;
             enemy.GetComponent<TankTurret>().SpreadFactor = spec.SpreadFactor /= Setup.EnemySkill;

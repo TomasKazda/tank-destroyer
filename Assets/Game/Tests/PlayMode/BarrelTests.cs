@@ -57,6 +57,11 @@ namespace TankDestroyer.Tests
             Ground(); yield return Tank(); var tree = Trunk(45).GetComponent<Collider>(); yield return Seconds(.1f); _turret.Input = new GunInput { AimPoint = new Vector3(100, 2, 0) }; yield return Watch(3, tree); Assert.Less(_turret.TurretYaw, 45); yield return Watch(12, tree); Assert.Less(_turret.AimErrorDeg, .1f); Assert.Less(_deepest, .15f); Assert.IsFalse(_turret.BarrelBlocked);
         }
 
+        [UnityTest] public IEnumerator New_aim_ends_the_way_round()
+        {
+            Ground(); yield return Tank(); Trunk(45); yield return Seconds(.1f); _turret.Input = new GunInput { AimPoint = new Vector3(100, 2, 0) }; yield return Until(() => _turret.BarrelBlocked, 5, "at the tree"); yield return Until(() => _turret.TurretYaw < 20, 5, "going round"); _turret.Input = new GunInput { AimPoint = Quaternion.Euler(0, 35, 0) * Vector3.forward * 100 + Vector3.up * 2 }; yield return Seconds(1.5f); Assert.AreEqual(35, _turret.TurretYaw, 1);
+        }
+
         [UnityTest] public IEnumerator Turret_between_two_trees_waits_and_does_not_swing_to_and_fro()
         {
             Ground(); yield return Tank(); Trunk(45); Trunk(-45); yield return Seconds(.1f); _turret.Input = new GunInput { AimPoint = new Vector3(100, 2, 0) }; yield return Seconds(8); int turns = 0; float before = _turret.TurretYaw, way = 0;
@@ -77,7 +82,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Gunner_takes_another_target_when_the_barrel_is_stuck()
         {
-            Ground(); yield return Player(CrewRole.Navigator); foreach (var side in new[] { -1, 1 }) Box("Post", Quaternion.Euler(0, side * 45, 0) * Vector3.forward * 5 + Vector3.up * 3, new Vector3(.5f, 6, .5f)); Target(new Vector3(100, 0, 0)); var other = Target(new Vector3(0, 0, 300)); SetMode(FireMode.FreeFire); yield return Until(() => other.CannonHits > 0, 40, "the one it can reach");
+            Ground(); yield return Player(CrewRole.Navigator); foreach (var side in new[] { -1, 1 }) Box("Post", Quaternion.Euler(0, side * 45, 0) * Vector3.forward * 5 + Vector3.up * 3, new Vector3(.5f, 6, .5f)); Target(new Vector3(100, 0, 0)); var other = Target(new Vector3(0, 0, 300)); SetMode(FireMode.FreeFire); yield return Until(() => other.CannonHits > 0, 40, "the one it can reach"); var hits = other.CannonHits; yield return Seconds(60); Assert.GreaterOrEqual(other.CannonHits, hits + 4, "and stays with it");
         }
 
         [UnityTest] public IEnumerator Player_at_the_gun_is_told_too()

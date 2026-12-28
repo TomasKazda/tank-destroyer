@@ -43,10 +43,11 @@ namespace TankDestroyer.Tests
             yield return RealMap(difficulty); var junction = new Vector3(20, 0, -115); Tank.Engine.Toggle(); Station.SwitchTo(CrewRole.Navigator); Assert.IsTrue(Station.GetComponent<AutoDriver>().TryAddWaypoint(junction)); var waited = 0f; yield return Until(() => Flat(Tank.transform.position, junction) < 15, 200, "at the junction"); Assert.IsTrue(Watch.Leg == 1 || Flat(Target.transform.position, junction) > 150, "in time"); for (; Flat(Target.transform.position, junction) > 120 || Watch.Leg == 1; waited += 1) { Assert.Less(waited, 200); yield return Seconds(1); } Assert.Greater(waited, difficulty == Difficulty.Hard ? 5 : 15, "time to choose a place"); yield return Leave();
         }
 
+        Difficulty _difficulty;
         IEnumerator Flat3(params Vector3[] path)
         {
             yield return Field(CrewRole.Gunner); var mission = ScriptableObject.CreateInstance<MissionDefinition>(); mission.TextKey = "mission.test"; mission.Goal = MissionGoal.Pursuit; mission.Halts = new[] { 1, 2 }; mission.Enemies = new[] { new EnemyGroup { Prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/EnemyCommand.prefab"), MainTank = true, Path = path } };
-            _ends.Clear(); _said.Clear(); Station.Announced += _said.Add; _director = Track(new GameObject("Director")).AddComponent<MissionDirector>(); _director.Ended += _ends.Add; _director.Begin(mission, Health, null); yield return Seconds(.5f);
+            _ends.Clear(); _said.Clear(); Station.Announced += _said.Add; _director = Track(new GameObject("Director")).AddComponent<MissionDirector>(); _director.Ended += _ends.Add; mission.Harder = new[] { new DifficultySetup { Enemies = mission.Enemies, MainProtected = true } }; _director.Begin(mission, Health, null, _difficulty); _difficulty = Difficulty.Easy; yield return Seconds(.5f);
         }
         static readonly Vector3[] Way = { new(-200, 0, 400), new(0, 0, 400), new(200, 0, 400), new(400, 0, 400) };
 
@@ -59,8 +60,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator No_single_shell_stops_it([Values(-2.2f, -1f, 0f, 1.5f)] float along)
         { yield return Flat3(Way); yield return Seconds(2); ShootAt(Target, new Vector3(20, 1.1f, along), new Vector3(1, 1.1f, along), AmmoType.Heat, 312); yield return Seconds(.6f); Assert.AreEqual(1, Target.Health.Penetrations); Assert.IsTrue(Target.Alive); Assert.IsTrue(Target.Health.Parts.CanDrive); }
 
-        [UnityTest] public IEnumerator Two_shells_from_behind_do_not_stop_it_either()
-        { yield return Flat3(Way); yield return Seconds(2); for (var i = 0; i < 2; i++) { ShootAt(Target, new Vector3(0, 1.1f, -20), new Vector3(0, 1.1f, -2.9f), AmmoType.Heat, 312); yield return Seconds(.4f); } Assert.AreEqual(2, Target.Health.Penetrations); Assert.IsTrue(Target.Health.Parts.CanDrive); Assert.IsEmpty(_ends); }
+        [UnityTest] public IEnumerator Two_shells_from_behind_stop_it_only_on_easy([Values(Difficulty.Easy, Difficulty.Medium)] Difficulty difficulty)
+        { _difficulty = difficulty; yield return Flat3(Way); yield return Seconds(2); for (var i = 0; i < 2; i++) { ShootAt(Target, new Vector3(0, 1.1f, -20), new Vector3(0, 1.1f, -2.9f), AmmoType.Heat, 312); yield return Seconds(.4f); } Assert.AreEqual(2, Target.Health.Penetrations); Assert.AreEqual(difficulty != Difficulty.Easy, Target.Health.Parts.CanDrive); }
 
         [UnityTest] public IEnumerator There_is_no_ammunition_to_explode_in_the_cabin()
         { yield return Flat3(Way); yield return Seconds(2); foreach (var height in new[] { 1.8f, 2.1f, 2.4f }) { ShootAt(Target, new Vector3(20, height, -.8f), new Vector3(1, height, -.8f)); yield return Seconds(.4f); } Assert.Greater(Target.Health.Penetrations, 1); Assert.IsTrue(Target.Alive); Assert.IsEmpty(_ends); }

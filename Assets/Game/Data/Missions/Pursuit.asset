@@ -128,6 +128,7 @@ MonoBehaviour:
     EnemyMemory: 25
     WeakSpots: 0.2
     RackHits: 2
+    MainProtected: 1
     FleeKmh: 33
   - Enemies:
     - Prefab: {fileID: 4231316933064028965, guid: f8c6258f08ab60144aa55625843bd7e5, type: 3}
@@ -213,4 +214,5 @@ MonoBehaviour:
     EnemyMemory: 40
     WeakSpots: 0.5
     RackHits: 2
+    MainProtected: 1
     FleeKmh: 38
