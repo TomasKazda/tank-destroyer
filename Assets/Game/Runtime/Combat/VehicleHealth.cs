@@ -27,7 +27,7 @@ namespace TankDestroyer.Game
         [Tooltip("A building has no zones and parts, hits just add up")] public bool Structure;
         [Tooltip("Buildings only, 2 = takes twice as many hits")] public float StructureStrength = 1;
         [Tooltip("Outer hits a track takes for each step of damage, more with side skirts")] public int HitsPerTrackStep = 1;
-        [Tooltip("Inner walls: no single shell puts a part out")] public bool Compartments;
+        [Tooltip("Inner walls: no single shell puts a part out and every other hole does no harm behind the armor")] public bool Compartments;
         [Tooltip("Size compared to the tank the part layout was made for")] public Vector3 LayoutScale = Vector3.one;
 
         readonly List<VehiclePart> _line = new(), _worse = new();
@@ -157,6 +157,7 @@ namespace TankDestroyer.Game
         {
             if (Compartments) armor.PenetrationMm = Mathf.Min(armor.PenetrationMm, armor.EffectiveMm * Rules.Overmatch * .99f);
             Penetrations++;
+            if (Compartments && Penetrations % 2 != 0) return false;
             Line(hit.Point, hit.Direction, Rules.ReachInside, false);
             return Impact.Inside(Rules, armor, _line, Parts.Works, Hurt);
         }

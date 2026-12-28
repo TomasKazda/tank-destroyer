@@ -14,6 +14,8 @@ namespace TankDestroyer.Core
         public TargetKind Kind;
         public EnemyStyle Style;
         public bool UsesMachineGun, SharesContacts;
+        [Tooltip("How long it looks for a player it does not see any more")] public float SearchSeconds = 15;
+        [Tooltip("Whom it has seen it does not lose at once: this many times farther than it would notice him")] public float KeepSight = 1;
         public float AimSeconds = 3, SpotRange = 500, SpreadFactor = 2;
         [Tooltip("Metres, KeepDistance only")] public float PreferredDistance = 250;
         [Tooltip("Shares of the top speed")] public float PatrolSpeed = .4f, FightSpeed = .8f;

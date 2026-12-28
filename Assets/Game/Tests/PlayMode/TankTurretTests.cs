@@ -98,8 +98,8 @@ namespace TankDestroyer.Tests
         {
             Ground(); var turret = Gun(SpawnTank()); var wall = Target(new Vector3(0, 2, 4 + thickness / 2), new Vector3(10, 4, thickness));
             var behind = Target(new Vector3(0, 2, 40), new Vector3(10, 4, 1));
-            yield return Seconds(1); yield return Aim(turret, new Vector3(0, 2, 100)); yield return Shoot(turret); yield return Seconds(1);
-            Assert.AreEqual(1, wall.Cannon.Count); Assert.AreEqual(0, behind.Cannon.Count);
+            yield return Seconds(1); turret.Input = new GunInput { AimPoint = new Vector3(0, 2, 100) }; yield return Seconds(3); yield return Shoot(turret); yield return Seconds(1);
+            Assert.IsTrue(turret.BarrelBlocked); Assert.AreEqual(5, turret.ReloadRemaining, 1, "it did fire"); Assert.AreEqual(0, behind.Cannon.Count); Assert.AreEqual(0, wall.MachineGun);
         }
 
         [UnityTest] public IEnumerator Machine_gun_shows_a_tracer_to_the_point_of_impact()

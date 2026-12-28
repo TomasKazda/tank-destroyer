@@ -68,6 +68,17 @@ namespace TankDestroyer.Game
             return false;
         }
 
+        /// <summary>Metres to drive to a place on the mesh; null = there is no way.</summary>
+        public float? WayTo(Vector3 place)
+        {
+            if (!FindPath(_transform.position, place)) return null;
+            _repathIn = 0; // the path now belongs to somebody else
+            var corners = _path.corners;
+            var length = 0f;
+            for (var i = 1; i < corners.Length; i++) length += Vector3.Distance(corners[i - 1], corners[i]);
+            return length;
+        }
+
         /// <summary>Path corners hug the walls. The hull is long, so it goes around the outside of each one.</summary>
         static Vector3[] KeepClear(Vector3[] corners)
         {

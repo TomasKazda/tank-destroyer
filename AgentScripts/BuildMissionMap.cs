@@ -100,14 +100,15 @@ public static class BuildMissionMap
         {
             Prefab = MapKit.Load<GameObject>($"{MapKit.Prefabs}{prefab}.prefab"), Wave = wave, ReloadFactor = reload, Path = Path(path), MainTank = prefab is "EnemyMainTank" or "EnemyCommand"
         };
-        EnemyGroup Armored(EnemyGroup group, int front, bool era = false)
+        EnemyGroup Armored(EnemyGroup group, int front, bool era = false, float armor = 1)
         {
-            (group.Front, group.Era) = (front, era);
+            (group.Front, group.Era, group.Armor) = (front, era, armor);
             return group;
         }
         DifficultySetup Setup(int reward, float penetration, params EnemyGroup[] enemies) => new()
         {
-            Reward = reward, TankPenetration = penetration, TakesCover = true, Enemies = enemies, EnemySight = reward > 2000 ? 1.4f : 1.3f, EnemySkill = reward > 2000 ? 1.5f : 1.35f
+            Reward = reward, TankPenetration = penetration, TakesCover = true, Enemies = enemies, EnemySight = reward > 2000 ? 1.4f : 1.3f, EnemySkill = reward > 2000 ? 1.5f : 1.35f,
+            Flankers = reward > 2000 ? 9 : 2, EnemyMemory = reward > 2000 ? 40 : 25, RackHits = 2, WeakSpots = reward > 2000 ? .5f : .2f, KeepSight = reward > 2000 ? 1.7f : 1.5f, Radio = true
         };
 
         var find = Mission("FindAndDestroy", MissionGoal.DestroySite, map.On(-540, -300), 75);
@@ -125,21 +126,27 @@ public static class BuildMissionMap
         find.Enemies = new[] { Scout() };
         find.Harder = new[]
         {
-            Site(1.5f, .8f, Setup(1500, 1.25f, Scout(), Guard(2, .8f), Carrier(1.2f))),
-            Site(2.5f, .6f, Setup(2200, 1.5f, Scout(), Guard(3, .6f), Armored(Group("EnemyTank", 1, .6f, (210, -400), (330, -480), (420, -440), (290, -350)), 3), Carrier(.8f)))
+            Site(1.75f, .8f, Setup(1500, 1.25f, Scout(), Guard(2, .8f), Group("EnemyTank", 1, .8f, (210, -400), (330, -480), (420, -440), (290, -350)), Carrier(1.2f))),
+            Site(3, .6f, Setup(2200, 1.5f, Scout(), Guard(3, .6f), Armored(Group("EnemyTank", 1, .6f, (210, -400), (330, -480), (420, -440), (290, -350)), 3), Armored(Group("EnemyTank", 1, .6f, (560, -120), (470, -60), (400, -110)), 2), Carrier(.8f)))
         };
 
         var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(150, -190), -28); // some way back: which bank to use is the first decision
         (float, float)[] west = { (-380, 520), (-180, 330), (40, 160), (40, 30) }, east = { (400, 500), (150, 250), (40, 160), (40, 30) };
         EnemyGroup First() => Group("EnemyScout", 1, 1, west.Append((-20, -150)).ToArray());
-        EnemyGroup Tank(int wave, bool fromWest) => Group("EnemyTank", wave, 1, (fromWest ? west : east).Append(fromWest ? (0, -140) : (60, -170)).ToArray());
+        EnemyGroup Tank(int wave, bool fromWest, float reload = 1) => Group("EnemyTank", wave, reload, (fromWest ? west : east).Append(fromWest ? (0, -140) : (60, -170)).ToArray());
+        EnemyGroup Behind(int wave, bool fromWest, float reload) // along our bank, the only way to get at the side of whoever watches the bridge
+        {
+            var group = Group("EnemyTank", wave, reload, fromWest ? new[] { (-575f, -257f), (-380, -250), (-180, -200), (-20, -110) } : new[] { (575f, -160f), (420, -170), (230, -150), (100, -95) });
+            group.Behind = true;
+            return group;
+        }
         EnemyGroup FarCarrier(float reload) => Group("EnemyMissileCarrier", 2, reload, (420, 540), (250, 330), (330, 290));
         EnemyGroup Main() => Group("EnemyMainTank", 3, 1, west.Append((40, -50)).ToArray());
         hold.Enemies = new[] { First(), Tank(2, false), FarCarrier(2.5f), Main() };
         hold.Harder = new[]
         {
-            Setup(1500, 1.25f, First(), Tank(2, false), Tank(2, true), FarCarrier(1), Armored(Main(), 3)),
-            Setup(2200, 1.5f, First(), Armored(Tank(2, false), 2), Armored(Tank(2, true), 2), FarCarrier(1), Armored(Main(), 3, true), Armored(Tank(3, false), 3))
+            Setup(1500, 1.25f, First(), Tank(2, false, .8f), Behind(2, true, .8f), FarCarrier(1), Armored(Main(), 3, false, 1.25f), Behind(3, false, .8f)),
+            Setup(2200, 1.5f, First(), Armored(Tank(2, false, .6f), 2), Armored(Behind(2, true, .6f), 2), Armored(Behind(2, false, .6f), 2), FarCarrier(1), Armored(Main(), 3, true, 1.3f), Armored(Behind(3, false, .6f), 3), Armored(Behind(3, true, .6f), 3))
         };
 
         // The target sets out east from the junction, comes back over the junction at the bridge and goes away to the north-west.
@@ -147,8 +154,8 @@ public static class BuildMissionMap
         pursuit.Halts = new[] { 3, 8 };
         EnemyGroup Target() => Group("EnemyCommand", 1, 1, (48, -76), (120, -104), (230, -150), (410, -170), (230, -150), (70, -86), (40, 30), (40, 160), (-180, 330), (-380, 520), (-398, 582));
         EnemyGroup Escort(string prefab, float reload, params (float, float)[] path) => Group(prefab, 1, reload, path);
-        EnemyGroup East(int front) => Armored(Escort("EnemyTank", 1, (380, -140), (440, -210), (340, -220)), front);
-        EnemyGroup West(int front) => Armored(Escort("EnemyTank", 1, (-140, 340), (-230, 320), (-200, 390)), front);
+        EnemyGroup East(int front) => Armored(Escort("EnemyTank", 1, (440, -210), (340, -220), (380, -140)), front);
+        EnemyGroup West(int front) => Armored(Escort("EnemyTank", 1, (-240, 430), (-215, 395), (-190, 450)), front);
         pursuit.Enemies = new[] { Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)) };
         DifficultySetup Chase(float kmh, DifficultySetup setup)
         {
@@ -158,7 +165,7 @@ public static class BuildMissionMap
         pursuit.Harder = new[]
         {
             Chase(33, Setup(1500, 1.25f, Target(), Escort("EnemyScout", 1, (380, -140), (460, -190), (330, -210)), East(2), West(2))),
-            Chase(38, Setup(2200, 1.5f, Target(), East(3), West(3), Escort("EnemyMissileCarrier", 1, (150, 300), (250, 330), (330, 290))))
+            Chase(38, Setup(2200, 1.5f, Target(), Armored(Escort("EnemyTank", .7f, (70, -86), (230, -150), (70, -86), (40, 30)), 2), East(3), West(3), Escort("EnemyMissileCarrier", 1, (150, 300), (250, 330), (330, 290))))
         };
 
         MapKit.Light();

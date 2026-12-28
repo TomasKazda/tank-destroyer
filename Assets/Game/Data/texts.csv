@@ -45,6 +45,8 @@ gunner.watching;Hlídá okolí
 gunner.searching;Hledá cíle
 gunner.aiming;Míří na cíl
 gunner.no_clear_shot;Nemůže střílet: cíl je za překážkou
+gunner.barrel_stuck;Nemůže střílet: hlavni brání překážka
+hud.barrel_stuck;Hlavni brání překážka
 gunner.reloading;Má cíl, nabíjí
 fire.hold;Palba zakázaná
 fire.defend;Bránit tank
@@ -224,7 +226,9 @@ mission.pursuit.hint1;Jede po silnicích ve třech úsecích, dvakrát zastaví.
 mission.pursuit.hint2;Mapa ukáže cestu, kterou jede. Zkratkou ho předjedeš.
 mission.pursuit.hint3;Pásy mu chrání bočnice, vydrží několik zásahů. Za volantem jedeš rychleji než automatický řidič.
 mission.wave;Přijíždí vlna {0} ze {1}
+mission.wave.behind;Vlna {0} ze {1}, část jede po našem břehu
 mission.main_tank;Přijíždí hlavní tank
+mission.main_tank.behind;Přijíždí hlavní tank, další jedou po našem břehu
 objective.hold_bridge;Zabraň hlavnímu tanku přejet most
 objective.wave;Vlna {0} ze {1}
 objective.main.not_yet;Hlavní tank ještě nepřijel

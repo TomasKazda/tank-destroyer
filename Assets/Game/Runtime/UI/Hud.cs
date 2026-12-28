@@ -345,9 +345,11 @@ namespace TankDestroyer.Game
         /// <summary>In the periscope how the aim is doing, at the gun where to point for a hit.</summary>
         void ShowPreciseAim()
         {
+            const float stuckDeg = 2;
             var aimed = _navigator.PreciseAim;
             var id = aimed.Last;
-            _aim.text = _station.OnPeriscope && id is { } held ? Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held))) : "";
+            _aim.text = _station.OnPeriscope && id is { } held ? Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held)))
+                : _station.Role == CrewRole.Gunner && _turret.BarrelBlocked && _turret.AimErrorDeg > stuckDeg ? Texts.Get("hud.barrel_stuck") : "";
 
             LeadPoint = null;
             if (_station.Role == CrewRole.Gunner && _navigator.TryLead(_sockets.Gun.position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance))

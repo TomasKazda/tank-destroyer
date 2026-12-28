@@ -17,6 +17,9 @@ namespace TankDestroyer.Game
         public EnemySpec Spec;
         [Tooltip("Patrol circuit, or posts to shoot from")] public Vector3[] Path;
         [Tooltip("After two hits it fights on from behind a low bank")] public bool TakesCover;
+        [Tooltip("Drives around the player to shoot at his sides, a shot or two from each place")] public bool Flanks;
+        [Tooltip("Hits in the ammunition it survives, and one more")] public int RackHits = 1;
+        [Range(0, 1), Tooltip("Share of shots aimed at the tracks from the front and at the hull from the side")] public float WeakSpots;
         [Tooltip("Flee only: waits where it is")] public bool Halted;
         [Tooltip("Flee only, share of the top speed")] public float FleeShare = .5f;
         [SerializeField] float _aimHeight = 1.3f;
@@ -30,7 +33,7 @@ namespace TankDestroyer.Game
         EnemySpec _own;
         float _nextScanIn, _aiming, _overturned, _machineGunReportIn;
         float _seenAt = float.NegativeInfinity, _toldAt = float.NegativeInfinity;
-        int _shotsHere, _hitsTaken;
+        int _shotsHere, _hitsTaken, _rackHits;
         bool _exploded;
         Vector3 _aimsAt = TankCrewCentre;
 
@@ -38,6 +41,8 @@ namespace TankDestroyer.Game
         public VehicleHealth Health { get; private set; }
         public EnemyState State { get; private set; }
         public bool SeesPlayer { get; private set; }
+        /// <summary>Where it is heading to get at the player's side.</summary>
+        public Vector3? FlankPlace => Alive ? _driver.FlankPlace : null;
         /// <summary>Where the player was last seen or heard of.</summary>
         public Vector3? KnownPlace { get; private set; }
 
@@ -119,23 +124,38 @@ namespace TankDestroyer.Game
         void OnHit(HitReport hit)
         {
             BattleRegistry.Active.ReportHit(this, hit);
-            if (hit.Ammo != AmmoType.MachineGun && ++_hitsTaken >= 2 && TakesCover) _driver.WantsCover = true;
+            if (hit.Ammo != AmmoType.MachineGun)
+            {
+                if (_driver.InCover) Flanks = true; // the player shoots over it, no use digging in
+                if (++_hitsTaken >= 2 && TakesCover) _driver.WantsCover = true;
+                _driver.Leave();
+            }
             if (Player && hit.ShooterId == Player.OwnerId) Tell(Player.transform.position);
         }
 
         /// <summary>An unarmed vehicle carries nothing that could explode.</summary>
-        void OnAmmoRackHit() => _exploded = Spec.Style != EnemyStyle.Flee;
+        void OnAmmoRackHit() => _exploded = ++_rackHits >= RackHits && Spec.Style != EnemyStyle.Flee;
 
         void OnFired()
         {
             if (!Player) return;
             Player.ReportIncomingShot(Id, AimPoint, missile: _turret.LastFired == AmmoType.Missile);
-            _aimsAt = TankCrew.RandomPlace(); // always the same spot would always break the same parts
+            _driver.Leave();
+            _aimsAt = NextPlace();
             if (Spec.Style == EnemyStyle.ShootAndMove && ++_shotsHere >= Spec.ShotsPerPost)
             {
                 _shotsHere = 0;
                 _driver.NextPost();
             }
+        }
+
+        /// <summary>Always the same spot would always break the same parts. A good gunner goes for the tracks when he sees only the strong front.</summary>
+        Vector3 NextPlace()
+        {
+            if (Random.value >= WeakSpots) return TankCrew.RandomPlace();
+            var way = Vector3.ProjectOnPlane(Player.transform.InverseTransformDirection(transform.position - Player.transform.position), Vector3.up);
+            if (Vector3.Angle(Vector3.forward, way) < 40) return new Vector3(Random.value < .5f ? -1.5f : 1.5f, .55f, 3.2f);
+            return Mathf.Abs(way.x) < Mathf.Abs(way.z) * .5f ? new Vector3(0, 1.2f, -3.4f) : new Vector3(Mathf.Sign(way.x) * 1.7f, 1.25f, Random.Range(-2.8f, 2.8f));
         }
 
         void FixedUpdate()
@@ -161,6 +181,9 @@ namespace TankDestroyer.Game
                 _turret.Input = default;
                 return;
             }
+            _driver.Flanks = Flanks;
+            _driver.SeesPlayer = SeesPlayer;
+            if (SeesPlayer && Player) _driver.PlayerFront = Player.transform.forward;
             _driver.HullAims = !Health.Parts.Works(VehiclePart.TurretDrive);
             _chassis.Input = _driver.Compute(State, KnownPlace, Path);
             _turret.Input = Aim(dt);
@@ -180,7 +203,7 @@ namespace TankDestroyer.Game
             if (_nextScanIn > 0) return;
             _nextScanIn = ScanSeconds;
             var eye = _sockets.Periscope.position;
-            SeesPlayer = Player && !Player.Abandoned && Vector3.Distance(eye, Player.AimPoint) <= Detection.Range(Spec.SpotRange, Player.Visibility) && Player.CanBeSeenFrom(eye, _body);
+            SeesPlayer = Player && !Player.Abandoned && Vector3.Distance(eye, Player.AimPoint) <= Detection.Range(Spec.SpotRange, Player.Visibility) * (SeesPlayer ? Spec.KeepSight : 1) && Player.CanBeSeenFrom(eye, _body);
             if (!SeesPlayer) return;
             _seenAt = Time.time;
             KnownPlace = Player.transform.position;

@@ -3,7 +3,7 @@ using System;
 namespace TankDestroyer.Core
 {
     /// <summary>Why the crew gunner leaves a threat alone.</summary>
-    public enum GunnerBlock { None, CannonBroken, SavingReserve, NoAllowedAmmo, TurretStuck, TurretStuckChoose, TurretStuckForGood, NoClearShot }
+    public enum GunnerBlock { None, CannonBroken, SavingReserve, NoAllowedAmmo, TurretStuck, TurretStuckChoose, TurretStuckForGood, NoClearShot, BarrelStuck }
 
     /// <summary>What is wrong with the hull and what is being done about it.</summary>
     public struct RepairView
@@ -45,6 +45,7 @@ namespace TankDestroyer.Core
             : hasTarget && block == GunnerBlock.TurretStuck ? "gunner.turret_stuck"
             : hasTarget && block == GunnerBlock.TurretStuckChoose ? "gunner.turret_stuck.choose"
             : hasTarget && block == GunnerBlock.TurretStuckForGood ? "gunner.turret_stuck.no_kit"
+            : hasTarget && block == GunnerBlock.BarrelStuck ? "gunner.barrel_stuck"
             : hasTarget && block == GunnerBlock.NoClearShot ? "gunner.no_clear_shot"
             : hasTarget ? reloading ? "gunner.reloading" : "gunner.aiming"
             : block == GunnerBlock.CannonBroken ? "gunner.cannon_broken"

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TankDestroyer.Core;
 using UnityEngine;
+using UnityEngine.AI;
 using Random = UnityEngine.Random;
 
 namespace TankDestroyer.Game
@@ -10,7 +11,7 @@ namespace TankDestroyer.Game
     [DefaultExecutionOrder(100)] // after the vehicles have acted
     public sealed class MissionDirector : MonoBehaviour
     {
-        const float SecondsAfterEnd = 4, DropHeight = .3f, WreckOnBridgeSeconds = 8, StuckSeconds = 75, StuckMetres = 5, HiddenSeconds = 5, SettleSeconds = .5f, AreaMargin = 60;
+        const float SecondsAfterEnd = 4, DropHeight = .3f, WreckOnBridgeSeconds = 8, StuckSeconds = 75, StuckMetres = 5, HiddenSeconds = 5, SettleSeconds = .5f, AreaMargin = 60, Apart = 12;
 
         [Tooltip("Played when the scene is started directly")] public MissionDefinition Default;
         public VehicleHealth Player;
@@ -124,13 +125,16 @@ namespace TankDestroyer.Game
 
         void SendWave(int wave)
         {
-            var main = false;
+            bool main = false, behind = false;
+            var flankers = Setup.Flankers;
             foreach (var group in Setup.Enemies)
             {
                 if (group.Wave != wave) continue;
                 var enemy = Spawn(group.Prefab, group.Path);
                 Arm(enemy, group);
+                enemy.Flanks = enemy.Kind == TargetKind.Tank && enemy.Spec.Style == EnemyStyle.Patrol && flankers-- > 0;
                 _waveOf[enemy] = wave;
+                behind |= group.Behind;
                 enemy.GetComponent<TankTurret>().DelayFactor = group.ReloadFactor;
                 if (!group.MainTank) continue;
                 MainTank = enemy;
@@ -142,7 +146,9 @@ namespace TankDestroyer.Game
                 Pursuit.Said += key => _station.Announce(key);
             }
             if (wave == 1) return;
-            if (main) _station.Announce("mission.main_tank");
+            if (main && behind) _station.Announce("mission.main_tank.behind");
+            else if (main) _station.Announce("mission.main_tank");
+            else if (behind) _station.Announce("mission.wave.behind", wave, Setup.Waves);
             else _station.Announce("mission.wave", wave, Setup.Waves);
         }
 
@@ -151,6 +157,9 @@ namespace TankDestroyer.Game
             const float farthest = 600;
             if (Setup.EnemySight == 1 && Setup.EnemySkill == 1) return;
             var spec = enemy.Learn();
+            spec.SearchSeconds = Setup.EnemyMemory;
+            spec.SharesContacts |= Setup.Radio;
+            spec.KeepSight = Setup.KeepSight;
             spec.SpotRange = Mathf.Min(farthest, spec.SpotRange * Setup.EnemySight);
             spec.AimSeconds /= Setup.EnemySkill;
             enemy.GetComponent<TankTurret>().SpreadFactor = spec.SpreadFactor /= Setup.EnemySkill;
@@ -163,8 +172,11 @@ namespace TankDestroyer.Game
             if (enemy.Kind != TargetKind.Tank) return;
             enemy.GetComponent<TankTurret>().PenetrationFactor = Setup.TankPenetration;
             enemy.TakesCover = Setup.TakesCover;
-            if (group.Front <= 1 && !group.Era) return;
+            enemy.WeakSpots = Setup.WeakSpots;
+            enemy.RackHits = Setup.RackHits + (group.MainTank && Setup.RackHits > 1 ? 1 : 0);
+            if (group.Front <= 1 && !group.Era && group.Armor == 1) return;
             var build = enemy.Health.Build.Copy();
+            build.ThicknessScale = group.Armor;
             build.Thickness[(int)ArmorZone.HullFront] = build.Thickness[(int)ArmorZone.TurretFront] = group.Front;
             build.Era[(int)ArmorZone.HullFront] = group.Era;
             enemy.Health.Equip(build);
@@ -173,9 +185,29 @@ namespace TankDestroyer.Game
         EnemyVehicle Spawn(GameObject prefab, Vector3[] path)
         {
             var way = path.Length > 1 ? Vector3.ProjectOnPlane(path[1] - path[0], Vector3.up) : Vector3.back;
-            var enemy = Instantiate(prefab, Ground(path[0], null), Quaternion.LookRotation(way), transform).GetComponent<EnemyVehicle>();
+            var enemy = Instantiate(prefab, Ground(FreePlace(path[0]), null), Quaternion.LookRotation(way), transform).GetComponent<EnemyVehicle>();
             enemy.Path = path.Length > 1 ? path : Array.Empty<Vector3>();
             return enemy;
+        }
+
+        /// <summary>Two groups may come the same way, and a wreck may stand there: the next one starts beside them.</summary>
+        Vector3 FreePlace(Vector3 wanted)
+        {
+            if (Free(wanted)) return wanted;
+            for (var ring = Apart; ring <= 4 * Apart; ring += Apart)
+                for (var angle = 0; angle < 360; angle += 45)
+                {
+                    var place = wanted + Quaternion.Euler(0, angle, 0) * Vector3.forward * ring;
+                    if (NavMesh.SamplePosition(Ground(place, null), out var hit, 2, NavMesh.AllAreas) && Free(hit.position)) return hit.position;
+                }
+            return wanted;
+
+            bool Free(Vector3 place)
+            {
+                foreach (var enemy in FindObjectsByType<EnemyVehicle>())
+                    if (Vector3.ProjectOnPlane(enemy.transform.position - place, Vector3.up).magnitude < Apart - 1) return false;
+                return Vector3.ProjectOnPlane(Player.transform.position - place, Vector3.up).magnitude >= Apart - 1;
+            }
         }
 
         static Vector3 Ground(Vector3 place, Rigidbody ignore) =>

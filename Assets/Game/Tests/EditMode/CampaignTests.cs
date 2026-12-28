@@ -39,6 +39,20 @@ namespace TankDestroyer.Tests
             var worst = VehicleCondition.Fresh(Stock); for (var i = 0; i < worst.Parts.Length; i++) worst.Parts[i] = PartStatus.Disabled; for (var i = 0; i < 8; i++) worst.Zones[i] = .4f; var reward = _find.At(difficulty).Reward; var rules = ScriptableObject.CreateInstance<EconomyRules>(); Assert.LessOrEqual(2 * Economy.RepairCost(worst, reward, true, rules), reward - Economy.RepairCost(worst, reward, false, rules)); Assert.AreEqual(reward, rules.Reward[(int)difficulty]);
         }
 
+        static MissionDefinition Real(string name) => AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset");
+
+        [Test] public void No_two_vehicles_of_a_wave_start_at_the_same_place([Values("FindAndDestroy", "HoldTheBridge", "Pursuit")] string name, [Values] Difficulty difficulty)
+        { var all = Real(name).At(difficulty).Enemies; foreach (var a in all) foreach (var b in all) if (a != b && a.Wave == b.Wave) Assert.Greater(Vector3.Distance(a.Path[0], b.Path[0]), 15, $"{a.Prefab.name} and {b.Prefab.name}"); }
+
+        [Test] public void Enemies_get_cleverer_with_the_difficulty([Values("FindAndDestroy", "HoldTheBridge", "Pursuit")] string name)
+        { DifficultySetup easy = Real(name).At(Difficulty.Easy), medium = Real(name).At(Difficulty.Medium), hard = Real(name).At(Difficulty.Hard); Assert.AreEqual(0, easy.Flankers); Assert.AreEqual(2, medium.Flankers); Assert.Greater(hard.Flankers, 3, "everybody"); Assert.AreEqual(1, easy.RackHits); Assert.AreEqual(2, medium.RackHits); Assert.Greater(medium.EnemyMemory, easy.EnemyMemory); Assert.Greater(hard.EnemyMemory, medium.EnemyMemory); }
+
+        [Test] public void First_shell_never_gets_through_the_front_of_the_main_tank([Values(Difficulty.Medium, Difficulty.Hard)] Difficulty difficulty)
+        {
+            var rules = AssetDatabase.LoadAssetAtPath<CombatRules>("Assets/Game/Data/CombatRules.asset"); var garage = AssetDatabase.LoadAssetAtPath<GarageRules>("Assets/Game/Data/GarageRules.asset"); var main = Real("HoldTheBridge").At(difficulty).Enemies.Single(e => e.MainTank); var build = new VehicleBuild { ThicknessScale = main.Armor }; foreach (var zone in new[] { ArmorZone.HullFront, ArmorZone.TurretFront }) build.Thickness[(int)zone] = main.Front; var level = difficulty == Difficulty.Hard ? 4 : 2;
+            foreach (var zone in new[] { ArmorZone.HullFront, ArmorZone.TurretFront }) { var armor = new ArmorState(build, rules); var shot = new Shot { Ammo = AmmoType.Heat, PenetrationMm = 240 * garage.Penetration[level - 1] }; if (zone == ArmorZone.HullFront) { build.Era[0] = main.Era; armor = new ArmorState(build, rules); } var where = new ZoneHit { Zone = zone, Block = 1 }; Assert.AreEqual(HitOutcome.Stopped, armor.Hit(shot, where).Outcome, $"{zone}"); var more = 0; while (armor.Hit(shot, where).Outcome != HitOutcome.Penetrated) Assert.Less(++more, 4, $"{zone} wears off"); }
+        }
+
         [Test] public void Real_missions_are_unchanged_on_easy()
         {
             foreach (var name in new[] { "FindAndDestroy", "HoldTheBridge" }) { var m = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"); var easy = m.At(Difficulty.Easy); Assert.AreSame(m.Enemies, easy.Enemies); Assert.AreEqual(1000, easy.Reward); Assert.AreEqual(1, easy.TankPenetration); Assert.IsFalse(easy.TakesCover); foreach (var e in easy.Enemies) { Assert.AreEqual(1, e.Front); Assert.IsFalse(e.Era); } }

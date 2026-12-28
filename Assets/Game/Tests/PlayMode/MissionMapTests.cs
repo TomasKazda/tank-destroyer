@@ -105,18 +105,19 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Every_wave_comes_over_the_bridge([Values] Difficulty difficulty)
         {
-            yield return Load("HoldTheBridge"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(3, setup.Waves); Assert.AreEqual(4 + (int)difficulty, setup.Enemies.Length); Assert.IsTrue(setup.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
+            yield return Load("HoldTheBridge"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(3, setup.Waves); Assert.AreEqual(new[] { 4, 6, 8 }[(int)difficulty], setup.Enemies.Length); Assert.IsTrue(setup.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
             foreach (var group in setup.Enemies)
             {
-                Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.Prefab.name == "EnemyMissileCarrier") { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }
+                if (!group.Behind) Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.Prefab.name == "EnemyMissileCarrier") { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }
+                if (group.Behind) { Assert.IsTrue(bridge.Crossed(group.Path[0])); Assert.AreNotEqual(Difficulty.Easy, difficulty); Assert.Greater(Flat(group.Path[0], m.PlayerStart), 400); for (var i = 1; i < group.Path.Length; i++) Way(group.Path[i - 1], group.Path[i]); continue; }
                 Assert.IsTrue(bridge.Crossed(group.Path[^1]), group.Prefab.name); for (var i = 1; i < group.Path.Length; i++) Way(group.Path[i - 1], group.Path[i]); Assert.Greater(Flat(group.Path[0], m.PlayerStart), 400);
             }
-            Assert.Greater(setup.Enemies.Select(e => Mathf.Sign(e.Path[0].x - bridge.transform.position.x)).Distinct().Count(), 1, "two directions"); yield return Leave();
+            Assert.Greater(setup.Enemies.Select(e => Mathf.Sign(e.Path[0].x - bridge.transform.position.x)).Distinct().Count(), 1, "two directions"); Assert.AreEqual(new[] { 0, 2, 4 }[(int)difficulty], setup.Enemies.Count(e => e.Behind), "tanks on our bank"); yield return Leave();
         }
 
         [UnityTest] public IEnumerator Guards_of_the_site_can_go_everywhere_and_start_far_from_the_player([Values] Difficulty difficulty)
         {
-            yield return Load("FindAndDestroy"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(new[] { 1, 3, 4 }[(int)difficulty], setup.Enemies.Length); foreach (var group in setup.Enemies) for (var i = 0; i < group.Path.Length; i++) { Way(group.Path[i], group.Path[(i + 1) % group.Path.Length]); Assert.Greater(Flat(group.Path[i], m.PlayerStart), 400); foreach (var p in m.SafeRoute) Assert.Greater(Flat(group.Path[i], p), 90, "not on the safe way"); }
+            yield return Load("FindAndDestroy"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(new[] { 1, 4, 5 }[(int)difficulty], setup.Enemies.Length); foreach (var group in setup.Enemies) for (var i = 0; i < group.Path.Length; i++) { Way(group.Path[i], group.Path[(i + 1) % group.Path.Length]); Assert.Greater(Flat(group.Path[i], m.PlayerStart), 400); foreach (var p in m.SafeRoute) Assert.Greater(Flat(group.Path[i], p), 90, "not on the safe way"); }
             yield return Leave();
         }
 
@@ -140,6 +141,11 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Nobody_sees_the_player_at_the_start([Values("FindAndDestroy", "HoldTheBridge")] string name)
         { yield return Load(name); for (var i = 0; i < 10; i++) { yield return Seconds(1); foreach (var e in Object.FindObjectsByType<EnemyVehicle>()) Assert.IsFalse(e.SeesPlayer, e.name); } Assert.AreEqual(MissionEnd.None, _director.Result); Assert.Greater(_tank.transform.up.y, .98f); yield return Leave(); }
+
+        [UnityTest] public IEnumerator No_gun_points_at_the_start([Values("FindAndDestroy", "HoldTheBridge", "Pursuit")] string name, [Values] Difficulty difficulty)
+        {
+            yield return Load(name); var m = _director.Mission; var start = m.PlayerStart + Vector3.up * 2; var seen = m.At(difficulty).Enemies.Where(e => e.Wave == 1 && Flat(e.Path[0], start) < 700 && Clear(start + (e.Path[0] - start).normalized * 6, e.Path[0] + Vector3.up * 2)).Select(e => $"{e.Prefab.name} {e.Path[0]}").ToArray(); yield return Leave(); CollectionAssert.IsEmpty(seen);
+        }
 
         [UnityTest] public IEnumerator Damage_comes_along_into_the_mission()
         {

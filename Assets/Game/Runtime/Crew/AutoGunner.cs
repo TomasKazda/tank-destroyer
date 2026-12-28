@@ -8,7 +8,7 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankTurret), typeof(AutoNavigator))]
     public sealed class AutoGunner : MonoBehaviour
     {
-        const float FireWithinDeg = .3f, MachineGunWithinDeg = .6f, BlockedAfterSeconds = 2;
+        const float FireWithinDeg = .3f, MachineGunWithinDeg = .6f, BlockedAfterSeconds = 2, BarrelStuckSeconds = 3, RememberStuckSeconds = 10;
 
         readonly List<TargetView> _views = new();
         readonly Dictionary<int, float> _hiddenFor = new();
@@ -20,7 +20,9 @@ namespace TankDestroyer.Game
         AutoNavigator _navigator;
         VehicleHealth _health;
         Rigidbody _body;
+        readonly Dictionary<int, float> _stuckUntil = new();
         bool _changedSinceShot;
+        float _barrelStuckFor;
         GunnerBlock _announced;
 
         public FireMode Mode { get; private set; } = FireMode.Defend;
@@ -80,7 +82,7 @@ namespace TankDestroyer.Game
                 _views.Add(new TargetView
                 {
                     Id = t.Id, Position = t.AimPoint, Distance = distance, Ammo = ammo,
-                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked, FirstChoice = _station.Marks.Last == t.Id, Blocked = IsBlocked(t),
+                    Spotted = _navigator.IsSpotted(t.Id), Marked = marked, FirstChoice = _station.Marks.Last == t.Id, Blocked = IsBlocked(t) || IsStuck(t.Id),
                     FiredAtUs = _crew.HasFiredAtUs(t.Id), AimingAtUs = t.AimingAtPlayer
                 });
             }
@@ -100,13 +102,18 @@ namespace TankDestroyer.Game
                 _health.Kits <= 0 ? GunnerBlock.TurretStuckForGood
                 : FieldRepair.MostImportant(_health.Parts, _health.Kits - (_health.Parts.Works(VehiclePart.Engine) ? 0 : 1), false) == VehiclePart.TurretDrive ? GunnerBlock.TurretStuck : GunnerBlock.TurretStuckChoose);
             var view = _views.Find(v => v.Id == chosen);
-            if (view.Blocked) SetBlock(GunnerBlock.NoClearShot);
+            _barrelStuckFor = alreadyAiming && _turret.BarrelBlocked && _turret.AimErrorDeg > MachineGunWithinDeg ? _barrelStuckFor + Time.fixedDeltaTime : 0;
+            if (_barrelStuckFor > BarrelStuckSeconds) _stuckUntil[chosen.Value] = Time.time + RememberStuckSeconds;
+            if (view.Blocked) SetBlock(IsStuck(chosen.Value) ? GunnerBlock.BarrelStuck : GunnerBlock.NoClearShot);
             var machineGun = view.Ammo == AmmoType.MachineGun;
             if (!machineGun) Load(view.Ammo.Value, view.Marked);
             var clear = alreadyAiming && _turret.AimErrorDeg < (machineGun ? MachineGunWithinDeg : FireWithinDeg)
                                       && BattleRegistry.ClearLine(eye, aim, target, _body);
             return new GunInput { AimPoint = aim, FireMachineGun = clear && machineGun, FireCannon = clear && !machineGun && _turret.Ammo.MayUse(_turret.Ammo.Loaded, view.Marked) };
         }
+
+        /// <summary>A tree or a wall beside the tank keeps the barrel from getting there.</summary>
+        bool IsStuck(int id) => _stuckUntil.TryGetValue(id, out var until) && Time.time < until;
 
         /// <summary>The periscope sees over what stops a shell. A moment behind something does not count.</summary>
         bool IsBlocked(IBattleTarget target)

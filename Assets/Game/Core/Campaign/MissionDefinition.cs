@@ -14,6 +14,8 @@ namespace TankDestroyer.Core
         [Tooltip("2 = shoots half as often")] public float ReloadFactor = 1;
         [Range(1, 3), Tooltip("Armor of the front of the hull and the turret, tanks only")] public int Front = 1;
         [Tooltip("Reactive blocks on the front of the hull")] public bool Era;
+        [Tooltip("Thickness of all its armor, 1 = as the player's")] public float Armor = 1;
+        [Tooltip("Comes along the player's bank of the river, the crew is told")] public bool Behind;
         [Tooltip("Must not cross the bridge, or must not get away")] public bool MainTank;
     }
 

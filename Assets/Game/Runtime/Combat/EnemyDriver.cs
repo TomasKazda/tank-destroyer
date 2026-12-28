@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TankDestroyer.Core;
 using UnityEngine;
 
@@ -7,12 +8,13 @@ namespace TankDestroyer.Game
     public sealed class EnemyDriver
     {
         const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20, BackOffSeconds = 2.5f,
-            FaceBeyondDeg = 30, FaceWithinDeg = 4, FaceAfterSeconds = 2, FleeCorner = 14;
+            FaceBeyondDeg = 30, FaceWithinDeg = 4, FaceAfterSeconds = 2, FleeCorner = 14, StandSeconds = 14, FlankSeconds = 30, NoPlaceSeconds = 6;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
         readonly Transform _transform;
         readonly PathDriver _path;
+        readonly Rigidbody _body;
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
         float _goalAge, _halted, _moved, _idle, _backOff;
@@ -27,6 +29,7 @@ namespace TankDestroyer.Game
             _chassis = chassis;
             _transform = chassis.transform;
             _path = new PathDriver(chassis);
+            _body = chassis.GetComponent<Rigidbody>();
         }
 
         /// <summary>The turret is stuck, the hull has to bring the gun to the target at once.</summary>
@@ -37,6 +40,28 @@ namespace TankDestroyer.Game
         Vector3? _cover;
         bool _coverChosen;
         Vector3 _coverFrom;
+
+        /// <summary>Drives around the player from one place to another. Patrol only.</summary>
+        public bool Flanks { get; set; }
+        public bool SeesPlayer { get; set; }
+        /// <summary>Where the front of the player's hull points, as far as known.</summary>
+        public Vector3 PlayerFront { get; set; } = Vector3.forward;
+        /// <summary>Where it is heading to get at the player's side, for the others to keep away.</summary>
+        public Vector3? FlankPlace { get; private set; }
+        /// <summary>Standing at such a place with the gun free to fire.</summary>
+        bool _stands;
+        float _flankAge, _noPlaceFor;
+        readonly List<(float score, Vector3 place)> _places = new();
+        readonly Vector3?[] _been = new Vector3?[2];
+
+        /// <summary>It has fired or was hit: time for another place, unless it is just on the way to one.</summary>
+        public void Leave()
+        {
+            if (_stands) FlankPlace = null;
+        }
+
+        /// <summary>The cover did not help.</summary>
+        public bool InCover => WantsCover && _cover is { } cover && Near(cover);
 
         /// <summary>ShootAndMove: time for another place.</summary>
         public void NextPost() => _next++;
@@ -101,12 +126,81 @@ namespace TankDestroyer.Game
             }
             if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);
             if (state == EnemyState.Patrol) WantsCover = false; // the player is gone, back to its duty until the next hit
+            if (Flanks && _spec.Style == EnemyStyle.Patrol && state != EnemyState.Patrol && player is { } prey) return Flank(prey) ?? Patrol(path);
+            FlankPlace = null;
             if (WantsCover && _spec.Style == EnemyStyle.Patrol && player is { } from && BehindCover(from) is { } cover)
                 return Near(cover) ? Face(from) : DriveTo(cover, true, 1);
             if (state == EnemyState.Patrol || player == null) return Patrol(path);
             if (_spec.Style == EnemyStyle.KeepDistance) return Orbit(player.Value);
             if (state != EnemyState.Search) return Face(player.Value);
             return Flat(player.Value - _transform.position).magnitude < SearchStop ? Face(player.Value) : DriveTo(player.Value, false, _spec.FightSpeed);
+        }
+
+        /// <summary>Drives to the player's side, stops, waits for its shot and goes on somewhere else. Null = there is no way and nothing to shoot at.</summary>
+        DriveInput? Flank(Vector3 player)
+        {
+            var dt = Time.fixedDeltaTime;
+            _flankAge += dt;
+            if (_noPlaceFor > 0) // nowhere to go, it fights from where it is
+            {
+                _noPlaceFor -= dt;
+                return SeesPlayer ? Face(player) : null;
+            }
+            if (FlankPlace is { } goal && !_stands && (Near(goal) || _flankAge > FlankSeconds))
+            {
+                (_stands, _flankAge) = (true, 0);
+                (_been[0], _been[1]) = (_been[1], _transform.position);
+            }
+            if (FlankPlace == null || _stands && _flankAge > StandSeconds)
+            {
+                (_stands, _flankAge) = (false, 0);
+                FlankPlace = ChooseFlank(player);
+                if (FlankPlace == null) _noPlaceFor = NoPlaceSeconds;
+            }
+            return _stands || FlankPlace is not { } place ? Face(player) : DriveTo(place, true, 1);
+        }
+
+        Vector3? ChooseFlank(Vector3 player)
+        {
+            const float gunHeight = 2, playerHeight = 1.5f;
+            _places.Clear();
+            for (var bearing = 0f; bearing < 360; bearing += FlankPlan.StepDeg)
+                foreach (var metres in new[] { FlankPlan.Near, FlankPlan.Far })
+                {
+                    var way = Quaternion.Euler(0, bearing, 0) * Vector3.forward;
+                    var at = player + way * metres;
+                    if (!Ballistics.Raycast(at + Vector3.up * 60, Vector3.down, 200, _body, out var ground)) continue;
+                    var move = Flat(ground.point - _transform.position).magnitude;
+                    if (move < FlankPlan.LeastMove || WasAt(ground.point)) continue;
+                    var from = ground.point + Vector3.up * gunHeight;
+                    var to = player + Vector3.up * playerHeight - from;
+                    _places.Add((FlankPlan.Score(new FlankView
+                    {
+                        OffFront = Vector3.Angle(Flat(PlayerFront), way), Way = move, ToFriend = NearestFriend(ground.point),
+                        ClearShot = !Ballistics.Raycast(from, to.normalized, to.magnitude - 5, _body, out _)
+                    }), ground.point));
+                }
+            _places.Sort((a, b) => b.score.CompareTo(a.score));
+            var tries = 0;
+            foreach (var (_, place) in _places)
+            {
+                if (++tries > 8) break; // the search is expensive
+                if (_path.WayTo(place) is { } length && length < FlankPlan.LongestWay) return place;
+            }
+            return null;
+        }
+
+        /// <summary>One of the last two places, the gun of the player may still point there.</summary>
+        bool WasAt(Vector3 place) => System.Array.Exists(_been, b => b is { } old && Flat(old - place).magnitude < FlankPlan.LeastMove);
+
+        /// <summary>From where the others are or where they are going.</summary>
+        float NearestFriend(Vector3 place)
+        {
+            var nearest = float.PositiveInfinity;
+            foreach (var target in BattleRegistry.Active.Targets)
+                if (target is EnemyVehicle friend && friend.transform != _transform && friend.Kind == TargetKind.Tank)
+                    nearest = Mathf.Min(nearest, Flat((friend.FlankPlace ?? friend.transform.position) - place).magnitude);
+            return nearest;
         }
 
         /// <summary>The side of the nearest bank turned away from the player, chosen once.</summary>

@@ -67,6 +67,12 @@ namespace TankDestroyer.Tests
             CollectionAssert.Contains(said, "Přijíždí vlna 2 ze 3"); yield return Seconds(31); Assert.AreEqual(3, _director.Wave); Assert.IsNotNull(_director.MainTank); CollectionAssert.Contains(said, "Přijíždí hlavní tank"); Assert.AreEqual(0, _ends.Count);
         }
 
+        [UnityTest] public IEnumerator Crew_is_told_about_a_tank_on_our_bank()
+        {
+            EnemyGroup Behind(EnemyGroup g) { g.Behind = true; return g; } yield return Mission(MissionGoal.HoldBridge, Group("EnemyTank", 1, new Vector3(0, 0, 600)), Behind(Group("EnemyTank", 2, new Vector3(600, 0, 0))), Group("EnemyMainTank", 3, new Vector3(-100, 0, 600), new Vector3(-100, 0, 500)), Behind(Group("EnemyTank", 3, new Vector3(-600, 0, 0)))); var said = new List<string>(); Station.Announced += said.Add;
+            yield return Seconds(65); CollectionAssert.Contains(said, "Vlna 2 ze 3, část jede po našem břehu"); CollectionAssert.Contains(said, "Přijíždí hlavní tank, další jedou po našem břehu");
+        }
+
         [UnityTest] public IEnumerator Lost_tank_ends_the_mission_with_the_reason()
         { yield return Mission(MissionGoal.DestroySite); Health.Kits = 0; Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); CollectionAssert.AreEqual(new[] { MissionEnd.NoMovement }, _ends); }
 
@@ -85,11 +91,17 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Harder_setup_reaches_the_spawned_enemies_of_every_wave()
         {
-            yield return Field(CrewRole.Gunner); EnemyGroup Tank(int wave) { var g = Group("EnemyTank", wave, new Vector3(0, 0, 700 + 60 * wave)); (g.Front, g.Era) = (3, true); return g; } var mission = ScriptableObject.CreateInstance<MissionDefinition>(); mission.TextKey = "mission.test"; mission.Goal = MissionGoal.HoldBridge; mission.WavePause = 1; mission.Enemies = new[] { Group("EnemyTank", 1, new Vector3(0, 0, 700)) };
-            mission.Harder = new[] { new DifficultySetup(), new DifficultySetup { Enemies = new[] { Tank(1), Tank(2), Group("EnemyMissileCarrier", 2, new Vector3(100, 0, 760)) }, WaveTimeout = 3, TankPenetration = 1.5f, EnemySight = 1.4f, EnemySkill = 1.5f, TakesCover = true } };
+            yield return Field(CrewRole.Gunner); EnemyGroup Tank(int wave) { var g = Group("EnemyTank", wave, new Vector3(0, 0, 700 + 60 * wave)); (g.Front, g.Era, g.Armor) = (3, true, 1.2f); return g; } var mission = ScriptableObject.CreateInstance<MissionDefinition>(); mission.TextKey = "mission.test"; mission.Goal = MissionGoal.HoldBridge; mission.WavePause = 1; mission.Enemies = new[] { Group("EnemyTank", 1, new Vector3(0, 0, 700)) };
+            mission.Harder = new[] { new DifficultySetup(), new DifficultySetup { Enemies = new[] { Tank(1), Tank(2), Group("EnemyMissileCarrier", 2, new Vector3(100, 0, 760)) }, WaveTimeout = 3, TankPenetration = 1.5f, EnemySight = 1.4f, EnemySkill = 1.5f, TakesCover = true, Flankers = 1, EnemyMemory = 33, Radio = true, KeepSight = 1.4f, RackHits = 2 } };
             _director = Track(new GameObject("Director")).AddComponent<MissionDirector>(); _director.Begin(mission, Health, null, Difficulty.Hard); yield return Seconds(5); var all = Object.FindObjectsByType<EnemyVehicle>(); var tanks = all.Where(e => e.Kind == TargetKind.Tank).ToArray(); Assert.AreEqual(2, tanks.Length); var plain = Prefab("EnemyTank").GetComponent<EnemyVehicle>().Spec;
-            foreach (var t in tanks) { Assert.AreEqual(1.5f, t.GetComponent<TankTurret>().PenetrationFactor); Assert.AreEqual(3, t.Health.Build.Thickness[0]); Assert.IsTrue(t.Health.Armor.HasEra(ArmorZone.HullFront, 0)); Assert.IsTrue(t.TakesCover); Assert.AreEqual(plain.SpotRange * 1.4f, t.Spec.SpotRange, .1f); Assert.AreEqual(plain.AimSeconds / 1.5f, t.Spec.AimSeconds, .01f); Assert.AreEqual(plain.SpreadFactor / 1.5f, t.GetComponent<TankTurret>().SpreadFactor, .01f); }
+            foreach (var t in tanks) { Assert.AreEqual(1.5f, t.GetComponent<TankTurret>().PenetrationFactor); Assert.AreEqual(3, t.Health.Build.Thickness[0]); Assert.IsTrue(t.Health.Armor.HasEra(ArmorZone.HullFront, 0)); Assert.IsTrue(t.TakesCover); Assert.AreEqual(2, t.RackHits); Assert.AreEqual(33, t.Spec.SearchSeconds); Assert.IsTrue(t.Spec.SharesContacts); Assert.AreEqual(1.4f, t.Spec.KeepSight); Assert.IsTrue(t.Flanks, "one of each wave"); Assert.AreEqual(1.2f, t.Health.Build.ThicknessScale); Assert.AreEqual(plain.SpotRange * 1.4f, t.Spec.SpotRange, .1f); Assert.AreEqual(plain.AimSeconds / 1.5f, t.Spec.AimSeconds, .01f); Assert.AreEqual(plain.SpreadFactor / 1.5f, t.GetComponent<TankTurret>().SpreadFactor, .01f); }
             var carrier = all.Single(e => e.Kind == TargetKind.Light); Assert.AreEqual(1, carrier.GetComponent<TankTurret>().PenetrationFactor, "missiles stay as they are"); Assert.AreEqual(600, carrier.Spec.SpotRange, 1); Assert.AreEqual(350, plain.SpotRange, "the shared numbers too");
+        }
+
+        [UnityTest] public IEnumerator Nobody_starts_on_top_of_another_vehicle()
+        {
+            var start = new Vector3(0, 0, 600); yield return Mission(MissionGoal.HoldBridge, Group("EnemyScout", 1, start), Group("EnemyTank", 1, start), Group("EnemyTank", 1, start), Group("EnemyMissileCarrier", 1, start)); yield return Seconds(1); var all = Object.FindObjectsByType<EnemyVehicle>(); Assert.AreEqual(4, all.Length);
+            foreach (var e in all) { Assert.AreEqual(0, e.transform.position.y, .2f, e.name); Assert.Greater(e.transform.up.y, .99f, e.name); Assert.Less(Flat(e.transform.position, start), 60); foreach (var other in all) if (other != e) Assert.Greater(Flat(e.transform.position, other.transform.position), 8, $"{e.name} and {other.name}"); }
         }
 
         [UnityTest] public IEnumerator Double_click_does_not_leave_the_mission()
