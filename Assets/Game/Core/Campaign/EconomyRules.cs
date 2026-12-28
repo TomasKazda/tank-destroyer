@@ -12,6 +12,7 @@ namespace TankDestroyer.Core
         [Tooltip("Share of the price")] public float AfterFailure = .5f;
 
         [Header("Reward and ammunition")]
+        [Tooltip("By Difficulty, for the advised reserve")] public int[] Reward = { 1000, 1500, 2200 };
         public float RepeatedReward = .5f;
         public int HeatPrice = 20, HighExplosivePrice = 15;
     }

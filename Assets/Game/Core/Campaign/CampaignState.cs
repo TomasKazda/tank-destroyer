@@ -15,6 +15,8 @@ namespace TankDestroyer.Core
         public bool Success => End == MissionEnd.Success;
     }
 
+    public enum BuyResult { Ok, NoMoney, RepairFirst, LevelTooLow, AlreadyOwned, TooHeavy }
+
     /// <summary>Money, the tank and finished missions between the scenes. Every payment happens at most once.</summary>
     public sealed class CampaignState
     {
@@ -27,8 +29,9 @@ namespace TankDestroyer.Core
         Difficulty _difficulty;
 
         /// <param name="stock">Full load by AmmoType.</param>
-        public CampaignState(EconomyRules rules, int[] stock)
+        public CampaignState(EconomyRules rules, int[] stock, GarageRules prices = null, CombatRules combat = null)
         {
+            Garage = new Garage(prices ? prices : ScriptableObject.CreateInstance<GarageRules>(), combat ? combat : ScriptableObject.CreateInstance<CombatRules>());
             _rules = rules;
             _stock = stock;
             Tank = VehicleCondition.Fresh(stock);
@@ -37,6 +40,12 @@ namespace TankDestroyer.Core
         /// <summary>"repair" or "refill" and how much.</summary>
         public event Action<string, int> Paid;
 
+        /// <summary>What was bought or sold; the amount is negative for a sale.</summary>
+        public event Action<Item, int> Traded;
+        /// <summary>Something worth saving has happened.</summary>
+        public event Action Changed;
+
+        public Garage Garage { get; private set; }
         public int Money { get; private set; }
         public VehicleCondition Tank { get; private set; }
         public MissionResult LastResult { get; private set; }
@@ -68,6 +77,7 @@ namespace TankDestroyer.Core
             Tank = tank;
             foreach (var type in Free) Tank.Ammo[(int)type] = _stock[(int)type];
             _running = null;
+            Changed?.Invoke();
         }
 
         public void Repair()
@@ -78,7 +88,78 @@ namespace TankDestroyer.Core
             var ammo = Tank.Ammo;
             Tank = VehicleCondition.Fresh(ammo);
             Paid?.Invoke("repair", price);
+            Changed?.Invoke();
         }
+
+        /// <summary>The money is not enough and there is a level to give up.</summary>
+        public bool CanDowngrade => EmergencyRepair && Tank.NeedsRepair && Garage.Level > 1;
+
+        /// <summary>The workshop mends everything and keeps one vehicle level; the money stays.</summary>
+        public void RepairByDowngrade()
+        {
+            if (!CanDowngrade) return;
+            Garage.Downgrade();
+            Tank = VehicleCondition.Fresh(Tank.Ammo);
+            Changed?.Invoke();
+        }
+
+        /// <summary>What a purchase would end with.</summary>
+        public BuyResult CanBuy(Item item)
+        {
+            if (Garage.Owns(item)) return BuyResult.AlreadyOwned;
+            if (Garage.Level < Garage.NeededLevel(item)) return BuyResult.LevelTooLow;
+            if (Tank.NeedsRepair) return BuyResult.RepairFirst;
+            if (Money < Garage.Price(item)) return BuyResult.NoMoney;
+            return item.Kind is ItemKind.Level or ItemKind.Training || Garage.Fits(Garage.With(item)) ? BuyResult.Ok : BuyResult.TooHeavy;
+        }
+
+        /// <summary>The bought thing is put on at once.</summary>
+        public BuyResult Buy(Item item)
+        {
+            var result = CanBuy(item);
+            if (result != BuyResult.Ok) return result;
+            var price = Garage.Price(item);
+            Spend(price);
+            Garage.Add(item);
+            Traded?.Invoke(item, price);
+            Changed?.Invoke();
+            return result;
+        }
+
+        /// <returns>False when it is on the tank or not owned at all.</returns>
+        public bool Sell(Item item)
+        {
+            if (!Garage.Remove(item)) return false;
+            var price = Garage.SellPrice(item);
+            Money += price;
+            Traded?.Invoke(item, -price);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Another build from owned things, free of charge.</summary>
+        public UseResult Use(VehicleBuild build)
+        {
+            var result = Garage.TryUse(build);
+            if (result == UseResult.Ok) Changed?.Invoke();
+            return result;
+        }
+
+        /// <summary>The hardest difficulty open anywhere.</summary>
+        public Difficulty HighestUnlocked
+        {
+            get
+            {
+                var highest = Difficulty.Easy;
+                for (var d = Difficulty.Easy; d < Difficulty.Hard; d++)
+                    foreach (var task in _done)
+                        if (task.EndsWith("/" + d)) highest = d + 1;
+                return highest;
+            }
+        }
+
+        /// <summary>Covers two of the dearest repairs after a failure.</summary>
+        public int SafeReserve => Mathf.RoundToInt(2 * _rules.Reward[(int)HighestUnlocked] * _rules.MostOfReward * _rules.AfterFailure);
 
         /// <returns>False when nothing was bought: repairs come first, or there is not enough money.</returns>
         public bool Refill()
@@ -88,6 +169,7 @@ namespace TankDestroyer.Core
             Spend(price);
             Tank = VehicleCondition.Fresh(_stock);
             Paid?.Invoke("refill", price);
+            Changed?.Invoke();
             return true;
         }
 
