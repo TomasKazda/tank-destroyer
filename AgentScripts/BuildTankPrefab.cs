@@ -154,6 +154,11 @@ public static class BuildTankPrefab
         group.SetLODs(new[] { new LOD(.3f, levels[0].ToArray()), new LOD(.1f, levels[1].ToArray()), new LOD(.006f, levels[2].ToArray()) });
         group.RecalculateBounds();
 
+        var slats = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Tank/Slats.fbx"), root.transform);
+        slats.transform.localPosition = Vector3.up * thickness;
+        PrefabUtility.UnpackPrefabInstance(slats, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        slats.transform.SetParent(parts["Hull"], true);
+
         root.AddComponent<TankChassis>().Spec = spec;
         root.AddComponent<TankTurret>().Weapons = Asset<WeaponSpec>(Data + "PlayerWeapons.asset");
         Tracks(parts["Hull"], thickness);

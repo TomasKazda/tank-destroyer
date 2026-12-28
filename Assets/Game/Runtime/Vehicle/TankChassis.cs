@@ -12,6 +12,7 @@ namespace TankDestroyer.Game
         public VehicleSpec Spec;
         public DriveInput Input;
         public bool ElectricDrive;
+        [Tooltip("Stronger engine of a higher vehicle level")] public float EngineBoost = 1;
         [Tooltip("1 = undamaged, 0 = does not work")] public float PowerFactor = 1, SpeedFactor = 1;
 
         EngineModel _engine;
@@ -41,7 +42,7 @@ namespace TankDestroyer.Game
         public float MassKg => _massKg > 0 ? _massKg : Spec.MassKg;
         /// <summary>What the engine and the weight allow at full throttle in the current mode.</summary>
         public float TopSpeedKmh => Spec.MaxSpeedKmh * SpeedShare;
-        float SpeedShare => Engine.SpeedLimitFactor * SpeedFactor * Spec.TopSpeedAt(MassKg) / Spec.MaxSpeedKmh;
+        float SpeedShare => Engine.SpeedLimitFactor * SpeedFactor * Spec.TopSpeedAt(MassKg / EngineBoost) / Spec.MaxSpeedKmh;
 
         /// <summary>The spec gives the weight the vehicle was designed for, armor changes it.</summary>
         public void SetMass(float kg)
@@ -128,7 +129,7 @@ namespace TankDestroyer.Game
         {
             var yaw = Vector3.Dot(_body.angularVelocity, transform.up) * Mathf.Rad2Deg;
             var tracksWork = SpeedFactor > 0;
-            var power = tracksWork ? Engine.PowerFactor * PowerFactor : 0;
+            var power = tracksWork ? Engine.PowerFactor * PowerFactor * EngineBoost : 0;
             var (left, right) = TrackForces.Compute(Input, SpeedKmh, yaw, Spec, power, SpeedShare);
             if (ElectricDrive && !Powered && tracksWork)
             {

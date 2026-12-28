@@ -9,7 +9,8 @@ namespace TankDestroyer.Game
     public sealed class AddOnVisuals : MonoBehaviour
     {
         readonly List<(Renderer part, ArmorZone zone, int block)> _era = new();
-        readonly List<Renderer> _slats = new(), _aps = new();
+        readonly List<(Renderer part, ArmorZone zone)> _slats = new();
+        readonly List<Renderer> _aps = new();
         Renderer[] _eraFar;
         VehicleHealth _health;
 
@@ -19,7 +20,10 @@ namespace TankDestroyer.Game
             var far = new List<Renderer>();
             foreach (var part in GetComponentsInChildren<Renderer>(true))
             {
-                if (part.name.StartsWith("Slat_")) _slats.Add(part);
+                if (part.name.StartsWith("Slat_")) _slats.Add((part, part.name switch
+                {
+                    "Slat_HullLeft" => ArmorZone.HullLeft, "Slat_HullRight" => ArmorZone.HullRight, "Slat_HullRear" => ArmorZone.HullRear, _ => ArmorZone.TurretRear
+                }));
                 else if (part.name.StartsWith("APS_")) _aps.Add(part);
                 else if (part.name.StartsWith("ERA_LOD")) far.Add(part);
                 else if (part.name.StartsWith("ERA_"))
@@ -41,7 +45,7 @@ namespace TankDestroyer.Game
             var anyEra = false;
             foreach (var (part, zone, block) in _era) anyEra |= part.enabled = _health.Armor.HasEra(zone, block);
             foreach (var part in _eraFar) part.enabled = anyEra;
-            foreach (var part in _slats) part.enabled = _health.Armor.SlatHits(ArmorZone.TurretRear) > 0;
+            foreach (var (part, zone) in _slats) part.enabled = _health.Armor.SlatHits(zone) > 0;
             foreach (var part in _aps) part.enabled = _health.Build.Aps;
         }
     }

@@ -82,13 +82,14 @@ public static class ImportArt
 
     static Material Load(string path) => AssetDatabase.LoadAssetAtPath<Material>(path);
 
-    /// <summary>The navigator's mast, painted with a plain patch of the tank's texture.</summary>
-    public static string Mast()
+    /// <summary>The navigator's mast and the slat cages, painted with a plain patch of the tank's texture.</summary>
+    public static string AddOns()
     {
         AssetDatabase.Refresh();
         var glass = Lit(Tank + "Materials/MastGlass.mat", null, null, null, .92f, new Color(.015f, .03f, .04f));
         Model(Tank + "Mast.fbx", Load(Tank + "Materials/TankBody.mat"), glass);
-        return "mast imported";
+        Model(Tank + "Slats.fbx", Load(Tank + "Materials/TankBody.mat"));
+        return "mast and slats imported";
     }
 
     public static string Run()
@@ -100,7 +101,7 @@ public static class ImportArt
             var t = Tank + "Textures/" + name;
             Lit(Tank + $"Materials/{name}.mat", Texture(t + "_BaseColor.png", true, size: size), Texture(t + "_Normal.png", false, true, size), Texture(t + "_Mask.png", false, size: size), 1);
         }
-        Mast();
+        AddOns();
         Model(Tank + "Tank.fbx", Load(Tank + "Materials/TankBody.mat"), Load(Tank + "Materials/TankRunning.mat"));
 
         Material Nature(string name, string color, string normal, string mask, float smooth, Color? tint = null, bool cutout = false) =>

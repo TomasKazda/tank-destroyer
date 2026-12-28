@@ -64,7 +64,7 @@ namespace TankDestroyer.Game
             Player.transform.SetPositionAndRotation(place, turn);
             Player.GetComponent<Rigidbody>().position = place;
             Player.GetComponent<Rigidbody>().rotation = turn;
-            if (GameSession.Mission) Player.Restore(GameSession.Campaign.Tank);
+            if (GameSession.Mission) Loadout.Apply(Player, GameSession.Campaign.Garage, GameSession.Campaign.Tank, GameSession.Campaign.Garage.Rules);
             Begin(chosen, Player, Line, GameSession.Difficulty);
         }
 

@@ -64,6 +64,7 @@ namespace TankDestroyer.Core
             return garage;
         }
 
+        public GarageRules Rules => _rules;
         public GarageData Data { get; }
         public int Level => Data.Level;
         /// <summary>A copy, wear it with <see cref="TryUse"/>.</summary>

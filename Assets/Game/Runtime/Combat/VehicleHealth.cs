@@ -65,7 +65,8 @@ namespace TankDestroyer.Game
             return condition;
         }
 
-        void Equip(VehicleBuild build, VehicleCondition condition)
+        /// <summary>Given armor and damage from earlier; null = undamaged. Add-ons are new.</summary>
+        public void Equip(VehicleBuild build, VehicleCondition condition)
         {
             Build = build;
             Armor = new ArmorState(build, Rules, condition?.Zones);

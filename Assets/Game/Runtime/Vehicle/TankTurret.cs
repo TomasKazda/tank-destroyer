@@ -13,6 +13,7 @@ namespace TankDestroyer.Game
 
         public WeaponSpec Weapons;
         public GunInput Input;
+        [Tooltip("Better shells of a higher vehicle level")] public float PenetrationFactor = 1;
         [Tooltip("1 = player")] public float SpreadFactor = 1, DelayFactor = 1;
         [Tooltip("1 = undamaged, 0 = does not work")] public float TurnFactor = 1, DamageSpread = 1, DamageReload = 1;
         public bool CannonWorks = true, MachineGunWorks = true;
@@ -129,7 +130,7 @@ namespace TankDestroyer.Game
             _mgTracerFor = MgTracerSeconds;
         }
 
-        Shot Shot(AmmoType ammo, float distance = 0) => new() { Ammo = ammo, PenetrationMm = Weapons.PenetrationMm[(int)ammo], Distance = distance };
+        Shot Shot(AmmoType ammo, float distance = 0) => new() { Ammo = ammo, PenetrationMm = Weapons.PenetrationMm[(int)ammo] * PenetrationFactor, Distance = distance };
 
         Vector3 Scatter(float degrees)
         {

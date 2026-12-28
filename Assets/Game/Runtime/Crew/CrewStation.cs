@@ -12,6 +12,7 @@ namespace TankDestroyer.Game
     {
         [SerializeField] TextAsset _texts;
         [SerializeField] CrewSkills _skills;
+        CrewSkills _trained;
         TankChassis _chassis;
         VehicleHealth _health;
         TextTable _table;
@@ -21,7 +22,21 @@ namespace TankDestroyer.Game
         public DriveOrders Orders { get; } = new();
         public TargetMarks Marks { get; } = new();
         public TextTable Texts => _table ??= TextTable.Parse(_texts.text);
-        public CrewSkills Skills => _skills;
+        public CrewSkills Skills => _trained ? _trained : _skills;
+
+        /// <summary>This crew only, the shared numbers stay as they are.</summary>
+        /// <param name="levels">1 to 3 by CrewRole.</param>
+        public void Train(int[] levels)
+        {
+            if (!_trained) _trained = Instantiate(_skills);
+            (_trained.DriverLevel, _trained.GunnerLevel, _trained.NavigatorLevel) = (levels[(int)CrewRole.Driver], levels[(int)CrewRole.Gunner], levels[(int)CrewRole.Navigator]);
+            _trained.GunnerZoomLevel = levels[(int)CrewRole.Gunner] - 1;
+        }
+
+        void OnDestroy()
+        {
+            if (_trained) Destroy(_trained);
+        }
         public bool OnMap => Role == CrewRole.Navigator && View == NavigatorView.Map;
         public bool OnPeriscope => Role == CrewRole.Navigator && View == NavigatorView.Periscope;
 
