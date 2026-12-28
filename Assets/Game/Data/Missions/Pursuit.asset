@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.MissionDefinition
   TextKey: mission.pursuit
   Goal: 2
-  PlayerStart: {x: -480, y: 0.58188874, z: -420}
-  PlayerYaw: 55
+  PlayerStart: {x: -520, y: 0.7609025, z: -100}
+  PlayerYaw: 90
   Enemies:
   - Prefab: {fileID: 4231316933064028965, guid: f8c6258f08ab60144aa55625843bd7e5, type: 3}
     Path:

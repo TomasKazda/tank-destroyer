@@ -60,7 +60,7 @@ namespace TankDestroyer.Game
             }
 
             _book.StartMission(Time.time, _station.Role);
-            Write(GameSession.Mission ? Texts.Get("log.mission", Texts.Get(GameSession.Mission.TextKey + ".title")) : Texts.Get("log.range"));
+            Write(GameSession.Mission ? Texts.Get("log.mission", Texts.Get(GameSession.Mission.TextKey + ".title"), Texts.Get("difficulty." + GameSession.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()) + ", " + Build(GameSession.Campaign.Garage) : Texts.Get("log.range"));
             _health = _station.GetComponent<VehicleHealth>();
             _station.RoleChanged += OnRole;
             _station.Announced += Write; // they die with the scene, nothing to unsubscribe
@@ -74,8 +74,36 @@ namespace TankDestroyer.Game
             _campaign = GameSession.Campaign;
             if (_campaign == null) return;
             Write(Texts.Get("log.new_game"));
+            _campaign.Traded += (item, price) => Write(Texts.Get(price < 0 ? "log.sold" : "log.bought", Name(item), Mathf.Abs(price), _campaign.Money));
             _campaign.Paid += (what, amount) => Write(Texts.Get("log.paid." + what, amount));
         }
+
+        /// <summary>"stupeň 2, ocel, čelo 170 mm, výcvik 1 2 1"</summary>
+        string Build(Garage garage)
+        {
+            var build = garage.Build;
+            var text = $"{Texts.Get("workshop.level", garage.Level).ToLowerInvariant()}, {Texts.Get("material." + build.Material.ToString().ToLowerInvariant())}";
+            for (var i = 0; i < CombatRules.Zones; i++)
+            {
+                var zone = Texts.Get("zone." + ((ArmorZone)i).ToString().ToLowerInvariant());
+                if (build.Thickness[i] > 1) text += $", {zone} {build.Thickness[i]}";
+                if (build.Era[i]) text += $", ERA {zone}";
+                if (build.Slats[i]) text += $", {Texts.Get("workshop.slats").ToLowerInvariant()} {zone}";
+            }
+            if (build.Aps) text += ", APS";
+            if (build.Camouflage) text += $", {Texts.Get("item.camouflage").ToLowerInvariant()}";
+            return $"{text}, {Texts.Get("log.training", garage.Data.Training[0], garage.Data.Training[1], garage.Data.Training[2])}";
+        }
+
+        string Name(Item item) => item.Kind switch
+        {
+            ItemKind.Material => Texts.Get("material." + ((ArmorMaterial)item.Index).ToString().ToLowerInvariant()),
+            ItemKind.Thickness => Texts.Get("log.thickness", Texts.Get("zone." + ((ArmorZone)item.Index).ToString().ToLowerInvariant())),
+            ItemKind.Era or ItemKind.Slats => Texts.Get("item." + item.Kind.ToString().ToLowerInvariant(), Texts.Get("zone." + ((ArmorZone)item.Index).ToString().ToLowerInvariant())),
+            ItemKind.Training => Texts.Get("item.training", Texts.Get("role." + ((CrewRole)item.Index).ToString().ToLowerInvariant()), _campaign.Garage.Data.Training[item.Index]),
+            ItemKind.Level => Texts.Get("item.level", _campaign.Garage.Level),
+            _ => Texts.Get("item." + item.Kind.ToString().ToLowerInvariant())
+        };
 
         void OnRole(CrewRole from, CrewRole to)
         {

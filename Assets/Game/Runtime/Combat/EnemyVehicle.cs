@@ -123,7 +123,8 @@ namespace TankDestroyer.Game
             if (Player && hit.ShooterId == Player.OwnerId) Tell(Player.transform.position);
         }
 
-        void OnAmmoRackHit() => _exploded = true;
+        /// <summary>An unarmed vehicle carries nothing that could explode.</summary>
+        void OnAmmoRackHit() => _exploded = Spec.Style != EnemyStyle.Flee;
 
         void OnFired()
         {

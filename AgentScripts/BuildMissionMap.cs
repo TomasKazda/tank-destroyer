@@ -143,7 +143,7 @@ public static class BuildMissionMap
         };
 
         // The target sets out east from the junction, comes back over the junction at the bridge and goes away to the north-west.
-        var pursuit = Mission("Pursuit", MissionGoal.Pursuit, map.On(-480, -420), 55);
+        var pursuit = Mission("Pursuit", MissionGoal.Pursuit, map.On(-520, -100), 90); // the western hill hides the whole first leg
         pursuit.Halts = new[] { 3, 8 };
         EnemyGroup Target() => Group("EnemyCommand", 1, 1, (48, -76), (120, -104), (230, -150), (410, -170), (230, -150), (70, -86), (40, 30), (40, 160), (-180, 330), (-380, 520), (-398, 582));
         EnemyGroup Escort(string prefab, float reload, params (float, float)[] path) => Group(prefab, 1, reload, path);

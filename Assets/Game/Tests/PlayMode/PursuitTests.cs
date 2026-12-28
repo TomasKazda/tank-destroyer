@@ -33,6 +33,11 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(MissionEnd.TargetEscaped, _ends[0]); var took = Time.fixedTime - start; var expected = new[] { 330f, 270, 245 }[(int)difficulty]; Assert.That(took, Is.InRange(expected * .75f, expected * 1.3f), $"{took:0} s"); CollectionAssert.IsSubsetOf(new[] { "Velitelské vozidlo zastavilo u svého doprovodu", "Velitelské vozidlo vyjelo dál", "Velitelské vozidlo míří pryč z mapy" }, _said); yield return Leave();
         }
 
+        [UnityTest] public IEnumerator Target_cannot_be_shot_at_from_the_start()
+        {
+            yield return RealMap(Difficulty.Easy); var eye = Tank.GetComponent<TankSockets>().Periscope; while (Watch.HaltLeft <= 0) { yield return Seconds(2); Assert.IsFalse(BattleRegistry.ClearLine(eye.position, Target.AimPoint, Target, Tank.GetComponent<Rigidbody>()), $"seen at {Target.transform.position}"); } yield return Leave();
+        }
+
         [UnityTest] public IEnumerator Untrained_driver_gets_to_the_junction_before_the_target_returns([Values] Difficulty difficulty)
         {
             yield return RealMap(difficulty); var junction = new Vector3(20, 0, -115); Tank.Engine.Toggle(); Station.SwitchTo(CrewRole.Navigator); Assert.IsTrue(Station.GetComponent<AutoDriver>().TryAddWaypoint(junction)); var waited = 0f; yield return Until(() => Flat(Tank.transform.position, junction) < 15, 200, "at the junction"); Assert.IsTrue(Watch.Leg == 1 || Flat(Target.transform.position, junction) > 150, "in time"); for (; Flat(Target.transform.position, junction) > 120 || Watch.Leg == 1; waited += 1) { Assert.Less(waited, 200); yield return Seconds(1); } Assert.Greater(waited, difficulty == Difficulty.Hard ? 5 : 15, "time to choose a place"); yield return Leave();
@@ -47,6 +52,15 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Target_is_whole_and_unarmed_and_a_broken_track_ends_it()
         { yield return Flat3(Way); yield return Seconds(3); Assert.AreEqual(TargetShape.Intact, Target.Condition.Shape); Assert.IsFalse(Target.Condition.Unarmed); Assert.Greater(Target.Velocity.magnitude, 3); Target.Health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return Seconds(.5f); CollectionAssert.AreEqual(new[] { MissionEnd.Success }, _ends); }
+
+        [UnityTest] public IEnumerator Two_shells_do_not_stop_it_but_four_through_the_side_do()
+        { yield return Flat3(Way); yield return Seconds(2); for (var i = 0; i < 4; i++) { Assert.IsTrue(Target.Alive, $"after {i}"); if (i == 2) Assert.IsTrue(Target.Health.Parts.Works(VehiclePart.RightTrack)); ShootAt(Target, new Vector3(20, .7f, 1.5f), new Vector3(1, .7f, 1.5f)); yield return Seconds(.4f); } yield return Seconds(.5f); CollectionAssert.AreEqual(new[] { MissionEnd.Success }, _ends); }
+
+        [UnityTest] public IEnumerator No_single_shell_stops_it([Values(-2.2f, -1f, 0f, 1.5f)] float along)
+        { yield return Flat3(Way); yield return Seconds(2); ShootAt(Target, new Vector3(20, 1.1f, along), new Vector3(1, 1.1f, along), AmmoType.Heat, 312); yield return Seconds(.6f); Assert.AreEqual(1, Target.Health.Penetrations); Assert.IsTrue(Target.Alive); Assert.IsTrue(Target.Health.Parts.CanDrive); }
+
+        [UnityTest] public IEnumerator There_is_no_ammunition_to_explode_in_the_cabin()
+        { yield return Flat3(Way); yield return Seconds(2); foreach (var height in new[] { 1.8f, 2.1f, 2.4f }) { ShootAt(Target, new Vector3(20, height, -.8f), new Vector3(1, height, -.8f)); yield return Seconds(.4f); } Assert.Greater(Target.Health.Penetrations, 1); Assert.IsTrue(Target.Alive); Assert.IsEmpty(_ends); }
 
         [UnityTest] public IEnumerator Hit_during_a_halt_makes_it_leave_soon()
         { yield return Flat3(Way); yield return Until(() => Watch.HaltLeft > 0, 60, "halt"); yield return Seconds(2); Assert.Greater(Watch.HaltLeft, 30); ShootAt(Target, new Vector3(20, 1.1f, 2.6f), new Vector3(1, 1.1f, 2.6f), mm: 1); yield return Seconds(1); Assert.LessOrEqual(Watch.HaltLeft, 6); yield return Seconds(7); Assert.AreEqual(2, Watch.Leg); Assert.Greater(Target.Velocity.magnitude, 1); }

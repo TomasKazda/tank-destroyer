@@ -44,7 +44,15 @@ namespace TankDestroyer.Core
                 var seconds = (int)(_inRole[(int)role] + (role == _role ? now - _since : 0));
                 return $"{seconds / 60}:{seconds % 60:00}";
             }
-            return _texts.Get("log.roles", Time(CrewRole.Driver), Time(CrewRole.Gunner), Time(CrewRole.Navigator), _switches);
+            var total = 0f;
+            var most = 0f;
+            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
+            {
+                var seconds = _inRole[(int)role] + (role == _role ? now - _since : 0);
+                total += seconds;
+                most = Math.Max(most, seconds);
+            }
+            return _texts.Get("log.roles", Time(CrewRole.Driver), Time(CrewRole.Gunner), Time(CrewRole.Navigator), _switches, total > 0 ? (int)Math.Round(100 * most / total) : 0);
         }
 
         /// <returns>False when the file cannot be written; the game goes on without the record.</returns>

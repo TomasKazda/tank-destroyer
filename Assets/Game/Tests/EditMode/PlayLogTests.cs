@@ -16,7 +16,7 @@ namespace TankDestroyer.Tests
         [Test] public void Time_in_roles_is_summed_up()
         {
             var log = new PlayLogBook(Texts); log.StartMission(100, CrewRole.Driver); log.SwitchRole(130, CrewRole.Gunner); log.SwitchRole(190, CrewRole.Driver); log.SwitchRole(200, CrewRole.Navigator); log.SwitchRole(200, CrewRole.Navigator);
-            Assert.AreEqual("Čas v rolích: řidič 0:40, střelec 1:00, navigátor 0:20. Přepnutí: 3", log.RolesUntil(220)); log.StartMission(300, CrewRole.Driver); Assert.AreEqual("Čas v rolích: řidič 0:10, střelec 0:00, navigátor 0:00. Přepnutí: 0", log.RolesUntil(310));
+            Assert.AreEqual("Čas v rolích: řidič 0:40, střelec 1:00, navigátor 0:20. Přepnutí: 3, nejvíc v jedné roli 50 %", log.RolesUntil(220)); log.StartMission(300, CrewRole.Driver); Assert.AreEqual("Čas v rolích: řidič 0:10, střelec 0:00, navigátor 0:00. Přepnutí: 0, nejvíc v jedné roli 100 %", log.RolesUntil(310));
         }
 
         [Test] public void File_that_cannot_be_written_stops_nothing()

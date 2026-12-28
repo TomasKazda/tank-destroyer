@@ -73,11 +73,14 @@ namespace TankDestroyer.Tests
 
             var report = _director.Report;
             var repair = Economy.RepairCost(_health.Capture(), 1000, !report.Success, _health ? AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset") : null);
-            File.AppendAllText("Temp/missions.txt", $"{name} {difficulty} L{level} T{training} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}\n");
+            File.AppendAllText("Temp/missions.txt", $"{name} {difficulty} L{level} T{training} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}{(_director.Result == MissionEnd.None ? Stuck() : "")}\n");
             GameSession.Reset();
             SceneManager.CreateScene("Empty" + Time.frameCount);
             yield return SceneManager.UnloadSceneAsync("Mission");
         }
+
+        /// <summary>Why nothing has happened for so long.</summary>
+        string Stuck() => $"; broken {string.Join(",", FieldRepair.Repairable.Where(p => !_health.Parts.Works(p)))}, order {_station.Orders.Kind} {_station.Orders.LastEnd}, target {_gunner.CurrentTarget} block {_gunner.Block}, shells {string.Join(",", AmmoBar.Shown.Select(a => _station.GetComponent<TankTurret>().Ammo.Count(a)))}, repairs {_crew.Repair.Part} {_crew.TurretRepair.Part}, at {_tank.transform.position:0}, up {_tank.transform.up.y:0.0}, site {_director.Site?.transform.position:0}, under fire {_crew.UnderFire}, spotted {BattleRegistry.Active.Targets.Count(t => _navigator.IsSpotted(t.Id))}/{BattleRegistry.Active.Targets.Count}";
 
         void Find()
         {
@@ -105,7 +108,8 @@ namespace TankDestroyer.Tests
                 else if (_station.Orders.Kind == DriveOrderKind.None && _director.Site && !_crew.Repair.Requested) _driver.TryAddWaypoint(_director.Site.transform.position);
             }
             if (_director.Pursuit && _director.Pursuit.Leg == 3 && _station.Orders.Kind == DriveOrderKind.None) _driver.TryAddWaypoint(new Vector3(-150, 0, 330)); // it has slipped away
-            if (calm && !_crew.Repair.Requested && !_crew.TurretRepair.Requested && FieldRepair.MostImportant(_health.Parts, _health.Kits) != null) _crew.StartRepair();
+            var helpless = !_health.Parts.CannonWorks || !_health.Parts.CanDrive; // cannot wait for calm
+            if ((calm || helpless) && !_crew.Repair.Requested && !_crew.TurretRepair.Requested && FieldRepair.MostImportant(_health.Parts, _health.Kits) != null) _crew.StartRepair();
             var place = _tank.transform.position;
             var look = BattleRegistry.Active.Targets.Where(t => Vector3.Distance(t.AimPoint, place) < 700 && BattleRegistry.ClearLine(_rig.SightOrigin, t.AimPoint, t, _tank.GetComponent<Rigidbody>()))
                 .OrderBy(t => Vector3.Distance(t.AimPoint, place)).FirstOrDefault();

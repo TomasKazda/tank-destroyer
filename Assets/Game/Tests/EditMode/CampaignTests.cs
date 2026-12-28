@@ -34,6 +34,11 @@ namespace TankDestroyer.Tests
             foreach (var (d, most) in new[] { (Difficulty.Easy, 200), (Difficulty.Medium, 300), (Difficulty.Hard, 440) }) { _state.Begin(_find, d); _state.Finish(new MissionResult { End = MissionEnd.NoWeapon }, wreck); Assert.AreEqual(most, _state.RepairPrice, d.ToString()); Assert.AreEqual(d, _state.LastResult.Difficulty); }
         }
 
+        [Test] public void Two_failures_never_cost_more_than_one_success([Values] Difficulty difficulty)
+        {
+            var worst = VehicleCondition.Fresh(Stock); for (var i = 0; i < worst.Parts.Length; i++) worst.Parts[i] = PartStatus.Disabled; for (var i = 0; i < 8; i++) worst.Zones[i] = .4f; var reward = _find.At(difficulty).Reward; var rules = ScriptableObject.CreateInstance<EconomyRules>(); Assert.LessOrEqual(2 * Economy.RepairCost(worst, reward, true, rules), reward - Economy.RepairCost(worst, reward, false, rules)); Assert.AreEqual(reward, rules.Reward[(int)difficulty]);
+        }
+
         [Test] public void Real_missions_are_unchanged_on_easy()
         {
             foreach (var name in new[] { "FindAndDestroy", "HoldTheBridge" }) { var m = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"); var easy = m.At(Difficulty.Easy); Assert.AreSame(m.Enemies, easy.Enemies); Assert.AreEqual(1000, easy.Reward); Assert.AreEqual(1, easy.TankPenetration); Assert.IsFalse(easy.TakesCover); foreach (var e in easy.Enemies) { Assert.AreEqual(1, e.Front); Assert.IsFalse(e.Era); } }

@@ -222,7 +222,7 @@ mission.pursuit.title;Pronásledování
 mission.pursuit.goal;Vyřaď velitelské vozidlo, než opustí mapu
 mission.pursuit.hint1;Jede po silnicích ve třech úsecích, dvakrát zastaví.
 mission.pursuit.hint2;Mapa ukáže cestu, kterou jede. Zkratkou ho předjedeš.
-mission.pursuit.hint3;Stačí ho znehybnit. Vyšší režim motoru zapne řidič klávesou E, sám jede rychleji než automat.
+mission.pursuit.hint3;Pásy mu chrání bočnice, vydrží několik zásahů. Za volantem jedeš rychleji než automatický řidič.
 mission.wave;Přijíždí vlna {0} ze {1}
 mission.main_tank;Přijíždí hlavní tank
 objective.hold_bridge;Zabraň hlavnímu tanku přejet most
@@ -306,9 +306,9 @@ mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v 
 mission.holdthebridge.hint2;Hlavní tank stačí zastavit, nemusíš ho zničit.
 mission.holdthebridge.hint3;Nízký val, na mapě světlá čára, kryje trup a kanón přes něj střílí. Z boku mostu trefíš pásy.
 route.offer;Navigátor navrhuje bezpečnou trasu, v mapě ji G přijme
-log.roles;Čas v rolích: řidič {0}, střelec {1}, navigátor {2}. Přepnutí: {3}
+log.roles;Čas v rolích: řidič {0}, střelec {1}, navigátor {2}. Přepnutí: {3}, nejvíc v jedné roli {4} %
 log.base;Základna
-log.mission;Mise: {0}
+log.mission;Mise: {0}, {1}
 log.range;Zkušební bojiště
 log.new_game;Nová hra
 log.paid.repair;Oprava za {0}
@@ -471,3 +471,7 @@ workshop.store.empty;Všechno, co máš, je na tanku.
 workshop.store.detail;Věci, které vlastníš a nemáš na tanku. Nasadíš je zdarma, prodej vrátí polovinu ceny.
 workshop.below_reserve;Opravdu utratit i rezervu?
 workshop.below_reserve.detail;Zbude ti {0}. Na dvě opravy po neúspěchu je potřeba {1}.
+log.bought;Koupeno: {0} za {1}, zbývá {2}
+log.sold;Prodáno: {0} za {1}, zbývá {2}
+log.thickness;silnější {0}
+log.training;výcvik {0} {1} {2}

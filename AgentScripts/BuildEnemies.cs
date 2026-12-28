@@ -192,6 +192,8 @@ public static class BuildEnemies
         foreach (var (x, z) in new[] { (-1f, -1.6f), (1f, -1.6f), (.9f, .9f) })
             Shape(PrimitiveType.Cylinder, "Antenna", hull.Find("Turret"), new Vector3(x, 2.2f, z), new Vector3(.05f, 1.3f, .05f), rubber, false);
         root.GetComponent<VehicleHealth>().Build = new VehicleBuild { BareKg = 5000, Thickness = new[] { 3, 3, 3, 3, 3, 3, 3, 3 } }; // a shell from the side damages it, but does not stop it at once
+        root.GetComponent<VehicleHealth>().HitsPerTrackStep = 3;
+        root.GetComponent<VehicleHealth>().Compartments = true;
         Save(root, "EnemyCommand", Asset<EnemySpec>("CommandBehaviour", s =>
         {
             s.Kind = TargetKind.Light; s.Style = EnemyStyle.Flee; s.SpotRange = 400; s.SharesContacts = true;

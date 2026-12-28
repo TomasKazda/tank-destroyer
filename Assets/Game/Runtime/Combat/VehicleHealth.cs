@@ -26,9 +26,12 @@ namespace TankDestroyer.Game
         public int Kits = 2;
         [Tooltip("A building has no zones and parts, hits just add up")] public bool Structure;
         [Tooltip("Buildings only, 2 = takes twice as many hits")] public float StructureStrength = 1;
+        [Tooltip("Outer hits a track takes for each step of damage, more with side skirts")] public int HitsPerTrackStep = 1;
+        [Tooltip("Inner walls: no single shell puts a part out")] public bool Compartments;
         [Tooltip("Size compared to the tank the part layout was made for")] public Vector3 LayoutScale = Vector3.one;
 
         readonly List<VehiclePart> _line = new(), _worse = new();
+        readonly int[] _skirtHits = new int[2];
         TankChassis _chassis;
         TankTurret _turret;
         TankSockets _sockets;
@@ -133,16 +136,26 @@ namespace TankDestroyer.Game
         {
             const float throughTheTrack = .3f; // the shell may hit the track itself first
             Line(hit.Point - hit.Direction * Rules.ReachOutside, hit.Direction, Rules.ReachOutside + throughTheTrack, true);
-            foreach (var part in _line) Hurt(part, 1);
+            foreach (var part in _line)
+                if (!Skirted(part)) Hurt(part, 1);
             if (hit.Shot.Ammo != AmmoType.HighExplosive) return;
             PartLayout.Near(Scaled(transform.InverseTransformPoint(hit.Point)), Rules.BlastRadius, _turret.TurretYaw, _line);
             foreach (var part in _line)
-                if (!_worse.Contains(part)) Hurt(part, 1);
+                if (!_worse.Contains(part) && !Skirted(part)) Hurt(part, 1);
+        }
+
+        /// <summary>The skirt takes this one.</summary>
+        bool Skirted(VehiclePart part)
+        {
+            if (HitsPerTrackStep <= 1 || part is not (VehiclePart.LeftTrack or VehiclePart.RightTrack)) return false;
+            ref var hits = ref _skirtHits[part == VehiclePart.LeftTrack ? 0 : 1];
+            return ++hits % HitsPerTrackStep != 0;
         }
 
         /// <returns>True when the ammunition was hit.</returns>
-        bool HurtInside(in HitInfo hit, in ArmorResult armor)
+        bool HurtInside(in HitInfo hit, ArmorResult armor)
         {
+            if (Compartments) armor.PenetrationMm = Mathf.Min(armor.PenetrationMm, armor.EffectiveMm * Rules.Overmatch * .99f);
             Penetrations++;
             Line(hit.Point, hit.Direction, Rules.ReachInside, false);
             return Impact.Inside(Rules, armor, _line, Parts.Works, Hurt);

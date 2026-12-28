@@ -1850,6 +1850,8 @@ MonoBehaviour:
   Kits: 2
   Structure: 0
   StructureStrength: 1
+  HitsPerTrackStep: 1
+  Compartments: 0
   LayoutScale: {x: 1, y: 1, z: 1}
 --- !u!114 &5267071860773681954
 MonoBehaviour:
