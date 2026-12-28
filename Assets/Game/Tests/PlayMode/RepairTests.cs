@@ -18,7 +18,7 @@ namespace TankDestroyer.Tests
 
         IEnumerator Field(CrewRole role = CrewRole.Navigator)
         {
-            Box("Ground", new Vector3(0, -.5f, 0), new Vector3(500, 1, 500)); BuildNavMesh(); yield return Player(role); SetMode(FireMode.HoldFire);
+            Box("Ground", new Vector3(0, -.5f, 0), new Vector3(1200, 1, 1200)); BuildNavMesh(); yield return Player(role); SetMode(FireMode.HoldFire);
             _health = Station.GetComponent<VehicleHealth>(); _crew = Station.GetComponent<TankCrew>(); _hud = Station.GetComponent<Hud>(); _said.Clear(); Station.Announced += _said.Add;
         }
 
@@ -84,6 +84,11 @@ namespace TankDestroyer.Tests
             yield return Field(CrewRole.Gunner); Station.GetComponent<AutoDriver>().TryAddWaypoint(new Vector3(0, 0, 60)); _health.Parts.Damage(LeftTrack, 2); _health.Parts.Damage(Engine, 2); _health.Parts.Damage(Cannon, 2);
             yield return Seconds(8); yield return Frame(); Assert.AreEqual(DriveOrderKind.Route, Orders.Kind); Assert.AreEqual("Trasa čeká: levý pás vyřazený, R ho opraví", _hud.DriverText);
             Station.SwitchTo(CrewRole.Driver); Orders.ClearRoute(); _health.Parts.RepairToDamaged(LeftTrack); _health.Kits = 0; yield return Seconds(7); yield return Frame(); Assert.AreEqual("Stojí: motor vyřazený a sada chybí", _hud.DriverText);
+        }
+
+        [UnityTest] public IEnumerator Engine_lost_at_speed_can_be_repaired_on_every_vehicle_level([Values(1, 2, 4)] int level)
+        {
+            yield return Field(CrewRole.Driver); Tank.ElectricDrive = level >= 2; Time.timeScale = 10; yield return Hold(Keys.wKey); yield return Until(() => Tank.SpeedKmh > 35, 30, "speed"); _health.Parts.Damage(VehiclePart.Engine, 2); yield return LetGo(Keys.wKey); _crew.StartRepair(); yield return Until(() => _crew.Repair.Running, 6, "repair running"); yield return Seconds(26); Assert.IsTrue(_health.Parts.Works(VehiclePart.Engine));
         }
     }
 }

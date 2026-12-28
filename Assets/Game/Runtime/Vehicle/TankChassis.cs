@@ -134,8 +134,9 @@ namespace TankDestroyer.Game
             if (ElectricDrive && !Powered && tracksWork)
             {
                 var turn = TrackForces.SteerPerTrack(Mathf.Clamp(Input.Steer, -1, 1) * Spec.ElectricPivotDegPerSec, yaw, Spec);
-                left = turn;
-                right = -turn;
+                var along = (left + right) / 2; // the brakes work without the engine
+                left = along + turn;
+                right = along - turn;
             }
 
             var normal = Vector3.zero;

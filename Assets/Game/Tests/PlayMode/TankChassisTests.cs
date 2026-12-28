@@ -156,5 +156,14 @@ namespace TankDestroyer.Tests
             tank.Input = default; yield return Seconds(5);
             Assert.Greater(tank.transform.up.y, .7f);
         }
+
+        [UnityTest] public IEnumerator Tank_stops_when_the_engine_gives_up_at_speed([Values(false, true)] bool electricDrive, [Values(false, true)] bool brakes, [Values(false, true)] bool switchedOff)
+        {
+            Ground(); var tank = SpawnTank(); tank.ElectricDrive = electricDrive; yield return Seconds(1); tank.Input = new DriveInput { Throttle = 1 }; yield return Until(() => tank.SpeedKmh > 35, 30, "speed");
+            if (switchedOff) tank.Engine.Toggle(); else tank.PowerFactor = 0; tank.Input = new DriveInput { Brake = brakes, Throttle = brakes ? 0 : 1 }; yield return Until(() => tank.Stationary, brakes ? 4 : 15, "standing"); yield return Seconds(1); Assert.IsTrue(tank.Stationary);
+        }
+
+        [UnityTest] public IEnumerator Electric_drive_still_turns_a_standing_tank()
+        { Ground(); var tank = SpawnTank(engineOn: false); tank.ElectricDrive = true; yield return Seconds(1); tank.Input = new DriveInput { Steer = 1 }; yield return Seconds(5); Assert.That(tank.transform.eulerAngles.y, Is.InRange(20f, 32f)); Assert.Less(tank.transform.position.magnitude, .5f); }
     }
 }
