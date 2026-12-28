@@ -100,20 +100,46 @@ public static class BuildMissionMap
         {
             Prefab = MapKit.Load<GameObject>($"{MapKit.Prefabs}{prefab}.prefab"), Wave = wave, ReloadFactor = reload, Path = Path(path), MainTank = prefab == "EnemyMainTank"
         };
+        EnemyGroup Armored(EnemyGroup group, int front, bool era = false)
+        {
+            (group.Front, group.Era) = (front, era);
+            return group;
+        }
+        DifficultySetup Setup(int reward, float penetration, params EnemyGroup[] enemies) => new()
+        {
+            Reward = reward, TankPenetration = penetration, TakesCover = true, Enemies = enemies, EnemySight = reward > 2000 ? 1.4f : 1.3f, EnemySkill = reward > 2000 ? 1.5f : 1.35f
+        };
 
         var find = Mission("FindAndDestroy", MissionGoal.DestroySite, map.On(-540, -300), 75);
         find.SitePrefab = MapKit.Load<GameObject>(MapKit.Prefabs + "EnemyLauncher.prefab");
         find.SitePlaces = Path((520, -500), (500, -200), (330, -80));
         find.SafeRoute = Path((-430, -470), (-250, -500), (-100, -430), (-20, -300));
-        find.Enemies = new[] { Group("EnemyScout", 1, 1, (-120, -130), (60, -100), (180, -250), (-60, -170)) };
+        EnemyGroup Scout() => Group("EnemyScout", 1, 1, (-120, -130), (60, -100), (180, -250), (-60, -170));
+        EnemyGroup Guard(int front, float reload) => Armored(Group("EnemyTank", 1, reload, (390, -290), (430, -170), (290, -130), (250, -260)), front);
+        EnemyGroup Carrier(float reload) => Group("EnemyMissileCarrier", 1, reload, (540, -330), (470, -110), (555, -60));
+        DifficultySetup Site(float strength, float reload, DifficultySetup setup)
+        {
+            (setup.SiteStrength, setup.SiteReload) = (strength, reload);
+            return setup;
+        }
+        find.Enemies = new[] { Scout() };
+        find.Harder = new[]
+        {
+            Site(1.5f, .8f, Setup(1500, 1.25f, Scout(), Guard(2, .8f), Carrier(1.2f))),
+            Site(2.5f, .6f, Setup(2200, 1.5f, Scout(), Guard(3, .6f), Armored(Group("EnemyTank", 1, .6f, (210, -400), (330, -480), (420, -440), (290, -350)), 3), Carrier(.8f)))
+        };
 
         var hold = Mission("HoldTheBridge", MissionGoal.HoldBridge, map.On(150, -190), -28); // some way back: which bank to use is the first decision
-        hold.Enemies = new[]
+        (float, float)[] west = { (-380, 520), (-180, 330), (40, 160), (40, 30) }, east = { (400, 500), (150, 250), (40, 160), (40, 30) };
+        EnemyGroup First() => Group("EnemyScout", 1, 1, west.Append((-20, -150)).ToArray());
+        EnemyGroup Tank(int wave, bool fromWest) => Group("EnemyTank", wave, 1, (fromWest ? west : east).Append(fromWest ? (0, -140) : (60, -170)).ToArray());
+        EnemyGroup FarCarrier(float reload) => Group("EnemyMissileCarrier", 2, reload, (420, 540), (250, 330), (330, 290));
+        EnemyGroup Main() => Group("EnemyMainTank", 3, 1, west.Append((40, -50)).ToArray());
+        hold.Enemies = new[] { First(), Tank(2, false), FarCarrier(2.5f), Main() };
+        hold.Harder = new[]
         {
-            Group("EnemyScout", 1, 1, (-380, 520), (-180, 330), (40, 160), (40, 30), (-20, -150)),
-            Group("EnemyTank", 2, 1, (400, 500), (150, 250), (40, 160), (40, 30), (60, -170)),
-            Group("EnemyMissileCarrier", 2, 2.5f, (420, 540), (250, 330), (330, 290)),
-            Group("EnemyMainTank", 3, 1, (-380, 520), (-180, 330), (40, 160), (40, 30), (40, -50))
+            Setup(1500, 1.25f, First(), Tank(2, false), Tank(2, true), FarCarrier(1), Armored(Main(), 3)),
+            Setup(2200, 1.5f, First(), Armored(Tank(2, false), 2), Armored(Tank(2, true), 2), FarCarrier(1), Armored(Main(), 3, true), Armored(Tank(3, false), 3))
         };
 
         MapKit.Light();

@@ -25,6 +25,8 @@ MonoBehaviour:
     - {x: -60, y: 0.93600523, z: -170}
     Wave: 1
     ReloadFactor: 1
+    Front: 1
+    Era: 0
     MainTank: 0
   SitePrefab: {fileID: 510976108252885794, guid: bf9d6e6a1d2e2c444ab879ec1ec40de7, type: 3}
   SitePlaces:
@@ -39,3 +41,99 @@ MonoBehaviour:
   Reward: 1000
   WaveTimeout: 150
   WavePause: 8
+  Harder:
+  - Enemies:
+    - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
+      Path:
+      - {x: -120, y: 0.5892077, z: -130}
+      - {x: 60, y: 0.2559163, z: -100}
+      - {x: 180, y: 0.66093385, z: -250}
+      - {x: -60, y: 0.93600523, z: -170}
+      Wave: 1
+      ReloadFactor: 1
+      Front: 1
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
+      Path:
+      - {x: 390, y: 1.7657317, z: -290}
+      - {x: 430, y: 0.787809, z: -170}
+      - {x: 290, y: 0.5368199, z: -130}
+      - {x: 250, y: 0.6851637, z: -260}
+      Wave: 1
+      ReloadFactor: 0.8
+      Front: 2
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 9037596437364604065, guid: 5235c674f8712994b9b0aaf34d29f168, type: 3}
+      Path:
+      - {x: 540, y: 0.9993147, z: -330}
+      - {x: 470, y: 0.3584342, z: -110}
+      - {x: 555, y: 1.400299, z: -60}
+      Wave: 1
+      ReloadFactor: 1.2
+      Front: 1
+      Era: 0
+      MainTank: 0
+    Reward: 1500
+    WaveTimeout: 150
+    TankPenetration: 1.25
+    EnemySight: 1.3
+    EnemySkill: 1.35
+    SiteStrength: 1.5
+    SiteReload: 0.8
+    TakesCover: 1
+    FleeSpeed: 0.45
+  - Enemies:
+    - Prefab: {fileID: 6284351275781173038, guid: 9c52f9d1a209e2a4ab9a93b23b65e2b1, type: 3}
+      Path:
+      - {x: -120, y: 0.5892077, z: -130}
+      - {x: 60, y: 0.2559163, z: -100}
+      - {x: 180, y: 0.66093385, z: -250}
+      - {x: -60, y: 0.93600523, z: -170}
+      Wave: 1
+      ReloadFactor: 1
+      Front: 1
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
+      Path:
+      - {x: 390, y: 1.7657317, z: -290}
+      - {x: 430, y: 0.787809, z: -170}
+      - {x: 290, y: 0.5368199, z: -130}
+      - {x: 250, y: 0.6851637, z: -260}
+      Wave: 1
+      ReloadFactor: 0.6
+      Front: 3
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 1655701199721524340, guid: 489c55fb6ea5c164db852ef61489376c, type: 3}
+      Path:
+      - {x: 210, y: 1.0199873, z: -400}
+      - {x: 330, y: 0.6645203, z: -480}
+      - {x: 420, y: 0.94688255, z: -440}
+      - {x: 290, y: 0.6668242, z: -350}
+      Wave: 1
+      ReloadFactor: 0.6
+      Front: 3
+      Era: 0
+      MainTank: 0
+    - Prefab: {fileID: 9037596437364604065, guid: 5235c674f8712994b9b0aaf34d29f168, type: 3}
+      Path:
+      - {x: 540, y: 0.9993147, z: -330}
+      - {x: 470, y: 0.3584342, z: -110}
+      - {x: 555, y: 1.400299, z: -60}
+      Wave: 1
+      ReloadFactor: 0.8
+      Front: 1
+      Era: 0
+      MainTank: 0
+    Reward: 2200
+    WaveTimeout: 150
+    TankPenetration: 1.5
+    EnemySight: 1.4
+    EnemySkill: 1.5
+    SiteStrength: 2.5
+    SiteReload: 0.6
+    TakesCover: 1
+    FleeSpeed: 0.45

@@ -12,6 +12,8 @@ namespace TankDestroyer.Core
         [Tooltip("The first point is where it starts")] public Vector3[] Path;
         [Tooltip("1 = there from the beginning")] public int Wave = 1;
         [Tooltip("2 = shoots half as often")] public float ReloadFactor = 1;
+        [Range(1, 3), Tooltip("Armor of the front of the hull and the turret, tanks only")] public int Front = 1;
+        [Tooltip("Reactive blocks on the front of the hull")] public bool Era;
         [Tooltip("Must not cross the bridge")] public bool MainTank;
     }
 

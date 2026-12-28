@@ -85,7 +85,13 @@ namespace TankDestroyer.Game
             BattleRegistry.Active.TargetHit += CountHit;
             BattleRegistry.Active.TargetKnockedOut += CountKnockOut;
 
-            if (mission.SitePrefab) Site = Spawn(mission.SitePrefab, new[] { mission.SitePlaces[Random.Range(0, mission.SitePlaces.Length)] });
+            if (mission.SitePrefab)
+            {
+                Site = Spawn(mission.SitePrefab, new[] { mission.SitePlaces[Random.Range(0, mission.SitePlaces.Length)] });
+                Teach(Site);
+                Site.Health.StructureStrength = Setup.SiteStrength;
+                Site.GetComponent<TankTurret>().DelayFactor = Setup.SiteReload;
+            }
             if (mission.SafeRoute.Length > 0)
             {
                 var offer = player.gameObject.AddComponent<RouteOffer>();
@@ -121,6 +127,7 @@ namespace TankDestroyer.Game
             {
                 if (group.Wave != wave) continue;
                 var enemy = Spawn(group.Prefab, group.Path);
+                Arm(enemy, group);
                 _waveOf[enemy] = wave;
                 enemy.GetComponent<TankTurret>().DelayFactor = group.ReloadFactor;
                 if (!group.MainTank) continue;
@@ -130,6 +137,30 @@ namespace TankDestroyer.Game
             if (wave == 1) return;
             if (main) _station.Announce("mission.main_tank");
             else _station.Announce("mission.wave", wave, Setup.Waves);
+        }
+
+        void Teach(EnemyVehicle enemy)
+        {
+            const float farthest = 600;
+            if (Setup.EnemySight == 1 && Setup.EnemySkill == 1) return;
+            var spec = enemy.Learn();
+            spec.SpotRange = Mathf.Min(farthest, spec.SpotRange * Setup.EnemySight);
+            spec.AimSeconds /= Setup.EnemySkill;
+            enemy.GetComponent<TankTurret>().SpreadFactor = spec.SpreadFactor /= Setup.EnemySkill;
+        }
+
+        /// <summary>Tanks of the harder difficulties have better guns and fronts and know what cover is for.</summary>
+        void Arm(EnemyVehicle enemy, EnemyGroup group)
+        {
+            Teach(enemy);
+            if (enemy.Kind != TargetKind.Tank) return;
+            enemy.GetComponent<TankTurret>().PenetrationFactor = Setup.TankPenetration;
+            enemy.TakesCover = Setup.TakesCover;
+            if (group.Front <= 1 && !group.Era) return;
+            var build = enemy.Health.Build.Copy();
+            build.Thickness[(int)ArmorZone.HullFront] = build.Thickness[(int)ArmorZone.TurretFront] = group.Front;
+            build.Era[(int)ArmorZone.HullFront] = group.Era;
+            enemy.Health.Equip(build);
         }
 
         EnemyVehicle Spawn(GameObject prefab, Vector3[] path)

@@ -18,6 +18,7 @@ MonoBehaviour:
   PerTenPercentWear: 20
   MostOfReward: 0.4
   AfterFailure: 0.5
+  Reward: e8030000dc05000098080000i
   RepeatedReward: 0.5
   HeatPrice: 20
   HighExplosivePrice: 15

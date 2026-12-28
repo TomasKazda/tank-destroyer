@@ -14,7 +14,7 @@ namespace TankDestroyer.Tests
 {
     /// <summary>
     /// Not a test but a measurement: the crew plays missions with a stand-in for the player who only looks around, marks
-    /// everything he sees and repairs. Lines of Temp/measure.txt: mission;runs. Results in Temp/missions.txt.
+    /// everything he sees and repairs. Lines of Temp/measure.txt: mission;runs;difficulty;vehicle level;training. A higher level comes with steel fronts of 220 and 240 mm. Results in Temp/missions.txt.
     /// Start it with AgentScripts/measure.sh.
     /// </summary>
     [Explicit]
@@ -31,14 +31,19 @@ namespace TankDestroyer.Tests
             foreach (var line in File.ReadAllLines("Temp/measure.txt").Where(l => l.Trim() != ""))
             {
                 var words = line.Split(';');
-                for (var run = 0; run < int.Parse(words[1]); run++) yield return Play(words[0], run);
+                for (var run = 0; run < int.Parse(words[1]); run++) yield return Play(words[0], run, words.Length > 2 ? System.Enum.Parse<Difficulty>(words[2]) : Difficulty.Easy, words.Length > 3 ? int.Parse(words[3]) : 1, words.Length > 4 ? int.Parse(words[4]) : 1);
             }
         }
 
-        IEnumerator Play(string name, int run)
+        IEnumerator Play(string name, int run, Difficulty difficulty, int level, int training)
         {
             GameSession.Reset();
             GameSession.NewGame(AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset"), new[] { 30, 8, 8, 1500, 0 });
+            var garage = GameSession.Campaign.Garage.Data;
+            garage.Level = garage.HighestLevel = level;
+            garage.Training = new[] { training, training, training };
+            if (level > 1) garage.Thickness[(int)ArmorZone.HullFront] = garage.Build.Thickness[(int)ArmorZone.HullFront] = garage.Thickness[(int)ArmorZone.TurretFront] = garage.Build.Thickness[(int)ArmorZone.TurretFront] = level > 2 ? 3 : 2;
+            typeof(GameSession).GetProperty("Difficulty").SetValue(null, difficulty);
             var chosen = typeof(GameSession).GetProperty("Mission");
             chosen.SetValue(null, AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"));
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Game/Scenes/Mission.unity", new LoadSceneParameters(LoadSceneMode.Single));
@@ -68,7 +73,7 @@ namespace TankDestroyer.Tests
 
             var report = _director.Report;
             var repair = Economy.RepairCost(_health.Capture(), 1000, !report.Success, _health ? AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset") : null);
-            File.AppendAllText("Temp/missions.txt", $"{name} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}\n");
+            File.AppendAllText("Temp/missions.txt", $"{name} {difficulty} L{level} T{training} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}\n");
             GameSession.Reset();
             SceneManager.CreateScene("Empty" + Time.frameCount);
             yield return SceneManager.UnloadSceneAsync("Mission");

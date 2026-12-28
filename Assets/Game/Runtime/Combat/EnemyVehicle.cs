@@ -16,6 +16,7 @@ namespace TankDestroyer.Game
 
         public EnemySpec Spec;
         [Tooltip("Patrol circuit, or posts to shoot from")] public Vector3[] Path;
+        [Tooltip("After two hits it fights on from behind a low bank")] public bool TakesCover;
         [SerializeField] float _aimHeight = 1.3f;
 
         TankChassis _chassis;
@@ -24,9 +25,10 @@ namespace TankDestroyer.Game
         VehicleSignature _signature;
         Rigidbody _body;
         EnemyDriver _driver;
+        EnemySpec _own;
         float _nextScanIn, _aiming, _overturned, _machineGunReportIn;
         float _seenAt = float.NegativeInfinity, _toldAt = float.NegativeInfinity;
-        int _shotsHere;
+        int _shotsHere, _hitsTaken;
         bool _exploded;
         Vector3 _aimsAt = TankCrewCentre;
 
@@ -91,6 +93,20 @@ namespace TankDestroyer.Game
             Health.AmmoRackHit -= OnAmmoRackHit;
         }
 
+        /// <summary>Numbers of its own that may be changed without touching the others.</summary>
+        public EnemySpec Learn()
+        {
+            if (_own) return _own;
+            Spec = _own = Instantiate(Spec);
+            _driver = new EnemyDriver(Spec, _chassis);
+            return _own;
+        }
+
+        void OnDestroy()
+        {
+            if (_own) Destroy(_own);
+        }
+
         /// <summary>Somebody else knows where the player is.</summary>
         public void Tell(Vector3 place)
         {
@@ -101,6 +117,7 @@ namespace TankDestroyer.Game
         void OnHit(HitReport hit)
         {
             BattleRegistry.Active.ReportHit(this, hit);
+            if (hit.Ammo != AmmoType.MachineGun && ++_hitsTaken >= 2 && TakesCover) _driver.WantsCover = true;
             if (Player && hit.ShooterId == Player.OwnerId) Tell(Player.transform.position);
         }
 

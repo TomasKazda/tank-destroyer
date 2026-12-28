@@ -36,7 +36,7 @@ namespace TankDestroyer.Tests
 
         [Test] public void Real_missions_are_unchanged_on_easy()
         {
-            foreach (var name in new[] { "FindAndDestroy", "HoldTheBridge" }) { var m = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"); var easy = m.At(Difficulty.Easy); Assert.AreSame(m.Enemies, easy.Enemies); Assert.AreEqual(1000, easy.Reward); Assert.AreEqual(1, easy.EnemyPenetration); Assert.AreEqual(1, easy.EnemyFront); Assert.IsFalse(easy.MainTankEra); }
+            foreach (var name in new[] { "FindAndDestroy", "HoldTheBridge" }) { var m = AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"); var easy = m.At(Difficulty.Easy); Assert.AreSame(m.Enemies, easy.Enemies); Assert.AreEqual(1000, easy.Reward); Assert.AreEqual(1, easy.TankPenetration); Assert.IsFalse(easy.TakesCover); foreach (var e in easy.Enemies) { Assert.AreEqual(1, e.Front); Assert.IsFalse(e.Era); } }
         }
     }
 }

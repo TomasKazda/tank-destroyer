@@ -25,6 +25,7 @@ namespace TankDestroyer.Game
         public CombatRules Rules;
         public int Kits = 2;
         [Tooltip("A building has no zones and parts, hits just add up")] public bool Structure;
+        [Tooltip("Buildings only, 2 = takes twice as many hits")] public float StructureStrength = 1;
         [Tooltip("Size compared to the tank the part layout was made for")] public Vector3 LayoutScale = Vector3.one;
 
         readonly List<VehiclePart> _line = new(), _worse = new();
@@ -98,7 +99,7 @@ namespace TankDestroyer.Game
         {
             if (Structure)
             {
-                StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo]);
+                StructureDamage = Mathf.Min(1, StructureDamage + Rules.StructureDamage[(int)hit.Shot.Ammo] / StructureStrength);
                 if (StructureDamage > .999f) StructureDamage = 1; // rounding of the shares
                 WasHit?.Invoke(new HitReport { Armor = new ArmorResult { Outcome = hit.MachineGun ? HitOutcome.Stopped : HitOutcome.Penetrated }, Parts = Array.Empty<VehiclePart>(), Ammo = hit.Shot.Ammo, ShooterId = hit.ShooterId });
                 return;

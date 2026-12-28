@@ -103,15 +103,26 @@ namespace TankDestroyer.Tests
             yield return Leave();
         }
 
-        [UnityTest] public IEnumerator Every_wave_comes_over_the_bridge([Values("HoldTheBridge")] string name)
+        [UnityTest] public IEnumerator Every_wave_comes_over_the_bridge([Values] Difficulty difficulty)
         {
-            yield return Load(name); var m = _director.Mission; Assert.AreEqual(3, m.At(Difficulty.Easy).Waves); Assert.AreEqual(4, m.Enemies.Length); Assert.IsTrue(m.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
-            foreach (var group in m.Enemies)
+            yield return Load("HoldTheBridge"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(3, setup.Waves); Assert.AreEqual(4 + (int)difficulty, setup.Enemies.Length); Assert.IsTrue(setup.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
+            foreach (var group in setup.Enemies)
             {
-                Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.ReloadFactor > 1) { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }
+                Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.Prefab.name == "EnemyMissileCarrier") { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }
                 Assert.IsTrue(bridge.Crossed(group.Path[^1]), group.Prefab.name); for (var i = 1; i < group.Path.Length; i++) Way(group.Path[i - 1], group.Path[i]); Assert.Greater(Flat(group.Path[0], m.PlayerStart), 400);
             }
-            Assert.Greater(m.Enemies.Select(e => Mathf.Sign(e.Path[0].x - bridge.transform.position.x)).Distinct().Count(), 1, "two directions"); yield return Leave();
+            Assert.Greater(setup.Enemies.Select(e => Mathf.Sign(e.Path[0].x - bridge.transform.position.x)).Distinct().Count(), 1, "two directions"); yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Guards_of_the_site_can_go_everywhere_and_start_far_from_the_player([Values] Difficulty difficulty)
+        {
+            yield return Load("FindAndDestroy"); var m = _director.Mission; var setup = m.At(difficulty); Assert.AreEqual(new[] { 1, 3, 4 }[(int)difficulty], setup.Enemies.Length); foreach (var group in setup.Enemies) for (var i = 0; i < group.Path.Length; i++) { Way(group.Path[i], group.Path[(i + 1) % group.Path.Length]); Assert.Greater(Flat(group.Path[i], m.PlayerStart), 400); foreach (var p in m.SafeRoute) Assert.Greater(Flat(group.Path[i], p), 90, "not on the safe way"); }
+            yield return Leave();
+        }
+
+        [UnityTest] public IEnumerator Harder_tanks_have_the_armor_and_shells_of_their_difficulty()
+        {
+            yield return Load("HoldTheBridge"); foreach (var (d, mm) in new[] { (Difficulty.Easy, 120f), (Difficulty.Medium, 150), (Difficulty.Hard, 180) }) { var setup = _director.Mission.At(d); Assert.AreEqual(mm, 120 * setup.TankPenetration, .1f); var main = setup.Enemies.Single(e => e.MainTank); Assert.AreEqual(d == Difficulty.Easy ? 1 : 3, main.Front); Assert.AreEqual(d == Difficulty.Hard, main.Era); } yield return Leave();
         }
 
         [UnityTest] public IEnumerator Main_tank_gets_across_when_nobody_stops_it()

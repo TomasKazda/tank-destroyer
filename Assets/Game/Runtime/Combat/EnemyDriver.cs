@@ -31,6 +31,11 @@ namespace TankDestroyer.Game
         /// <summary>The turret is stuck, the hull has to bring the gun to the target at once.</summary>
         public bool HullAims { get; set; }
 
+        /// <summary>Hit too often in the open: fights on from behind the nearest low bank. Patrol only, the others have a task.</summary>
+        public bool WantsCover { get; set; }
+        Vector3? _cover;
+        bool _coverChosen;
+
         /// <summary>ShootAndMove: time for another place.</summary>
         public void NextPost() => _next++;
 
@@ -73,10 +78,33 @@ namespace TankDestroyer.Game
                 return state != EnemyState.Patrol && player is { } target ? Face(target) : new DriveInput { Brake = true };
             }
             if (_spec.Style == EnemyStyle.Advance) return Advance(state, player, path);
+            if (WantsCover && _spec.Style == EnemyStyle.Patrol && player is { } from && BehindCover(from) is { } cover)
+                return Near(cover) ? Face(from) : DriveTo(cover, true, 1);
             if (state == EnemyState.Patrol || player == null) return Patrol(path);
             if (_spec.Style == EnemyStyle.KeepDistance) return Orbit(player.Value);
             if (state != EnemyState.Search) return Face(player.Value);
             return Flat(player.Value - _transform.position).magnitude < SearchStop ? Face(player.Value) : DriveTo(player.Value, false, _spec.FightSpeed);
+        }
+
+        /// <summary>The side of the nearest bank turned away from the player, chosen once.</summary>
+        Vector3? BehindCover(Vector3 threat)
+        {
+            const float farthest = 220, behind = 5, tooClose = 80;
+            if (_coverChosen) return _cover;
+            _coverChosen = true;
+            var best = farthest;
+            foreach (var bank in LowCover.All)
+            {
+                var middle = bank.transform.position;
+                var side = Mathf.Sign(Vector3.Dot(bank.transform.forward, middle - threat));
+                var place = middle + bank.transform.forward * (side * behind);
+                var way = Flat(place - _transform.position).magnitude;
+                var across = Mathf.Abs(Vector3.Dot(bank.transform.forward, Flat(middle - threat).normalized)); // a bank seen from its end hides nothing
+                if (way >= best || across < .6f || Flat(place - threat).magnitude < tooClose || !_path.FindReachable(_transform.position, place, out var reached)) continue;
+                best = way;
+                _cover = reached;
+            }
+            return _cover;
         }
 
         DriveInput Patrol(Vector3[] path)
