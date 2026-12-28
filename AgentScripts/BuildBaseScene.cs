@@ -41,6 +41,8 @@ public static class BuildBaseScene
 
         var screens = new GameObject("Base").AddComponent<BaseScreens>();
         screens.Missions = new[] { "FindAndDestroy", "HoldTheBridge", "Pursuit" }.Select(n => new BaseScreens.MissionCard { Mission = Load<MissionDefinition>($"Data/Missions/{n}.asset"), Picture = Picture(n) }).ToArray();
+        var pictures = new System.Collections.Generic.Dictionary<LessonKind, string> { [LessonKind.Drive] = "LessonDrive", [LessonKind.Shoot] = "LessonShoot", [LessonKind.Scout] = "LessonScout", [LessonKind.UnderFire] = "LessonUnderFire" };
+        screens.Lessons = pictures.Select(p => new BaseScreens.LessonCard { Lesson = Load<LessonDefinition>($"Data/Lessons/{p.Key}.asset"), Picture = Picture(p.Value) }).ToArray();
         screens.Background = Picture("Background");
         screens.TextSource = Load<TextAsset>("Data/texts.csv");
         screens.Rules = Load<EconomyRules>("Data/EconomyRules.asset");
@@ -48,6 +50,7 @@ public static class BuildBaseScene
         screens.Vehicle = Load<VehicleSpec>("Data/PlayerTank.asset");
         screens.Skills = Load<CrewSkills>("Data/CrewSkills.asset");
         screens.Combat = Load<CombatRules>("Data/CombatRules.asset");
+        screens.Keys = Load<UnityEngine.InputSystem.InputActionAsset>("Input/TankControls.inputactions");
         screens.Weapons = Load<WeaponSpec>("Data/PlayerWeapons.asset");
         EditorSceneManager.SaveScene(scene, Game + "Scenes/Base.unity");
         EditorApplication.delayCall += EditorUtility.RequestScriptReload; // the UI input made here would stay behind and swallow the clicks of the next tests

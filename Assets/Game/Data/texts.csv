@@ -12,25 +12,25 @@ role.gunner;Střelec
 role.navigator;Navigátor
 driver.player;Řídíš ty
 driver.player.waits;Řídíš ty, povel čeká
-driver.engine_off;Motor stojí, X ho nastartuje
-driver.hold;Drží pozici, H ho uvolní
+driver.engine_off;Motor stojí, [Common/Engine] ho nastartuje
+driver.hold;Drží pozici, [Common/Hold] ho uvolní
 driver.last_direction;Jede posledním směrem
 driver.defensive_turn;Natáčí čelo k hrozbě
 driver.repair;Oprava {0} {1} s
 driver.repair.then_route;, potom trasa
 driver.repair.then_follow;, potom sledování cíle
 driver.repair.stopping;Zastavuje kvůli opravě
-driver.broken;Stojí: {0} vyřazený, R ho opraví
+driver.broken;Stojí: {0} vyřazený, [Common/Repair] ho opraví
 driver.broken.no_kit;Stojí: {0} vyřazený a sada chybí
-driver.route.broken;Trasa čeká: {0} vyřazený, R ho opraví
-driver.follow.broken;Sledování čeká: {0} vyřazený, R ho opraví
+driver.route.broken;Trasa čeká: {0} vyřazený, [Common/Repair] ho opraví
+driver.follow.broken;Sledování čeká: {0} vyřazený, [Common/Repair] ho opraví
 driver.idle;Stojí, čeká na povel
 driver.route;Jede po trase
 driver.route.hold;Trasa čeká: držet pozici
-driver.route.engine_off;Trasa čeká: motor stojí, X ho nastartuje
+driver.route.engine_off;Trasa čeká: motor stojí, [Common/Engine] ho nastartuje
 driver.follow;Sleduje označený cíl
 driver.follow.hold;Sledování čeká: držet pozici
-driver.follow.engine_off;Sledování čeká: motor stojí, X ho nastartuje
+driver.follow.engine_off;Sledování čeká: motor stojí, [Common/Engine] ho nastartuje
 end.route.manual;Trasa zrušena ruční jízdou
 end.follow.manual;Sledování zrušeno ruční jízdou
 end.completed;Dojel na místo
@@ -61,14 +61,14 @@ hud.heat;teplota {0} %
 hud.ready;Nabito
 hud.reload;Nabíjení {0:0.0} s
 hud.distance;{0:0} m
-hud.keys;F1 nápověda, Esc pauza
+hud.keys;[System/Help] nápověda, Esc pauza
 pause.title;Pauza
 pause.resume;Pokračovat ve hře (Esc)
-help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
-help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
-help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
-help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | klikat jde i na role, režim palby a munici | světlá čára je nízký val, kryje trup a kanón přes něj střílí | Tab periskop
-help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, další kliknutí ho zruší | G pošle řidiče na zaměřené místo | mezerník smaže trasu | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
+help.common;[Common/Role1] [Common/Role2] [Common/Role3] role | [Common/Engine] motor | [Common/Hold] držet pozici | [Common/FireMode] režim palby | [Common/Follow] sledovat označený cíl | [Common/Repair] oprava, podržením výběr | [Common/CrewPanel] povolená munice
+help.driver;[Driver/Drive:up] [Driver/Drive:down] plyn a zpátečka | [Driver/Drive:left] [Driver/Drive:right] zatáčení | [Driver/Brake] brzda | [Driver/ModeDown] [Driver/ModeUp] režim motoru | myš rozhlížení | kolečko vzdálenost
+help.gunner;myš míření | levé tlačítko kanón | [Gunner/FireMachineGun] kulomet | [Gunner/AmmoPrevious] [Gunner/AmmoNext] druh munice | kolečko nebo pravé tlačítko přiblížení
+help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | [Map/ClearRoute] smaže trasu | [Map/AcceptRoute] přijme navrženou trasu | [Map/Pan:up] [Map/Pan:left] [Map/Pan:down] [Map/Pan:right] posun | kolečko přiblížení | klikat jde i na role, režim palby a munici | světlá čára je nízký val, kryje trup a kanón přes něj střílí | [Common/ToggleView] periskop
+help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, další kliknutí ho zruší | [Periscope/DriveThere] pošle řidiče na zaměřené místo | [Periscope/ClearRoute] smaže trasu | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | [Common/ToggleView] mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
@@ -158,9 +158,9 @@ use.yes;Ano
 use.markedonly;Jen na označené cíle
 use.no;Ne
 panel.title;Co smí střelec použít
-panel.keys;šipky vybírají a mění, v mapě i myš, C zavře
+panel.keys;šipky vybírají a mění, v mapě i myš, [Common/CrewPanel] zavře
 repair.title;Co opravit
-repair.keys;šipky vybírají, puštění R potvrdí
+repair.keys;šipky vybírají, puštění [Common/Repair] potvrdí
 repair.free;15 s, bez sady
 repair.with_kit;25 s, jedna sada
 repair.missing_kit;chybí sada
@@ -181,8 +181,8 @@ pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
 pause.new_battle;Začít novou bitvu (N)
 hud.magnification;{0}×
 hud.precise_aim;Přesně zaměřeno, platí {0} s
-gunner.turret_stuck;Věž se točí jen klikou, R ji opraví
-gunner.turret_stuck.choose;Věž se točí jen klikou, podrž R a vyber pohon věže
+gunner.turret_stuck;Věž se točí jen klikou, [Common/Repair] ji opraví
+gunner.turret_stuck.choose;Věž se točí jen klikou, podrž [Common/Repair] a vyber pohon věže
 gunner.turret_stuck.no_kit;Věž se točí jen klikou, sada chybí
 gunner.no_optics;Optika vyřazená, zaměřovač je silně rušený
 hit.ammo_lost;část munice zničena
@@ -206,8 +206,8 @@ mission.end.bridgecrossed;Hlavní tank přejel most.
 mission.end.withdrawn;Stáhli jste se z mise.
 mission.advice.success;Na základně vyber další misi.
 mission.advice.nomovement;Příště: šetři sady na motor a kryj záď, pásy jdou opravit bez sady.
-mission.advice.noweapon;Příště: v panelu C zakaž střelci plýtvat municí a kryj čelo věže.
-mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou R.
+mission.advice.noweapon;Příště: v panelu [Common/CrewPanel] zakaž střelci plýtvat municí a kryj čelo věže.
+mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou [Common/Repair].
 mission.advice.bridgecrossed;Příště: dva zásahy do stejného pásu ho zastaví. Znehybněný tank stačí.
 mission.advice.withdrawn;Oprava po ústupu stojí polovinu, zkus to znovu.
 mission.end.targetescaped;Velitelské vozidlo opustilo mapu.
@@ -237,7 +237,7 @@ objective.main.immobile;Hlavní tank stojí
 objective.main.retreats;Hlavní tank ustupuje
 objective.main.out;Hlavní tank je vyřazený
 objective.destroy_site;Znič skryté odpalovací stanoviště
-objective.site_hidden;Hledej ho periskopem: 3, potom Tab
+objective.site_hidden;Hledej ho periskopem: [Common/Role3], potom [Common/ToggleView]
 objective.site_destroyed;Stanoviště je zničené
 pause.withdraw;Ustoupit z mise (U)
 pause.withdraw.sure;Opravdu ustoupit z mise?
@@ -277,7 +277,7 @@ base.refill.done;Munice je plná
 difficulty.easy;Lehká
 tank.undamaged;Bez poškození
 briefing.title;Zadání mise
-briefing.controls;Motor nastartuješ klávesou X, role přepínají klávesy 1, 2 a 3. Nápovědu k roli ukáže F1, pauzu a ústup z mise Esc.
+briefing.controls;Motor nastartuješ klávesou [Common/Engine], role přepínají klávesy [Common/Role1], [Common/Role2] a [Common/Role3]. Nápovědu k roli ukáže [System/Help], pauzu a ústup z mise Esc.
 briefing.back;Zpět
 briefing.start;Začít misi
 debrief.success;Mise splněna
@@ -309,7 +309,7 @@ mission.holdthebridge.goal;Zabraň hlavnímu tanku přejet most
 mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v poslední.
 mission.holdthebridge.hint2;Hlavní tank stačí zastavit, nemusíš ho zničit.
 mission.holdthebridge.hint3;Nízký val, na mapě světlá čára, kryje trup a kanón přes něj střílí. Z boku mostu trefíš pásy.
-route.offer;Navigátor navrhuje bezpečnou trasu, v mapě ji G přijme
+route.offer;Navigátor navrhuje bezpečnou trasu, v mapě ji [Map/AcceptRoute] přijme
 log.roles;Čas v rolích: řidič {0}, střelec {1}, navigátor {2}. Přepnutí: {3}, nejvíc v jedné roli {4} %
 log.base;Základna
 log.mission;Mise: {0}, {1}
@@ -348,6 +348,8 @@ base.is_locked;zamčeno
 base.locked;Tahle obtížnost je ještě zamčená.
 base.locked.detail;Nejdřív splň stejnou misi na obtížnost {0}.
 base.workshop;Dílna
+base.lessons;Výuka
+base.lessons.left;Výuka ({0} ze {1})
 base.crew;Řidič {0}, střelec {1}, navigátor {2}
 base.ammo;Kumulativní {0} z {1}, tříštivá {2} z {3}. Průbojná a kulomet jsou zdarma.
 base.repair.short;Oprava stojí {0} a peníze na ni nestačí.
@@ -484,3 +486,149 @@ log.paid.downgrade;Oprava za stupeň vozidla, zbývá stupeň {0}
 downgrade.thinner;{0} {1:0} → {2:0} mm
 log.paid.lesson;Odměna za lekci {0}
 log.paid.lessons;Odměna za přeskočenou výuku {0}
+key.space;mezerník
+key.tab;Tab
+key.enter;Enter
+key.backspace;Backspace
+key.leftshift;levý Shift
+key.rightshift;pravý Shift
+key.leftctrl;levý Ctrl
+key.rightctrl;pravý Ctrl
+key.leftalt;levý Alt
+key.rightalt;pravý Alt
+key.uparrow;šipka nahoru
+key.downarrow;šipka dolů
+key.leftarrow;šipka vlevo
+key.rightarrow;šipka vpravo
+key.capslock;Caps Lock
+key.delete;Delete
+key.insert;Insert
+key.home;Home
+key.end;End
+key.pageup;Page Up
+key.pagedown;Page Down
+key.escape;Esc
+key.mouse.leftbutton;levé tlačítko
+key.mouse.rightbutton;pravé tlačítko
+key.mouse.delta;myš
+key.mouse.position;myš
+key.mouse.y;kolečko
+pause.lesson;Ukončit lekci (U)
+pause.lesson.sure;Opravdu ukončit lekci? Můžeš se k ní kdykoli vrátit.
+lesson.step;Krok {0} ze {1}
+lesson.done;Výborně
+lesson.finished;Lekce {0} je hotová
+lesson.paid;Odměna {0}
+lesson.paid_before;Odměnu už máš z dřívějška.
+lesson.rescue;Instruktor tank opravil, pokračuj
+lesson.resupply;Instruktor doplnil munici
+lesson.drive.title;1. Rozjezd
+lesson.drive.role;Řidič
+lesson.drive.short;Rozjeď se, projeď brány a nech tank jet sám.
+lesson.drive.seen;Hlídka tě vidí, zpomal na Tichý chod
+lesson.drive.1;Nastartuj motor
+lesson.drive.1.text;Bez motoru tank nejede a věž se točí pomalu. Co kdo z posádky dělá, čteš vlevo dole.
+lesson.drive.1.keys;[Common/Engine] motor
+lesson.drive.2;Projeď žlutou branou
+lesson.drive.2.text;Myší se rozhlížíš, tank zatáčí jen klávesami. Otočí se i na místě.
+lesson.drive.2.keys;[Driver/Drive:up] [Driver/Drive:down] dopředu a dozadu | [Driver/Drive:left] [Driver/Drive:right] zatáčení
+lesson.drive.3;Zastav v kruhu
+lesson.drive.3.text;Tank je těžký a chvíli dojíždí. Brzda ho zastaví dřív.
+lesson.drive.3.keys;[Driver/Brake] brzda
+lesson.drive.4;Projeď branou na Výkon
+lesson.drive.4.text;Výkon je nejrychlejší, ale motor se zahřívá. Přehřátý na chvíli zeslábne. Teplotu ukazuje panel vpravo dole.
+lesson.drive.4.keys;[Driver/ModeUp] silnější režim
+lesson.drive.5;Proplíž se kolem hlídky
+lesson.drive.5.text;Na Tichý chod jedeš pomalu, ale nepřítel tě uvidí až z menší dálky. Dojeď tak k další bráně.
+lesson.drive.5.keys;[Driver/ModeDown] tišší režim
+lesson.drive.6;Nech tank jet sám
+lesson.drive.6.text;Rozjeď se rovně a za jízdy přesedni k navigátorovi. Řidič drží směr dál a před překážkou zastaví.
+lesson.drive.6.keys;[Driver/Drive:up] rozjezd | [Common/Role3] navigátor
+lesson.drive.7;Vrať se za volant a dojeď do cíle
+lesson.drive.7.text;Přesednout můžeš kdykoli. Prázdné místo vždy převezme posádka.
+lesson.drive.7.keys;[Common/Role1] řidič
+lesson.shoot.title;2. Střelnice
+lesson.shoot.role;Střelec
+lesson.shoot.short;Poznej munici a najdi místo, kde pancíř střelu pustí.
+lesson.shoot.1;Zasaž terč
+lesson.shoot.1.text;Přesedni ke kanónu. Křížem míříš ty, žlutý bod ukazuje, kam věž zatím dojela. Vystřel, až se sejdou.
+lesson.shoot.1.keys;[Common/Role2] střelec | [Gunner/FireCannon] výstřel
+lesson.shoot.2;Zasaž vzdálený terč
+lesson.shoot.2.text;Je přes čtyři sta metrů daleko. Přiblížení pomůže, pád střely dopočítá zaměřovač sám.
+lesson.shoot.2.keys;[Gunner/Magnify] přiblížení a zpět
+lesson.shoot.3;Střel tanku do čela
+lesson.shoot.3.text;Tenhle má silné čelo. Podívej se nahoru, co hra o zásahu řekne.
+lesson.shoot.3.keys;[Gunner/FireCannon] výstřel
+lesson.shoot.4;Teď mu prostřel bok
+lesson.shoot.4.text;Boky a záď jsou mnohem slabší. Stejná střela, která čelem neprošla, tady projde.
+lesson.shoot.4.keys;[Gunner/FireCannon] výstřel
+lesson.shoot.5;Znič bunkr tříštivou střelou
+lesson.shoot.5.text;Bunkr vydrží čtyři průbojné střely, tříštivé jen dvě. Dole vidíš, na co se která munice hodí.
+lesson.shoot.5.keys;[Gunner/AmmoNext] další munice | [Gunner/FireCannon] výstřel
+lesson.shoot.6;Vyřaď lehké vozidlo kulometem
+lesson.shoot.6.text;Na slabý pancíř kulomet stačí a šetříš střely. Drž palbu, dokud vozidlo nevyřadíš.
+lesson.shoot.6.keys;[Gunner/FireMachineGun] kulomet
+lesson.shoot.7;Zasaž jedoucí cíl
+lesson.shoot.7.text;Střela chvíli letí, miř kousek před vozidlo. Průbojná je na to nejlepší.
+lesson.shoot.7.keys;[Gunner/AmmoPrevious] předchozí munice | [Gunner/FireCannon] výstřel
+lesson.scout.title;3. Průzkum
+lesson.scout.role;Navigátor
+lesson.scout.short;Najdi skrytý cíl periskopem a předej ho střelci.
+lesson.scout.1;Naplánuj cestu na mapě
+lesson.scout.1.text;Přesedni k navigátorovi. Na mapě klikni na žlutý bod a řidič tam vyrazí sám.
+lesson.scout.1.keys;[Common/Role3] navigátor | [Map/Select] bod trasy
+lesson.scout.2;Vysuň periskop
+lesson.scout.2.text;Vidí nad keře a valy a otáčí se nezávisle na věži. Řidič mezitím jede dál.
+lesson.scout.2.keys;[Common/ToggleView] mapa a periskop
+lesson.scout.3;Najdi skryté stanoviště
+lesson.scout.3.text;Na mapě je vpravo nahoře od tebe, nízký hnědý násep. Podrž ho chvíli uprostřed obrazu, jinak ho nikdo nepozná.
+lesson.scout.3.keys;[Periscope/Magnify] přiblížení a zpět
+lesson.scout.4;Označ ho střelci
+lesson.scout.4.text;Posádka sama střílí jen na toho, kdo ohrožuje tank. Ostatní cíle jí musíš určit.
+lesson.scout.4.keys;[Periscope/Mark] cíl střelce
+lesson.scout.5;Povol střelci tříštivou munici
+lesson.scout.5.text;Má ji zakázanou, a tak střílí průbojnou. Otevři panel munice, vyber Tříštivou a změň Ne.
+lesson.scout.5.keys;[Common/CrewPanel] povolená munice | [Common/PanelDown] výběr | [Common/PanelRight] změna
+lesson.scout.6;Nech posádku stanoviště zničit
+lesson.scout.6.text;Když střelec na cíl nevidí, zamiř periskop na lepší místo a pošli tam řidiče. Střílet můžeš i ty.
+lesson.scout.6.keys;[Periscope/DriveThere] řidič jede tam
+lesson.underfire.title;4. Pod palbou
+lesson.underfire.role;Celá posádka
+lesson.underfire.short;Natoč čelo, oprav pás a boj dokonči.
+lesson.underfire.1;Natoč k nepříteli čelo
+lesson.underfire.1.text;Střílí na tebe tank zprava. Tvým bokem jeho střely projdou, čelem ne. Stačí se otočit doprava.
+lesson.underfire.1.keys;[Driver/Drive:left] [Driver/Drive:right] otáčení na místě
+lesson.underfire.2;Oprav pás
+lesson.underfire.2.text;Bez pásu tank nejede. Oprava pásu nic nestojí, motor, kanón a další části spotřebují opravnou sadu. Tank při opravě musí stát.
+lesson.underfire.2.keys;[Common/Repair] oprava
+lesson.underfire.3;Zajeď za nízký val
+lesson.underfire.3.text;Val zakryje trup a kanón přes něj střílí. Na mapě je to světlá čára.
+lesson.underfire.3.keys;[Driver/Drive:up] [Driver/Drive:left] [Driver/Drive:right] jízda
+lesson.underfire.4;Vyřaď nepřítele
+lesson.underfire.4.text;Jak, to je na tobě. Střílej sám, nebo ho označ a nech střílet posádku.
+lesson.underfire.4.keys;[Common/Role2] střelec | [Common/Role3] navigátor
+menu.settings;Nastavení
+lessons.title;Výuka
+lessons.subtitle;Čtyři krátké lekce. Nejsou povinné a tank se v nich nepoškodí. Můžeš se k nim kdykoli vrátit.
+lessons.start;Začít
+lessons.again;Zahrát znovu
+lessons.length;3 až 5 minut, odměna {0}
+lessons.length.paid;3 až 5 minut
+lessons.range;Na volno: zkušební bojiště
+lessons.range.detail;Bitva bez odměn a bez následků. V pauze si vybereš jednu ze šesti sestav pancíře.
+lessons.range.go;Na bojiště
+lessons.to_base;Na základnu
+lessons.skip;Přeskočit výuku a dostat odměnu {0}
+lessons.skipped;Výuku máš za sebou
+lessons.skip.question;Přeskočit výuku?
+lessons.skip.detail;Odměnu {0} dostaneš hned. Lekce si můžeš zahrát kdykoli později, ale už bez odměny.
+lessons.skip.yes;Ano, přeskočit
+lesson.of;{0} ze {1}
+workshop.tour.1;Tady se skládá pancíř
+workshop.tour.1.text;Vlevo vybereš materiál, tloušťku nebo doplněk. Co koupíš, ti zůstane, a sestavu pak měníš zdarma.
+workshop.tour.2;Vpravo vidíš, co to udělá v boji
+workshop.tour.2.text;Než něco koupíš, hra ti řekne, jestli se o pancíř střela zastaví, nebo ho prorazí.
+workshop.tour.3;Podvozek unese jen něco
+workshop.tour.3.text;Těžší pancíř zpomaluje a nad nosnost nejde nasadit. Víc unese vyšší stupeň vozidla. Na opravy si vždycky nech rezervu.
+workshop.tour.next;Další
+workshop.tour.end;Rozumím

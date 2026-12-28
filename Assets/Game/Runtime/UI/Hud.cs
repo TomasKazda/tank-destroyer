@@ -32,6 +32,7 @@ namespace TankDestroyer.Game
         RawImage _noise;
         VehicleHealth _health;
         MissionDirector _director;
+        LessonDirector _lesson;
         bool _hadEnemies;
         int _shownEnds;
         float _endUntil, _messageUntil, _hitUntil;
@@ -97,6 +98,14 @@ namespace TankDestroyer.Game
         }
 
         void OnDestroy() { if (_root) Destroy(_root); }
+
+        public HintPanel Hint { get; private set; }
+
+        /// <summary>The part of the screen a hint talks about.</summary>
+        internal RectTransform Spot(HintSpot spot) => spot switch
+        {
+            HintSpot.Crew => _crewBox, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
+        };
 
         void ToggleHelp() => _help.SetActive(!_help.activeSelf);
 
@@ -214,6 +223,8 @@ namespace TankDestroyer.Game
             _helpText.lineSpacing = 12;
             _help.SetActive(false);
 
+            Hint = _root.AddComponent<HintPanel>();
+            Hint.Init(_station, this);
             Pause = _root.AddComponent<PauseScreen>();
             Pause.Init(_station);
         }
@@ -299,6 +310,12 @@ namespace TankDestroyer.Game
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
         void ShowBattle()
         {
+            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
+            if (_lesson && _lesson.Lesson)
+            {
+                _end.text = !_lesson.Ended ? "" : $"{Texts.Get("lesson.finished", Texts.Get(_lesson.Lesson.TextKey + ".title"))}\n{(GameSession.LessonPaid > 0 ? Texts.Get("lesson.paid", GameSession.LessonPaid) : Texts.Get("lesson.paid_before"))}";
+                return;
+            }
             if (!_director) _director = FindAnyObjectByType<MissionDirector>();
             if (_director && _director.Mission)
             {

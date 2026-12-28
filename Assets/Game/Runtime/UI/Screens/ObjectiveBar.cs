@@ -8,6 +8,7 @@ namespace TankDestroyer.Game
     public sealed class ObjectiveBar : MonoBehaviour
     {
         MissionDirector _director;
+        LessonDirector _lesson;
         CrewStation _station;
         RectTransform _box;
         TMP_Text _text;
@@ -30,6 +31,15 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
+            if (!_lesson) _lesson = FindAnyObjectByType<LessonDirector>();
+            if (_lesson && _lesson.Lesson)
+            {
+                var progress = _lesson.Progress;
+                _box.gameObject.SetActive(!Covered);
+                _box.sizeDelta = new Vector2(496, 82);
+                _text.text = $"<b>{_station.Texts.Get(_lesson.Lesson.TextKey + ".title")}</b>\n{_station.Texts.Get("lesson.step", Mathf.Min(progress.Index + 1, progress.Count), progress.Count)}";
+                return;
+            }
             if (!_director) _director = FindAnyObjectByType<MissionDirector>();
             var shown = _director && _director.Mission;
             _box.gameObject.SetActive(shown && !Covered);

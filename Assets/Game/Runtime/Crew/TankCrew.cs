@@ -161,6 +161,15 @@ namespace TankDestroyer.Game
             if (_chassis.Engine.IsOn) _chassis.Engine.Toggle();
         }
 
+        /// <summary>The lesson goes on with a mended tank.</summary>
+        public void TakeBack()
+        {
+            Abandoned = _warned = false;
+            Repair.Stop();
+            TurretRepair.Stop();
+            if (!_chassis.Engine.IsOn) _chassis.Engine.Toggle();
+        }
+
         void TickRepair(FieldRepair job)
         {
             if (job.Part is not { } part) return;

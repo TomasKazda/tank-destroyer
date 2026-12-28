@@ -21,7 +21,7 @@ namespace TankDestroyer.Game
         public NavigatorView View { get; private set; } = NavigatorView.Map;
         public DriveOrders Orders { get; } = new();
         public TargetMarks Marks { get; } = new();
-        public TextTable Texts => _table ??= TextTable.Parse(_texts.text);
+        public TextTable Texts => _table ??= Controls.Attach(TextTable.Parse(_texts.text));
         public CrewSkills Skills => _trained ? _trained : _skills;
 
         /// <summary>This crew only, the shared numbers stay as they are.</summary>

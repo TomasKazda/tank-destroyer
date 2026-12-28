@@ -51,7 +51,7 @@ namespace TankDestroyer.Game
             _chassis = GetComponent<TankChassis>();
             _turret = GetComponent<TankTurret>();
             _rig = GetComponent<CameraRig>();
-            _asset = Instantiate(_controls);
+            _asset = Controls.Copy(_controls);
 
             On("System/Pause", () => PausePressed?.Invoke());
             On("System/NewBattle", () => NewBattlePressed?.Invoke());
@@ -104,6 +104,7 @@ namespace TankDestroyer.Game
         void OnEnable()
         {
             _station.RoleChanged += OnRoleChanged;
+            Controls.Changed += TakeKeys;
             _asset.FindActionMap("System").Enable();
             SetSuspended(false);
         }
@@ -111,8 +112,11 @@ namespace TankDestroyer.Game
         void OnDisable()
         {
             _station.RoleChanged -= OnRoleChanged;
+            Controls.Changed -= TakeKeys;
             _asset.Disable();
         }
+
+        void TakeKeys() => Controls.TakeOver(_asset);
 
         void OnDestroy() => Destroy(_asset);
 

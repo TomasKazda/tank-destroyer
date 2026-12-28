@@ -69,14 +69,14 @@ namespace TankDestroyer.Game
             Label(T("pause.title"), 72, 110);
             if (_pause.AsksToLeave)
             {
-                Label(T(_pause.Mission ? "pause.withdraw.sure" : "pause.menu.sure"), 28, 70);
+                Label(T(_pause.Lesson ? "pause.lesson.sure" : _pause.Mission ? "pause.withdraw.sure" : "pause.menu.sure"), 28, 70);
                 Add("LeaveNo", T("pause.no"), _pause.StayHere, true);
                 Add("LeaveYes", T("pause.yes"), _pause.Leave);
                 return;
             }
             Add("Resume", T("pause.resume"), _pause.Resume, true);
             if (_pause.Battle) Builds(_pause.Battle);
-            if (_pause.Mission || _pause.Battle) Add("Leave", T(_pause.Mission ? "pause.withdraw" : "pause.menu"), _pause.Leave);
+            if (_pause.Lesson || _pause.Mission || _pause.Battle) Add("Leave", T(_pause.Lesson ? "pause.lesson" : _pause.Mission ? "pause.withdraw" : "pause.menu"), _pause.Leave);
         }
 
         void Builds(BattleSetup battle)

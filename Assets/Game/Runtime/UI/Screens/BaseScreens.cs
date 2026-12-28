@@ -9,13 +9,16 @@ namespace TankDestroyer.Game
     /// <summary>Everything outside the battle. Shows one page at a time and builds it anew from the state of the campaign.</summary>
     public sealed class BaseScreens : MonoBehaviour
     {
-        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion }
+        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing, Workshop, ReserveQuestion, DowngradeQuestion, Lessons, SkipQuestion }
 
         [Serializable] public struct MissionCard { public MissionDefinition Mission; public Texture2D Picture; }
+
+        [Serializable] public struct LessonCard { public LessonDefinition Lesson; public Texture2D Picture; }
 
         const float IgnoreClicksSeconds = .3f;
 
         public MissionCard[] Missions;
+        public LessonCard[] Lessons = Array.Empty<LessonCard>();
         public Texture2D Background;
         public TextAsset TextSource;
         public EconomyRules Rules;
@@ -24,6 +27,7 @@ namespace TankDestroyer.Game
         public CombatRules Combat;
         public VehicleSpec Vehicle;
         public CrewSkills Skills;
+        public UnityEngine.InputSystem.InputActionAsset Keys;
 
         TextTable _texts;
         RectTransform _page;
@@ -33,7 +37,7 @@ namespace TankDestroyer.Game
         /// <summary>1920 x 1080 units that fit any screen.</summary>
         public RectTransform Area { get; private set; }
         public int Selected { get; private set; }
-        internal TextTable Texts => _texts ??= TextTable.Parse(TextSource.text);
+        internal TextTable Texts => _texts ??= Controls.Attach(TextTable.Parse(TextSource.text));
         internal CampaignState Campaign => GameSession.Campaign;
         public Difficulty Difficulty { get; private set; }
         internal MissionDefinition Mission => Missions[Selected].Mission;
@@ -41,6 +45,7 @@ namespace TankDestroyer.Game
         void Awake()
         {
             Time.timeScale = 1;
+            if (Keys) Controls.Use(Keys);
             if (GameSession.Campaign == null) GameSession.LoadGame(key => Array.Find(Missions, m => m.Mission.TextKey == key).Mission, Rules, Weapons.Stock, Prices, Combat);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -65,8 +70,12 @@ namespace TankDestroyer.Game
         {
             var debriefing = GameSession.ShowDebriefing && Campaign?.LastResult != null;
             if (debriefing) Select(Campaign.LastResult.Mission, Campaign.LastResult.Difficulty);
-            Show(debriefing ? Page.Debriefing : Page.Menu);
-            GameSession.ShowDebriefing = false;
+            var lesson = GameSession.LastLesson;
+            GameSession.LastLesson = null;
+            var first = lesson && lesson.Kind == LessonKind.UnderFire && GameSession.LessonPaid > 0; // the last lesson ends in the workshop, once
+            if (first) Tour = 1;
+            Show(debriefing ? Page.Debriefing : first ? Page.Workshop : lesson || GameSession.BackToLessons ? Page.Lessons : Page.Menu);
+            GameSession.ShowDebriefing = GameSession.BackToLessons = false;
         }
 
         void Select(MissionDefinition mission, Difficulty difficulty)
@@ -90,6 +99,8 @@ namespace TankDestroyer.Game
                 case Page.Workshop: WorkshopScreen.Build(this, _page); break;
                 case Page.ReserveQuestion: WorkshopScreen.BuildReserveQuestion(this, _page); break;
                 case Page.DowngradeQuestion: BaseScreen.BuildDowngradeQuestion(this, _page); break;
+                case Page.Lessons: LessonsScreen.Build(this, _page); break;
+                case Page.SkipQuestion: LessonsScreen.BuildQuestion(this, _page); break;
                 case Page.Debriefing: DebriefScreen.Build(this, _page); break;
             }
             _shownAt = Time.unscaledTime;
@@ -107,8 +118,11 @@ namespace TankDestroyer.Game
             GameSession.NewGame(Rules, Weapons.Stock, Prices, Combat);
             Selected = 0;
             Difficulty = Difficulty.Easy;
-            Show(Page.Base);
+            Show(Lessons.Length > 0 ? Page.Lessons : Page.Base);
         }
+
+        /// <summary>Which note of the first visit to the workshop is shown, from 1; 0 = none.</summary>
+        internal int Tour { get; set; }
 
         /// <summary>What is open and chosen in the workshop, survives the page being built anew.</summary>
         internal readonly WorkshopChoice Workshop = new();

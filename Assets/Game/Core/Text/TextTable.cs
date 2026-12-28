@@ -10,6 +10,11 @@ namespace TankDestroyer.Core
         readonly Dictionary<string, string> _texts = new();
 
         public IEnumerable<string> Keys => _texts.Keys;
+        /// <summary>What to write instead of "[Common/Engine]"; null = leave it as it is.</summary>
+        public Func<string, string> KeyName { get; set; }
+        public bool Has(string key) => _texts.ContainsKey(key);
+        /// <summary>As it is in the table, with the marks of keys.</summary>
+        public string Raw(string key) => _texts.TryGetValue(key, out var text) ? text : "#" + key;
 
         public static TextTable Parse(string csv)
         {
@@ -32,7 +37,8 @@ namespace TankDestroyer.Core
         public string Get(string key, params object[] args)
         {
             if (!_texts.TryGetValue(key, out var text)) return "#" + key;
-            return args.Length == 0 ? text : string.Format(CultureInfo.GetCultureInfo("cs-CZ"), text, args);
+            if (args.Length > 0) text = string.Format(CultureInfo.GetCultureInfo("cs-CZ"), text, args);
+            return KeyName == null ? text : KeyNames.Fill(text, KeyName);
         }
 
         static bool AddUnique(Dictionary<string, string> texts, string key, string text)

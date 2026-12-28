@@ -30,6 +30,10 @@ namespace TankDestroyer.Game
             BaseScreens.Label(note, $"<b>{title}</b>", 30, 22, 1740, 26, color);
             BaseScreens.Label(note, detail, 30, 68, 1740, 22, Grey);
             s.Button(page, "ToMenu", s.Text("base.to_menu"), 60, 900, 260, () => s.Show(BaseScreens.Page.Menu));
+            var done = 0;
+            foreach (var lesson in s.Lessons)
+                if (c.IsLessonDone(lesson.Lesson.TextKey)) done++;
+            s.Button(page, "Lessons", done < s.Lessons.Length ? s.Text("base.lessons.left", done, s.Lessons.Length) : s.Text("base.lessons"), 640, 900, 340, () => s.Show(BaseScreens.Page.Lessons));
             s.Button(page, "Workshop", s.Text("base.workshop"), 1010, 900, 410, () => s.Show(BaseScreens.Page.Workshop));
             s.Button(page, "Go", s.Text("base.go"), 1450, 900, 410, () => s.Show(BaseScreens.Page.Briefing), true, c.CanStart && unlocked);
         }

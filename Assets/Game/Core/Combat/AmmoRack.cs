@@ -62,6 +62,12 @@ namespace TankDestroyer.Core
             if (Count(Loaded) == 0) SelectNext(1);
         }
 
+        public void Fill(int[] stock)
+        {
+            for (var i = 0; i < Types && i < stock.Length; i++) _count[i] = Math.Max(_count[i], stock[i]);
+            if (Count(Loaded) == 0) FirstLeft();
+        }
+
         /// <summary>A hit in the rack destroys a share of everything.</summary>
         public void Lose(float share)
         {

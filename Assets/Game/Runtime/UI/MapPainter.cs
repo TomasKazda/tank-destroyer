@@ -16,6 +16,7 @@ namespace TankDestroyer.Game
         readonly AutoGunner _gunner;
         readonly MapOverlay _overlay;
         MissionDirector _director;
+        LessonDirector _lesson;
         MapProjection _projection;
         Vector2 _size;
         float _scale;
@@ -52,6 +53,7 @@ namespace TankDestroyer.Game
             DrawOffer(tank);
             DrawSearchArea();
             DrawPursuit();
+            DrawLesson();
             foreach (var wreck in BattleRegistry.Active.Wrecks)
                 if (wreck) _overlay.Diamond(At(wreck.position), 7 * scale, Wreck);
             DrawTargets(tank);
@@ -128,6 +130,14 @@ namespace TankDestroyer.Game
                 from = to;
             }
             if (from is { } end) _overlay.Diamond(end, 8 * _scale, new Color(Enemy.r, Enemy.g, Enemy.b, .6f));
+        }
+
+        void DrawLesson()
+        {
+            if (!_lesson) _lesson = Object.FindAnyObjectByType<LessonDirector>();
+            if (!_lesson || !_lesson.Lesson || _lesson.Goal is not { } goal) return;
+            _overlay.Diamond(Target(goal), 13 * _scale, Color.black);
+            _overlay.Diamond(Target(goal), 10 * _scale, Marked);
         }
 
         void DrawSearchArea()

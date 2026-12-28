@@ -61,6 +61,9 @@ namespace TankDestroyer.Game
         /// <param name="stock">By AmmoType; null = the full load of the weapon.</param>
         public void Rearm(int[] stock = null) => _ammo = new AmmoRack(stock ?? Weapons.Stock);
 
+        /// <summary>More of everything; what is loaded and what the crew may use stays.</summary>
+        public void Resupply() => Ammo.Fill(Weapons.Stock);
+
         public void SelectAmmo(AmmoType type) => Reload(() => Ammo.Select(type));
         public void CycleAmmo(int step) => Reload(() => Ammo.SelectNext(step));
 

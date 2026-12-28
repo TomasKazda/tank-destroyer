@@ -176,6 +176,9 @@ public static class BuildMissionMap
         director.Default = find;
         director.Player = tank.GetComponent<VehicleHealth>();
         director.Line = line;
+        var lessons = new GameObject("Lesson").AddComponent<LessonDirector>();
+        lessons.Player = director.Player;
+        lessons.Prefabs = new[] { "EnemyTank", "EnemyLauncher", "EnemyScout", "LessonGate", "LessonRing" }.Select(n => MapKit.Load<GameObject>($"{MapKit.Prefabs}{n}.prefab")).ToArray();
         MapKit.Camera(map.On(-548, -312, 5));
 
         EditorSceneManager.SaveScene(scene, MapKit.Scenes + "Mission.unity");

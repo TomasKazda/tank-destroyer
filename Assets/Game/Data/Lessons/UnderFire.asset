@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86f99eb3ff96aa84ea65a8bfe1d9547b, type: 3}
+  m_Name: UnderFire
+  m_EditorClassIdentifier: TankDestroyer.Core::TankDestroyer.Core.LessonDefinition
+  TextKey: lesson.underfire
+  Kind: 3
+  Reward: 100
+  PlayerStart: {x: 250, y: 0, z: -190}
+  PlayerYaw: 0
+  Places:
+  - {x: 500, y: 0, z: -200}
+  - {x: 300, y: 0, z: -220}

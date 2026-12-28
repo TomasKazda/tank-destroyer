@@ -61,14 +61,20 @@ namespace TankDestroyer.Game
         void Start()
         {
             var chosen = GameSession.Mission ? GameSession.Mission : Default;
-            if (Mission || !chosen) return;
-            var place = Ground(chosen.PlayerStart, Player.GetComponent<Rigidbody>());
-            var turn = Quaternion.Euler(0, chosen.PlayerYaw, 0);
-            Player.transform.SetPositionAndRotation(place, turn);
-            Player.GetComponent<Rigidbody>().position = place;
-            Player.GetComponent<Rigidbody>().rotation = turn;
+            if (Mission || !chosen || GameSession.Lesson) return;
+            PutPlayer(Player, chosen.PlayerStart, chosen.PlayerYaw);
             if (GameSession.Mission) Loadout.Apply(Player, GameSession.Campaign.Garage, GameSession.Campaign.Tank, GameSession.Campaign.Garage.Rules);
             Begin(chosen, Player, Line, GameSession.Difficulty);
+        }
+
+        internal static void PutPlayer(VehicleHealth player, Vector3 start, float yaw)
+        {
+            var body = player.GetComponent<Rigidbody>();
+            var place = Ground(start, body);
+            var turn = Quaternion.Euler(0, yaw, 0);
+            player.transform.SetPositionAndRotation(place, turn);
+            body.position = place;
+            body.rotation = turn;
         }
 
         public void Begin(MissionDefinition mission, VehicleHealth player, BridgeLine line, Difficulty difficulty = Difficulty.Easy)

@@ -42,7 +42,26 @@ namespace TankDestroyer.Game
             }
             Result(s, BaseScreens.Box(page, "Right", 990, 190, 870, 700));
             s.Button(page, "ToBase", s.Text("workshop.to_base"), 60, 930, 300, () => s.Show(BaseScreens.Page.Base));
+            if (s.Tour > 0) Tour(s, page);
             BaseScreens.Label(page, s.Text(c.Tank.NeedsRepair ? "workshop.hint.repair" : "workshop.hint"), 400, 948, 1400, 22, c.Tank.NeedsRepair ? DamagePanel.Worse : Grey);
+        }
+
+        /// <summary>Three notes for the first visit, each next to what it talks about.</summary>
+        static void Tour(BaseScreens s, Transform page)
+        {
+            const int notes = 3;
+            var (x, y) = s.Tour switch { 1 => (380f, 360f), 2 => (1010f, 560f), _ => (1010f, 240f) };
+            var frame = Ui.Rect("TourFrame", page, Vector2.up, new Vector2(x - 4, 4 - y), new Vector2(608, 238));
+            Ui.Fill(frame, Ui.Accent);
+            var box = BaseScreens.Box(page, "Tour", x, y, 600, 230, 1);
+            BaseScreens.Label(box, $"<b>{s.Text("workshop.tour." + s.Tour)}</b>", 24, 14, 480, 26, Ui.Accent);
+            BaseScreens.Label(box, s.Text("lesson.of", s.Tour, notes), 480, 20, 96, 18, Ui.Dim, TextAlignmentOptions.TopRight);
+            BaseScreens.Label(box, s.Text($"workshop.tour.{s.Tour}.text"), 24, 58, 552, 21, lines: 3);
+            s.Button(box, "TourNext", s.Text(s.Tour < notes ? "workshop.tour.next" : "workshop.tour.end"), 24, 164, 260, () =>
+            {
+                s.Tour = s.Tour < notes ? s.Tour + 1 : 0;
+                s.Show(BaseScreens.Page.Workshop);
+            }, true, height: 50);
         }
 
         internal static void Choose(BaseScreens s, Item item, int step = 0)

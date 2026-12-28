@@ -33,6 +33,7 @@ namespace TankDestroyer.Game
             Mission = null;
             Lesson = LastLesson = null;
             LessonPaid = 0;
+            BackToLessons = false;
             Difficulty = Difficulty.Easy;
             ShowDebriefing = false;
             MissionFinished = null;
@@ -132,10 +133,14 @@ namespace TankDestroyer.Game
             Load("Base");
         }
 
+        /// <summary>The combat range belongs to the lessons and leads back there.</summary>
+        public static bool BackToLessons { get; set; }
+
         public static void OpenRange() => Load("CombatRange");
 
         public static void OpenMenu()
         {
+            BackToLessons = Campaign != null;
             Mission = null;
             ShowDebriefing = false;
             Load("Base");

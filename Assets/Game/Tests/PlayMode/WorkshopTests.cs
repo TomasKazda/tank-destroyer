@@ -50,7 +50,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Locked_difficulty_explains_itself_and_does_not_start()
         {
-            yield return Open(); yield return Click("NewGame"); yield return Click("Card_HoldTheBridge_Hard"); StringAssert.Contains("Nejdřív splň stejnou misi na obtížnost Střední", Shown); Assert.IsFalse(Find("Go").interactable); yield return Click("Card_HoldTheBridge"); Assert.IsTrue(Find("Go").interactable); C.Begin(Screens.Missions[1].Mission); C.Finish(new MissionResult { End = MissionEnd.Success }, VehicleCondition.Fresh(Screens.Weapons.Stock));
+            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return Click("Card_HoldTheBridge_Hard"); StringAssert.Contains("Nejdřív splň stejnou misi na obtížnost Střední", Shown); Assert.IsFalse(Find("Go").interactable); yield return Click("Card_HoldTheBridge"); Assert.IsTrue(Find("Go").interactable); C.Begin(Screens.Missions[1].Mission); C.Finish(new MissionResult { End = MissionEnd.Success }, VehicleCondition.Fresh(Screens.Weapons.Stock));
             Screens.Show(BaseScreens.Page.Base); yield return Ready(); yield return Click("Card_HoldTheBridge_Medium"); yield return Click("Go"); StringAssert.Contains("střední", Shown); yield return Click("Start"); yield return InMission(); Assert.AreEqual(Difficulty.Medium, GameSession.Difficulty); Assert.AreEqual(1.25f, Director.Setup.TankPenetration);
         }
 

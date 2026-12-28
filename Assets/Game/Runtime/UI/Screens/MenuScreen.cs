@@ -19,7 +19,7 @@ namespace TankDestroyer.Game
                 if (playing) s.Show(BaseScreens.Page.NewGameQuestion);
                 else s.NewGame();
             }, !playing);
-            s.Button(page, "Range", s.Text("menu.range"), X, 588, Width, GameSession.OpenRange);
+            s.Button(page, "Settings", s.Text("menu.settings"), X, 588, Width, () => s.Show(BaseScreens.Page.Menu));
             s.Button(page, "Quit", s.Text("menu.quit"), X, 672, Width, () =>
             {
                 if (playing && !GameSession.Saved) s.Show(BaseScreens.Page.QuitQuestion);

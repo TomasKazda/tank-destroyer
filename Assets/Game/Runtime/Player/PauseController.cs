@@ -14,6 +14,8 @@ namespace TankDestroyer.Game
         /// <summary>Null on the driving range, which has nothing to choose.</summary>
         public BattleSetup Battle { get; private set; }
         public MissionDirector Mission { get; private set; }
+        /// <summary>Null outside the lessons.</summary>
+        public LessonDirector Lesson { get; private set; }
         /// <summary>The first press asks, the second one leaves.</summary>
         public bool AsksToLeave { get; private set; }
         bool _locked;
@@ -54,14 +56,15 @@ namespace TankDestroyer.Game
         /// <summary>Withdraws from the mission, or goes back to the menu from the combat range.</summary>
         public void Leave()
         {
-            if (!IsPaused || !Mission && !Battle) return;
+            if (!IsPaused || !Mission && !Battle && !Lesson) return;
             if (!AsksToLeave)
             {
                 AsksToLeave = true;
                 return;
             }
             Resume();
-            if (Mission) Mission.Withdraw();
+            if (Lesson) Lesson.GiveUp();
+            else if (Mission) Mission.Withdraw();
             else GameSession.OpenMenu();
         }
 
@@ -92,7 +95,9 @@ namespace TankDestroyer.Game
         public void Pause()
         {
             if (IsPaused || _locked) return;
-            Mission = FindAnyObjectByType<MissionDirector>();
+            Lesson = FindAnyObjectByType<LessonDirector>();
+            if (Lesson && !Lesson.Lesson) Lesson = null; // the map is the same, the lesson is not
+            Mission = Lesson ? null : FindAnyObjectByType<MissionDirector>();
             AsksToLeave = false;
             IsPaused = true;
             _runningTimeScale = Time.timeScale;

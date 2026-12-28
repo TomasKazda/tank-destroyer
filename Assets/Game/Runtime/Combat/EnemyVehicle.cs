@@ -16,6 +16,7 @@ namespace TankDestroyer.Game
 
         public EnemySpec Spec;
         [Tooltip("Patrol circuit, or posts to shoot from")] public Vector3[] Path;
+        [Tooltip("Practice target: stands or drives along its path, sees nobody and never shoots")] public bool Passive;
         [Tooltip("After two hits it fights on from behind a low bank")] public bool TakesCover;
         [Tooltip("Drives around the player to shoot at his sides, a shot or two from each place")] public bool Flanks;
         [Tooltip("Hits in the ammunition it survives, and one more")] public int RackHits = 1;
@@ -164,12 +165,13 @@ namespace TankDestroyer.Game
         void FixedUpdate()
         {
             var dt = Time.fixedDeltaTime;
-            Look(dt);
+            if (Passive) SeesPlayer = false;
+            else Look(dt);
             _aiming = SeesPlayer ? _aiming + dt : 0;
             _overturned = transform.up.y < .3f ? _overturned + dt : 0;
             State = EnemyBrain.Next(State, new EnemyView
             {
-                SeesPlayer = SeesPlayer, ToldAboutPlayer = Time.time - _toldAt < RememberTold, WeaponWorks = WeaponWorks,
+                SeesPlayer = SeesPlayer, ToldAboutPlayer = !Passive && Time.time - _toldAt < RememberTold, WeaponWorks = WeaponWorks,
                 CanMove = Spec.Style == EnemyStyle.Fixed || Health.Parts.CanDrive, Out = IsOut,
                 SecondsAiming = _aiming, SecondsSinceSeen = Time.time - _seenAt
             }, Spec);
@@ -181,6 +183,12 @@ namespace TankDestroyer.Game
             if (Spec.Style == EnemyStyle.Flee)
             {
                 _chassis.Input = _driver.Flee(Path, Halted, FleeShare);
+                _turret.Input = default;
+                return;
+            }
+            if (Passive)
+            {
+                _chassis.Input = _driver.Compute(EnemyState.Patrol, null, Path);
                 _turret.Input = default;
                 return;
             }
