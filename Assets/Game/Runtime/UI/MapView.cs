@@ -21,6 +21,7 @@ namespace TankDestroyer.Game
         Camera _camera;
         RawImage _image;
         MapPainter _painter;
+        Hud _hud;
         MapProjection _projection = new() { MetersPerView = 300 };
 
         /// <summary>The navigator's safe way is drawn.</summary>
@@ -42,6 +43,7 @@ namespace TankDestroyer.Game
             _input = GetComponent<TankInput>();
             _navigator = GetComponent<AutoNavigator>();
             _driver = GetComponent<AutoDriver>();
+            _hud = GetComponent<Hud>();
 
             _root = new GameObject("Map");
             var canvas = _root.AddComponent<Canvas>();
@@ -120,7 +122,7 @@ namespace TankDestroyer.Game
 
         void OnSelect(Vector2 pixel)
         {
-            if (!IsOpen) return;
+            if (!IsOpen || _hud.TakesClick(pixel)) return;
             if (EnemyAt(pixel) is { } id)
             {
                 _station.Marks.Toggle(id);

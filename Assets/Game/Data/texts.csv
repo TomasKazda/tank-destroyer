@@ -60,11 +60,11 @@ hud.reload;Nabíjení {0:0.0} s
 hud.distance;{0:0} m
 hud.keys;F1 nápověda, Esc pauza
 pause.title;Pauza
-pause.resume;Esc pokračovat ve hře
+pause.resume;Pokračovat ve hře (Esc)
 help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat označený cíl | R oprava, podržením výběr | C povolená munice
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
-help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | Tab periskop
+help.map;levé tlačítko bod trasy nebo cíl střelce | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | klikat jde i na role, režim palby a munici | Tab periskop
 help.periscope;myš rozhlížení | levé tlačítko určí cíl střelce, další kliknutí ho zruší | G pošle řidiče na zaměřené místo | mezerník smaže trasu | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
@@ -155,7 +155,7 @@ use.yes;Ano
 use.markedonly;Jen na označené cíle
 use.no;Ne
 panel.title;Co smí střelec použít
-panel.keys;šipky vybírají a mění, C zavře
+panel.keys;šipky vybírají a mění, v mapě i myš, C zavře
 repair.title;Co opravit
 repair.keys;šipky vybírají, puštění R potvrdí
 repair.free;15 s, bez sady
@@ -173,9 +173,9 @@ build.steel;Ocel
 build.composite;Kompozit
 build.steel_era;Ocel s reaktivními bloky a mříží
 build.composite_aps;Kompozit s aktivní ochranou a maskováním
-pause.builds;Pancíř pro novou bitvu (šipky)
+pause.builds;Pancíř pro novou bitvu, myší nebo šipkami
 pause.build_numbers;{0:0} t, nejvýš {1:0} km/h
-pause.new_battle;N začne novou bitvu
+pause.new_battle;Začít novou bitvu (N)
 hud.magnification;{0}×
 hud.precise_aim;Přesně zaměřeno, platí {0} s
 gunner.turret_stuck;Věž se točí jen klikou, R ji opraví
@@ -219,10 +219,12 @@ objective.main.out;Hlavní tank je vyřazený
 objective.destroy_site;Znič skryté odpalovací stanoviště
 objective.site_hidden;Hledej ho periskopem: 3, potom Tab
 objective.site_destroyed;Stanoviště je zničené
-pause.withdraw;U ústup z mise
-pause.withdraw.sure;Opravdu ustoupit? U potvrdí, Esc pokračuje ve hře
-pause.menu;U zpět do menu
-pause.menu.sure;Opravdu odejít do menu? U potvrdí, Esc pokračuje ve hře
+pause.withdraw;Ustoupit z mise (U)
+pause.withdraw.sure;Opravdu ustoupit z mise?
+pause.menu;Zpět do menu (U)
+pause.menu.sure;Opravdu odejít do menu?
+pause.yes;Ano, odejít (U)
+pause.no;Ne, zpět
 menu.title;Tank Destroyer
 menu.subtitle;Zkušební verze: dvě mise, jedna posádka, jeden tank
 menu.continue;Pokračovat

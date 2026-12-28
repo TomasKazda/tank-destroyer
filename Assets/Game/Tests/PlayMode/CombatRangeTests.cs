@@ -39,7 +39,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Chosen_build_is_used_after_a_restart_from_the_pause()
         {
             yield return Load(); var speed = Time.timeScale; Assert.AreEqual(ArmorMaterial.Steel, _station.GetComponent<VehicleHealth>().Build.Material); yield return Tap(Keys.nKey); Assert.IsNotNull(_station, "N works only in the pause");
-            yield return Tap(Keys.escapeKey); yield return Tap(Keys.downArrowKey); Assert.AreEqual(1, BattleSetup.Selected); StringAssert.Contains("Slitina", _station.GetComponent<Hud>().PauseText);
+            yield return Tap(Keys.escapeKey); yield return Tap(Keys.downArrowKey); Assert.AreEqual(1, BattleSetup.Selected); yield return Frame(); StringAssert.Contains("Slitina", _station.GetComponent<Hud>().Pause.Text);
             var old = _station; yield return Tap(Keys.nKey); for (var i = 0; i < 100 && old; i++) yield return null; yield return Frame(); Find(); Assert.AreNotSame(old, _station);
             Assert.AreEqual(ArmorMaterial.Alloy, _station.GetComponent<VehicleHealth>().Build.Material); Assert.AreEqual(speed, Time.timeScale); Assert.AreEqual(5, _enemies.Length); Assert.AreEqual(5, BattleRegistry.Active.Targets.Count);
             Assert.Less(_tank.MassKg, 45000); Assert.IsFalse(_station.GetComponent<PauseController>().IsPaused); yield return Leave();

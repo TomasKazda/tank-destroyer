@@ -70,7 +70,15 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Combat_range_opens_from_the_menu_and_leads_back()
         {
             yield return Open(); yield return Click("Range"); for (var i = 0; i < 600 && !Object.FindAnyObjectByType<BattleSetup>(); i++) yield return null; Assert.IsNotNull(Object.FindAnyObjectByType<BattleSetup>()); yield return Ready();
-            yield return Tap(Keys.escapeKey); yield return Frame(); StringAssert.Contains("Pancíř pro novou bitvu", Object.FindAnyObjectByType<Hud>().PauseText); yield return Tap(Keys.uKey); yield return Tap(Keys.uKey); yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.AreEqual(1, Time.timeScale); Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+            yield return Tap(Keys.escapeKey); yield return Frame(); StringAssert.Contains("Pancíř pro novou bitvu", Object.FindAnyObjectByType<Hud>().Pause.Text); yield return Tap(Keys.uKey); yield return Tap(Keys.uKey); yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.AreEqual(1, Time.timeScale); Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
+        }
+
+        [UnityTest] public IEnumerator Pause_works_with_the_mouse_alone()
+        {
+            yield return Open(); yield return Click("Range"); for (var i = 0; i < 600 && !Object.FindAnyObjectByType<BattleSetup>(); i++) yield return null; BattleSetup.Selected = 0; yield return Ready(); var pause = Object.FindAnyObjectByType<PauseController>();
+            yield return Tap(Keys.escapeKey); yield return Ready(); yield return Click("Build_3"); Assert.AreEqual(3, BattleSetup.Selected); Canvas.ForceUpdateCanvases(); foreach (var text in Object.FindObjectsByType<TMP_Text>()) if (text.GetComponentInParent<Button>()) { text.ForceMeshUpdate(); Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width, text.text); }
+            yield return Click("NewBattle"); for (var i = 0; i < 600 && (!Object.FindAnyObjectByType<PauseController>() || Object.FindAnyObjectByType<PauseController>() == pause); i++) yield return null; yield return Ready(); pause = Object.FindAnyObjectByType<PauseController>(); Assert.IsFalse(pause.IsPaused); Assert.AreEqual(ArmorMaterial.Composite, pause.GetComponent<VehicleHealth>().Build.Material);
+            yield return Tap(Keys.escapeKey); yield return Ready(); yield return Click("Resume"); Assert.IsFalse(pause.IsPaused); yield return Tap(Keys.escapeKey); yield return Ready(); yield return Click("Leave"); yield return Click("LeaveNo"); Assert.IsTrue(pause.IsPaused); yield return Click("Leave"); yield return Click("LeaveYes"); yield return BackAtBase(); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); BattleSetup.Selected = 0;
         }
 
         [UnityTest] public IEnumerator Everything_fits_the_screen_and_has_a_text()

@@ -15,6 +15,8 @@ namespace TankDestroyer.Game
         CrewStation _station;
         RectTransform _underline;
 
+        public RectTransform Panel { get; private set; }
+
         public string Text => string.Join("\n", System.Array.ConvertAll(_texts, t => t.text));
         public AmmoType Highlighted => _turret.Ammo.Loaded;
 
@@ -26,7 +28,7 @@ namespace TankDestroyer.Game
         {
             _station = station;
             _turret = station.GetComponent<TankTurret>();
-            var panel = Ui.Box("Ammo", transform, new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(Column * Shown.Length, 112));
+            var panel = Panel = Ui.Box("Ammo", transform, new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(Column * Shown.Length, 112));
             for (var i = 0; i < Shown.Length; i++)
                 _texts[i] = Ui.Label(panel, new Vector2(Column * i, 10), Column, 20, 96, align: TextAlignmentOptions.Center);
             _underline = Ui.Rect("Loaded", panel, Vector2.zero, Vector2.zero, new Vector2(Column - 16, 3));

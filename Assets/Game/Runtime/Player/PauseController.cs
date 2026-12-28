@@ -52,7 +52,7 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>Withdraws from the mission, or goes back to the menu from the combat range.</summary>
-        void Leave()
+        public void Leave()
         {
             if (!IsPaused || !Mission && !Battle) return;
             if (!AsksToLeave)
@@ -73,7 +73,10 @@ namespace TankDestroyer.Game
             _input.SetSuspended(true);
         }
 
-        void NewBattle()
+        /// <summary>The player has changed their mind about leaving.</summary>
+        public void StayHere() => AsksToLeave = false;
+
+        public void NewBattle()
         {
             if (!IsPaused || !Battle) return;
             Resume(); // time has to run in the new battle

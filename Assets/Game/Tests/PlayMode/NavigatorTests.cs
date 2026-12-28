@@ -47,6 +47,19 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.spaceKey); Assert.AreEqual(0, Route.Count);
         }
 
+        IEnumerator ClickOn(string text)
+        {
+            foreach (var label in Object.FindObjectsByType<TMPro.TMP_Text>()) if (label.text.Contains(text)) { Devices.Set(Mouse.position, (Vector2)label.rectTransform.TransformPoint(label.textBounds.center)); yield return null; yield return Tap(Mouse.leftButton); yield return Frame(); yield break; }
+            Assert.Fail(text + " is not on the screen");
+        }
+
+        [UnityTest] public IEnumerator Panels_over_the_map_take_the_mouse_and_add_no_waypoint()
+        {
+            Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("Palba zakázaná"); Assert.AreEqual(FireMode.Defend, Gunner.Mode); yield return ClickOn("Tříštivá"); Assert.IsTrue(hud.Crew.IsOpen);
+            var panel = GameObject.Find("CrewPanel").GetComponentInChildren<TMPro.TMP_Text>(); panel.ForceMeshUpdate(); var line = panel.textInfo.lineInfo[2]; Devices.Set(Mouse.position, (Vector2)panel.rectTransform.TransformPoint(new Vector3(panel.rectTransform.rect.xMin + 60, (line.ascender + line.descender) / 2))); yield return null; yield return Tap(Mouse.leftButton);
+            Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(0, Route.Count); yield return ClickOn("2 Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
+        }
+
         [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()
         {
             SmallGround(); Box("Wall", new Vector3(0, 4, 40), new Vector3(60, 8, 1)); yield return Map();

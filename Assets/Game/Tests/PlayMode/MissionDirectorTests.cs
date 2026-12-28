@@ -79,7 +79,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Withdrawal_from_the_pause_asks_twice()
         {
-            yield return Mission(MissionGoal.DestroySite); var pause = Station.GetComponent<PauseController>(); yield return Tap(Keys.uKey); Assert.AreEqual(0, _ends.Count); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); yield return Frame(); Assert.IsTrue(pause.IsPaused); StringAssert.Contains("Opravdu", Station.GetComponent<Hud>().PauseText);
+            yield return Mission(MissionGoal.DestroySite); var pause = Station.GetComponent<PauseController>(); yield return Tap(Keys.uKey); Assert.AreEqual(0, _ends.Count); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); yield return Frame(); Assert.IsTrue(pause.IsPaused); StringAssert.Contains("Opravdu", Station.GetComponent<Hud>().Pause.Text);
             yield return Tap(Keys.escapeKey); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); Assert.IsTrue(pause.IsPaused, "a new pause asks again"); yield return Tap(Keys.uKey); yield return Seconds(.2f); Assert.IsFalse(pause.IsPaused); CollectionAssert.AreEqual(new[] { MissionEnd.Withdrawn }, _ends); Assert.Greater(Time.timeScale, 0);
         }
 

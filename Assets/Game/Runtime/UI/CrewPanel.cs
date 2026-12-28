@@ -25,8 +25,8 @@ namespace TankDestroyer.Game
             _repair = repair;
             _turret = station.GetComponent<TankTurret>();
             _input = station.GetComponent<TankInput>();
-            var panel = Ui.Box("CrewPanel", transform, Vector2.zero, new Vector2(24, 212), new Vector2(620, 262));
-            _text = Ui.Label(panel, new Vector2(20, 12), 580, 22, 238);
+            var panel = Ui.Box("CrewPanel", transform, Vector2.zero, new Vector2(24, 212), new Vector2(620, 236));
+            _text = Ui.Label(panel, new Vector2(20, 12), 580, 22, 212);
             _text.alignment = TextAlignmentOptions.TopLeft;
             _text.lineSpacing = 14;
             _panel = panel.gameObject;
@@ -41,7 +41,19 @@ namespace TankDestroyer.Game
             _input.PanelMoved -= OnMoved;
         }
 
-        void Toggle() => _panel.SetActive(!IsOpen);
+        /// <summary>A click on a row goes to its next permission, anywhere else on the panel it does nothing.</summary>
+        public bool TakesClick(Vector2 pixel)
+        {
+            if (!IsOpen || !RectTransformUtility.RectangleContainsScreenPoint((RectTransform)_panel.transform, pixel, null)) return false;
+            var row = TMP_TextUtilities.FindIntersectingLine(_text, pixel, null) - 1; // the title is the first line
+            if (row < 0 || row >= AmmoBar.Shown.Length) return true;
+            _row = row;
+            var type = AmmoBar.Shown[row];
+            _turret.Ammo.SetPermission(type, (CrewUse)(((int)_turret.Ammo.Permission(type) + 1) % 3));
+            return true;
+        }
+
+        public void Toggle() => _panel.SetActive(!IsOpen);
 
         void OnMoved(Vector2Int step)
         {

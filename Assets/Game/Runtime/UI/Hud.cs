@@ -22,10 +22,12 @@ namespace TankDestroyer.Game
         CameraRig _rig;
         PauseController _pause;
 
-        GameObject _root, _help, _pauseScreen, _crosshair;
+        GameObject _root, _help, _crosshair;
         RectTransform _gunMarker, _leadMarker;
         TMP_Text _aim, _lead;
-        TMP_Text _roles, _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText;
+        TMP_Text _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText;
+        readonly TMP_Text[] _roles = new TMP_Text[3];
+        RectTransform _crewBox;
         GameObject _hitBox, _messageBox, _endBox;
         RawImage _noise;
         VehicleHealth _health;
@@ -33,7 +35,6 @@ namespace TankDestroyer.Game
         bool _hadEnemies;
         int _shownEnds;
         float _endUntil, _messageUntil, _hitUntil;
-        TMP_Text _pauseText;
 
         public string DriverText => _driver.text;
         public string GunnerText => _gunnerLine.text;
@@ -50,7 +51,7 @@ namespace TankDestroyer.Game
         public PeriscopeView Periscope { get; private set; }
         public PeriscopeMap SmallMap { get; private set; }
         public TargetMarkers Targets { get; private set; }
-        public string PauseText => _pauseText.text;
+        public PauseScreen Pause { get; private set; }
         public string AimText => _aim.text;
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
         public Vector3? LeadPoint { get; private set; }
@@ -99,6 +100,22 @@ namespace TankDestroyer.Game
 
         void ToggleHelp() => _help.SetActive(!_help.activeSelf);
 
+        /// <summary>A click on the map view that belongs to a panel over it: roles, fire mode and ammunition.</summary>
+        public bool TakesClick(Vector2 pixel)
+        {
+            bool On(Component c) => c.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)c.transform, pixel, null);
+            for (var i = 0; i < _roles.Length; i++)
+                if (On(_roles[i]))
+                {
+                    _station.SwitchTo((CrewRole)i);
+                    return true;
+                }
+            if (On(_fireMode)) _gunner.CycleMode();
+            else if (On(Ammo.Panel)) Crew.Toggle();
+            else return On(_crewBox) || Crew.TakesClick(pixel);
+            return true;
+        }
+
         void ShowMessage(string text)
         {
             _message.text = text;
@@ -145,8 +162,8 @@ namespace TankDestroyer.Game
             SmallMap = _root.AddComponent<PeriscopeMap>();
             SmallMap.Init(_station);
             _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
-            var left = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
-            _roles = Ui.Label(left, new Vector2(20, 122), 580, 28);
+            var left = _crewBox = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
+            foreach (var (role, x, width) in new[] { (CrewRole.Driver, 20, 115), (CrewRole.Gunner, 150, 145), (CrewRole.Navigator, 310, 200) }) _roles[(int)role] = Ui.Label(left, new Vector2(x, 122), width, 28, 36);
             _driver = Ui.Label(left, new Vector2(20, 82), 580, 24);
             _gunnerLine = Ui.Label(left, new Vector2(20, 48), 580, 24);
             _fireMode = Ui.Label(left, new Vector2(20, 14), 580, 24);
@@ -197,16 +214,8 @@ namespace TankDestroyer.Game
             _helpText.lineSpacing = 12;
             _help.SetActive(false);
 
-            var cover = Ui.Rect("Pause", _root.transform, Vector2.zero, Vector2.zero, Vector2.zero);
-            cover.anchorMax = Vector2.one;
-            Ui.Fill(cover, new Color(0, 0, 0, .7f));
-            Ui.Label(cover, new Vector2(0, 260), 900, 72, 90, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.title");
-            Ui.Label(cover, new Vector2(0, 180), 900, 28, 40, new Vector2(.5f, .5f), TextAlignmentOptions.Center).text = Texts.Get("pause.resume");
-            _pauseText = Ui.Label(cover, new Vector2(0, -60), 1100, 26, 400, new Vector2(.5f, .5f), TextAlignmentOptions.Top);
-            _pauseText.lineSpacing = 16;
-            _pauseText.text = "";
-            _pauseScreen = cover.gameObject;
-            _pauseScreen.SetActive(false);
+            Pause = _root.AddComponent<PauseScreen>();
+            Pause.Init(_station);
         }
 
         (GameObject box, TMP_Text text) Banner(string name, Vector2 corner, float y, float width, float height, float fontSize)
@@ -250,17 +259,20 @@ namespace TankDestroyer.Game
             ShowOptics();
             if (Time.time >= _messageUntil) _message.text = "";
             if (Time.time >= _hitUntil) _hit.text = "";
-            _messageBox.SetActive(_message.text != "");
-            _hitBox.SetActive(_hit.text != "");
+            _messageBox.SetActive(_message.text != "" && !_pause.IsPaused);
+            _hitBox.SetActive(_hit.text != "" && !_pause.IsPaused);
             _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
-            _pauseScreen.SetActive(_pause.IsPaused);
-            if (_pause.IsPaused) _pauseText.text = PauseMenu();
             if (HelpOpen) ShowHelp();
         }
 
         void ShowCrew()
         {
-            _roles.text = $"{Role(CrewRole.Driver, 1)}    {Role(CrewRole.Gunner, 2)}    {Role(CrewRole.Navigator, 3)}";
+            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
+            {
+                var name = $"{(int)role + 1} {Texts.Get("role." + role.ToString().ToLowerInvariant())}";
+                _roles[(int)role].text = _station.Role == role ? $"<b>{name}</b>" : name;
+                _roles[(int)role].color = _station.Role == role ? Ui.Accent : Ui.Dim;
+            }
 
             var orders = _station.Orders;
             if (orders.EndCount != _shownEnds)
@@ -282,12 +294,6 @@ namespace TankDestroyer.Game
                 FireMode.HoldFire => "fire.hold", FireMode.FreeFire => "fire.free", _ => "fire.defend"
             });
             _fireMode.color = Ui.Dim;
-
-            string Role(CrewRole role, int key)
-            {
-                var name = $"{key} {Texts.Get("role." + role.ToString().ToLowerInvariant())}";
-                return _station.Role == role ? $"<color=#FFD933><b>{name}</b></color>" : $"<color=#FFFFFF80>{name}</color>";
-            }
         }
 
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
@@ -334,25 +340,6 @@ namespace TankDestroyer.Game
             var view = camera.WorldToViewportPoint(_sockets.Gun.position + landing * distance);
             _gunMarker.gameObject.SetActive(view.z > 0);
             _gunMarker.anchorMin = _gunMarker.anchorMax = new Vector2(view.x, view.y);
-        }
-
-        string PauseMenu()
-        {
-            var leave = _pause.Mission ? _pause.AsksToLeave ? "pause.withdraw.sure" : "pause.withdraw" : _pause.Battle ? _pause.AsksToLeave ? "pause.menu.sure" : "pause.menu" : null;
-            return (_pause.Battle ? Builds(_pause.Battle) + "\n" : "") + (leave == null ? "" : Texts.Get(leave));
-        }
-
-        string Builds(BattleSetup battle)
-        {
-            var lines = new System.Text.StringBuilder(Texts.Get("pause.builds")).Append('\n');
-            for (var i = 0; i < battle.Presets.Length; i++)
-            {
-                var preset = battle.Presets[i];
-                var mass = preset.Build.MassKg(_health.Rules);
-                var line = $"{Texts.Get(preset.TextKey)}, {Texts.Get("pause.build_numbers", mass / 1000, _chassis.Spec.TopSpeedAt(mass))}";
-                lines.AppendLine(i == BattleSetup.Selected ? Ui.Tint($"→ {line} ←", Ui.Accent) : line);
-            }
-            return lines.Append('\n').Append(Texts.Get("pause.new_battle")).ToString();
         }
 
         /// <summary>In the periscope how the aim is doing, at the gun where to point for a hit.</summary>
