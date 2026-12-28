@@ -22,6 +22,7 @@ public static class RunTests
         public void TestFinished(ITestResultAdaptor result)
         {
             if (result.HasChildren || result.Test.IsSuite) return;
+            if (result.TestStatus == TestStatus.Skipped) return; // measurements run only when asked for by name
             _total++;
             if (result.Duration > 2) _slow.Append($" {result.Test.Name} {result.Duration:0.0}");
             if (result.TestStatus == TestStatus.Passed) _passed++;

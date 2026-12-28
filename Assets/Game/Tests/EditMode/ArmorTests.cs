@@ -71,6 +71,18 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(floor, armor.Condition(HullFront), .001f);
         }
 
+        [TestCase(ArmorMaterial.Alloy, .16f, .45f)] [TestCase(ArmorMaterial.Steel, .1f, .5f)] [TestCase(ArmorMaterial.Composite, .2f, .4f)]
+        public void Penetration_wears_the_zone_twice_as_much_as_a_stopped_shell(ArmorMaterial m, float loss, float floor)
+        {
+            var armor = Armor(m); void Through() => Assert.AreEqual(HitOutcome.Penetrated, armor.Hit(new Shot { Ammo = AmmoType.ArmorPiercing, PenetrationMm = 900 }, new ZoneHit { Zone = HullFront }).Outcome);
+            Through(); Assert.AreEqual(1 - loss, armor.Condition(HullFront), .001f); for (var i = 0; i < 20; i++) Through(); Assert.AreEqual(floor, armor.Condition(HullFront), .001f);
+        }
+
+        [Test] public void Tank_with_a_hole_and_no_broken_part_needs_a_repair()
+        {
+            var armor = Armor(); armor.Hit(new Shot { Ammo = AmmoType.Missile, PenetrationMm = 240 }, new ZoneHit { Zone = HullFront }); var tank = VehicleCondition.Fresh(new[] { 30, 8, 8, 1500, 0 }); for (var i = 0; i < tank.Zones.Length; i++) tank.Zones[i] = armor.Condition((ArmorZone)i); Assert.IsTrue(tank.NeedsRepair);
+        }
+
         [Test] public void Bounce_does_not_wear_the_zone()
         { var a = Armor(); Hit(a, AmmoType.ArmorPiercing, 75); Hit(a, AmmoType.Heat, 85); Assert.AreEqual(1, a.Condition(HullFront)); }
 

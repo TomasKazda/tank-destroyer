@@ -61,6 +61,7 @@ MonoBehaviour:
     Level2: 45
     Level3: 60
     AreaM2: 2
+  PenetrationWear: 2
   BounceAboveDeg: 70
   DudAboveDeg: 80
   LossPer500M: 0.15

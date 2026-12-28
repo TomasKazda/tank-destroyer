@@ -46,10 +46,13 @@ namespace TankDestroyer.Core
             result.EffectiveMm = _build.ThicknessMm(_rules, where.Zone) * (chemical ? material.AgainstChemical : material.AgainstKinetic)
                                  * _condition[zone] / cos;
             result.Outcome = Judge(shot.Ammo, chemical, where.AngleDeg, result);
-            if (result.Outcome == HitOutcome.Stopped && shot.Ammo != AmmoType.MachineGun)
-                _condition[zone] = Mathf.Max(material.WearFloor, _condition[zone] - material.WearPerHit);
+            if (shot.Ammo != AmmoType.MachineGun && result.Outcome is HitOutcome.Stopped or HitOutcome.Penetrated)
+                Wear(zone, material, result.Outcome == HitOutcome.Penetrated ? _rules.PenetrationWear : 1);
             return result;
         }
+
+        void Wear(int zone, in CombatRules.MaterialRule material, float hits) =>
+            _condition[zone] = Mathf.Max(material.WearFloor, _condition[zone] - material.WearPerHit * hits);
 
         /// <summary>Whether a machine gun gets through the unworn zone at this angle. Changes nothing.</summary>
         public bool MachineGunHurts(ArmorZone zone, float angleDeg, float penetrationMm) =>

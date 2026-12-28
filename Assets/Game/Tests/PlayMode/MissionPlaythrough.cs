@@ -1,0 +1,112 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using TankDestroyer.Core;
+using TankDestroyer.Game;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TankDestroyer.Tests
+{
+    /// <summary>
+    /// Not a test but a measurement: the crew plays missions with a stand-in for the player who only looks around, marks
+    /// everything he sees and repairs. Lines of Temp/measure.txt: mission;runs. Results in Temp/missions.txt.
+    /// Start it with AgentScripts/measure.sh.
+    /// </summary>
+    [Explicit]
+    public class MissionPlaythrough : PlayTest
+    {
+        const int LimitSeconds = 900;
+
+        MissionDirector _director; CrewStation _station; TankChassis _tank; VehicleHealth _health; TankCrew _crew;
+        AutoNavigator _navigator; AutoGunner _gunner; AutoDriver _driver; CameraRig _rig;
+
+        [UnityTest, Timeout(1000000)] public IEnumerator Measure()
+        {
+            File.Delete("Temp/missions.txt");
+            foreach (var line in File.ReadAllLines("Temp/measure.txt").Where(l => l.Trim() != ""))
+            {
+                var words = line.Split(';');
+                for (var run = 0; run < int.Parse(words[1]); run++) yield return Play(words[0], run);
+            }
+        }
+
+        IEnumerator Play(string name, int run)
+        {
+            GameSession.Reset();
+            GameSession.NewGame(AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset"), new[] { 30, 8, 8, 1500, 0 });
+            var chosen = typeof(GameSession).GetProperty("Mission");
+            chosen.SetValue(null, AssetDatabase.LoadAssetAtPath<MissionDefinition>($"Assets/Game/Data/Missions/{name}.asset"));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Game/Scenes/Mission.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            Find();
+            _director.Ended += _ => chosen.SetValue(null, null); // the scene of the base stays closed
+            yield return Seconds(.5f);
+
+            int hits = 0, holes = 0;
+            _health.WasHit += h =>
+            {
+                if (h.Ammo == AmmoType.MachineGun) return;
+                hits++;
+                if (h.Armor.Outcome == HitOutcome.Penetrated) holes++;
+            };
+            _tank.Engine.Toggle();
+            _station.SwitchTo(CrewRole.Navigator);
+            _station.ToggleNavigatorView();
+            while (_gunner.Mode != FireMode.FreeFire) _gunner.CycleMode();
+            Depart(run);
+
+            var underFireAt = -100f;
+            for (var t = 0; t < LimitSeconds && _director.Result == MissionEnd.None; t++)
+            {
+                if (_crew.UnderFire) underFireAt = Time.time;
+                yield return Second(Time.time - underFireAt > 13);
+            }
+
+            var report = _director.Report;
+            var repair = Economy.RepairCost(_health.Capture(), 1000, !report.Success, _health ? AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset") : null);
+            File.AppendAllText("Temp/missions.txt", $"{name} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}\n");
+            GameSession.Reset();
+            SceneManager.CreateScene("Empty" + Time.frameCount);
+            yield return SceneManager.UnloadSceneAsync("Mission");
+        }
+
+        void Find()
+        {
+            _director = Object.FindAnyObjectByType<MissionDirector>();
+            _station = Object.FindAnyObjectByType<CrewStation>();
+            _tank = _station.GetComponent<TankChassis>(); _health = _station.GetComponent<VehicleHealth>(); _crew = _station.GetComponent<TankCrew>();
+            _navigator = _station.GetComponent<AutoNavigator>(); _gunner = _station.GetComponent<AutoGunner>(); _driver = _station.GetComponent<AutoDriver>(); _rig = _station.GetComponent<CameraRig>();
+        }
+
+        /// <summary>The bridge is watched from a different bank each time.</summary>
+        void Depart(int run)
+        {
+            if (_director.Mission.Goal == MissionGoal.HoldBridge) _driver.TryAddWaypoint(new[] { new Vector3(80, 0, -74), new Vector3(-140, 0, -20), new Vector3(220, 0, -20) }[run % 3]);
+            else foreach (var point in _director.Mission.SafeRoute) _driver.TryAddWaypoint(point);
+        }
+
+        IEnumerator Second(bool calm)
+        {
+            foreach (var target in BattleRegistry.Active.Targets.ToArray())
+                if (_navigator.IsSpotted(target.Id) && !_station.Marks.IsMarked(target.Id)) _station.Marks.Toggle(target.Id);
+            if (_director.Mission.Goal == MissionGoal.DestroySite)
+            {
+                if (_gunner.CurrentTarget.HasValue && _gunner.Block != GunnerBlock.NoClearShot) _station.Orders.ClearRoute(); // stands to shoot
+                else if (_station.Orders.Kind == DriveOrderKind.None && _director.Site && !_crew.Repair.Requested) _driver.TryAddWaypoint(_director.Site.transform.position);
+            }
+            if (calm && !_crew.Repair.Requested && !_crew.TurretRepair.Requested && FieldRepair.MostImportant(_health.Parts, _health.Kits) != null) _crew.StartRepair();
+            var place = _tank.transform.position;
+            var look = BattleRegistry.Active.Targets.Where(t => Vector3.Distance(t.AimPoint, place) < 700 && BattleRegistry.ClearLine(_rig.SightOrigin, t.AimPoint, t, _tank.GetComponent<Rigidbody>()))
+                .OrderBy(t => Vector3.Distance(t.AimPoint, place)).FirstOrDefault();
+            for (var i = 0; i < 10; i++)
+            {
+                if (look is { Alive: true } && look as Object && _station.OnPeriscope) _rig.LookAt(look.AimPoint);
+                yield return Seconds(.1f);
+            }
+        }
+    }
+}

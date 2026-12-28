@@ -42,6 +42,8 @@ namespace TankDestroyer.Core
             new() { Level1 = 30, Level2 = 45, Level3 = 60, AreaM2 = 2 }
         };
 
+        [Tooltip("A hole counts as this many stopped shells")] public float PenetrationWear = 2;
+
         [Header("Impact")]
         public float BounceAboveDeg = 70, DudAboveDeg = 80;
         [Tooltip("Armor piercing only")] public float LossPer500M = .15f, LeastShare = .6f;
