@@ -70,6 +70,11 @@ namespace TankDestroyer.Tests
             PictureQuality.Use(Quality.Full); QualitySettings.SetQualityLevel(level, true); Assert.Greater(full, 10); Assert.AreEqual(full, saving);
         }
 
+        [UnityTest] public IEnumerator Smoke_and_sounds_do_not_touch_the_random_numbers_of_the_rules()
+        {
+            yield return null; Random.InitState(5); var expected = Random.value; Random.InitState(5); Look.Explosion(Vector3.zero, 3); GroundMarks.Burn(Vector3.zero, Vector3.up, 1); Sounds.Instance.Play("CannonFire", Vector3.zero); Assert.AreEqual(expected, Random.value); GroundMarks.Clear();
+        }
+
         [UnityTest] public IEnumerator Print_survives_a_vehicle_rocking_on_the_spot()
         {
             Box("Ground", new Vector3(0, -.5f, 0), new Vector3(400, 1, 400)); var tank = Tank("EnemyScout", Vector3.up * .1f); tank.GetComponent<EnemyVehicle>().Passive = true; yield return Seconds(1); var chassis = tank.GetComponent<TankChassis>(); var trail = new VehicleTrail(chassis); var speed = typeof(TankChassis).GetProperty("SpeedKmh");

@@ -108,6 +108,10 @@ namespace TankDestroyer.Game
                     yield return null;
                     frames.Add(Time.unscaledDeltaTime);
                 }
+                var slow = new List<string>();
+                for (int i = 0, last = -1; i < frames.Count; i++)
+                    if (frames[i] > 1 / 60f && (last < 0 || i - last > 30)) slow.Add($"{(last = i)}:{frames[i] * 1000:0}ms");
+                if (slow.Count > 0) Debug.Log($"[benchmark] slow frames: {string.Join(" ", slow.GetRange(0, Mathf.Min(12, slow.Count)))} of {frames.Count}");
                 var (average, worst) = FrameStats.Summarize(frames);
                 Debug.Log($"[benchmark] {role} {view}: average {average:0} fps, worst 1 % {worst:0} fps, {Screen.width}x{Screen.height}, {PictureQuality.Used}, particles {Effects.Instance.Alive}");
             }

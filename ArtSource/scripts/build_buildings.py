@@ -189,17 +189,17 @@ def house(name, ridge, kind, broken=False):
     seed = random.uniform(0, 90)
     m = Maker()
     eaves = ridge - 1.72
-    top = eaves + .3  # under the roof at the outer face of the wall
+    top = eaves - .06  # under the roof at the outer face of the wall
     body = "Planks" if kind == "barn" else "Concrete"
-    windows = lambda places, floors: [(u, u + 1.05, z + .95, z + 2.15, random.choice(("open", "open", "shut"))) for z in floors for u in places if z + 2.3 < top]
-    floors = (0, 2.55) if top > 4.6 else (0,)
+    windows = lambda places, floors: [(u, u + 1.05, z + .95, z + 2.15, random.choice(("open", "open", "shut"))) for z in floors for u in places if z + 2.2 < top]
+    floors = (0, 2.35) if top > 4.6 else (0,)
     w, d = 2 * W, 2 * D
     if kind == "barn":
         sides = [[(4.2, 7.4, 0, min(2.6, top - .2), "gate")], [(2, 3, 1.3, 2.0, "shut"), (9, 10, 1.3, 2.0, "shut")], [(4.4, 5.5, 0, 2.1, "door")], [(5.6, 8.4, 0, min(2.6, top - .2), "gate")]]
     else:
-        sides = [[(5.2, 6.25, 0, 2.15, "door")] + [o for o in windows((1.6, 8.6), floors)] + ([(5.2, 6.25, 3.5, 4.7, "open")] if len(floors) > 1 else []), windows((1.8, 5.2, 8.6, 11.2), floors),
+        sides = [[(5.2, 6.25, 0, 2.15, "door")] + [o for o in windows((1.6, 8.6), floors)] + ([(5.2, 6.25, 3.3, 4.5, "open")] if len(floors) > 1 else []), windows((1.8, 5.2, 8.6, 11.2), floors),
                  windows((2.2, 8.0), floors), windows((2.6, 6.6, 10.2), floors)]
-        sides = [[o for o in s if o[3] < top - .15] for s in sides]
+        sides = [[o for o in s if o[3] < top - .08] for s in sides]
     corners = [(-W, -D, 0), (W, -D, 0), (W, D, 0), (-W, D, 0)]
     hit = None
     if broken:
@@ -219,7 +219,7 @@ def house(name, ridge, kind, broken=False):
         # a room of its own behind the hole: a shell that comes in ends here, where the rules stop it
         i, d = W - .6, D - .6
         for a, b in (((-i, -d), (i, -d)), ((i, -d), (i, d)), ((i, d), (-i, d)), ((-i, d), (-i, -d))):
-            m.face([(*a, 0), (*b, 0), (*b, eaves + .1), (*a, eaves + .1)], "Concrete")
+            m.face([(*a, 0), (*b, 0), (*b, eaves - .02), (*a, eaves - .02)], "Concrete")
         for s in (-1, 1):
             q = [(0, -d, ridge - .5), (0, d, ridge - .5), (s * i, d, eaves - .28 + .72 * .1), (s * i, -d, eaves - .28 + .72 * .1)]
             m.face(q if s < 0 else q[::-1], "Planks", along=(0, 1, 0))

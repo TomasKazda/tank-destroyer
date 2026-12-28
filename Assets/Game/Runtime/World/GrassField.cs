@@ -141,13 +141,14 @@ namespace TankDestroyer.Game
         void LateUpdate()
         {
             var camera = Camera.main;
-            if (!camera || camera.cullingMask == 0 || PictureDetail.Grass <= 0) return;
+            if (!camera || PictureDetail.Grass <= 0) return;
+            var covered = camera.cullingMask == 0; // by the map; the grass around gets ready for the moment it is closed
             _eye = camera.transform;
             PressDown();
             GeometryUtility.CalculateFrustumPlanes(camera, _view);
             var eye = _eye.position;
             var nearer = Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad / 2) / Mathf.Tan(NormalFov * Mathf.Deg2Rad / 2);
-            var reach = Mathf.Min(FarthestMagnified, Levels[^1].Distance * PictureDetail.Grass / nearer);
+            var reach = covered ? AlwaysWithin : Mathf.Min(FarthestMagnified, Levels[^1].Distance * PictureDetail.Grass / nearer);
             var local = eye - _origin;
             int fromX = Mathf.Max(0, (int)((local.x - reach) / CellSize)), toX = Mathf.Min(_across - 1, (int)((local.x + reach) / CellSize));
             int fromZ = Mathf.Max(0, (int)((local.z - reach) / CellSize)), toZ = Mathf.Min(_down - 1, (int)((local.z + reach) / CellSize));
@@ -158,14 +159,14 @@ namespace TankDestroyer.Game
                 var index = z * _across + x;
                 var square = Square(index);
                 var distance = Mathf.Sqrt(square.SqrDistance(eye));
-                if (distance > reach || !GeometryUtility.TestPlanesAABB(_view, square)) continue;
+                if (distance > reach || !covered && !GeometryUtility.TestPlanesAABB(_view, square)) continue;
                 if (!_made.TryGetValue(index, out var cell))
                 {
-                    if (distance > AlwaysWithin && budget-- <= 0) continue; // near the camera it must never be missing
+                    if ((covered || distance > AlwaysWithin) && budget-- <= 0) continue; // near the camera it must never be missing
                     _made[index] = cell = Make(index);
                 }
                 cell.Used = Time.frameCount;
-                if (!cell.Empty) Draw(cell, camera, distance);
+                if (!cell.Empty && !covered) Draw(cell, camera, distance);
             }
             if (_made.Count > MostCells) Forget();
         }

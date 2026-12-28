@@ -10,3 +10,12 @@
 - **Uvnitř tanku** zní okolí tlumeně. Vzdálené rány přicházejí se zpožděním podle dálky.
 - **Otřes** cítí jen řidič, zaměřovač se nehýbe.
 - **Obrázky z Nano Banana 3 nebyly potřeba**, karty i menu používají snímky ze hry.
+
+## Po nezávislé kontrole
+
+- **Keře, kouř výbuchů a kouř vraků** jsou ve všech předvolbách stejné. Jinak by v Úsporné bylo vidět nepřítele, který se podle pravidel skrývá.
+- **Grafika vestavěná v procesoru** dostane automaticky Úspornou. Hlásí totiž jako svou i paměť celého počítače.
+- **Konec mapy je vidět:** silnice zavírá zátaras, jinde stojí živý plot a les přímo ve zdi.
+- **Kouř a zvuky mají vlastní náhodná čísla,** aby neovlivňovaly rozptyl střel.
+- **Po odchodu z mise** nic z boje nedozní v menu. Když hra není v popředí, mlčí.
+- **Poškozené domy** mají za dírou vnitřní zeď, protože střela se tam zastaví.

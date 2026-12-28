@@ -53,7 +53,7 @@ namespace TankDestroyer.Game
                 Burns.RemoveAt(0);
             }
             var burn = Show("Burn", _square, Scorch);
-            burn.transform.SetPositionAndRotation(at + normal * Lift, Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0, Random.Range(0, 360f), 0));
+            burn.transform.SetPositionAndRotation(at + normal * Lift, Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0, Chance.Range(0, 360f), 0));
             burn.transform.localScale = Vector3.one * radius;
             Burns.Add(burn);
         }

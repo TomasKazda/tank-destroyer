@@ -152,7 +152,7 @@ namespace TankDestroyer.Game
             source.transform.position = at;
             source.clip = Next(entry);
             (source.minDistance, source.maxDistance) = (entry.Near, entry.Far);
-            source.pitch = 1 + Random.Range(-vary, vary);
+            source.pitch = 1 + Chance.Range(-vary, vary);
             source.volume = entry.Volume * loud * Share(entry.Group);
             source.priority = distance < 60 ? 32 : 128;
             (voice.Volume, voice.Group, voice.Follow, voice.Follows, voice.Ends) = (entry.Volume * loud, entry.Group, follow, follow, Time.unscaledTime + delay + source.clip.length);
@@ -238,7 +238,7 @@ namespace TankDestroyer.Game
             var us = _gun && hit.Body && hit.Body.gameObject == _gun.gameObject;
             if (hit.Ammo == AmmoType.MachineGun)
             {
-                if (hit.Surface == HitSurface.Vehicle && Random.value < .5f) Play("Pebble", hit.Point, us ? 1.6f : 1, 0, .2f);
+                if (hit.Surface == HitSurface.Vehicle && Chance.value < .5f) Play("Pebble", hit.Point, us ? 1.6f : 1, 0, .2f);
                 return;
             }
             if (hit.Ammo is AmmoType.HighExplosive or AmmoType.Missile) Play(Far(hit.Point) ? "ExplosionFar" : "Explosion", hit.Point);

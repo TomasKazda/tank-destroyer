@@ -70,7 +70,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Fast_tank_is_seen_by_the_lookout_and_the_step_can_still_be_done()
         {
-            yield return Open(LessonKind.Drive); Tank.Engine.Toggle(); yield return Jump("5"); Assert.AreEqual(DriveMode.Normal, Tank.Engine.Mode); yield return Put(Places[4] + new Vector3(-45, 0, -15), 70); Tank.Engine.ShiftMode(1); yield return DriveTo(Places[4], 8); CollectionAssert.Contains(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); Assert.AreEqual("5", Now); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); yield return Next("6", 5);
+            yield return Open(LessonKind.Drive); Tank.Engine.Toggle(); yield return Jump("5"); Assert.AreEqual(DriveMode.Normal, Tank.Engine.Mode); yield return Put(Places[4] + new Vector3(-45, 0, -15), 70); Tank.Engine.ShiftMode(1); yield return DriveTo(Places[4], 8); CollectionAssert.Contains(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); Assert.AreEqual("5", Now); yield return Tap(Keys.qKey); yield return Tap(Keys.qKey); yield return DriveTo(Places[4], 8, () => Now == "6"); /* it may have rolled through meanwhile */ yield return Next("6", 5);
         }
 
         /// <summary>Straight to a step, its own preparation included.</summary>

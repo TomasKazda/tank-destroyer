@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using TankDestroyer.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Random = UnityEngine.Random;
 
 namespace TankDestroyer.Game
 {
@@ -157,7 +156,7 @@ namespace TankDestroyer.Game
 
         static void Emit(ParticleSystem system, Vector3 at, Vector3 velocity, float size, float seconds, Color color) => system.Emit(new ParticleSystem.EmitParams
         {
-            position = at, velocity = velocity, startSize = size, startLifetime = seconds, startColor = color, rotation = Random.Range(0, 360f), angularVelocity = Random.Range(-12f, 12f)
+            position = at, velocity = velocity, startSize = size, startLifetime = seconds, startColor = color, rotation = Chance.Range(0, 360f), angularVelocity = Chance.Range(-12f, 12f)
         }, 1);
 
         /// <summary>Fewer particles in the simpler picture, but at least one. Only for what hides nobody: dust, sparks and clods.</summary>
@@ -172,7 +171,7 @@ namespace TankDestroyer.Game
             if (shot.Ammo == AmmoType.MachineGun)
             {
                 Emit(_glow, shot.Muzzle + shot.Direction * .25f, Vector3.zero, .5f, .05f, new Color(1, .7f, .35f, .8f));
-                if (Random.value < .3f && !own) Emit(_smoke, shot.Muzzle + shot.Direction * .3f, shot.Direction * 2, .25f, .7f, Clear(SmokeGrey, .16f));
+                if (Chance.value < .3f && !own) Emit(_smoke, shot.Muzzle + shot.Direction * .3f, shot.Direction * 2, .25f, .7f, Clear(SmokeGrey, .16f));
                 return;
             }
             var big = shot.Ammo == AmmoType.Missile ? .55f : 1;
@@ -182,14 +181,14 @@ namespace TankDestroyer.Game
             var seconds = own ? OwnShotSeconds : 2.6f; // the gunner needs to see where it went
             for (var i = 0; i < (own ? 12 : 26); i++)
             {
-                var aside = Vector3.ProjectOnPlane(Random.onUnitSphere, shot.Direction);
-                Emit(_smoke, shot.Muzzle + shot.Direction * Random.Range(.2f, 1.6f), shot.Direction * Random.Range(1, 15f) * big + aside * Random.Range(.5f, 4f), Random.Range(.6f, 1.2f) * big, seconds * Random.Range(.5f, 1), Clear(SmokeGrey, own ? .22f : .4f));
+                var aside = Vector3.ProjectOnPlane(Chance.onUnitSphere, shot.Direction);
+                Emit(_smoke, shot.Muzzle + shot.Direction * Chance.Range(.2f, 1.6f), shot.Direction * Chance.Range(1, 15f) * big + aside * Chance.Range(.5f, 4f), Chance.Range(.6f, 1.2f) * big, seconds * Chance.Range(.5f, 1), Clear(SmokeGrey, own ? .22f : .4f));
             }
             if (!Physics.Raycast(shot.Muzzle, Vector3.down, out var ground, 4, ~0, QueryTriggerInteraction.Ignore)) return;
             for (var i = 0; i < Few(own ? 8 : 18); i++) // the blast lifts the dust in front of the tank
             {
-                var way = Quaternion.Euler(0, Random.Range(-65f, 65f), 0) * Vector3.ProjectOnPlane(shot.Direction, Vector3.up).normalized;
-                Emit(_dust, ground.point + way * Random.Range(.5f, 3) + Vector3.up * .15f, way * Random.Range(2, 8f) + Vector3.up * Random.Range(.2f, 1.2f), Random.Range(.7f, 1.4f), own ? OwnShotSeconds : Random.Range(1.2f, 2.6f), Clear(Earth, .3f));
+                var way = Quaternion.Euler(0, Chance.Range(-65f, 65f), 0) * Vector3.ProjectOnPlane(shot.Direction, Vector3.up).normalized;
+                Emit(_dust, ground.point + way * Chance.Range(.5f, 3) + Vector3.up * .15f, way * Chance.Range(2, 8f) + Vector3.up * Chance.Range(.2f, 1.2f), Chance.Range(.7f, 1.4f), own ? OwnShotSeconds : Chance.Range(1.2f, 2.6f), Clear(Earth, .3f));
             }
         }
 
@@ -199,7 +198,7 @@ namespace TankDestroyer.Game
             if (hit.Ammo == AmmoType.MachineGun)
             {
                 if (hit.Surface == HitSurface.Vehicle) Sparks(hit.Point, hit.Normal, out_, 3, 9);
-                else if (Random.value < .5f) Emit(_dust, hit.Point, hit.Normal * 1.6f, .3f, .7f, Clear(ColorOf(hit.Surface), .45f));
+                else if (Chance.value < .5f) Emit(_dust, hit.Point, hit.Normal * 1.6f, .3f, .7f, Clear(ColorOf(hit.Surface), .45f));
                 return;
             }
             if (hit.Ammo is AmmoType.HighExplosive or AmmoType.Missile) Explosion(hit.Point + hit.Normal * .3f, 1.9f);
@@ -209,7 +208,7 @@ namespace TankDestroyer.Game
                     Emit(_glow, hit.Point, Vector3.zero, 2.6f, .1f, new Color(1, .75f, .45f, 1));
                     Light(hit.Point + hit.Normal * .5f, 14, .1f);
                     Sparks(hit.Point, hit.Normal, out_, 34, 24);
-                    for (var i = 0; i < Few(6); i++) Emit(_smoke, hit.Point, hit.Normal * Random.Range(.5f, 3) + Random.insideUnitSphere, Random.Range(.35f, .7f), Random.Range(.7f, 1.5f), Clear(SmokeGrey, .35f));
+                    for (var i = 0; i < Few(6); i++) Emit(_smoke, hit.Point, hit.Normal * Chance.Range(.5f, 3) + Chance.insideUnitSphere, Chance.Range(.35f, .7f), Chance.Range(.7f, 1.5f), Clear(SmokeGrey, .35f));
                     break;
                 case HitSurface.Water:
                     Fountain(hit.Point, Vector3.up, Spray, 5, 1.2f);
@@ -227,17 +226,17 @@ namespace TankDestroyer.Game
         void Fountain(Vector3 at, Vector3 up, Color color, float speed, float size)
         {
             for (var i = 0; i < Few(22); i++)
-                Emit(_dust, at + Random.insideUnitSphere * .3f, up * (speed * Random.Range(.15f, 1)) + Random.insideUnitSphere * (speed * .28f), Random.Range(.5f, 1.1f) * size, Random.Range(.9f, 2.4f), Clear(color, .5f));
+                Emit(_dust, at + Chance.insideUnitSphere * .3f, up * (speed * Chance.Range(.15f, 1)) + Chance.insideUnitSphere * (speed * .28f), Chance.Range(.5f, 1.1f) * size, Chance.Range(.9f, 2.4f), Clear(color, .5f));
             for (var i = 0; i < Few(16); i++)
-                Emit(_clods, at, up * (speed * Random.Range(.7f, 1.7f)) + Random.insideUnitSphere * (speed * .5f), Random.Range(.08f, .2f) * size, Random.Range(.7f, 1.5f), Clear(color * .55f, .95f));
+                Emit(_clods, at, up * (speed * Chance.Range(.7f, 1.7f)) + Chance.insideUnitSphere * (speed * .5f), Chance.Range(.08f, .2f) * size, Chance.Range(.7f, 1.5f), Clear(color * .55f, .95f));
         }
 
         void Sparks(Vector3 at, Vector3 normal, Vector3 way, int count, float speed)
         {
             for (var i = 0; i < Few(count); i++)
             {
-                var v = (Vector3.Lerp(normal, way, Random.value) + Random.insideUnitSphere * .75f).normalized * (speed * Random.Range(.2f, 1));
-                Emit(_sparks, at, v, Random.Range(.03f, .075f), Random.Range(.15f, .55f), new Color(1, Random.Range(.55f, .85f), .35f, 1));
+                var v = (Vector3.Lerp(normal, way, Chance.value) + Chance.insideUnitSphere * .75f).normalized * (speed * Chance.Range(.2f, 1));
+                Emit(_sparks, at, v, Chance.Range(.03f, .075f), Chance.Range(.15f, .55f), new Color(1, Chance.Range(.55f, .85f), .35f, 1));
             }
         }
 
@@ -245,9 +244,9 @@ namespace TankDestroyer.Game
         {
             Emit(_glow, at, Vector3.zero, size * 3.4f, .13f, new Color(1, .7f, .4f, 1));
             Light(at + Vector3.up * size * .4f, 14 * size, .22f);
-            for (var i = 0; i < 7 + size * 4; i++) Hot(at + Random.insideUnitSphere * (size * .35f), Random.insideUnitSphere * (size * 2.2f) + Vector3.up * size, Random.Range(.5f, .95f) * size, Random.Range(.35f, .8f));
+            for (var i = 0; i < 7 + size * 4; i++) Hot(at + Chance.insideUnitSphere * (size * .35f), Chance.insideUnitSphere * (size * 2.2f) + Vector3.up * size, Chance.Range(.5f, .95f) * size, Chance.Range(.35f, .8f));
             for (var i = 0; i < 6 + size * 5; i++)
-                Emit(_smoke, at + Random.insideUnitSphere * (size * .5f), Random.insideUnitSphere * (size * 1.8f) + Vector3.up * (size * Random.Range(.5f, 1.6f)), Random.Range(.6f, 1.1f) * size, Random.Range(1.6f, 3.4f), Clear(Color.Lerp(SmokeBlack, SmokeGrey, Random.value * .7f), .55f));
+                Emit(_smoke, at + Chance.insideUnitSphere * (size * .5f), Chance.insideUnitSphere * (size * 1.8f) + Vector3.up * (size * Chance.Range(.5f, 1.6f)), Chance.Range(.6f, 1.1f) * size, Chance.Range(1.6f, 3.4f), Clear(Color.Lerp(SmokeBlack, SmokeGrey, Chance.value * .7f), .55f));
             Sparks(at, Vector3.up, Vector3.up, Mathf.RoundToInt(12 * size), 7 * Mathf.Sqrt(size));
         }
 
@@ -258,7 +257,7 @@ namespace TankDestroyer.Game
         {
             Explosion(vehicle.AimPoint, exploded ? 4.5f : 2.2f);
             if (exploded)
-                for (var i = 0; i < 18; i++) Hot(vehicle.AimPoint + Random.insideUnitSphere, Vector3.up * Random.Range(4, 13f) + Random.insideUnitSphere * 2, Random.Range(.9f, 1.8f), Random.Range(.5f, 1.2f));
+                for (var i = 0; i < 18; i++) Hot(vehicle.AimPoint + Chance.insideUnitSphere, Vector3.up * Chance.Range(4, 13f) + Chance.insideUnitSphere * 2, Chance.Range(.9f, 1.8f), Chance.Range(.5f, 1.2f));
             _fires.Add((vehicle.transform, Time.time, exploded ? 1.3f : .85f));
             GroundMarks.Burn(vehicle.transform.position, vehicle.transform.up, 4);
         }
@@ -309,25 +308,25 @@ namespace TankDestroyer.Game
                 }
                 var strong = Mathf.InverseLerp(smouldering, burning, age);
                 var top = at.position + Vector3.up * 1.9f;
-                if (Chance(dt * 7 * Mathf.Lerp(.35f, 1, strong)))
-                    Emit(_smoke, top + Random.insideUnitSphere * .6f, new Vector3(1.5f, 3.4f, 1.1f) + Random.insideUnitSphere * .8f, Random.Range(1.3f, 2.1f) * size, Random.Range(4, 6.5f), Clear(Color.Lerp(SmokeGrey, SmokeBlack, strong), .6f * Mathf.Lerp(.4f, 1, strong)));
-                if (age < burning && Chance(dt * 16)) Hot(top + new Vector3(Random.Range(-1f, 1), -.5f, Random.Range(-1.4f, 1.4f)), Vector3.up * Random.Range(1.4f, 3) + Random.insideUnitSphere * .4f, Random.Range(.5f, 1) * size, Random.Range(.4f, .8f));
+                if (Lucky(dt * 7 * Mathf.Lerp(.35f, 1, strong)))
+                    Emit(_smoke, top + Chance.insideUnitSphere * .6f, new Vector3(1.5f, 3.4f, 1.1f) + Chance.insideUnitSphere * .8f, Chance.Range(1.3f, 2.1f) * size, Chance.Range(4, 6.5f), Clear(Color.Lerp(SmokeGrey, SmokeBlack, strong), .6f * Mathf.Lerp(.4f, 1, strong)));
+                if (age < burning && Lucky(dt * 16)) Hot(top + new Vector3(Chance.Range(-1f, 1), -.5f, Chance.Range(-1.4f, 1.4f)), Vector3.up * Chance.Range(1.4f, 3) + Chance.insideUnitSphere * .4f, Chance.Range(.5f, 1) * size, Chance.Range(.4f, .8f));
             }
         }
 
         /// <summary>True on average once in 1 / share calls.</summary>
-        static bool Chance(float share) => Random.value < share;
+        static bool Lucky(float share) => Chance.value < share;
 
         internal void Exhaust(Vector3 at, Vector3 way, float load) =>
-            Emit(_smoke, at, way * 2.2f + Random.insideUnitSphere * .3f, Random.Range(.22f, .4f), Random.Range(.6f, 1.3f), Clear(Color.Lerp(SmokeGrey, SmokeBlack, load), Mathf.Lerp(.1f, .34f, load)));
+            Emit(_smoke, at, way * 2.2f + Chance.insideUnitSphere * .3f, Chance.Range(.22f, .4f), Chance.Range(.6f, 1.3f), Clear(Color.Lerp(SmokeGrey, SmokeBlack, load), Mathf.Lerp(.1f, .34f, load)));
 
         internal void Dust(Vector3 at, Vector3 velocity, float strength) =>
-            Emit(_dust, at, velocity + Random.insideUnitSphere * .7f + Vector3.up * Random.Range(.2f, 1.1f), Random.Range(.6f, 1.2f), Random.Range(1.2f, 3), Clear(Earth, .3f * strength));
+            Emit(_dust, at, velocity + Chance.insideUnitSphere * .7f + Vector3.up * Chance.Range(.2f, 1.1f), Chance.Range(.6f, 1.2f), Chance.Range(1.2f, 3), Clear(Earth, .3f * strength));
 
         internal void MissileSmoke(Vector3 from, Vector3 to)
         {
             var steps = Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(from, to) / .7f), 1, 12);
-            for (var i = 0; i < steps; i++) Emit(_smoke, Vector3.Lerp(from, to, (i + Random.value) / steps), Random.insideUnitSphere * .4f, Random.Range(.3f, .45f), Random.Range(1, 1.9f), Clear(Chalk, .34f));
+            for (var i = 0; i < steps; i++) Emit(_smoke, Vector3.Lerp(from, to, (i + Chance.value) / steps), Chance.insideUnitSphere * .4f, Chance.Range(.3f, .45f), Chance.Range(1, 1.9f), Clear(Chalk, .34f));
             Emit(_glow, to, Vector3.zero, .9f, .05f, new Color(1, .7f, .4f, 1));
         }
     }
@@ -371,8 +370,8 @@ namespace TankDestroyer.Game
                 _dust += dt * Mathf.Clamp(tracks - 1.5f, 0, 14) * 1.3f * PictureDetail.Particles;
                 for (; _dust > 1; _dust--)
                 {
-                    var side = Random.value < .5f ? -1 : 1;
-                    effects.Dust(tank.TransformPoint(side * half, .25f, 0) + axis * Random.Range(.7f, 1.1f), tank.forward * (_chassis.SpeedKmh / 3.6f * .25f), Mathf.InverseLerp(1, 11, speed + tracks * .3f));
+                    var side = Chance.value < .5f ? -1 : 1;
+                    effects.Dust(tank.TransformPoint(side * half, .25f, 0) + axis * Chance.Range(.7f, 1.1f), tank.forward * (_chassis.SpeedKmh / 3.6f * .25f), Mathf.InverseLerp(1, 11, speed + tracks * .3f));
                 }
             }
             if (!_chassis.Engine.IsOn || Time.time < _exhaust) return;
