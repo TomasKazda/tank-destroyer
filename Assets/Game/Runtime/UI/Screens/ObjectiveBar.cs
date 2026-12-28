@@ -38,7 +38,7 @@ namespace TankDestroyer.Game
             var t = _station.Texts;
             var bridge = _director.Mission.Goal == MissionGoal.HoldBridge;
             _text.text = bridge
-                ? $"<b>{t.Get("objective.hold_bridge")}</b>\n{t.Get("objective.wave", _director.Wave, _director.Mission.Waves)}\n{t.Get(MainTankKey())}"
+                ? $"<b>{t.Get("objective.hold_bridge")}</b>\n{t.Get("objective.wave", _director.Wave, _director.Setup.Waves)}\n{t.Get(MainTankKey())}"
                 : $"<b>{t.Get("objective.destroy_site")}</b>\n{t.Get(_director.Site && _director.Site.Alive ? "objective.site_hidden" : "objective.site_destroyed")}";
             _box.sizeDelta = new Vector2(496, bridge ? 112 : 82);
         }

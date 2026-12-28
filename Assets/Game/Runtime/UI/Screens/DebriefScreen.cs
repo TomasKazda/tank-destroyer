@@ -44,7 +44,7 @@ namespace TankDestroyer.Game
                 s.Button(box, "Retry", s.Text(needsRepair ? "debrief.repair_and_retry" : "debrief.retry"), 50, 790, 420, () =>
                 {
                     c.Repair();
-                    GameSession.StartMission(r.Mission);
+                    GameSession.StartMission(r.Mission, r.Difficulty);
                 }, true);
             s.Button(box, "ToBase", s.Text("debrief.to_base"), r.Success ? 50 : 500, 790, 380, () => s.Show(BaseScreens.Page.Base), r.Success);
         }

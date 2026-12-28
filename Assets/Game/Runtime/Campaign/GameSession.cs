@@ -14,6 +14,7 @@ namespace TankDestroyer.Game
         public static CampaignState Campaign { get; private set; }
         /// <summary>The mission the battle scene should run; null = none chosen.</summary>
         public static MissionDefinition Mission { get; private set; }
+        public static Difficulty Difficulty { get; private set; }
         /// <summary>The base opens with the debriefing of the last mission.</summary>
         public static bool ShowDebriefing { get; set; }
 
@@ -24,17 +25,20 @@ namespace TankDestroyer.Game
         {
             Campaign = null;
             Mission = null;
+            Difficulty = Difficulty.Easy;
             ShowDebriefing = false;
             MissionFinished = null;
         }
 
         public static void NewGame(EconomyRules rules, int[] stock) => Campaign = new CampaignState(rules, stock);
 
-        public static void StartMission(MissionDefinition mission)
+        /// <summary>A locked difficulty or a damaged tank starts nothing.</summary>
+        public static void StartMission(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy)
         {
-            if (!Campaign.CanStart) return;
+            if (!Campaign.CanStart || !Campaign.IsUnlocked(mission, difficulty)) return;
             Mission = mission;
-            Campaign.Begin(mission);
+            Difficulty = difficulty;
+            Campaign.Begin(mission, difficulty);
             Load("Mission");
         }
 

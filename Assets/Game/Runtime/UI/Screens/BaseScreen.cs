@@ -36,7 +36,7 @@ namespace TankDestroyer.Game
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() => s.Choose(index));
+            button.onClick.AddListener(() => s.Choose(index, Difficulty.Easy));
 
             string T(string part) => s.Text($"{mission.TextKey}.{part}");
             BaseScreens.Label(card, $"<b>{T("title")}</b>", 27, 20, 500, 36);
@@ -46,8 +46,8 @@ namespace TankDestroyer.Game
             picture.raycastTarget = false;
             BaseScreens.Label(card, $"<b>{T("goal")}</b>", 27, 326, 500, 24);
             BaseScreens.Label(card, $"{T("hint1")}\n{T("hint2")}", 27, 366, 500, 21, new Color(.75f, .78f, .75f), lines: 3);
-            BaseScreens.Label(card, $"<b>{s.Text("base.reward", s.Campaign.RewardFor(mission))}</b>", 27, 488, 280, 26, Ui.Accent);
-            var done = s.Campaign.IsDone(mission);
+            BaseScreens.Label(card, $"<b>{s.Text("base.reward", s.Campaign.RewardFor(mission, Difficulty.Easy))}</b>", 27, 488, 280, 26, Ui.Accent);
+            var done = s.Campaign.IsDone(mission, Difficulty.Easy);
             BaseScreens.Label(card, s.Text(done ? "base.done" : "base.not_done"), 307, 492, 220, 22, done ? DamagePanel.Good : Ui.Dim, TextAlignmentOptions.TopRight);
         }
 

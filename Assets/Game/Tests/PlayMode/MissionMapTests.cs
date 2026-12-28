@@ -105,7 +105,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Every_wave_comes_over_the_bridge([Values("HoldTheBridge")] string name)
         {
-            yield return Load(name); var m = _director.Mission; Assert.AreEqual(3, m.Waves); Assert.AreEqual(4, m.Enemies.Length); Assert.IsTrue(m.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
+            yield return Load(name); var m = _director.Mission; Assert.AreEqual(3, m.At(Difficulty.Easy).Waves); Assert.AreEqual(4, m.Enemies.Length); Assert.IsTrue(m.Enemies.Single(e => e.MainTank).Wave == 3); var bridge = _director.Line;
             foreach (var group in m.Enemies)
             {
                 Assert.IsFalse(bridge.Crossed(group.Path[0])); if (group.ReloadFactor > 1) { foreach (var post in group.Path) { Way(group.Path[0], post); Assert.IsFalse(bridge.Crossed(post)); } continue; }

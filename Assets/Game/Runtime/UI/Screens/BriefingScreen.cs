@@ -19,7 +19,7 @@ namespace TankDestroyer.Game
             BaseScreens.Label(box, $"1. {s.MissionText("hint1")}\n2. {s.MissionText("hint2")}\n3. {s.MissionText("hint3")}", 50, 556, 1200, 25, lines: 4);
             BaseScreens.Label(box, s.Text("briefing.controls"), 50, 712, 1200, 22, Ui.Dim, lines: 2);
             s.Button(box, "Back", s.Text("briefing.back"), 50, 800, 300, () => s.Show(BaseScreens.Page.Base));
-            s.Button(box, "Start", s.Text("briefing.start"), 840, 800, 410, () => GameSession.StartMission(s.Mission), true);
+            s.Button(box, "Start", s.Text("briefing.start"), 840, 800, 410, () => GameSession.StartMission(s.Mission, s.Difficulty), true);
         }
     }
 }

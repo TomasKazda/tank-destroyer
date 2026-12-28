@@ -41,7 +41,7 @@ namespace TankDestroyer.Tests
         { Play(_find, MissionEnd.Success, Wreck()); Assert.AreEqual(1000, _state.Money); Assert.AreEqual(400, _state.RepairPrice); Assert.IsFalse(_state.EmergencyRepair); Assert.IsFalse(_state.CanStart); _state.Repair(); Assert.AreEqual(600, _state.Money); Assert.IsTrue(_state.CanStart); Assert.AreEqual(0, _state.RepairPrice); }
 
         [Test] public void Second_success_of_the_same_mission_pays_half()
-        { Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.IsTrue(_state.IsDone(_find)); Assert.AreEqual(500, _state.RewardFor(_find)); Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(1500, _state.Money); Play(_hold, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(2500, _state.Money); }
+        { Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.IsTrue(_state.IsDone(_find, Difficulty.Easy)); Assert.AreEqual(500, _state.RewardFor(_find, Difficulty.Easy)); Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(1500, _state.Money); Play(_hold, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(2500, _state.Money); }
 
         [Test] public void Repair_after_a_repeated_success_is_measured_by_what_was_earned()
         { Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Play(_find, MissionEnd.Success, Wreck()); Assert.AreEqual(500, _state.LastResult.Reward); Assert.AreEqual(200, _state.RepairPrice); }
@@ -51,7 +51,7 @@ namespace TankDestroyer.Tests
 
         [Test] public void Failure_pays_nothing_and_repairs_for_what_is_left()
         {
-            Play(_hold, MissionEnd.BridgeCrossed, Wreck()); Assert.AreEqual(0, _state.Money); Assert.AreEqual(200, _state.RepairPrice); Assert.IsTrue(_state.EmergencyRepair); Assert.IsFalse(_state.IsDone(_hold)); _state.Repair(); Assert.AreEqual(0, _state.Money); Assert.IsTrue(_state.CanStart);
+            Play(_hold, MissionEnd.BridgeCrossed, Wreck()); Assert.AreEqual(0, _state.Money); Assert.AreEqual(200, _state.RepairPrice); Assert.IsTrue(_state.EmergencyRepair); Assert.IsFalse(_state.IsDone(_hold, Difficulty.Easy)); _state.Repair(); Assert.AreEqual(0, _state.Money); Assert.IsTrue(_state.CanStart);
             Assert.AreEqual(30, _state.Tank.Ammo[0], "free shells every time");
         }
 
@@ -64,6 +64,6 @@ namespace TankDestroyer.Tests
             Play(_hold, MissionEnd.Success, _state.Tank); Assert.IsTrue(_state.Refill()); Assert.AreEqual(8, _state.Tank.Ammo[1]); Assert.AreEqual(940, _state.Money); Assert.IsFalse(_state.Refill()); Assert.AreEqual(940, _state.Money);
         }
 
-        [Test] public void New_campaign_starts_with_nothing_but_a_ready_tank() { Assert.AreEqual(0, _state.Money); Assert.IsTrue(_state.CanStart); Assert.AreEqual(1000, _state.RewardFor(_find)); Assert.IsNull(_state.LastResult); }
+        [Test] public void New_campaign_starts_with_nothing_but_a_ready_tank() { Assert.AreEqual(0, _state.Money); Assert.IsTrue(_state.CanStart); Assert.AreEqual(1000, _state.RewardFor(_find, Difficulty.Easy)); Assert.IsNull(_state.LastResult); }
     }
 }

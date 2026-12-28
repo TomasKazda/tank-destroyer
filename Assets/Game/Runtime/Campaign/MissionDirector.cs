@@ -28,6 +28,8 @@ namespace TankDestroyer.Game
         float _started, _endedAt;
 
         public MissionDefinition Mission { get; private set; }
+        /// <summary>Enemies and numbers of the chosen difficulty.</summary>
+        public DifficultySetup Setup { get; private set; }
         public MissionEnd Result { get; private set; }
         public MissionResult Report { get; private set; }
         /// <summary>The player's tank at the end of the mission.</summary>
@@ -63,21 +65,22 @@ namespace TankDestroyer.Game
             Player.GetComponent<Rigidbody>().position = place;
             Player.GetComponent<Rigidbody>().rotation = turn;
             if (GameSession.Mission) Player.Restore(GameSession.Campaign.Tank);
-            Begin(chosen, Player, Line);
+            Begin(chosen, Player, Line, GameSession.Difficulty);
         }
 
-        public void Begin(MissionDefinition mission, VehicleHealth player, BridgeLine line)
+        public void Begin(MissionDefinition mission, VehicleHealth player, BridgeLine line, Difficulty difficulty = Difficulty.Easy)
         {
             Mission = mission;
+            Setup = mission.At(difficulty);
             Player = player;
             Line = line;
             _station = player.GetComponent<CrewStation>();
             _crew = player.GetComponent<TankCrew>();
             _turret = player.GetComponent<TankTurret>();
             _sockets = player.GetComponent<TankSockets>();
-            _waves = new WaveSchedule(mission.Waves, mission.WaveTimeout, mission.WavePause);
+            _waves = new WaveSchedule(Setup.Waves, Setup.WaveTimeout, mission.WavePause);
             _started = Time.time;
-            Report = new MissionResult { Enemies = mission.Enemies.Length + (mission.SitePrefab ? 1 : 0) };
+            Report = new MissionResult { Enemies = Setup.Enemies.Length + (mission.SitePrefab ? 1 : 0) };
             _turret.CannonFired += CountShot;
             BattleRegistry.Active.TargetHit += CountHit;
             BattleRegistry.Active.TargetKnockedOut += CountKnockOut;
@@ -114,7 +117,7 @@ namespace TankDestroyer.Game
         void SendWave(int wave)
         {
             var main = false;
-            foreach (var group in Mission.Enemies)
+            foreach (var group in Setup.Enemies)
             {
                 if (group.Wave != wave) continue;
                 var enemy = Spawn(group.Prefab, group.Path);
@@ -126,7 +129,7 @@ namespace TankDestroyer.Game
             }
             if (wave == 1) return;
             if (main) _station.Announce("mission.main_tank");
-            else _station.Announce("mission.wave", wave, Mission.Waves);
+            else _station.Announce("mission.wave", wave, Setup.Waves);
         }
 
         EnemyVehicle Spawn(GameObject prefab, Vector3[] path)

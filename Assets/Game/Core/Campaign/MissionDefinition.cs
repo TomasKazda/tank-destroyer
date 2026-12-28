@@ -27,17 +27,12 @@ namespace TankDestroyer.Core
         [Tooltip("The hidden launcher stands on one of them")] public GameObject SitePrefab;
         public Vector3[] SitePlaces = Array.Empty<Vector3>();
         [Tooltip("What the navigator offers, longer but out of sight")] public Vector3[] SafeRoute = Array.Empty<Vector3>();
-        public int Reward = 1000;
+        [Tooltip("Easy: the fields above and these")] public int Reward = 1000;
         [Tooltip("Seconds")] public float WaveTimeout = 150, WavePause = 8;
+        [Tooltip("Medium and hard")] public DifficultySetup[] Harder = Array.Empty<DifficultySetup>();
 
-        public int Waves
-        {
-            get
-            {
-                var last = 1;
-                foreach (var group in Enemies) last = Mathf.Max(last, group.Wave);
-                return last;
-            }
-        }
+        /// <summary>A mission without harder setups is the same everywhere.</summary>
+        public DifficultySetup At(Difficulty difficulty) => difficulty == Difficulty.Easy || Harder.Length < (int)difficulty
+            ? new DifficultySetup { Enemies = Enemies, Reward = Reward, WaveTimeout = WaveTimeout } : Harder[(int)difficulty - 1];
     }
 }

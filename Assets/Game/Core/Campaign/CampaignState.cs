@@ -8,6 +8,7 @@ namespace TankDestroyer.Core
     public sealed class MissionResult
     {
         public MissionDefinition Mission;
+        public Difficulty Difficulty;
         public MissionEnd End;
         public int Reward, Knocked, Enemies, Hits, Shots;
         public float Seconds;
@@ -23,6 +24,7 @@ namespace TankDestroyer.Core
         readonly int[] _stock;
         readonly HashSet<string> _done = new();
         MissionDefinition _running;
+        Difficulty _difficulty;
 
         /// <param name="stock">Full load by AmmoType.</param>
         public CampaignState(EconomyRules rules, int[] stock)
@@ -40,24 +42,28 @@ namespace TankDestroyer.Core
         public MissionResult LastResult { get; private set; }
         public bool CanStart => !Tank.NeedsRepair;
 
-        public bool IsDone(MissionDefinition mission) => _done.Contains(mission.TextKey);
-        public int RewardFor(MissionDefinition mission) => Mathf.RoundToInt(mission.Reward * (IsDone(mission) ? _rules.RepeatedReward : 1));
+        static string Task(MissionDefinition mission, Difficulty difficulty) => $"{mission.TextKey}/{difficulty}";
+        public bool IsDone(MissionDefinition mission, Difficulty difficulty) => _done.Contains(Task(mission, difficulty));
+        /// <summary>Easy from the start, the rest after the one below.</summary>
+        public bool IsUnlocked(MissionDefinition mission, Difficulty difficulty) => difficulty == Difficulty.Easy || IsDone(mission, difficulty - 1);
+        public int RewardFor(MissionDefinition mission, Difficulty difficulty) => Mathf.RoundToInt(mission.At(difficulty).Reward * (IsDone(mission, difficulty) ? _rules.RepeatedReward : 1));
 
-        public int RepairPrice => LastResult == null ? 0 : Economy.RepairCost(Tank, LastResult.Success ? LastResult.Reward : LastResult.Mission.Reward, !LastResult.Success, _rules);
+        public int RepairPrice => LastResult == null ? 0 : Economy.RepairCost(Tank, LastResult.Success ? LastResult.Reward : LastResult.Mission.At(LastResult.Difficulty).Reward, !LastResult.Success, _rules);
         /// <summary>The money is not enough, the workshop takes what there is.</summary>
         public bool EmergencyRepair => Money < RepairPrice;
         public int RefillPrice => Economy.RefillCost(Tank, _stock, _rules);
 
-        public void Begin(MissionDefinition mission) => _running = mission;
+        public void Begin(MissionDefinition mission, Difficulty difficulty = Difficulty.Easy) => (_running, _difficulty) = (mission, difficulty);
 
         /// <summary>The reward comes before the repair. A mission that is not running changes nothing.</summary>
         public void Finish(MissionResult result, VehicleCondition tank)
         {
             if (!_running) return;
             result.Mission = _running;
-            result.Reward = result.Success ? RewardFor(_running) : 0;
+            result.Difficulty = _difficulty;
+            result.Reward = result.Success ? RewardFor(_running, _difficulty) : 0;
             Money += result.Reward;
-            if (result.Success) _done.Add(_running.TextKey);
+            if (result.Success) _done.Add(Task(_running, _difficulty));
             LastResult = result;
             Tank = tank;
             foreach (var type in Free) Tank.Ammo[(int)type] = _stock[(int)type];

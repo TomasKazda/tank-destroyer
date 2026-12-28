@@ -31,6 +31,7 @@ namespace TankDestroyer.Game
         public int Selected { get; private set; }
         internal TextTable Texts => _texts ??= TextTable.Parse(TextSource.text);
         internal CampaignState Campaign => GameSession.Campaign;
+        public Difficulty Difficulty { get; private set; }
         internal MissionDefinition Mission => Missions[Selected].Mission;
 
         void Awake()
@@ -58,12 +59,16 @@ namespace TankDestroyer.Game
         void Start()
         {
             var debriefing = GameSession.ShowDebriefing && Campaign?.LastResult != null;
-            if (debriefing) Select(Campaign.LastResult.Mission);
+            if (debriefing) Select(Campaign.LastResult.Mission, Campaign.LastResult.Difficulty);
             Show(debriefing ? Page.Debriefing : Page.Menu);
             GameSession.ShowDebriefing = false;
         }
 
-        void Select(MissionDefinition mission) => Selected = Mathf.Max(0, Array.FindIndex(Missions, m => m.Mission == mission));
+        void Select(MissionDefinition mission, Difficulty difficulty)
+        {
+            Selected = Mathf.Max(0, Array.FindIndex(Missions, m => m.Mission == mission));
+            Difficulty = difficulty;
+        }
 
         public void Show(Page page)
         {
@@ -82,9 +87,10 @@ namespace TankDestroyer.Game
             _shownAt = Time.unscaledTime;
         }
 
-        internal void Choose(int mission)
+        internal void Choose(int mission, Difficulty difficulty)
         {
             Selected = mission;
+            Difficulty = difficulty;
             Show(Page.Base);
         }
 
@@ -92,6 +98,7 @@ namespace TankDestroyer.Game
         {
             GameSession.NewGame(Rules, Weapons.Stock);
             Selected = 0;
+            Difficulty = Difficulty.Easy;
             Show(Page.Base);
         }
 
