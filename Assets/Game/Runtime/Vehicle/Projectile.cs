@@ -11,6 +11,13 @@ namespace TankDestroyer.Game
         static Material _tracer;
         public static Material TracerMaterial => _tracer ? _tracer : _tracer = new Material(Shader.Find("Sprites/Default"));
 
+        static readonly System.Collections.Generic.List<Projectile> Flying = new();
+
+        public static bool InFlight(int shooterId) => Flying.Exists(shell => shell._shooterId == shooterId);
+
+        void OnEnable() => Flying.Add(this);
+        void OnDisable() => Flying.Remove(this);
+
         Rigidbody _ownBody;
         Vector3 _velocity;
         Shot _shot;
@@ -46,6 +53,7 @@ namespace TankDestroyer.Game
                 _shot.Distance += hit.distance;
                 Ballistics.Report(hit, direction, _shot, _shooterId);
                 Flash.Show(hit.point, _shot.Ammo == AmmoType.HighExplosive ? 1.8f : .7f, new Color(1f, .8f, .45f, .9f));
+                enabled = false; // out of the list at once
                 Destroy(gameObject);
                 return;
             }

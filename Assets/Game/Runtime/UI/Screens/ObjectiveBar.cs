@@ -13,6 +13,9 @@ namespace TankDestroyer.Game
         TMP_Text _text;
 
         public string Text => _text.text;
+        public bool IsShown => _box.gameObject.activeSelf;
+        /// <summary>The help is in the same place.</summary>
+        public bool Covered { get; set; }
 
         public void Init(CrewStation station)
         {
@@ -28,7 +31,7 @@ namespace TankDestroyer.Game
         {
             if (!_director) _director = FindAnyObjectByType<MissionDirector>();
             var shown = _director && _director.Mission;
-            _box.gameObject.SetActive(shown);
+            _box.gameObject.SetActive(shown && !Covered);
             if (!shown) return;
 
             var t = _station.Texts;

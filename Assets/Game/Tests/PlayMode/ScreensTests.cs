@@ -64,6 +64,9 @@ namespace TankDestroyer.Tests
             yield return Click("ToMenu"); yield return Click("NewGame"); yield return Click("Yes"); Assert.AreNotSame(campaign, GameSession.Campaign);
         }
 
+        [UnityTest] public IEnumerator Quitting_with_progress_asks_first()
+        { yield return Open(); yield return Click("NewGame"); yield return Click("ToMenu"); yield return Click("Quit"); Assert.AreEqual(BaseScreens.Page.QuitQuestion, Screens.Current); StringAssert.Contains("Postup se zatím neukládá", Shown); yield return Click("No"); Assert.AreEqual(BaseScreens.Page.Menu, Screens.Current); Assert.IsNotNull(GameSession.Campaign); }
+
         [UnityTest] public IEnumerator Combat_range_opens_from_the_menu_and_leads_back()
         {
             yield return Open(); yield return Click("Range"); for (var i = 0; i < 600 && !Object.FindAnyObjectByType<BattleSetup>(); i++) yield return null; Assert.IsNotNull(Object.FindAnyObjectByType<BattleSetup>()); yield return Ready();

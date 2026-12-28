@@ -129,6 +129,7 @@ namespace TankDestroyer.Game
         void MarkUnderCrosshair()
         {
             if (UnderCrosshair(false) is { } target) _station.Marks.Toggle(target.Id);
+            else if (_held >= 0) _station.Announce("periscope.hold_first"); // something is in the middle, but not identified yet
         }
 
         /// <summary>The spotted target closest to the middle of the periscope.</summary>

@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>Everything outside the battle. Shows one page at a time and builds it anew from the state of the campaign.</summary>
     public sealed class BaseScreens : MonoBehaviour
     {
-        public enum Page { Menu, NewGameQuestion, Base, Briefing, Debriefing }
+        public enum Page { Menu, NewGameQuestion, QuitQuestion, Base, Briefing, Debriefing }
 
         [Serializable] public struct MissionCard { public MissionDefinition Mission; public Texture2D Picture; }
 
@@ -59,8 +59,8 @@ namespace TankDestroyer.Game
         {
             var debriefing = GameSession.ShowDebriefing && Campaign?.LastResult != null;
             if (debriefing) Select(Campaign.LastResult.Mission);
-            Show(debriefing ? Page.Debriefing : GameSession.ShowBase && Campaign != null ? Page.Base : Page.Menu);
-            GameSession.ShowDebriefing = GameSession.ShowBase = false;
+            Show(debriefing ? Page.Debriefing : Page.Menu);
+            GameSession.ShowDebriefing = false;
         }
 
         void Select(MissionDefinition mission) => Selected = Mathf.Max(0, Array.FindIndex(Missions, m => m.Mission == mission));
@@ -74,6 +74,7 @@ namespace TankDestroyer.Game
             {
                 case Page.Menu: MenuScreen.Build(this, _page); break;
                 case Page.NewGameQuestion: MenuScreen.BuildQuestion(this, _page); break;
+                case Page.QuitQuestion: MenuScreen.BuildQuit(this, _page); break;
                 case Page.Base: BaseScreen.Build(this, _page); break;
                 case Page.Briefing: BriefingScreen.Build(this, _page); break;
                 case Page.Debriefing: DebriefScreen.Build(this, _page); break;

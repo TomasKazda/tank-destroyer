@@ -16,10 +16,7 @@ namespace TankDestroyer.Game
         public static MissionDefinition Mission { get; private set; }
         /// <summary>The base opens with the debriefing of the last mission.</summary>
         public static bool ShowDebriefing { get; set; }
-        /// <summary>The base opens with the choice of missions instead of the menu.</summary>
-        public static bool ShowBase { get; set; }
 
-        public static event Action<MissionDefinition> MissionStarted;
         public static event Action<MissionResult> MissionFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -27,8 +24,7 @@ namespace TankDestroyer.Game
         {
             Campaign = null;
             Mission = null;
-            ShowDebriefing = ShowBase = false;
-            MissionStarted = null;
+            ShowDebriefing = false;
             MissionFinished = null;
         }
 
@@ -39,7 +35,6 @@ namespace TankDestroyer.Game
             if (!Campaign.CanStart) return;
             Mission = mission;
             Campaign.Begin(mission);
-            MissionStarted?.Invoke(mission);
             Load("Mission");
         }
 
@@ -58,7 +53,7 @@ namespace TankDestroyer.Game
         public static void OpenMenu()
         {
             Mission = null;
-            ShowDebriefing = ShowBase = false;
+            ShowDebriefing = false;
             Load("Base");
         }
 

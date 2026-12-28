@@ -38,6 +38,15 @@ namespace TankDestroyer.Game
             return found;
         }
 
+        /// <summary>Ground or a building in the way; vehicles do not count, nor does the target itself.</summary>
+        public static bool LandBetween(Vector3 from, Vector3 to, Transform target)
+        {
+            var count = Physics.RaycastNonAlloc(from, (to - from).normalized, Buffer, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+                if (!Buffer[i].rigidbody && !Buffer[i].transform.IsChildOf(target)) return true;
+            return false;
+        }
+
         public static void Report(in RaycastHit hit, Vector3 direction, in Shot shot, int shooterId) =>
             hit.collider.GetComponentInParent<IHittable>()?.OnHit(new HitInfo
             {

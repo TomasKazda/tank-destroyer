@@ -64,7 +64,7 @@ help.common;1 2 3 role | X motor | H držet pozici | F režim palby | T sledovat
 help.driver;W S plyn a zpátečka | A D zatáčení | mezerník brzda | Q E režim motoru | myš rozhlížení | kolečko vzdálenost
 help.gunner;myš míření | levé tlačítko kanón | mezerník kulomet | Q E druh munice | kolečko nebo pravé tlačítko přiblížení
 help.map;levé tlačítko bod trasy nebo označení nepřítele | pravé tlačítko smaže poslední bod | mezerník smaže trasu | G přijme navrženou trasu | W A S D posun | kolečko přiblížení | Tab periskop
-help.periscope;myš rozhlížení | levé tlačítko označí cíl | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený označený cíl se přesně zaměří | Tab mapa
+help.periscope;myš rozhlížení | levé tlačítko označí cíl | kolečko přiblížení až 16× | pravé tlačítko přiblížení a zpět | podržený cíl se rozpozná, označený se přesně zaměří | Tab mapa
 end.obstacle_ahead;Zastavil, vpředu není kudy jet
 crew.under_fire_engine_off;Pod palbou, motor stojí
 recovery.done;Tank vyproštěn
@@ -192,7 +192,7 @@ mission.end.noweapon;Tank už nemá čím cíl zničit.
 mission.end.abandoned;Tank nemohl střílet ani jet, posádka ho opustila.
 mission.end.bridgecrossed;Hlavní tank přejel most.
 mission.end.withdrawn;Stáhli jste se z mise.
-mission.advice.success;Tank před další misí oprav na základně.
+mission.advice.success;Na základně vyber další misi.
 mission.advice.nomovement;Příště: šetři sady na motor a kryj záď, pásy jdou opravit bez sady.
 mission.advice.noweapon;Příště: v panelu C zakaž střelci plýtvat municí a kryj čelo věže.
 mission.advice.abandoned;Příště: natáčej k nepříteli čelo a poškozený tank oprav v krytu, klávesou R.
@@ -275,9 +275,9 @@ debrief.retry;Zkusit znovu
 debrief.to_base;Zpět na základnu
 mission.findanddestroy.title;Najdi a znič
 mission.findanddestroy.goal;Znič skryté odpalovací stanoviště
-mission.findanddestroy.hint1;Stanoviště se samo neukáže, hledej ho periskopem na východě.
-mission.findanddestroy.hint2;Bezpečnou trasu navrhne navigátor na mapě.
-mission.findanddestroy.hint3;Nejlépe ho zničí dvě tříštivé střely, stačí i čtyři průbojné.
+mission.findanddestroy.hint1;Skrývá se někde v červeném kruhu na mapě.
+mission.findanddestroy.hint2;V periskopu ho podrž chvíli uprostřed, pak ho označ.
+mission.findanddestroy.hint3;Zničí ho dvě tříštivé střely, stačí i čtyři průbojné. Bezpečnou trasu navrhne navigátor.
 mission.holdthebridge.title;Uzavři průjezd
 mission.holdthebridge.goal;Zabraň hlavnímu tanku přejet most
 mission.holdthebridge.hint1;Tři vlny přijedou ze dvou směrů, hlavní tank v poslední.
@@ -295,3 +295,8 @@ log.map;mapa
 log.periscope;periskop
 log.hit;Zásah našeho tanku: {0}
 log.end;Konec mise: {0} Vyřazeno {1} z {2}, zásahy {3} z {4}.
+periscope.hold_first;Nejdřív cíl chvíli podrž uprostřed
+menu.quit_question;Opravdu skončit?
+menu.quit_question.detail;Postup se zatím neukládá, po vypnutí hry o něj přijdeš.
+menu.quit_question.yes;Ano, skončit
+log.quit;Hra ukončena

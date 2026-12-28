@@ -38,11 +38,11 @@ Menu, základna, dvě mise v lehké obtížnosti, vyhodnocení s důvodem a rado
 
 Každou misi odehrála třikrát bez hráče.
 
-- Najdi a znič 1: splněno za 138 s, vyřazeno 2 z 2
-- Najdi a znič 2: splněno za 132 s, vyřazeno 2 z 2
-- Najdi a znič 3: splněno za 116 s, vyřazeno 2 z 2
-- Uzavři průjezd 1: splněno za 259 s, vyřazeno 3 z 4
-- Uzavři průjezd 2: splněno za 247 s, vyřazeno 2 z 4
-- Uzavři průjezd 3: splněno za 335 s, vyřazeno 2 z 4
+- Najdi a znič 1: splněno za 156 s, vyřazeno 2 z 2
+- Najdi a znič 2: splněno za 98 s, vyřazeno 2 z 2
+- Najdi a znič 3: splněno za 127 s, vyřazeno 2 z 2
+- Uzavři průjezd 1: splněno za 233 s, vyřazeno 3 z 4
+- Uzavři průjezd 2: splněno za 259 s, vyřazeno 3 z 4
+- Uzavři průjezd 3: splněno za 251 s, vyřazeno 3 z 4
 
 Automat přitom věděl, kde stanoviště hledat. Člověku bude hledání trvat déle. Když tank u mostu stál za vysokým náspem a neviděl na něj, hlavní tank projel, takže prohrát jde také.

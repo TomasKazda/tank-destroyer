@@ -78,8 +78,8 @@ public static class BuildMissionMap
             piece.GetComponent<Renderer>().sharedMaterial = water;
             piece.AddComponent<Water>();
         }
-        map.Box("Bridge", new Vector3(BridgeX, RoadLevel - .37f, BridgeZ), new Vector3(12, .8f, 2 * BridgeHalf), wall);
-        for (var side = -1; side <= 1; side += 2) map.Box("Rail", new Vector3(BridgeX + side * 6.1f, RoadLevel + .4f, BridgeZ), new Vector3(.3f, 1.1f, 2 * BridgeHalf), wall);
+        map.Box("Bridge", new Vector3(BridgeX, RoadLevel - .37f, BridgeZ), new Vector3(16, .8f, 2 * BridgeHalf), wall);
+        for (var side = -1; side <= 1; side += 2) map.Box("Rail", new Vector3(BridgeX + side * 8.1f, RoadLevel + .4f, BridgeZ), new Vector3(.3f, 1.1f, 2 * BridgeHalf), wall);
 
         for (var x = 0; x < 4; x++) // village at the southern road
         for (var z = 0; z < 3; z++)

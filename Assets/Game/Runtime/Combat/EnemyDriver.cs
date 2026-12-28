@@ -6,7 +6,7 @@ namespace TankDestroyer.Game
     /// <summary>Where an enemy drives in each state. Uses the same inputs and the same paths as the crew driver.</summary>
     public sealed class EnemyDriver
     {
-        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20;
+        const float Reached = 6, OrbitStepDeg = 30, NewGoalSeconds = 8, RetreatStep = 120, SearchStop = 30, RetrySeconds = .5f, RetreatTurnDeg = 40, HaltSeconds = 10, MoveSeconds = 12, BoredSeconds = 20, BackOffSeconds = 2.5f;
 
         readonly EnemySpec _spec;
         readonly TankChassis _chassis;
@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         readonly PathDriver _path;
         readonly ProgressWatch _watch = new();
         Vector3? _goal;
-        float _goalAge, _halted, _moved, _idle;
+        float _goalAge, _halted, _moved, _idle, _backOff;
         int _next, _side = 1, _failed;
 
         public EnemyDriver(EnemySpec spec, TankChassis chassis)
@@ -36,11 +36,18 @@ namespace TankDestroyer.Game
         {
             var dt = Time.fixedDeltaTime;
             _goalAge += dt;
+            if (_backOff > 0)
+            {
+                _backOff -= dt;
+                return new DriveInput { Throttle = -.7f, Steer = .6f * _side };
+            }
             var drive = _spec.Style == EnemyStyle.Fixed ? new DriveInput { Brake = true } : Decide(state, player, path);
             var stuck = _watch.Tick(dt, _transform.position, Mathf.Abs(drive.Throttle) > .1f);
             if (!stuck) return drive;
             _goal = null; // try something else than the same wall
             _side = -_side;
+            _watch.Reset();
+            _backOff = BackOffSeconds;
             if (_spec.Style == EnemyStyle.Patrol) _next++;
             return new DriveInput { Brake = true };
         }

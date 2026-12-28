@@ -83,6 +83,45 @@ namespace TankDestroyer.Tests
             yield return Tap(Keys.escapeKey); yield return Tap(Keys.escapeKey); yield return Tap(Keys.uKey); Assert.IsTrue(pause.IsPaused, "a new pause asks again"); yield return Tap(Keys.uKey); yield return Seconds(.2f); Assert.IsFalse(pause.IsPaused); CollectionAssert.AreEqual(new[] { MissionEnd.Withdrawn }, _ends); Assert.Greater(Time.timeScale, 0);
         }
 
+        [UnityTest] public IEnumerator Last_shell_wins_when_it_hits()
+        {
+            yield return Mission(MissionGoal.DestroySite); foreach (var type in new[] { AmmoType.ArmorPiercing, AmmoType.Heat, AmmoType.HighExplosive }) while (Turret.Ammo.Count(type) > (type == AmmoType.HighExplosive ? 1 : 0)) Turret.Ammo.TryUse(type); _director.Site.Health.OnHit(new HitInfo { Shot = new Shot { Ammo = AmmoType.HighExplosive } });
+            Turret.Weapons = Object.Instantiate(Turret.Weapons); Turret.Weapons.SpreadDeg = 0; var target = _director.Site.AimPoint + Vector3.down * .8f; Station.GetComponent<CameraRig>().LookAt(target); Time.timeScale = 5; yield return Seconds(8); yield return Hold(Mouse.leftButton); yield return LetGo(Mouse.leftButton); yield return Seconds(3); Assert.AreEqual(1, _ends.Count); Assert.AreEqual(MissionEnd.Success, _ends[0]);
+        }
+
+        [UnityTest] public IEnumerator Passing_scout_does_not_make_an_immobile_tank_lose()
+        {
+            yield return Mission(MissionGoal.DestroySite); _director.Site.transform.position = new Vector3(0, 0, 450); _director.Site.GetComponent<Rigidbody>().position = new Vector3(0, 0, 450); Physics.SyncTransforms(); Health.Kits = 0; Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(1); Assert.AreEqual(0, _ends.Count);
+            var scout = Enemy("EnemyTank", new Vector3(0, 0, 200), 90); yield return Seconds(8); Assert.AreEqual(0, _ends.Count); Object.Destroy(scout.gameObject); Box("Hill", new Vector3(0, 5, 100), new Vector3(200, 10, 5)); yield return Seconds(2); Assert.AreEqual(0, _ends.Count, "not at once"); yield return Seconds(5); CollectionAssert.AreEqual(new[] { MissionEnd.NoMovement }, _ends);
+        }
+
+        [UnityTest] public IEnumerator Main_tank_that_cannot_get_anywhere_is_stopped()
+        {
+            yield return Mission(MissionGoal.HoldBridge, Group("EnemyMainTank", 1, new Vector3(500, 0, 300), new Vector3(500, 0, -400))); yield return Seconds(3); for (var side = 0; side < 4; side++) Box("Wall", _director.MainTank.transform.position + Quaternion.Euler(0, side * 90, 0) * new Vector3(0, 2, 8), new Vector3(20, 4, 1), Quaternion.Euler(0, side * 90, 0));
+            yield return Seconds(40); Assert.AreEqual(0, _ends.Count); yield return Until(() => _ends.Count > 0, 80, "stuck for good"); Assert.AreEqual(MissionEnd.Success, _ends[0]);
+        }
+
+        [UnityTest] public IEnumerator Blocked_main_tank_backs_off_and_goes_around()
+        {
+            yield return Mission(MissionGoal.HoldBridge, Group("EnemyMainTank", 1, new Vector3(500, 0, 200), new Vector3(500, 0, -290))); yield return Seconds(1); Box("Post", new Vector3(500.5f, 1.5f, 150), new Vector3(3, 3, 1)); // not in the navigation
+            yield return Until(() => _director.MainTank.transform.position.z < 100, 90, "past the post");
+        }
+
+        [UnityTest] public IEnumerator Help_hides_the_objective()
+        { yield return Mission(MissionGoal.DestroySite); var hud = Station.GetComponent<Hud>(); yield return Frame(); Assert.IsTrue(hud.Objective.IsShown); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsFalse(hud.Objective.IsShown); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(hud.Objective.IsShown); }
+
+        [UnityTest] public IEnumerator Map_shows_where_to_search_but_not_the_place()
+        {
+            yield return Mission(MissionGoal.DestroySite); var area = _director.SearchArea.Value; foreach (var place in _director.Mission.SitePlaces) Assert.Less(Flat(area.centre, place), area.radius - 20); Assert.Greater(Flat(area.centre, _director.Site.transform.position) + area.radius, 60);
+            yield return Mission(MissionGoal.HoldBridge); Assert.IsNull(_director.SearchArea);
+        }
+
+        [UnityTest] public IEnumerator Clicking_a_target_too_early_says_what_to_do()
+        {
+            yield return Field(CrewRole.Navigator); Station.ToggleNavigatorView(); Time.timeScale = .2f; yield return Frame(); var site = Enemy("EnemyLauncher", new Vector3(0, 0, 500)); var rig = Station.GetComponent<CameraRig>(); rig.LookAt(site.AimPoint); yield return Seconds(.1f); var said = new List<string>(); Station.Announced += said.Add;
+            yield return Tap(Mouse.leftButton); CollectionAssert.Contains(said, "Nejdřív cíl chvíli podrž uprostřed"); said.Clear(); rig.LookAt(new Vector3(500, 2, 0)); yield return Seconds(.1f); yield return Tap(Mouse.leftButton); Assert.IsEmpty(said);
+        }
+
         [UnityTest] public IEnumerator Objective_is_on_the_screen()
         {
             yield return Mission(MissionGoal.HoldBridge, Group("EnemyTank", 1, new Vector3(0, 0, 700)), Group("EnemyMainTank", 2, new Vector3(500, 0, 300), new Vector3(500, 0, -290))); var bar = Station.GetComponent<Hud>().Objective; yield return Frame(); StringAssert.Contains("Zabraň hlavnímu tanku přejet most", bar.Text); StringAssert.Contains("Vlna 1 ze 2", bar.Text); StringAssert.Contains("Hlavní tank ještě nepřijel", bar.Text);

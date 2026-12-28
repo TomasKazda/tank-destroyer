@@ -19,15 +19,25 @@ namespace TankDestroyer.Game
                 else s.NewGame();
             }, !playing);
             s.Button(page, "Range", s.Text("menu.range"), X, 588, Width, GameSession.OpenRange);
-            s.Button(page, "Quit", s.Text("menu.quit"), X, 672, Width, Application.Quit);
+            s.Button(page, "Quit", s.Text("menu.quit"), X, 672, Width, () =>
+            {
+                if (playing) s.Show(BaseScreens.Page.QuitQuestion);
+                else Application.Quit();
+            });
         }
 
-        public static void BuildQuestion(BaseScreens s, Transform page)
+        public static void BuildQuestion(BaseScreens s, Transform page) =>
+            Question(s, page, s.Text("menu.lose_progress"), s.Text("menu.lose_progress.detail", s.Campaign?.Money ?? 0), s.Text("menu.lose_progress.yes"), s.NewGame);
+
+        public static void BuildQuit(BaseScreens s, Transform page) =>
+            Question(s, page, s.Text("menu.quit_question"), s.Text("menu.quit_question.detail"), s.Text("menu.quit_question.yes"), Application.Quit);
+
+        static void Question(BaseScreens s, Transform page, string title, string detail, string yes, System.Action confirm)
         {
             var box = BaseScreens.Box(page, "Question", 510, 370, 900, 300, .9f);
-            BaseScreens.Label(box, $"<b>{s.Text("menu.lose_progress")}</b>", 40, 40, 820, 32, align: TextAlignmentOptions.Top);
-            BaseScreens.Label(box, s.Text("menu.lose_progress.detail", s.Campaign?.Money ?? 0), 40, 100, 820, 24, Ui.Dim, TextAlignmentOptions.Top);
-            s.Button(box, "Yes", s.Text("menu.lose_progress.yes"), 40, 196, 400, s.NewGame);
+            BaseScreens.Label(box, $"<b>{title}</b>", 40, 40, 820, 32, align: TextAlignmentOptions.Top);
+            BaseScreens.Label(box, detail, 40, 100, 820, 24, Ui.Dim, TextAlignmentOptions.Top);
+            s.Button(box, "Yes", yes, 40, 196, 400, confirm);
             s.Button(box, "No", s.Text("menu.lose_progress.no"), 460, 196, 400, () => s.Show(BaseScreens.Page.Menu), true);
         }
     }

@@ -25,6 +25,7 @@ namespace TankDestroyer.Game
         Camera _camera;
         RawImage _image;
         MapOverlay _overlay;
+        MissionDirector _director;
         MapProjection _projection = new() { MetersPerView = 300 };
 
         /// <summary>The navigator's safe way is drawn.</summary>
@@ -165,6 +166,7 @@ namespace TankDestroyer.Game
             }
 
             DrawOffer(tank);
+            DrawSearchArea();
             foreach (var wreck in BattleRegistry.Active.Wrecks)
                 if (wreck) _overlay.Diamond(WorldToScreen(wreck.position), 7 * PixelScale, Wreck);
 
@@ -188,6 +190,20 @@ namespace TankDestroyer.Game
                 _overlay.Diamond(at, 10 * PixelScale, Enemy);
             }
             _overlay.Arrow(tank, new Vector2(transform.forward.x, transform.forward.z), 14 * PixelScale, Own);
+        }
+
+        void DrawSearchArea()
+        {
+            const int sides = 48;
+            if (!_director) _director = FindAnyObjectByType<MissionDirector>();
+            if (!_director || _director.SearchArea is not { } area || !_director.Site || !_director.Site.Alive || _navigator.IsSpotted(_director.Site.Id)) return;
+            var previous = WorldToScreen(area.centre + Vector3.forward * area.radius);
+            for (var i = 1; i <= sides; i++)
+            {
+                var next = WorldToScreen(area.centre + Quaternion.Euler(0, 360f * i / sides, 0) * Vector3.forward * area.radius);
+                if (i % 2 == 0) _overlay.Line(previous, next, 3 * PixelScale, Enemy);
+                previous = next;
+            }
         }
 
         void DrawOffer(Vector2 tank)

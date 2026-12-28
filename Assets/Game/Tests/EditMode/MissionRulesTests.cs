@@ -37,6 +37,9 @@ namespace TankDestroyer.Tests
             }
         }
 
+        [Test] public void Last_shell_still_counts_while_it_flies()
+        { foreach (var goal in new[] { DestroySite, HoldBridge }) { Assert.AreEqual(None, End(goal, v => { v.Shells = 0; v.ShellInFlight = true; return v; })); Assert.AreEqual(None, End(goal, v => { v.CannonWorks = false; v.Kits = 0; v.ShellInFlight = true; return v; })); } }
+
         [Test] public void Withdrawal_and_abandoned_tank_have_their_own_reasons()
         { Assert.AreEqual(Withdrawn, End(DestroySite, v => { v.Withdrawn = true; return v; })); Assert.AreEqual(Abandoned, End(HoldBridge, v => { v.Abandoned = true; v.CannonWorks = false; v.Kits = 0; return v; })); }
 

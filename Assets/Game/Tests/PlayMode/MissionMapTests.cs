@@ -87,6 +87,12 @@ namespace TankDestroyer.Tests
             var start = Time.fixedTime; yield return Until(() => _director.Result != MissionEnd.None, 300, "crossing"); Assert.AreEqual(MissionEnd.BridgeCrossed, _director.Result); Assert.That(Time.fixedTime - start, Is.InRange(80f, 240f)); yield return Leave();
         }
 
+        [UnityTest] public IEnumerator Wreck_on_the_bridge_does_not_close_it()
+        {
+            yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position + Vector3.forward * 30; var enemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/EnemyTank.prefab"), bridge + Vector3.up * .3f, Quaternion.Euler(0, 90, 0)).GetComponent<EnemyVehicle>(); enemy.Path = new Vector3[0]; yield return Seconds(1); enemy.Health.Parts.Damage(VehiclePart.Cannon, 2); enemy.Health.Parts.Damage(VehiclePart.Engine, 2);
+            yield return Seconds(1); Assert.IsFalse(enemy.Alive); yield return Seconds(12); yield return null; Assert.IsTrue(!enemy, "pushed off the bridge"); yield return Seconds(1); Way(new Vector3(40, 0, 160), new Vector3(40, 0, -20)); yield return Leave();
+        }
+
         [UnityTest] public IEnumerator Nobody_sees_the_player_at_the_start([Values("FindAndDestroy", "HoldTheBridge")] string name)
         { yield return Load(name); for (var i = 0; i < 10; i++) { yield return Seconds(1); foreach (var e in Object.FindObjectsByType<EnemyVehicle>()) Assert.IsFalse(e.SeesPlayer, e.name); } Assert.AreEqual(MissionEnd.None, _director.Result); Assert.Greater(_tank.transform.up.y, .98f); yield return Leave(); }
 

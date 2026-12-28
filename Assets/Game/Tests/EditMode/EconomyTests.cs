@@ -43,6 +43,9 @@ namespace TankDestroyer.Tests
         [Test] public void Second_success_of_the_same_mission_pays_half()
         { Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.IsTrue(_state.IsDone(_find)); Assert.AreEqual(500, _state.RewardFor(_find)); Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(1500, _state.Money); Play(_hold, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Assert.AreEqual(2500, _state.Money); }
 
+        [Test] public void Repair_after_a_repeated_success_is_measured_by_what_was_earned()
+        { Play(_find, MissionEnd.Success, VehicleCondition.Fresh(Stock)); Play(_find, MissionEnd.Success, Wreck()); Assert.AreEqual(500, _state.LastResult.Reward); Assert.AreEqual(200, _state.RepairPrice); }
+
         [Test] public void Mission_is_paid_only_once()
         { _state.Begin(_find); var r = new MissionResult { End = MissionEnd.Success }; _state.Finish(r, VehicleCondition.Fresh(Stock)); _state.Finish(r, Wreck()); Assert.AreEqual(1000, _state.Money); Assert.IsTrue(_state.CanStart); }
 

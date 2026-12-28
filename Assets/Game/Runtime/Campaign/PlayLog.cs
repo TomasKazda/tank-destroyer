@@ -30,6 +30,14 @@ namespace TankDestroyer.Game
             GameSession.MissionFinished += OnFinished;
         }
 
+        /// <summary>Somebody who gives up in the middle is the most interesting record of all.</summary>
+        void OnApplicationQuit()
+        {
+            if (Texts == null) return;
+            if (_station) Write(_book.RolesUntil(Time.time));
+            Write(Texts.Get("log.quit"));
+        }
+
         void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnScene;
@@ -51,7 +59,7 @@ namespace TankDestroyer.Game
                 return;
             }
 
-            _book.StartMission(Time.realtimeSinceStartup, _station.Role);
+            _book.StartMission(Time.time, _station.Role);
             Write(GameSession.Mission ? Texts.Get("log.mission", Texts.Get(GameSession.Mission.TextKey + ".title")) : Texts.Get("log.range"));
             _health = _station.GetComponent<VehicleHealth>();
             _station.RoleChanged += OnRole;
@@ -71,7 +79,7 @@ namespace TankDestroyer.Game
 
         void OnRole(CrewRole from, CrewRole to)
         {
-            _book.SwitchRole(Time.realtimeSinceStartup, to);
+            _book.SwitchRole(Time.time, to);
             var name = Texts.Get("role." + to.ToString().ToLowerInvariant());
             Write(to == CrewRole.Navigator ? $"{name}, {Texts.Get(_station.OnMap ? "log.map" : "log.periscope")}" : name);
         }
@@ -86,7 +94,7 @@ namespace TankDestroyer.Game
         void OnFinished(MissionResult result)
         {
             Write(Texts.Get("log.end", Texts.Get("mission.end." + result.End.ToString().ToLowerInvariant()), result.Knocked, result.Enemies, result.Hits, result.Shots));
-            Write(_book.RolesUntil(Time.realtimeSinceStartup));
+            Write(_book.RolesUntil(Time.time));
         }
 
         void Write(string text)

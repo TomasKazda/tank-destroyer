@@ -15,6 +15,9 @@ namespace TankDestroyer.Core
             _minMeters = minMeters;
         }
 
+        /// <summary>Counts from the beginning, after something was done about it.</summary>
+        public void Reset() => _anchor = null;
+
         public bool Tick(float dt, Vector3 position, bool wantsToMove)
         {
             if (!wantsToMove || _anchor is not { } anchor || Vector3.Distance(anchor, position) >= _minMeters)

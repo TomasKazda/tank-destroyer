@@ -8,6 +8,8 @@ namespace TankDestroyer.Core
         public bool SiteDestroyed, SiteInSight;
         public float DistanceToSite;
         public bool MainTankOut, MainTankImmobile, MainTankRetreats, MainTankCrossed;
+        /// <summary>One of ours has not landed yet, it may still decide.</summary>
+        public bool ShellInFlight;
         public bool Abandoned, Withdrawn, EngineWorks, CannonWorks;
         public int Kits, Shells;
     }
@@ -24,6 +26,7 @@ namespace TankDestroyer.Core
             if (bridge ? v.MainTankOut || v.MainTankImmobile || v.MainTankRetreats : v.SiteDestroyed) return MissionEnd.Success;
             if (v.Abandoned) return MissionEnd.Abandoned;
             if (v.Withdrawn) return MissionEnd.Withdrawn;
+            if (v.ShellInFlight) return MissionEnd.None;
             if (v.Shells <= 0 || !v.CannonWorks && v.Kits <= 0) return MissionEnd.NoWeapon;
 
             // Only a lost engine is for good, a track can always be mended.

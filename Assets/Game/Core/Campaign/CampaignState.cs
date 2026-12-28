@@ -43,7 +43,7 @@ namespace TankDestroyer.Core
         public bool IsDone(MissionDefinition mission) => _done.Contains(mission.TextKey);
         public int RewardFor(MissionDefinition mission) => Mathf.RoundToInt(mission.Reward * (IsDone(mission) ? _rules.RepeatedReward : 1));
 
-        public int RepairPrice => LastResult == null ? 0 : Economy.RepairCost(Tank, LastResult.Mission.Reward, !LastResult.Success, _rules);
+        public int RepairPrice => LastResult == null ? 0 : Economy.RepairCost(Tank, LastResult.Success ? LastResult.Reward : LastResult.Mission.Reward, !LastResult.Success, _rules);
         /// <summary>The money is not enough, the workshop takes what there is.</summary>
         public bool EmergencyRepair => Money < RepairPrice;
         public int RefillPrice => Economy.RefillCost(Tank, _stock, _rules);

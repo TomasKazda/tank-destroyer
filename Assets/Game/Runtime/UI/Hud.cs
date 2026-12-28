@@ -238,6 +238,7 @@ namespace TankDestroyer.Game
 
         void LateUpdate()
         {
+            Objective.Covered = HelpOpen;
             ShowCrew();
             ShowBattle();
             ShowOptics();
