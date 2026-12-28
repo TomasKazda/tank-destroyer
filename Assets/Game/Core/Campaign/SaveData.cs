@@ -12,6 +12,8 @@ namespace TankDestroyer.Core
         public int Version;
         public int Money;
         public string[] Done = Array.Empty<string>();
+        /// <summary>Paid lessons; missing in saves from before them.</summary>
+        public string[] Lessons = Array.Empty<string>();
         public GarageData Garage = new();
         public VehicleCondition Tank;
         /// <summary>The last mission, empty before the first one.</summary>

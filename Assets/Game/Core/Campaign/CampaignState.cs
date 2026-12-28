@@ -24,7 +24,7 @@ namespace TankDestroyer.Core
 
         readonly EconomyRules _rules;
         readonly int[] _stock;
-        readonly HashSet<string> _done = new();
+        readonly HashSet<string> _done = new(), _lessons = new();
         MissionDefinition _running;
         Difficulty _difficulty;
 
@@ -37,7 +37,7 @@ namespace TankDestroyer.Core
             Tank = VehicleCondition.Fresh(stock);
         }
 
-        /// <summary>"repair" or "refill" and how much, or "downgrade" and the level left.</summary>
+        /// <summary>"repair" or "refill" and how much, or "downgrade" and the level left. "lesson" and "lessons" bring money, their amount is negative.</summary>
         public event Action<string, int> Paid;
 
         /// <summary>What was bought or sold; the amount is negative for a sale.</summary>
@@ -74,6 +74,8 @@ namespace TankDestroyer.Core
             var save = new SaveData { Version = SaveData.Current, Money = Money, Garage = Garage.Data, Tank = Tank };
             save.Done = new string[_done.Count];
             _done.CopyTo(save.Done);
+            save.Lessons = new string[_lessons.Count];
+            _lessons.CopyTo(save.Lessons);
             if (_running) (save.Running, save.RunningDifficulty) = (_running.TextKey, _difficulty);
             if (LastResult is not { } last) return save;
             (save.LastMission, save.LastDifficulty, save.LastEnd, save.LastReward) = (last.Mission.TextKey, last.Difficulty, last.End, last.Reward);
@@ -88,6 +90,7 @@ namespace TankDestroyer.Core
             var state = new CampaignState(rules, stock, prices, combat) { Money = save.Money, Tank = save.Tank };
             state.Garage = state.Garage.With(save.Garage);
             state._done.UnionWith(save.Done);
+            state._lessons.UnionWith(save.Lessons ?? Array.Empty<string>());
             if (find(save.LastMission) is { } last && last) state.LastResult = new MissionResult
             {
                 Mission = last, Difficulty = save.LastDifficulty, End = save.LastEnd, Reward = save.LastReward,
@@ -97,6 +100,27 @@ namespace TankDestroyer.Core
             state.Begin(running, save.RunningDifficulty);
             state.Finish(new MissionResult { End = MissionEnd.Withdrawn }, save.Tank);
             return state;
+        }
+
+        public bool IsLessonDone(string lesson) => _lessons.Contains(lesson);
+
+        /// <summary>The tank and the last mission stay as they are, a lesson takes place with a borrowed copy.</summary>
+        /// <returns>What was paid; 0 = it had been paid before.</returns>
+        public int FinishLesson(string lesson, int reward) => Reward("lesson", new[] { (lesson, reward) });
+
+        /// <summary>All lessons that have not been paid yet, at once.</summary>
+        public int SkipLessons(IEnumerable<(string lesson, int reward)> all) => Reward("lessons", all);
+
+        int Reward(string what, IEnumerable<(string lesson, int reward)> lessons)
+        {
+            var total = 0;
+            foreach (var (lesson, reward) in lessons)
+                if (_lessons.Add(lesson)) total += reward;
+            if (total == 0) return 0;
+            Money += total;
+            Paid?.Invoke(what, -total);
+            Changed?.Invoke();
+            return total;
         }
 
         /// <summary>The reward comes before the repair. A mission that is not running changes nothing.</summary>

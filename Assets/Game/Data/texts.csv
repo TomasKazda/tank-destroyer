@@ -482,3 +482,5 @@ log.training;výcvik {0} {1} {2}
 log.loaded;Pokračuje uložená hra
 log.paid.downgrade;Oprava za stupeň vozidla, zbývá stupeň {0}
 downgrade.thinner;{0} {1:0} → {2:0} mm
+log.paid.lesson;Odměna za lekci {0}
+log.paid.lessons;Odměna za přeskočenou výuku {0}

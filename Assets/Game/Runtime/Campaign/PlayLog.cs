@@ -75,7 +75,7 @@ namespace TankDestroyer.Game
             if (_campaign == null) return;
             Write(Texts.Get(GameSession.Loaded ? "log.loaded" : "log.new_game"));
             _campaign.Traded += (item, price) => Write(Texts.Get(price < 0 ? "log.sold" : "log.bought", Name(item), Mathf.Abs(price), _campaign.Money));
-            _campaign.Paid += (what, amount) => Write(Texts.Get("log.paid." + what, amount));
+            _campaign.Paid += (what, amount) => Write(Texts.Get("log.paid." + what, Mathf.Abs(amount)));
         }
 
         /// <summary>"stupeň 2, ocel, čelo 170 mm, výcvik 1 2 1"</summary>

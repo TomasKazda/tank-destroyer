@@ -15,6 +15,12 @@ namespace TankDestroyer.Game
         /// <summary>The mission the battle scene should run; null = none chosen.</summary>
         public static MissionDefinition Mission { get; private set; }
         public static Difficulty Difficulty { get; private set; }
+        /// <summary>The lesson being played; never together with a mission.</summary>
+        public static LessonDefinition Lesson { get; private set; }
+        /// <summary>The base opens with the lessons, or with the workshop when the last lesson leads there.</summary>
+        public static LessonDefinition LastLesson { get; set; }
+        /// <summary>What the last lesson has just paid.</summary>
+        public static int LessonPaid { get; private set; }
         /// <summary>The base opens with the debriefing of the last mission.</summary>
         public static bool ShowDebriefing { get; set; }
 
@@ -25,6 +31,8 @@ namespace TankDestroyer.Game
         {
             Campaign = null;
             Mission = null;
+            Lesson = LastLesson = null;
+            LessonPaid = 0;
             Difficulty = Difficulty.Easy;
             ShowDebriefing = false;
             MissionFinished = null;
@@ -81,6 +89,31 @@ namespace TankDestroyer.Game
             ShowDebriefing = false;
             Campaign.Begin(mission, difficulty);
             Load("Mission");
+        }
+
+        /// <summary>Open to a damaged tank too, it gets a mended copy.</summary>
+        public static void StartLesson(LessonDefinition lesson)
+        {
+            if (Campaign == null || !lesson) return;
+            Lesson = lesson;
+            LessonPaid = 0;
+            ShowDebriefing = false;
+            Load("Mission");
+        }
+
+        /// <summary>Paid at once, whatever the player does with the last seconds.</summary>
+        public static void BookLesson()
+        {
+            if (Lesson) LessonPaid = Campaign.FinishLesson(Lesson.TextKey, Lesson.Reward);
+        }
+
+        /// <summary>Finished or given up.</summary>
+        public static void LeaveLesson()
+        {
+            if (!Lesson) return;
+            LastLesson = Lesson;
+            Lesson = null;
+            Load("Base");
         }
 
         /// <summary>Paid and saved the moment the mission is decided, whatever the player does with the last seconds.</summary>
