@@ -24,3 +24,13 @@
 ## Přání pro další etapy
 
 Zapsaná i v návrhu hry, část 17: výběr jazyka, povrchy staveb a krytů, úsporný režim pro slabší grafické karty.
+
+## Druhé hraní, na Těžkou, 28. 12. 2026
+
+Pronásledování vyhrané za 3:20, obrana mostu prohraná (hlavní tank přejel). Dojem: „Obrana mostu je teď opravdu hodně těžká. To je dobře.“ Obtížnost zůstává.
+
+| Dojem | Příčina | Změna |
+|---|---|---|
+| S vyřazeným motorem tank jede dál, nezabrzdí a oprava nezačne | Elektrický pohon (od stupně 2) při stojícím motoru přepsal sílu na pásech i s brzdou, tank klouzal stálou rychlostí. Stejně po vypnutí motoru klávesou X za jízdy | Brzdy fungují i bez motoru. Hlídá to test na stupních 1, 2 a 4 |
+
+Hláška „Průraz zdržel opravu“ zazněla při obraně mostu 26krát, patří do etapy 6.
