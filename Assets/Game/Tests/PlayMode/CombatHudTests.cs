@@ -29,6 +29,12 @@ namespace TankDestroyer.Tests
             yield return Seconds(10); yield return Frame(); Assert.AreEqual("", _hud.HitText);
         }
 
+        [UnityTest] public IEnumerator Grain_of_damaged_optics_does_not_touch_the_random_numbers_of_the_rules()
+        {
+            yield return Screen(CrewRole.Gunner); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.AreNotEqual(PartStatus.Ok, Health.Parts[VehiclePart.Optics]);
+            Random.InitState(5); var expected = Random.value; Random.InitState(5); yield return Frame(); Assert.AreEqual(expected, Random.value);
+        }
+
         [UnityTest] public IEnumerator Hits_on_the_enemy_are_reported_too()
         {
             yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Frame(); yield return Seconds(1); // the screen has to see it alive, one slow picture is longer than the whole fight

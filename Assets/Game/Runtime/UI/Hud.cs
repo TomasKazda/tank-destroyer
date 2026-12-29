@@ -385,7 +385,7 @@ namespace TankDestroyer.Game
             var disturbed = _rig.InOptics && _health.Parts[VehiclePart.Optics] != PartStatus.Ok;
             _noise.gameObject.SetActive(disturbed);
             _noise.color = new Color(1, 1, 1, _health.Parts.Works(VehiclePart.Optics) ? .6f : .95f);
-            if (disturbed) _noise.uvRect = new Rect(Random.value, Random.value, Screen.width / 384f, Screen.height / 384f);
+            if (disturbed) _noise.uvRect = new Rect(Chance.value, Chance.value, Screen.width / 384f, Screen.height / 384f);
             _crosshair.SetActive(_rig.InOptics);
             ShowPreciseAim();
             var aiming = _station.Role == CrewRole.Gunner;
