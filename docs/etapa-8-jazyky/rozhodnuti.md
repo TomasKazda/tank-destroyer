@@ -54,3 +54,4 @@ Rozbalený balíček jsem spustil s ruštinou, hra naběhla rusky a po zavření
 - **Stopa pásů** přirůstá po krocích pod středem pásu, takže není vidět, jak naskakuje.
 - **Hlasitost vlastního motoru:** výkon 100 %, normální 70 %, tichý 20 %. Pásy 100, 85 a 40 %, jinak by tichý motor přehlušily. Zvuk nepřátel se nemění.
 - **Obtížnost a výkon po úpravách:** Uzavři průjezd na Střední 13 z 16 (předtím 14), na Plné 102, 96, 95 a 98 fps. Obojí stejné jako dřív.
+- **Ikona hry** je z `docs/tankdestroyer.svg`. Po změně obrázku se spustí `AgentScripts/icon.sh`, potom `SetIcon.cs`, a hra se sestaví znovu.

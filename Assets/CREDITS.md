@@ -113,3 +113,5 @@ Domy, most, zátarasy, nepřátelská vozidla (`ArtSource/scripts/build_building
 
 Model tanku (`ArtSource/tank.blend`), stožár periskopu (`Mast.fbx`), textury tanku a zřícenina (`Ruin.fbx`) vznikly v tomto projektu.
 Písmo Liberation Sans patří k balíčku TextMesh Pro (SIL Open Font License).
+
+Ikonu hry (`Game/Pictures/Icon`, předloha `docs/tankdestroyer.svg`) dodal majitel hry.

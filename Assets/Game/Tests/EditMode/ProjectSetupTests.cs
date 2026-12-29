@@ -16,6 +16,16 @@ namespace TankDestroyer.Tests
         }
 
         [Test]
+        public void Game_has_its_own_icon_in_every_size()
+        {
+            var target = UnityEditor.Build.NamedBuildTarget.Standalone;
+            var icons = UnityEditor.PlayerSettings.GetIcons(target, UnityEditor.IconKind.Any);
+            Assert.IsNotEmpty(icons);
+            Assert.That(icons, Has.None.Null);
+            CollectionAssert.AreEqual(UnityEditor.PlayerSettings.GetIconSizes(target, UnityEditor.IconKind.Any), icons.Select(i => i.width));
+        }
+
+        [Test]
         public void Navigation_plans_for_a_tank_not_a_person()
         {
             var agent = UnityEngine.AI.NavMesh.GetSettingsByID(0);

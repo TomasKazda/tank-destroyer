@@ -31,7 +31,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Hits_on_the_enemy_are_reported_too()
         {
-            yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Seconds(1);
+            yield return Screen(); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 900)); yield return Frame(); yield return Seconds(1); // the screen has to see it alive, one slow picture is longer than the whole fight
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); Assert.AreEqual("Zásah: bez průrazu", _hud.HitText); // no waiting for a frame, the first one after a compilation is longer than the message lasts
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); Assert.AreEqual("Zásah: průraz, cíl už má poškození", _hud.HitText);
             for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); if (i == 1) Assert.AreEqual("Zásah: průraz, cíl těsně před vyřazením", _hud.HitText); }
