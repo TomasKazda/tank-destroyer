@@ -53,6 +53,12 @@ namespace TankDestroyer.Tests
             var empty = Rack(0, 0, 0); empty.SelectNext(1); Assert.AreEqual(ArmorPiercing, empty.Loaded); Assert.IsFalse(empty.TryUse(empty.Loaded));
         }
 
+        [Test] public void New_rack_keeps_what_the_crew_may_use_and_what_is_loaded()
+        {
+            var old = Rack(); old.SetPermission(Heat, CrewUse.Yes); old.SetPermission(HighExplosive, CrewUse.No); old.Select(Heat); var rack = Rack(); rack.Keep(old);
+            Assert.AreEqual(CrewUse.Yes, rack.Permission(Heat)); Assert.AreEqual(CrewUse.No, rack.Permission(HighExplosive)); Assert.AreEqual(Heat, rack.Loaded); var none = Rack(heat: 0); none.Keep(old); Assert.AreEqual(ArmorPiercing, none.Loaded);
+        }
+
         [Test] public void Next_type_is_loaded_when_one_runs_out()
         { var rack = Rack(heat: 1); rack.Select(Heat); Assert.IsTrue(rack.TryUse(Heat)); Assert.AreEqual(ArmorPiercing, rack.Loaded); Assert.AreEqual(0, rack.Count(Heat)); }
     }

@@ -83,6 +83,13 @@ namespace TankDestroyer.Game
             _turret.SpreadFactor = Spec.SpreadFactor;
             if (!_chassis.Engine.IsOn) _chassis.Engine.Toggle();
             foreach (var part in GetComponentsInChildren<Transform>(true)) part.gameObject.layer = LayerMask.NameToLayer("Enemy");
+            if (Spec.Style == EnemyStyle.Fixed) // a mission puts it on the map after the navigation was made
+            {
+                var banks = gameObject.AddComponent<NavMeshObstacle>();
+                banks.center = Vector3.up;
+                banks.size = new Vector3(5.4f, 2, 5.4f);
+                banks.carving = true;
+            }
         }
 
         void OnEnable()
@@ -265,7 +272,7 @@ namespace TankDestroyer.Game
             burnt.SetColor("_BaseColor", new Color(.06f, .06f, .06f));
             foreach (var part in GetComponentsInChildren<Renderer>()) part.SetPropertyBlock(burnt);
             BattleEvents.Destroy(this, _exploded || Spec.Kind == TargetKind.Structure);
-            if (Spec.Style != EnemyStyle.Fixed) // the launcher's banks are in the navigation from the start
+            if (Spec.Style != EnemyStyle.Fixed) // the launcher's banks have been cut out of the navigation since it appeared
             {
                 var obstacle = gameObject.AddComponent<NavMeshObstacle>();
                 obstacle.center = Vector3.up;

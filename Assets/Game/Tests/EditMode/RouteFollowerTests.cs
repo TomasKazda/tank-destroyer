@@ -27,6 +27,9 @@ namespace TankDestroyer.Tests
         [Test] public void Stops_within_4_m_of_the_last_point()
         { var d = Steer(new Vector3(0, 0, 3.9f), 0, true); Assert.IsTrue(d.Brake); Assert.AreEqual(0, d.Throttle); Assert.AreEqual(0, d.Steer); }
 
+        [Test] public void Vehicle_that_cannot_move_brakes_instead_of_dividing_by_its_speed()
+        { var d = RouteFollower.Steer(Vector3.zero, Vector3.forward, 0, new Vector3(0, 0, 50), false, 0); Assert.AreEqual(0, d.Throttle); Assert.IsTrue(d.Brake); }
+
         [Test] public void Watch_reports_a_stuck_tank_after_5_s()
         {
             var watch = new ProgressWatch(); var stuck = false; var t = 0f;

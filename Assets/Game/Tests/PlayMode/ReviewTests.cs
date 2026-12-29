@@ -66,6 +66,18 @@ namespace TankDestroyer.Tests
             health.Parts.Damage(VehiclePart.LeftTrack, 2); yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se otáčí jen ručně, R ji opraví", hud.GunnerText); health.Kits = 0; yield return Seconds(.1f); yield return Frame(); Assert.AreEqual("Věž se otáčí jen ručně, chybí opravná sada", hud.GunnerText);
         }
 
+        [UnityTest] public IEnumerator Nearest_thing_on_a_line_is_found_however_many_stand_behind_it()
+        {
+            for (var i = 0; i < 40; i++) Box("Wall", new Vector3(0, 2, 400 - i * 10), new Vector3(4, 4, 1)); yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
+            Assert.IsTrue(Ballistics.Raycast(new Vector3(0, 2, 0), Vector3.forward, 2000, null, out var hit)); Assert.AreEqual(9.5f, hit.distance, .01f); Assert.IsTrue(Ballistics.LandBetween(new Vector3(0, 2, 0), new Vector3(0, 2, 500), Track(new GameObject("Nobody")).transform));
+        }
+
+        [UnityTest] public IEnumerator Site_put_on_the_map_later_is_driven_around()
+        {
+            Box("Ground", new Vector3(0, -.5f, 0), new Vector3(300, 1, 300)); BuildNavMesh(); Assert.IsFalse(UnityEngine.AI.NavMesh.Raycast(Vector3.zero, new Vector3(0, 0, 90), out _, UnityEngine.AI.NavMesh.AllAreas));
+            var site = Enemy("EnemyLauncher", new Vector3(0, 0, 40)); site.Passive = true; yield return Seconds(2); yield return Frame(); Assert.IsTrue(UnityEngine.AI.NavMesh.Raycast(Vector3.zero, new Vector3(0, 0, 90), out _, UnityEngine.AI.NavMesh.AllAreas), "no straight way through the site");
+        }
+
         [UnityTest] public IEnumerator Route_goes_around_a_wreck_and_the_map_shows_it()
         {
             Box("Ground", new Vector3(0, -.5f, 0), new Vector3(300, 1, 300)); BuildNavMesh(); yield return PlayerOnly(CrewRole.Navigator); var enemy = Enemy("EnemyTank", new Vector3(0, 0, 40), 90); yield return Seconds(1); for (var i = 0; i < 4; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); }

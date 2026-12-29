@@ -21,14 +21,26 @@ namespace TankDestroyer.Game
 
     public static class Ballistics
     {
-        static readonly RaycastHit[] Buffer = new RaycastHit[16];
+        static RaycastHit[] Buffer = new RaycastHit[16];
+
+        /// <summary>Everything on the line, in no order. A full buffer may have left out the nearest one, so it grows and asks again.</summary>
+        static int Cast(Vector3 from, Vector3 direction, float distance)
+        {
+            var count = Physics.RaycastNonAlloc(from, direction, Buffer, distance, ~0, QueryTriggerInteraction.Ignore);
+            while (count == Buffer.Length)
+            {
+                Buffer = new RaycastHit[Buffer.Length * 2];
+                count = Physics.RaycastNonAlloc(from, direction, Buffer, distance, ~0, QueryTriggerInteraction.Ignore);
+            }
+            return count;
+        }
 
         /// <summary>First thing on the line that does not belong to the ignored body.</summary>
         public static bool Raycast(Vector3 from, Vector3 direction, float distance, Rigidbody ignore, out RaycastHit best)
         {
             best = default;
             var found = false;
-            var count = Physics.RaycastNonAlloc(from, direction, Buffer, distance, ~0, QueryTriggerInteraction.Ignore);
+            var count = Cast(from, direction, distance);
             for (var i = 0; i < count; i++)
             {
                 if (ignore && Buffer[i].rigidbody == ignore || found && Buffer[i].distance >= best.distance) continue;
@@ -41,7 +53,7 @@ namespace TankDestroyer.Game
         /// <summary>Ground or a building in the way; vehicles do not count, nor does the target itself.</summary>
         public static bool LandBetween(Vector3 from, Vector3 to, Transform target)
         {
-            var count = Physics.RaycastNonAlloc(from, (to - from).normalized, Buffer, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
+            var count = Cast(from, (to - from).normalized, Vector3.Distance(from, to));
             for (var i = 0; i < count; i++)
                 if (!Buffer[i].rigidbody && !Buffer[i].transform.IsChildOf(target)) return true;
             return false;

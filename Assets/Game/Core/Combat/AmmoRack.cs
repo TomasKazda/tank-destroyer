@@ -31,6 +31,13 @@ namespace TankDestroyer.Core
         public CrewUse Permission(AmmoType type) => _permission[(int)type];
         public void SetPermission(AmmoType type, CrewUse use) => _permission[(int)type] = use;
 
+        /// <summary>What the crew may use and what is loaded stay as on the rack this one replaces.</summary>
+        public void Keep(AmmoRack old)
+        {
+            Array.Copy(old._permission, _permission, Types);
+            Select(old.Loaded);
+        }
+
         public void Select(AmmoType type)
         {
             if (type != AmmoType.MachineGun && Count(type) > 0) Loaded = type;

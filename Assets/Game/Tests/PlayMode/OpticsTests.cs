@@ -53,6 +53,9 @@ namespace TankDestroyer.Tests
             Health.Parts.Damage(VehiclePart.Optics, 2); Station.SwitchTo(CrewRole.Gunner); yield return LookAt(enemy.AimPoint, .2f); Assert.IsFalse(_hud.Targets.Shows(enemy.Id), "nothing to read in destroyed optics");
         }
 
+        [UnityTest] public IEnumerator Optics_lost_in_another_seat_do_not_leave_the_periscope_open()
+        { yield return Periscope(); Station.SwitchTo(CrewRole.Driver); Health.Parts.Damage(VehiclePart.Optics, 2); Station.SwitchTo(CrewRole.Navigator); yield return Frame(); Assert.IsFalse(Station.OnPeriscope); Assert.IsTrue(Station.OnMap); }
+
         [UnityTest] public IEnumerator Marked_target_is_framed_even_when_the_gunner_may_not_shoot()
         { yield return Periscope(); var target = Target(new Vector3(0, 0, 250)); yield return LookAt(target.AimPoint, 1); yield return Tap(Mouse.leftButton); yield return LookAt(target.AimPoint, .1f); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); Assert.IsTrue(_hud.Targets.Framed(target.Id)); StringAssert.Contains("Označený cíl", _hud.Targets.TextOf(target.Id)); }
 

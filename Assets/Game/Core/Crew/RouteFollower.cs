@@ -19,6 +19,8 @@ namespace TankDestroyer.Core
             if (Mathf.Abs(angle) > PivotAngle)
                 return new DriveInput { Steer = Mathf.Sign(angle), Brake = Mathf.Abs(speedKmh) > 10 };
 
+            if (maxSpeedKmh <= 0) return new DriveInput { Brake = true }; // a lost track: a share of no speed is not a number
+
             var endSpeed = isLast ? 0 : CornerSpeed;
             var remaining = isLast ? distance - ArriveRadius / 2 : distance;
             var stopping = Mathf.Sqrt(endSpeed * endSpeed + 2 * Deceleration * remaining);
