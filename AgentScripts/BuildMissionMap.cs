@@ -79,7 +79,7 @@ public static class BuildMissionMap
             piece.AddComponent<Water>();
         }
         map.Box("Bridge", new Vector3(BridgeX, RoadLevel - .37f, BridgeZ), new Vector3(16, .8f, 2 * BridgeHalf), wall);
-        for (var side = -1; side <= 1; side += 2) map.Box("Rail", new Vector3(BridgeX + side * 8.1f, RoadLevel + .4f, BridgeZ), new Vector3(.3f, 1.1f, 2 * BridgeHalf), wall);
+        var rails = new[] { -1, 1 }.Select(side => map.Box("Rail", new Vector3(BridgeX + side * 8.1f, RoadLevel + .4f, BridgeZ), new Vector3(.3f, 1.1f, 2 * BridgeHalf), wall)).ToArray();
 
         for (var x = 0; x < 4; x++) // village at the southern road
         for (var z = 0; z < 3; z++)
@@ -93,7 +93,7 @@ public static class BuildMissionMap
         // High ones hide the whole tank, for repairs.
         foreach (var (x, z, yaw) in new[] { (-420f, -330f, 60f), (-60, -210, 20), (140, -160, 60), (330, -290, 30), (-140, 260, 40), (120, 290, -40), (260, 200, 10) })
             map.Box("Bank", map.On(x, z, .8f), new Vector3(26, 3.2f, 3), dirt, yaw);
-        map.Navigation();
+        map.Navigation(rails);
 
         Vector3[] Path(params (float x, float z)[] points) => points.Select(p => Mathf.Abs(p.x - BridgeX) < 8 && Mathf.Abs(p.z - BridgeZ) < BridgeHalf ? new Vector3(p.x, RoadLevel, p.z) : map.On(p.x, p.z)).ToArray();
         EnemyGroup Group(string prefab, int wave, float reload, params (float x, float z)[] path) => new()

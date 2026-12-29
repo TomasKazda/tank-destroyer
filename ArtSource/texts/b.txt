@@ -153,8 +153,8 @@ lesson.shoot.1~Hit the target~Порази цель~Уразь ціль
 lesson.shoot.1.text~Move to the gunner's seat. The cross shows where you aim, the yellow dot where the cannon points now. Fire when they meet.~Перейди на место наводчика. Крест показывает, куда целишься ты, жёлтая точка, куда пока смотрит пушка. Стреляй, когда они сойдутся.~Перейди на місце навідника. Хрест: куди цілишся ти. Жовта точка: куди поки дивиться гармата. Стріляй, коли вони зійдуться.
 lesson.shoot.1.keys~[Common/Role2] gunner's seat | [Gunner/FireCannon] fire~[Common/Role2] место наводчика | [Gunner/FireCannon] выстрел~[Common/Role2] місце навідника | [Gunner/FireCannon] постріл
 lesson.shoot.2~Hit the distant target~Порази дальнюю цель~Уразь далеку ціль
-lesson.shoot.2.text~The target is over four hundred metres away, zoom in on it. The sight corrects the drop of the shell by itself.~До цели больше четырёхсот метров, приблизь её. Падение снаряда прицел учитывает сам.~До цілі понад чотириста метрів, наблизь її. Падіння снаряда приціл враховує сам.
-lesson.shoot.2.keys~[Gunner/Magnify] zoom and back~[Gunner/Magnify] увеличение и обратно~[Gunner/Magnify] збільшення й назад
+lesson.shoot.2.text~The target is over four hundred metres away. Zoom in with the wheel as far as it goes. The sight corrects the drop of the shell by itself.~До цели больше четырёхсот метров. Приблизь её колесом до предела. Падение снаряда прицел учитывает сам.~До цілі понад чотириста метрів. Наблизь її коліщатком до кінця. Падіння снаряда приціл враховує сам.
+lesson.shoot.2.keys~[Gunner/Zoom] stronger and weaker zoom | [Gunner/Magnify] zoom and back~[Gunner/Zoom] сильнее и слабее | [Gunner/Magnify] увеличение и обратно~[Gunner/Zoom] сильніше й слабше | [Gunner/Magnify] збільшення й назад
 lesson.shoot.3~Fire at the front of the tank~Выстрели танку в лоб~Вистріль танку в лоб
 lesson.shoot.3.text~This tank has a very strong front. The result of every hit is shown at the top in the middle.~У этого танка очень прочный лоб. Результат каждого попадания виден вверху посередине.~У цього танка дуже міцний лоб. Результат кожного влучання видно вгорі посередині.
 lesson.shoot.3.keys~[Gunner/FireCannon] fire~[Gunner/FireCannon] выстрел~[Gunner/FireCannon] постріл
@@ -181,7 +181,7 @@ lesson.scout.2.text~The periscope sees over bushes and banks and turns independe
 lesson.scout.2.keys~[Common/ToggleView] map or periscope~[Common/ToggleView] карта или перископ~[Common/ToggleView] карта або перископ
 lesson.scout.3~Find the hidden site~Найди скрытую позицию~Знайди приховану позицію
 lesson.scout.3.text~Look for a low brown mound, on the map it is to the upper right of you. Hold it in the middle of the view for a moment, or the crew won't identify it.~Ищи низкую бурую насыпь, на карте она справа вверху от тебя. Немного подержи её в центре, иначе экипаж её не опознает.~Шукай низький бурий насип, на карті він праворуч угорі від тебе. Трохи потримай його в центрі, інакше екіпаж його не розпізнає.
-lesson.scout.3.keys~[Periscope/Magnify] zoom and back~[Periscope/Magnify] увеличение и обратно~[Periscope/Magnify] збільшення й назад
+lesson.scout.3.keys~[Periscope/Zoom] stronger and weaker zoom | [Periscope/Magnify] zoom and back~[Periscope/Zoom] сильнее и слабее | [Periscope/Magnify] увеличение и обратно~[Periscope/Zoom] сильніше й слабше | [Periscope/Magnify] збільшення й назад
 lesson.scout.4~Mark the target for the gunner~Отметь цель для наводчика~Познач ціль навіднику
 lesson.scout.4.text~The crew fires on its own only at enemies that threaten the tank. You have to mark other targets.~Экипаж сам стреляет только по тем, кто угрожает танку. Остальные цели нужно отметить.~Екіпаж сам стріляє лише по тих, хто загрожує танку. Решту цілей треба позначити.
 lesson.scout.4.keys~[Periscope/Mark] mark the target~[Periscope/Mark] отметить цель~[Periscope/Mark] позначити ціль

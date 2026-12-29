@@ -81,6 +81,14 @@ namespace TankDestroyer.Tests
             for (var i = 0; i < 40; i++) { speed.SetValue(chassis, i % 2 == 0 ? .5f : -.5f); trail.Tick(Look, .01f); } Assert.LessOrEqual(trail.Printed, 2); trail.Remove();
         }
 
+        /// <summary>What appears step by step has to do so under the track, where nobody sees it.</summary>
+        [UnityTest] public IEnumerator Print_is_laid_under_the_track_and_not_behind_it([Values(1, -1)] int way)
+        {
+            Box("Ground", new Vector3(0, -.5f, 0), new Vector3(400, 1, 400)); var tank = Tank("PlayerTankDetailed", Vector3.up * .1f); tank.GetComponent<TankCrew>().enabled = false; yield return Seconds(1); var chassis = tank.GetComponent<TankChassis>(); if (!chassis.Engine.IsOn) chassis.Engine.Toggle(); var trail = new VehicleTrail(chassis); var worst = 0f;
+            for (var i = 0; i < 300; i++) { chassis.Input = new DriveInput { Throttle = way * .6f }; yield return new WaitForFixedUpdate(); trail.Tick(Look, Dt); if (i > 100) worst = Mathf.Max(worst, Mathf.Abs(tank.transform.InverseTransformPoint(trail.NewestPrint).z)); }
+            var count = trail.Printed; trail.Remove(); Assert.Greater(count, 8); Assert.Less(worst, chassis.TrackLength / 2 - .5f, "metres from the middle of the track");
+        }
+
         [UnityTest] public IEnumerator Picture_changes_at_once_and_the_rules_do_not_notice()
         {
             var level = QualitySettings.GetQualityLevel(); var tank = Tank("PlayerTankDetailed", Vector3.up); yield return Seconds(.2f); var crew = tank.GetComponent<TankCrew>(); var seen = Detection.Range(350, crew.Visibility); Assert.Greater(seen, 0);

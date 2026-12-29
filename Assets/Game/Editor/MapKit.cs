@@ -264,11 +264,20 @@ namespace TankDestroyer.Editor
         }
 
         /// <summary>Only what stands in the scene by now is in the way.</summary>
-        public void Navigation()
+        /// <param name="low">Solid things so low and thin that the coarse mesh would lead a way through them. They stand higher while it is made.</param>
+        public void Navigation(params GameObject[] low)
         {
+            var walls = low.Select(thing =>
+            {
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.transform.SetPositionAndRotation(thing.transform.position + Vector3.up * 1.5f, thing.transform.rotation);
+                wall.transform.localScale = thing.transform.localScale + Vector3.up * 3;
+                return wall;
+            }).ToArray();
             var surface = new GameObject("NavMesh").AddComponent<NavMeshSurface>();
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.BuildNavMesh();
+            foreach (var wall in walls) Object.DestroyImmediate(wall);
             var path = $"{Scenes}{_name}-NavMesh.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(surface.navMeshData, path);

@@ -16,7 +16,7 @@ namespace TankDestroyer.Game
         public override IReadOnlyList<LessonStep> Steps() => new[]
         {
             Step("1", Hit, () => Stand("EnemyTank", 0, 0), HintSpot.Crew),
-            Step("2", Hit, () => Stand("EnemyTank", 1, 0)),
+            Step("2", Hit, () => Stand("EnemyTank", 1, 60)), // its side can be seen even at 2x
             Step("3", Hit, () => StandArmored(0), HintSpot.Ammo),
             Step("4", () => _through || !_target.Alive, () =>
             {

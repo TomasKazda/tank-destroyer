@@ -103,11 +103,15 @@ namespace TankDestroyer.Game
                 if (_mesh) Object.Destroy(_mesh);
             }
 
-            public void Reach(Vector3 at, Vector3 right, float half)
+            /// <summary>The last place it has got to.</summary>
+            public Vector3 Newest => _last;
+
+            /// <param name="own">The vehicle above it, which is not the ground.</param>
+            public void Reach(Vector3 at, Vector3 right, float half, Rigidbody own = null)
             {
                 var moved = Vector3.Distance(at, _last);
                 if (_count > 0 && moved < StepLength || !_object) return;
-                if (!Physics.Raycast(at + Vector3.up, Vector3.down, out var ground, 2.5f, ~LayerMask.GetMask("Enemy"), QueryTriggerInteraction.Ignore) || ground.rigidbody) return;
+                if (!Ballistics.Raycast(at + Vector3.up, Vector3.down, 2.5f, own, out var ground) || ground.rigidbody) return;
                 var torn = _count == 0 || moved > StepLength * 4; // it was put somewhere else
                 _walked = torn ? 0 : _walked + moved;
                 Add(ground.point, right, ground.normal, half, !torn);

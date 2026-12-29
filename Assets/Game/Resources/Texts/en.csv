@@ -537,8 +537,8 @@ lesson.shoot.1;Hit the target
 lesson.shoot.1.text;Move to the gunner's seat. The cross shows where you aim, the yellow dot where the cannon points now. Fire when they meet.
 lesson.shoot.1.keys;[Common/Role2] gunner's seat | [Gunner/FireCannon] fire
 lesson.shoot.2;Hit the distant target
-lesson.shoot.2.text;The target is over four hundred metres away, zoom in on it. The sight corrects the drop of the shell by itself.
-lesson.shoot.2.keys;[Gunner/Magnify] zoom and back
+lesson.shoot.2.text;The target is over four hundred metres away. Zoom in with the wheel as far as it goes. The sight corrects the drop of the shell by itself.
+lesson.shoot.2.keys;[Gunner/Zoom] stronger and weaker zoom | [Gunner/Magnify] zoom and back
 lesson.shoot.3;Fire at the front of the tank
 lesson.shoot.3.text;This tank has a very strong front. The result of every hit is shown at the top in the middle.
 lesson.shoot.3.keys;[Gunner/FireCannon] fire
@@ -565,7 +565,7 @@ lesson.scout.2.text;The periscope sees over bushes and banks and turns independe
 lesson.scout.2.keys;[Common/ToggleView] map or periscope
 lesson.scout.3;Find the hidden site
 lesson.scout.3.text;Look for a low brown mound, on the map it is to the upper right of you. Hold it in the middle of the view for a moment, or the crew won't identify it.
-lesson.scout.3.keys;[Periscope/Magnify] zoom and back
+lesson.scout.3.keys;[Periscope/Zoom] stronger and weaker zoom | [Periscope/Magnify] zoom and back
 lesson.scout.4;Mark the target for the gunner
 lesson.scout.4.text;The crew fires on its own only at enemies that threaten the tank. You have to mark other targets.
 lesson.scout.4.keys;[Periscope/Mark] mark the target

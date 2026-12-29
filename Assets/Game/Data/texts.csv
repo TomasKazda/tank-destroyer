@@ -557,8 +557,8 @@ lesson.shoot.1;Zasáhni cíl
 lesson.shoot.1.text;Přejdi na místo střelce. Kříž ukazuje, kam míříš ty, žlutý bod, kam zatím míří kanón. Vystřel, až se spojí.
 lesson.shoot.1.keys;[Common/Role2] místo střelce | [Gunner/FireCannon] výstřel
 lesson.shoot.2;Zasáhni vzdálený cíl
-lesson.shoot.2.text;Cíl je přes čtyři sta metrů daleko, přibliž si ho. Pokles střely zaměřovač vyrovná sám.
-lesson.shoot.2.keys;[Gunner/Magnify] přiblížení a zpět
+lesson.shoot.2.text;Cíl je přes čtyři sta metrů daleko. Přibliž si ho kolečkem, co nejvíc to jde. Pokles střely zaměřovač vyrovná sám.
+lesson.shoot.2.keys;[Gunner/Zoom] silnější a slabší přiblížení | [Gunner/Magnify] přiblížení a zpět
 lesson.shoot.3;Vystřel na čelo tanku
 lesson.shoot.3.text;Tento tank má velmi silné čelo. Výsledek každého zásahu se ukáže nahoře uprostřed.
 lesson.shoot.3.keys;[Gunner/FireCannon] výstřel
@@ -585,7 +585,7 @@ lesson.scout.2.text;Periskop vidí přes keře i valy a otáčí se nezávisle n
 lesson.scout.2.keys;[Common/ToggleView] mapa nebo periskop
 lesson.scout.3;Najdi skryté stanoviště
 lesson.scout.3.text;Hledej nízký hnědý násep, na mapě leží vpravo nahoře od tebe. Chvíli ho podrž uprostřed obrazu, jinak ho posádka nerozpozná.
-lesson.scout.3.keys;[Periscope/Magnify] přiblížení a zpět
+lesson.scout.3.keys;[Periscope/Zoom] silnější a slabší přiblížení | [Periscope/Magnify] přiblížení a zpět
 lesson.scout.4;Označ cíl střelci
 lesson.scout.4.text;Posádka sama střílí jen na nepřátele, kteří tank ohrožují. Ostatní cíle jí musíš označit.
 lesson.scout.4.keys;[Periscope/Mark] označit cíl

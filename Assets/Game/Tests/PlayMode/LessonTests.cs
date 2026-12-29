@@ -77,6 +77,14 @@ namespace TankDestroyer.Tests
         IEnumerator Jump(string step) { while (Now != step) { typeof(LessonProgress).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(Progress, new object[] { Progress.Index + 1 }); } yield return Seconds(.3f); Awake(); }
         IEnumerator Put(Vector3 place, float yaw) { MissionDirector.PutPlayer(_health, place, yaw); Tank.GetComponent<Rigidbody>().linearVelocity = Vector3.zero; yield return Seconds(1); }
 
+        /// <summary>A crew without training has at most 2x: the target must not hide in front of the dark wood or behind anything.</summary>
+        [UnityTest] public IEnumerator Distant_target_stands_in_the_open_and_the_hint_leads_to_the_strongest_zoom()
+        {
+            yield return Open(LessonKind.Shoot); var place = Places[1]; var eye = Tank.GetComponent<TankSockets>().Gun.position; Assert.That(Flat(place, At), Is.InRange(400f, 450f)); Assert.IsTrue(Physics.Raycast(place + Vector3.up * 60, Vector3.down, out var ground, 100)); Assert.IsFalse(Ballistics.LandBetween(eye, ground.point + Vector3.up, Tank.transform));
+            Assert.IsEmpty(Object.FindObjectsByType<Terrain>().SelectMany(t => t.terrainData.treeInstances.Select(i => Vector3.Scale(i.position, t.terrainData.size) + t.transform.position)).Where(p => Flat(p, place) < 40), "trees around it");
+            foreach (var key in new[] { "lesson.shoot.2.keys", "lesson.scout.3.keys" }) StringAssert.StartsWith("kolečko ", Languages.Czech.Get(key)); StringAssert.Contains("kolečkem", Languages.Czech.Get("lesson.shoot.2.text"));
+        }
+
         [UnityTest] public IEnumerator Shoot_lesson_from_start_to_end()
         {
             yield return Open(LessonKind.Shoot); Tank.Engine.Toggle(); yield return Tap(Keys.digit2Key); foreach (var step in new[] { "1", "2", "3" }) { yield return Next(step); yield return ShootAt(() => Target.AimPoint, () => Now != step || Progress.Praises); }

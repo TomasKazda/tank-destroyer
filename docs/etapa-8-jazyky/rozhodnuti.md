@@ -46,3 +46,11 @@ Plynulá věž výkon nezměnila, po úpravách etapy 7 bylo na Plné naměřeno
 ## Zkouška balíčku
 
 Rozbalený balíček jsem spustil s ruštinou, hra naběhla rusky a po zavření okna se řádně ukončila. Záznam vznikl česky. Balíček neobsahuje postup, nastavení ani záznamy.
+
+## Úpravy po závěrečné zkoušce
+
+- **Řidič na mostě:** plánoval cestu skrz konec zábradlí, protože v mapě cest zábradlí na posledních metrech chybělo. Zábradlí je nízké a tenké, hrubá síť ho tam přehlédla. Při výpočtu sítě teď stojí vyšší náhrada, v obraze i pro střely se nic nemění. Zkouší se 36 odboček za mostem na obou koncích, do obou stran a ze tří pruhů, dřív jich 29 skončilo dotykem nebo zaseknutím.
+- **Střelnice, krok 2:** nevycvičený střelec má nejvýš 2×, rada na 8× by mu nepomohla. Cíl proto stojí na otevřeném místě ve 421 m, natočený bokem, a je vidět i při 2×. Nápověda nově říká přiblížit kolečkem co nejvíc. Kolečko přibylo i do nápovědy ve 3. kroku lekce o průzkumu, periskop umí 16×.
+- **Stopa pásů** přirůstá po krocích pod středem pásu, takže není vidět, jak naskakuje.
+- **Hlasitost vlastního motoru:** výkon 100 %, normální 70 %, tichý 20 %. Pásy 100, 85 a 40 %, jinak by tichý motor přehlušily. Zvuk nepřátel se nemění.
+- **Obtížnost a výkon po úpravách:** Uzavři průjezd na Střední 13 z 16 (předtím 14), na Plné 102, 96, 95 a 98 fps. Obojí stejné jako dřív.

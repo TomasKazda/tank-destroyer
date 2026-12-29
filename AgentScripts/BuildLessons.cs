@@ -50,7 +50,7 @@ public static class BuildLessons
         Save(ring);
 
         Lesson(LessonKind.Drive, new Vector3(-560, 0, -258), 90, (-500, -256), (-440, -253), (-330, -237), (-180, -325), (-180, -215), (-90, -147));
-        Lesson(LessonKind.Shoot, new Vector3(-560, 0, -200), 112, (-367, -252), (-127, -450), (-369, -310), (-368, -361), (-303, -236), (-330, -190), (-330, -300));
+        Lesson(LessonKind.Shoot, new Vector3(-560, 0, -200), 112, (-367, -252), (-148, -285), (-369, -310), (-368, -361), (-303, -236), (-330, -190), (-330, -300));
         Lesson(LessonKind.Scout, new Vector3(120, 0, -400), 40, (200, -262), (330, -80));
         Lesson(LessonKind.UnderFire, new Vector3(250, 0, -190), 0, (500, -200), (300, -220));
         AssetDatabase.SaveAssets();

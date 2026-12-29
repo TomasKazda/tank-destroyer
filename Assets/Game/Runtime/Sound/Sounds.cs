@@ -360,15 +360,23 @@ namespace TankDestroyer.Game
             _walls.cutoffFrequency = Mathf.Lerp(22000, 2300, Mathf.Sqrt(_muffled));
         }
 
+        /// <summary>The engine and the tracks of our own tank: the quiet mode has to sound quiet.</summary>
+        static (float engine, float tracks) Loudness(DriveMode mode) => mode switch
+        {
+            DriveMode.Quiet => (.2f, .4f), DriveMode.Normal => (.7f, .85f), _ => (1, 1)
+        };
+
         void Vehicles()
         {
             var own = _station ? _station.GetComponent<TankChassis>() : null;
-            _own.Tick(this, own, own && _station.Role != CrewRole.Driver ? .8f : 1);
+            var (engine, tracks) = own ? Loudness(own.Engine.Mode) : (1, 1);
+            var inside = own && _station.Role != CrewRole.Driver ? .8f : 1;
+            _own.Tick(this, own, inside * engine, inside * tracks);
             _near.Clear();
             foreach (var chassis in TankChassis.All)
                 if (chassis != own && chassis.HalfTrack > 0) _near.Add(chassis);
             _near.Sort((a, b) => (a.transform.position - Ears).sqrMagnitude.CompareTo((b.transform.position - Ears).sqrMagnitude));
-            for (var i = 0; i < OtherVehicles; i++) _others[i].Tick(this, i < _near.Count ? _near[i] : null, 1);
+            for (var i = 0; i < OtherVehicles; i++) _others[i].Tick(this, i < _near.Count ? _near[i] : null, 1, 1);
         }
 
         void Guns()
@@ -441,7 +449,7 @@ namespace TankDestroyer.Game
 
             public VehicleSound(Voice idle, Voice drive, Voice tracks) => (_idle, _drive, _tracks) = (idle, drive, tracks);
 
-            public void Tick(Sounds sounds, TankChassis chassis, float loud)
+            public void Tick(Sounds sounds, TankChassis chassis, float loud, float tracks)
             {
                 if (chassis != _chassis)
                 {
@@ -469,7 +477,7 @@ namespace TankDestroyer.Game
                 _revs = Mathf.Lerp(_revs, on ? Mathf.Clamp01(load * .45f + fast * .7f) : 0, 1 - Mathf.Exp(-Time.deltaTime * 2.5f));
                 Set(_idle, on ? loud * Mathf.Lerp(1, .15f, _revs * 1.6f) : 0, Mathf.Lerp(.9f, 1.35f, _revs));
                 Set(_drive, on ? loud * (_idle == null ? Mathf.Lerp(.45f, 1, _revs) : Mathf.Clamp01(_revs * 1.7f - .05f)) : 0, Mathf.Lerp(.72f, 1.32f, _revs));
-                Set(_tracks, loud * Mathf.InverseLerp(.4f, 7, speed), Mathf.Lerp(.65f, 1.3f, fast));
+                Set(_tracks, tracks * Mathf.InverseLerp(.4f, 7, speed), Mathf.Lerp(.65f, 1.3f, fast));
             }
         }
     }

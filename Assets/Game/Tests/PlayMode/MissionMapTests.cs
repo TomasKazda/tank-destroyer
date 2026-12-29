@@ -86,6 +86,29 @@ namespace TankDestroyer.Tests
             yield return Load("HoldTheBridge"); var bridge = _director.Line.transform.position; var way = Way(new Vector3(-400, 0, -200), new Vector3(-400, 0, 400)); Assert.IsTrue(way.Any(p => Flat(p, bridge) < 60), "over the bridge"); Assert.Greater(Length(way), 900); yield return Leave();
         }
 
+        [UnityTest] public IEnumerator No_way_leads_through_the_rails_of_the_bridge()
+        {
+            yield return Load("HoldTheBridge"); var rails = Object.FindObjectsByType<BoxCollider>().Where(b => b.name == "Rail").ToArray(); Assert.AreEqual(2, rails.Length); var open = new List<Vector3>();
+            foreach (var rail in rails) for (var z = -25.5f; z <= 25.5f; z += 1.5f) { var place = rail.bounds.center + new Vector3(0, -.4f, z); if (NavMesh.SamplePosition(place, out var hit, 1.5f, NavMesh.AllAreas)) open.Add(place); }
+            yield return Leave(); CollectionAssert.IsEmpty(open);
+        }
+
+        /// <summary>Over the bridge from its middle and sharply round its corner, at both ends and to both sides.</summary>
+        [UnityTest] public IEnumerator Driver_turns_off_only_after_it_has_left_the_bridge()
+        {
+            yield return Load("HoldTheBridge"); foreach (var e in Object.FindObjectsByType<EnemyVehicle>()) Object.Destroy(e.gameObject); _director.enabled = false; var middle = _director.Line.transform.position + Vector3.forward * 30; var driver = _tank.GetComponent<AutoDriver>(); var body = _tank.GetComponent<Rigidbody>(); if (!_tank.Engine.IsOn) _tank.Engine.Toggle(); _station.SwitchTo(CrewRole.Gunner);
+            var touch = _tank.gameObject.AddComponent<RailTouch>(); var wrong = new List<string>(); var all = 0;
+            foreach (var end in new[] { 1, -1 }) foreach (var side in new[] { 1, -1 }) foreach (var lane in new[] { -5f, 0, 5 }) foreach (var beyond in new[] { 2f, 10, 22 })
+            {
+                var from = middle + new Vector3(lane, .2f, -end * 12); _tank.transform.SetPositionAndRotation(from, Quaternion.Euler(0, end > 0 ? 0 : 180, 0)); body.position = from; body.rotation = _tank.transform.rotation; body.linearVelocity = body.angularVelocity = Vector3.zero; yield return Seconds(1); touch.Seconds = 0; all++;
+                if (!driver.TryRedirect(middle + new Vector3(side * 34, 0, end * (26 + beyond)))) { wrong.Add($"{end} {side} {lane} {beyond}: no way"); continue; }
+                var goal = _station.Orders.Route[0]; var t = 0f; for (; t < 40 && _station.Orders.Kind == DriveOrderKind.Route; t += .2f) yield return Seconds(.2f);
+                if (_station.Orders.LastEnd != OrderEndReason.Completed || touch.Seconds > 0) wrong.Add($"end {end} side {side} lane {lane} beyond {beyond}: {_station.Orders.Kind} {_station.Orders.LastEnd} after {t:0} s, touched {touch.Seconds:0.0} s, at {body.position - middle}, goal {goal - middle}");
+            }
+            yield return Leave(); Assert.IsEmpty(wrong, $"{wrong.Count} of {all}\n" + string.Join("\n", wrong));
+        }
+        sealed class RailTouch : MonoBehaviour { public float Seconds; void OnCollisionStay(Collision c) { if (c.collider.name == "Rail") Seconds += Time.fixedDeltaTime; } }
+
         [UnityTest] public IEnumerator Tank_in_the_river_is_put_back()
         {
             yield return Load("HoldTheBridge"); yield return Seconds(4); var body = _tank.GetComponent<Rigidbody>(); var water = Object.FindObjectsByType<Water>(); Assert.Greater(water.Length, 0); var start = body.position; var river = Water.PlaceIn(-300); _tank.transform.position = body.position = river + Vector3.up; yield return Seconds(1.5f); Assert.IsTrue(Water.Covers(body.position), $"{body.position}");

@@ -35,7 +35,7 @@ namespace TankDestroyer.Tests
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3), mm: 10); yield return Seconds(.3f); Assert.AreEqual("Zásah: bez průrazu", _hud.HitText); // no waiting for a frame, the first one after a compilation is longer than the message lasts
             ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); Assert.AreEqual("Zásah: průraz, cíl už má poškození", _hud.HitText);
             for (var i = 0; i < 3; i++) { ShootAt(enemy, new Vector3(20, 1.3f, 3), new Vector3(1.8f, 1.3f, 3)); yield return Seconds(.3f); if (i == 1) Assert.AreEqual("Zásah: průraz, cíl těsně před vyřazením", _hud.HitText); }
-            yield return Frame(); Assert.AreEqual("Cíl vyřazen", _hud.HitText); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
+            Assert.AreEqual("Cíl vyřazen", _hud.HitText); yield return Frame(); StringAssert.Contains("Bojiště vyčištěno", _hud.EndText); StringAssert.Contains("Esc, potom N: nová bitva", _hud.EndText);
         }
 
         [UnityTest] public IEnumerator Every_announcement_fits_its_banner()

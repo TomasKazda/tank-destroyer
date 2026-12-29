@@ -335,18 +335,21 @@ namespace TankDestroyer.Game
     sealed class VehicleTrail
     {
         readonly TankChassis _chassis;
+        readonly Rigidbody _body;
         readonly GroundMarks.Ribbon _left, _right;
         float _dust, _exhaust, _way = 1;
 
         public VehicleTrail(TankChassis chassis)
         {
             _chassis = chassis;
+            _body = chassis.GetComponent<Rigidbody>();
             if (chassis.HalfTrack <= 0) return;
             _left = new GroundMarks.Ribbon();
             _right = new GroundMarks.Ribbon();
         }
 
         internal int Printed => _left?.Count ?? 0;
+        internal Vector3 NewestPrint => _left.Newest;
 
         public void Remove()
         {
@@ -364,9 +367,10 @@ namespace TankDestroyer.Game
             if (_chassis.GroundedWheels > 0)
             {
                 if (Mathf.Abs(_chassis.SpeedKmh) > 1.5f) _way = Mathf.Sign(_chassis.SpeedKmh); // rocking on the spot does not count
-                var axis = tank.forward * (_chassis.TrackLength / 2 * -_way); // leaves the print behind itself
-                _left.Reach(tank.TransformPoint(-half, 0, 0) + axis, tank.right, half);
-                _right.Reach(tank.TransformPoint(half, 0, 0) + axis, tank.right, half);
+                var axis = tank.forward * (_chassis.TrackLength / 2 * -_way); // the dust stays behind
+                // The print grows by whole steps, under the middle of the track nobody sees them come.
+                _left.Reach(tank.TransformPoint(-half, 0, 0), tank.right, half, _body);
+                _right.Reach(tank.TransformPoint(half, 0, 0), tank.right, half, _body);
                 _dust += dt * Mathf.Clamp(tracks - 1.5f, 0, 14) * 1.3f * PictureDetail.Particles;
                 for (; _dust > 1; _dust--)
                 {

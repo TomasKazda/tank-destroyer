@@ -537,8 +537,8 @@ lesson.shoot.1;Порази цель
 lesson.shoot.1.text;Перейди на место наводчика. Крест показывает, куда целишься ты, жёлтая точка, куда пока смотрит пушка. Стреляй, когда они сойдутся.
 lesson.shoot.1.keys;[Common/Role2] место наводчика | [Gunner/FireCannon] выстрел
 lesson.shoot.2;Порази дальнюю цель
-lesson.shoot.2.text;До цели больше четырёхсот метров, приблизь её. Падение снаряда прицел учитывает сам.
-lesson.shoot.2.keys;[Gunner/Magnify] увеличение и обратно
+lesson.shoot.2.text;До цели больше четырёхсот метров. Приблизь её колесом до предела. Падение снаряда прицел учитывает сам.
+lesson.shoot.2.keys;[Gunner/Zoom] сильнее и слабее | [Gunner/Magnify] увеличение и обратно
 lesson.shoot.3;Выстрели танку в лоб
 lesson.shoot.3.text;У этого танка очень прочный лоб. Результат каждого попадания виден вверху посередине.
 lesson.shoot.3.keys;[Gunner/FireCannon] выстрел
@@ -565,7 +565,7 @@ lesson.scout.2.text;Перископ видит поверх кустов и в�
 lesson.scout.2.keys;[Common/ToggleView] карта или перископ
 lesson.scout.3;Найди скрытую позицию
 lesson.scout.3.text;Ищи низкую бурую насыпь, на карте она справа вверху от тебя. Немного подержи её в центре, иначе экипаж её не опознает.
-lesson.scout.3.keys;[Periscope/Magnify] увеличение и обратно
+lesson.scout.3.keys;[Periscope/Zoom] сильнее и слабее | [Periscope/Magnify] увеличение и обратно
 lesson.scout.4;Отметь цель для наводчика
 lesson.scout.4.text;Экипаж сам стреляет только по тем, кто угрожает танку. Остальные цели нужно отметить.
 lesson.scout.4.keys;[Periscope/Mark] отметить цель

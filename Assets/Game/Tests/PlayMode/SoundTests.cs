@@ -38,6 +38,13 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Engine_is_heard_starting_and_stopping()
         { yield return Tank(); var chassis = _gun.GetComponent<TankChassis>(); if (chassis.Engine.IsOn) { chassis.Engine.Toggle(); yield return Seen(); Heard.Heard.Clear(); } chassis.Engine.Toggle(); yield return Seen(); CollectionAssert.Contains(Heard.Heard, "EngineStart"); chassis.Engine.Toggle(); yield return Seen(); CollectionAssert.Contains(Heard.Heard, "EngineStop"); }
 
+        [UnityTest] public IEnumerator Quiet_mode_is_quiet_and_the_normal_one_a_little_quieter_than_full_power([Values(0f, 1f)] float throttle)
+        {
+            yield return Tank(); _station.GetComponent<TankCrew>().enabled = false; Time.timeScale = 1; var chassis = _gun.GetComponent<TankChassis>(); if (!chassis.Engine.IsOn) chassis.Engine.Toggle(); chassis.Input = new DriveInput { Throttle = throttle, Brake = true }; var loud = new float[3];
+            foreach (var mode in new[] { DriveMode.Power, DriveMode.Normal, DriveMode.Quiet }) { chassis.Engine.ShiftMode(mode - chassis.Engine.Mode); for (var until = Time.realtimeSinceStartup + 2.5f; Time.realtimeSinceStartup < until;) yield return null; loud[(int)mode] = Heard.GetComponentsInChildren<AudioSource>().Where(a => a.name is "EngineIdle" or "EngineDrive").Sum(a => a.volume); }
+            Assert.Greater(loud[2], .1f); Assert.That(loud[1] / loud[2], Is.InRange(.55f, .85f), "normal"); Assert.That(loud[0] / loud[2], Is.InRange(.1f, .3f), "quiet");
+        }
+
         [UnityTest] public IEnumerator Walls_of_the_tank_muffle_what_is_outside()
         { yield return Tank(); IEnumerator Real(float s) { for (var until = Time.realtimeSinceStartup + s; Time.realtimeSinceStartup < until;) yield return null; } yield return Real(.4f); var walls = Object.FindAnyObjectByType<AudioLowPassFilter>(); Assert.Greater(walls.cutoffFrequency, 20000); _station.SwitchTo(CrewRole.Gunner); yield return Real(.5f); Assert.Less(walls.cutoffFrequency, 3000); _station.SwitchTo(CrewRole.Driver); yield return Real(.5f); Assert.Greater(walls.cutoffFrequency, 20000); }
 
