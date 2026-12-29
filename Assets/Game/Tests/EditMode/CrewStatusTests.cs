@@ -13,6 +13,8 @@ namespace TankDestroyer.Tests
         static TextTable Texts => _texts ??= Named(TextTable.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Data/texts.csv").text));
         static TextTable Named(TextTable texts) { TankDestroyer.Game.Controls.Use(AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>("Assets/Game/Input/TankControls.inputactions")); return TankDestroyer.Game.Controls.Attach(texts); }
 
+        [OneTimeSetUp] public void ForgetTheLastRun() => _texts = null; // the keys it names do not outlive play mode, the texts do
+
         static string Driver(ChassisSource source, DriveOrderKind order = DriveOrderKind.None, OrderEndReason end = OrderEndReason.None, bool engineOn = true) =>
             CrewStatus.DriverLine(source, order, end, engineOn, Texts);
 
