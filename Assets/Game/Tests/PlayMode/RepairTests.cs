@@ -82,8 +82,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Broken_tank_says_so_and_its_route_waits()
         {
             yield return Field(CrewRole.Gunner); Station.GetComponent<AutoDriver>().TryAddWaypoint(new Vector3(0, 0, 60)); _health.Parts.Damage(LeftTrack, 2); _health.Parts.Damage(Engine, 2); _health.Parts.Damage(Cannon, 2);
-            yield return Seconds(8); yield return Frame(); Assert.AreEqual(DriveOrderKind.Route, Orders.Kind); Assert.AreEqual("Trasa čeká: levý pás vyřazený, R ho opraví", _hud.DriverText);
-            Station.SwitchTo(CrewRole.Driver); Orders.ClearRoute(); _health.Parts.RepairToDamaged(LeftTrack); _health.Kits = 0; yield return Seconds(7); yield return Frame(); Assert.AreEqual("Stojí: motor vyřazený a sada chybí", _hud.DriverText);
+            yield return Seconds(8); yield return Frame(); Assert.AreEqual(DriveOrderKind.Route, Orders.Kind); Assert.AreEqual("Trasa čeká: levý pás vyřazen, R ho opraví", _hud.DriverText);
+            Station.SwitchTo(CrewRole.Driver); Orders.ClearRoute(); _health.Parts.RepairToDamaged(LeftTrack); _health.Kits = 0; yield return Seconds(7); yield return Frame(); Assert.AreEqual("Stojí: motor vyřazen, chybí opravná sada", _hud.DriverText);
         }
 
         [UnityTest] public IEnumerator Engine_lost_at_speed_can_be_repaired_on_every_vehicle_level([Values(1, 2, 4)] int level)

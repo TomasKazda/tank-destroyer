@@ -1,16 +1,23 @@
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 
-/// <summary>The playable version of the current stage with the scenes from the build settings: Builds/Etapa7.</summary>
+/// <summary>The playable version with the scenes from the build settings, instructions and licences: Builds/Konecna. AgentScripts/pack.py makes the package.</summary>
 public static class BuildPlayer
 {
+    const string Folder = "Builds/Konecna/";
+
     public static string Run()
     {
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes), locationPathName = "Builds/Etapa7/TankDestroyer.exe",
+            scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes), locationPathName = Folder + "TankDestroyer.exe",
             target = BuildTarget.StandaloneWindows64, options = BuildOptions.None
         });
+        Directory.CreateDirectory(Folder + "Licences");
+        File.Copy("ArtSource/package/README.txt", Folder + "README.txt", true);
+        File.Copy("Assets/CREDITS.md", Folder + "Licences/CREDITS.md", true);
+        File.Copy("Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt", Folder + "Licences/LiberationSans-OFL.txt", true);
         return $"{report.summary.result}, errors {report.summary.totalErrors}, {report.summary.totalSize / 1048576} MB";
     }
 }

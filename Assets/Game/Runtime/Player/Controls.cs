@@ -213,9 +213,15 @@ namespace TankDestroyer.Game
             var name = "key." + key.ToLowerInvariant();
             if (texts.Has(name)) return texts.Get(name);
             var printed = InputSystem.FindControl(path)?.displayName; // Y and Z change places there, and there are Ů and Ú
-            if (!string.IsNullOrEmpty(printed) && printed[0] is >= '\u0400' and <= '\u052F') return key.ToUpperInvariant(); // Russian and Ukrainian keys carry both alphabets, everybody says WASD
+            if (!string.IsNullOrEmpty(printed) && printed[0] is >= '\u0400' and <= '\u052F') return LatinName(key); // Russian and Ukrainian keys carry both alphabets, everybody says WASD
             return string.IsNullOrEmpty(printed) ? key.ToUpperInvariant() : printed.Length == 1 ? printed.ToUpperInvariant() : printed;
         }
+
+        internal static string LatinName(string key) => key switch
+        {
+            "leftBracket" => "[", "rightBracket" => "]", "semicolon" => ";", "quote" => "'", "comma" => ",", "period" => ".", "slash" => "/", "backslash" => "\\", "backquote" => "`", "minus" => "-", "equals" => "=",
+            _ => key.ToUpperInvariant()
+        };
 
         internal static (InputAction action, int binding)? Find(string id) => _mine ? Find(_mine, id) : null;
 

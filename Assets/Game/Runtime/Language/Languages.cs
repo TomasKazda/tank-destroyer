@@ -83,10 +83,19 @@ namespace TankDestroyer.Game
         // --- the record of the session is always Czech -------------------------------------
         static void Remember(string text, string key, object[] args)
         {
-            if (text.Length < 3 || Said.ContainsKey(text)) return;
-            Said[text] = (key, args);
+            if (text.Length < 3) return;
+            var known = Said.TryGetValue(text, out var before);
+            if (known && before.key == key) return;
+            Said[text] = (key, Array.ConvertAll(args, a => a is string s && Said.TryGetValue(s, out var inner) ? Again(inner) : a)); // of two equal texts the later one was meant
+            if (known) return;
             Order.Enqueue(text);
             if (Order.Count > Remembered) Said.Remove(Order.Dequeue());
+        }
+
+        /// <summary>For a text that was changed after it came from the table.</summary>
+        public static void Means(string text, string czech)
+        {
+            if (Used != Language.Czech && _czech != null) Remember(text, null, new object[] { czech });
         }
 
         /// <summary>What the player has just read, in Czech. A sentence put together from several texts is translated piece by piece.</summary>
@@ -99,6 +108,6 @@ namespace TankDestroyer.Game
             return text;
         }
 
-        static string Again((string key, object[] args) said) => _czech.Get(said.key, Array.ConvertAll(said.args, a => a is string s && Said.TryGetValue(s, out var inner) ? Again(inner) : a));
+        static string Again((string key, object[] args) said) => said.key == null ? (string)said.args[0] : _czech.Get(said.key, said.args);
     }
 }

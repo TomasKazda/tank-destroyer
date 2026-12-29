@@ -1,0 +1,48 @@
+# Etapa 8: co jsem rozhodl jinak nebo navíc proti plánu
+
+- **Názvy rolí na obrazovce** se řadí podle své délky. Delší cíl mise dostane druhý řádek.
+- **Delší jazyky mají místy kratší věty.** Rozhodoval rozměr místa na obrazovce, smysl zůstal.
+- **Aktivní ochrana** se v ruštině a ukrajinštině v boji jmenuje КАЗ. Celý název stojí v dílně.
+- **Názvosloví:** proti schválené ukázce používám kratší мехвод, фугасный a фугасний, решётки a решітки.
+- **Skládané věty** jsou vypsané ve všech jazycích vedle sebe: [vety.md](vety.md).
+
+## Po nezávislých kontrolách
+
+Každý jazyk prošel samostatnou kontrolou všech textů. Z návrhů jsem převzal přes 160. Rodilého mluvčího to nenahrazuje.
+
+- **Věcná chyba:** ruština a ukrajinština radily velitelské vozidlo zastavit, správně je vyřadit.
+- **Čeština:** nižší kvalita obrazu ubírá prach, ne kouř. Kouř je ve všech předvolbách stejný.
+- **Nový příkaz k jízdě** má vždy celý čas. Předtím mohl skončit jako zablokovaný kvůli předchozímu.
+- **Záznam ze hry** je česky i u připomínek z lekcí.
+- **Výsledek zásahu** po přepnutí jazyka nezůstane ve starém jazyce.
+- **Klávesy na azbuce,** třeba х nebo ю, se vypisují značkou z latinky, ne slovem LEFTBRACKET.
+
+## Obtížnost na Střední
+
+Automatická posádka, stupeň 2, výcvik 2, střelba jako člověk (`measure.sh`).
+
+| Mise | Etapa 5 | Etapa 7 | Etapa 8 |
+|---|---|---|---|
+| Uzavři průjezd | 5 z 5 | 12 z 16 | 14 z 16 |
+| Najdi a znič | 5 z 5 | 2 ze 3 | 7 z 10 |
+| Pronásledování | 5 z 6 | 4 ze 4 | 7 z 10 |
+
+
+Větší počet pokusů ukazuje, že most těžší než dřív není. Najdi a znič a Pronásledování vycházejí o něco hůř než v etapě 5, tam ale bylo jen pár pokusů. Obtížnost jsem neměnil.
+
+## Výkon
+
+Sestavená hra, RTX 3070, 1920 × 1080, průměr a nejhorší 1 % snímků (fps).
+
+| Pohled | Plná | Vyvážená | Úsporná |
+|---|---|---|---|
+| Řidič | 102 / 95 | 213 / 159 | 350 / 268 |
+| Střelec | 100 / 91 | 192 / 148 | 287 / 102 |
+| Periskop | 96 / 48 | 193 / 118 | 338 / 209 |
+| Osm vozidel a výbuchy | 98 / 90 | 200 / 155 | 352 / 268 |
+
+Plynulá věž výkon nezměnila, po úpravách etapy 7 bylo na Plné naměřeno 99, 98, 95 a 97 fps. Na slabší kartě nebylo co změřit. Hra má 609 MB, balíček 340 MB.
+
+## Zkouška balíčku
+
+Rozbalený balíček jsem spustil s ruštinou, hra naběhla rusky a sama se zavřela. Záznam vznikl česky. Balíček neobsahuje postup, nastavení ani záznamy.

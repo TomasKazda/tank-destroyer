@@ -44,6 +44,20 @@ namespace TankDestroyer.Tests
             station.Say($"{station.Texts.Get("missile.from.right")}, {station.Texts.Get("crew.engine_off")}"); Assert.AreEqual("Raketa zprava, motor stojí", Languages.InCzech(said[^1]));
         }
 
+        [UnityTest] public IEnumerator Record_is_Czech_also_for_reminders_and_equal_words([Values(Language.English, Language.Russian, Language.Ukrainian)] Language language)
+        {
+            Speak(language); yield return Open(); yield return Click("NewGame"); GameSession.StartLesson(Screens.Lessons[0].Lesson); for (var i = 0; i < 600 && !LessonDirector.Active; i++) yield return null; Time.timeScale = 20; yield return Seconds(1); var station = Object.FindAnyObjectByType<CrewStation>(); var said = new List<string>(); station.Announced += s => said.Add(s);
+            typeof(LessonDirector).GetMethod("Remind", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(LessonDirector.Active, new object[] { "lesson.drive.2" }); StringAssert.StartsWith("Projeď žlutou branou: W S jízda vpřed a vzad, A D zatáčení", Languages.InCzech(said[^1]));
+            var t = station.Texts; CrewStatus.PartName(VehiclePart.Aps, "of", t); station.Announce("repair.done", CrewStatus.PartName(VehiclePart.Aps, null, t)); Assert.AreEqual("Opraveno: aktivní ochrana", Languages.InCzech(said[^1]));
+            var part = CrewStatus.PartName(VehiclePart.Engine, null, t); for (var i = 0; i < 399; i++) t.Get("mission.wave", 1000 + i, 3); station.Announce("repair.done", part); Assert.AreEqual("Opraveno: motor", Languages.InCzech(said[^1]), "the piece is the oldest remembered text");
+        }
+
+        [UnityTest] public IEnumerator Result_of_a_hit_does_not_stay_in_the_old_language()
+        {
+            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var hud = Director.Player.GetComponent<Hud>(); typeof(Hud).GetMethod("ShowHit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(hud, new object[] { "Průraz", Color.white }); yield return null; yield return null; Assert.IsTrue(hud.GetType().GetField("_hitBox", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(hud) is GameObject { activeSelf: true });
+            Speak(Language.English); yield return null; yield return null; StringAssert.DoesNotContain("Průraz", string.Join("|", Object.FindObjectsByType<TMP_Text>().Where(l => l.gameObject.activeInHierarchy).Select(l => l.text)));
+        }
+
         /// <summary>Every sentence the overlay may show, put on its place. More lines than the place has, or than Czech needs there, is a mistake.</summary>
         [UnityTest] public IEnumerator Every_message_of_the_overlay_fits_its_place()
         {

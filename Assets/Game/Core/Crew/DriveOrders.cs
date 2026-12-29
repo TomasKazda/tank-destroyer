@@ -25,6 +25,9 @@ namespace TankDestroyer.Core
         /// <summary>Grows with every end, so the same reason twice in a row is still noticed.</summary>
         public int EndCount { get; private set; }
 
+        /// <summary>Grows with every new order, also when it replaces another one.</summary>
+        public int BeginCount { get; private set; }
+
         public void AddWaypoint(Vector3 point)
         {
             if (Kind != DriveOrderKind.Route) Begin(DriveOrderKind.Route);
@@ -102,6 +105,7 @@ namespace TankDestroyer.Core
             LastDirection = null;
             LastEnd = OrderEndReason.None;
             _manualSeconds = 0;
+            BeginCount++;
             Kind = kind;
         }
 

@@ -21,6 +21,7 @@ namespace TankDestroyer.Game
         Rigidbody _body;
         PathDriver _path;
         bool _turnGivenUp;
+        int _order;
         Vector3 _gaveUpOn;
 
         void Awake()
@@ -67,6 +68,12 @@ namespace TankDestroyer.Game
             if (source is not (ChassisSource.DefensiveTurn or ChassisSource.AimHull)) _turnGivenUp = false;
             var turning = Mathf.Abs(_body.angularVelocity.y) * Mathf.Rad2Deg > 3;
             var wants = source is ChassisSource.Order or ChassisSource.LastDirection && (drive.Throttle > .1f || Mathf.Abs(drive.Steer) > .5f);
+            if (_station.Orders.BeginCount != _order)
+            {
+                _order = _station.Orders.BeginCount; // a new order has its whole time
+                _watch.Reset();
+                _swayWatch.Reset();
+            }
             var stuck = _watch.Tick(Time.fixedDeltaTime, transform.position, wants && !turning);
             if (_swayWatch.Tick(Time.fixedDeltaTime, transform.position, wants) || stuck)
             {

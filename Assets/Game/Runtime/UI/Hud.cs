@@ -108,7 +108,7 @@ namespace TankDestroyer.Game
         void NameKeys()
         {
             _keys.text = Texts.Get("hud.keys");
-            _messageUntil = 0; // what stands there may be in another language
+            _messageUntil = _hitUntil = 0; // what stands there may be in another language
             for (var i = 0; i < _seatKeys.Length; i++) _seatKeys[i] = Controls.Name("Common/Role" + (i + 1), Texts);
             var x = 20f;
             for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++) // side by side, however long they are in this language

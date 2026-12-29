@@ -33,6 +33,9 @@ namespace TankDestroyer.Tests
         [Test] public void Language_of_Windows_decides_the_first_time()
         { Assert.AreEqual(Language.Czech, Languages.Suitable(SystemLanguage.Slovak)); Assert.AreEqual(Language.Czech, Languages.Suitable(SystemLanguage.Czech)); Assert.AreEqual(Language.Russian, Languages.Suitable(SystemLanguage.Belarusian)); Assert.AreEqual(Language.Ukrainian, Languages.Suitable(SystemLanguage.Ukrainian)); Assert.AreEqual(Language.English, Languages.Suitable(SystemLanguage.German)); Assert.AreEqual(Language.English, Languages.Suitable(SystemLanguage.Unknown)); }
 
+        [Test] public void Keys_of_a_Cyrillic_keyboard_have_short_Latin_names()
+        { foreach (var (key, name) in new[] { ("w", "W"), ("leftBracket", "["), ("semicolon", ";"), ("quote", "'"), ("comma", ","), ("period", "."), ("backquote", "`"), ("backslash", "\\") }) Assert.AreEqual(name, Controls.LatinName(key)); }
+
         [Test] public void Settings_without_a_language_or_with_nonsense_mean_the_one_of_Windows()
         { Assert.AreEqual(Language.Auto, GameSettings.Parse("{\"Volume\": 1}").Language); Assert.AreEqual(Language.Auto, GameSettings.Parse("{\"Language\": 77}").Language); Assert.AreEqual(Language.Russian, GameSettings.Parse("{\"Language\": 3}").Language); }
     }

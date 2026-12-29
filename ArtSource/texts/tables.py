@@ -111,9 +111,15 @@ def main():
         language, path = sys.argv[2:4]
         changed = 0
         for row in csv.reader(open(path, encoding="utf-8-sig", newline=""), delimiter=";"):
-            if len(row) >= 4 and row[0] in table and row[3].strip() and row[3].strip() != table[row[0]][language]:
-                table[row[0]][language] = row[3].strip()
+            better = row[3].strip() if len(row) >= 4 and row[0] in table else ""
+            if "~" in better or "\n" in better:
+                sys.exit(f"{row[0]}: a line break or ~ in the correction, nothing was changed")
+            if better and better != table[row[0]][language]:
+                table[row[0]][language] = better
                 changed += 1
+        bad = problems(cs, table)
+        if bad:
+            sys.exit("\n".join(bad) + "\nnothing was changed")
         for part in ("a.txt", "b.txt"):
             with open(f"{HERE}/{part}", "w", encoding="utf-8", newline="\n") as f:
                 f.writelines("~".join([k, *(r[l] for l in LANGUAGES)]) + "\n" for k, r in table.items() if r["part"] == part)

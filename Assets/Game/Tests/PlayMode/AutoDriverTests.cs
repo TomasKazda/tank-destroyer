@@ -139,6 +139,15 @@ namespace TankDestroyer.Tests
             Assert.AreEqual(OrderEndReason.Blocked, Orders.LastEnd);
         }
 
+        [UnityTest] public IEnumerator New_order_gets_its_whole_time([Values(true, false)] bool route)
+        {
+            SmallGround(); BuildNavMesh(); yield return Player(); var target = Box("Target", new Vector3(0, 1.25f, -90), Vector3.one * 3).AddComponent<RangeTarget>(); _driver.TryAddWaypoint(new Vector3(0, 0, 60)); var body = _tank.GetComponent<Rigidbody>(); body.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
+            for (var t = 0f; t < 13; t += Dt) { body.angularVelocity = new Vector3(0, t % 2 < 1 ? .2f : -.2f, 0); yield return new WaitForFixedUpdate(); }
+            Assert.AreEqual(OrderEndReason.None, Orders.LastEnd); if (route) Assert.IsTrue(_driver.TryRedirect(new Vector3(0, 0, -60))); else Orders.Follow(target.Id);
+            for (var t = 0f; t < 6; t += Dt) { body.angularVelocity = new Vector3(0, t % 2 < 1 ? .2f : -.2f, 0); yield return new WaitForFixedUpdate(); }
+            Assert.AreNotEqual(OrderEndReason.Blocked, Orders.LastEnd);
+        }
+
         [UnityTest] public IEnumerator Turning_round_at_the_start_is_not_being_stuck()
         { SmallGround(); BuildNavMesh(); yield return Player(); var goal = new Vector3(0, 0, -60); _driver.TryAddWaypoint(goal); yield return Until(() => Orders.LastEnd != OrderEndReason.None, 60, "arrival"); Assert.AreEqual(OrderEndReason.Completed, Orders.LastEnd); }
 

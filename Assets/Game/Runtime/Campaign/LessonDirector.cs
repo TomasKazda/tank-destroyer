@@ -141,6 +141,7 @@ namespace TankDestroyer.Game
         {
             var texts = _station.Texts;
             var keys = texts.Has(step + ".keys") ? texts.Get(step + ".keys").Replace(" | ", ", ") : "";
+            if (keys != "") Languages.Means(keys, Languages.Czech.Get(step + ".keys").Replace(" | ", ", "));
             _station.Say(keys == "" ? texts.Get(step) : texts.Get("lesson.remind", texts.Get(step), keys), true);
         }
 
