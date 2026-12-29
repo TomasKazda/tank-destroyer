@@ -15,7 +15,7 @@ namespace TankDestroyer.Tests
     /// <summary>
     /// Not a test but a measurement: the crew plays missions with a stand-in for the player who only looks around, marks
     /// everything he sees and repairs. Lines of Temp/measure.txt: mission;runs;difficulty;vehicle level;training;hand;trace. A higher level comes with steel fronts of 220 and 240 mm.
-    /// "hand" stands for a player who shoots himself: aims at the turrets, which show above every bank, and has the sides armored too. "hand;trace" also writes every five seconds what everybody does to Temp/trace.txt. Results in Temp/missions.txt.
+    /// "hand" stands for a player who shoots himself: aims at the turrets, which show above every bank, and has the sides armored too. "hand;trace" also writes every five seconds what everybody does to Temp/trace.txt. Results in Temp/missions.txt, with the missiles of the site and of the carrier where there is a site.
     /// Start it with AgentScripts/measure.sh.
     /// </summary>
     [Explicit]
@@ -67,6 +67,12 @@ namespace TankDestroyer.Tests
                 hits++;
                 if (h.Armor.Outcome == HitOutcome.Penetrated) holes++;
             };
+            int fromCarrier = 0, fromSite = 0;
+            var sitePlace = _director.Site ? $"{_director.Site.transform.position:0}" : "";
+            if (_director.Site)
+                foreach (var enemy in Object.FindObjectsByType<EnemyVehicle>())
+                    if (enemy == _director.Site) enemy.GetComponent<TankTurret>().CannonFired += () => fromSite++;
+                    else if (enemy.Spec.Style == EnemyStyle.ShootAndMove) enemy.GetComponent<TankTurret>().CannonFired += () => fromCarrier++;
             _tank.Engine.Toggle();
             _station.SwitchTo(CrewRole.Navigator);
             _station.ToggleNavigatorView();
@@ -83,7 +89,7 @@ namespace TankDestroyer.Tests
 
             var report = _director.Report;
             var repair = Economy.RepairCost(_health.Capture(), 1000, !report.Success, _health ? AssetDatabase.LoadAssetAtPath<EconomyRules>("Assets/Game/Data/EconomyRules.asset") : null);
-            File.AppendAllText("Temp/missions.txt", $"{name} {difficulty} L{level} T{training}{(hand ? " hand" : "")} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}{(_director.Result == MissionEnd.None ? Stuck() : "")}\n");
+            File.AppendAllText("Temp/missions.txt", $"{name} {difficulty} L{level} T{training}{(hand ? " hand" : "")} {run + 1}: {_director.Result} after {report.Seconds:0} s, knocked {report.Knocked}/{report.Enemies}, hits {report.Hits}/{report.Shots}, own hits {hits}, holes {holes}, kits left {_health.Kits}, repair {repair}{(sitePlace != "" ? $", site {sitePlace} fired {fromSite}, carrier {fromCarrier}" : "")}{(_director.Result == MissionEnd.None ? Stuck() : "")}\n");
             GameSession.Reset();
             SceneManager.CreateScene("Empty" + Time.frameCount);
             yield return SceneManager.UnloadSceneAsync("Mission");

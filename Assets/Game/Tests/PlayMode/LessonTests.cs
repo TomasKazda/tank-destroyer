@@ -37,6 +37,7 @@ namespace TankDestroyer.Tests
         {
             for (var t = 0f; t < seconds && Flat(At, goal) > within && !(until?.Invoke() ?? false); t += .1f)
             {
+                if (!_health.Parts.CanDrive && !_crew.Repair.Requested) yield return Tap(Keys.rKey); // hit on the way
                 var off = Vector3.SignedAngle(Vector3.ProjectOnPlane(Tank.transform.forward, Vector3.up), Vector3.ProjectOnPlane(goal - At, Vector3.up), Vector3.up); Set(Keys.wKey, Mathf.Abs(off) < 30); Set(Keys.dKey, off > 4); Set(Keys.aKey, off < -4); yield return Seconds(.1f);
             }
             foreach (var key in new[] { Keys.wKey, Keys.aKey, Keys.dKey }) Set(key, false); Assert.IsTrue(Flat(At, goal) <= within || (until?.Invoke() ?? false), $"did not get to {goal}, stands at {At}, step {Now}");
@@ -102,7 +103,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Under_fire_lesson_from_start_to_end()
         {
-            yield return Open(LessonKind.UnderFire); var enemy = Target; Assert.AreEqual("1", Now); yield return Until(() => enemy.SeesPlayer, 10, "the enemy sees the player"); Assert.Greater(Vector3.Angle(Tank.transform.forward, enemy.transform.position - At), 60); yield return Hold(Keys.dKey); yield return Until(() => Vector3.Angle(Tank.transform.forward, enemy.transform.position - At) < 15, 20, "turned"); yield return LetGo(Keys.dKey); yield return Next("2");
+            yield return Open(LessonKind.UnderFire); SetMode(FireMode.HoldFire); /* the crew could win before the player gets to shoot */ var enemy = Target; Assert.AreEqual("1", Now); yield return Until(() => enemy.SeesPlayer, 10, "the enemy sees the player"); Assert.Greater(Vector3.Angle(Tank.transform.forward, enemy.transform.position - At), 60); yield return Hold(Keys.dKey); yield return Next("2", 20); /* it breaks a track, no turning any further */ yield return LetGo(Keys.dKey);
             Assert.IsFalse(_health.Parts.Works(VehiclePart.LeftTrack)); yield return Tap(Keys.rKey); yield return Next("3", 30); Assert.IsTrue(_health.Parts.Works(VehiclePart.LeftTrack)); yield return DriveTo(Places[1], 5, () => Now == "4"); yield return Next("4"); yield return Tap(Keys.digit2Key); yield return ShootAt(() => enemy.transform.position + Vector3.up * 1.9f, () => !enemy.Alive, 200); yield return FinishedAndPaid(); CollectionAssert.DoesNotContain(_said, "Instruktor opravil tank, pokračuj");
         }
 

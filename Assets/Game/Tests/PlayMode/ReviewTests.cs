@@ -68,8 +68,15 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Nearest_thing_on_a_line_is_found_however_many_stand_behind_it()
         {
-            for (var i = 0; i < 40; i++) Box("Wall", new Vector3(0, 2, 400 - i * 10), new Vector3(4, 4, 1)); yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
+            for (var i = 0; i < 39; i++) Box("Wall", new Vector3(0, 2, 400 - i * 10), new Vector3(4, 4, 1)); Box("Vehicle", new Vector3(0, 2, 10), new Vector3(4, 4, 1)).AddComponent<Rigidbody>().isKinematic = true; // the engine goes through standing things first
+            yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
             Assert.IsTrue(Ballistics.Raycast(new Vector3(0, 2, 0), Vector3.forward, 2000, null, out var hit)); Assert.AreEqual(9.5f, hit.distance, .01f); Assert.IsTrue(Ballistics.LandBetween(new Vector3(0, 2, 0), new Vector3(0, 2, 500), Track(new GameObject("Nobody")).transform));
+        }
+
+        [UnityTest] public IEnumerator Mended_tank_keeps_the_orders_for_ammunition()
+        {
+            Ground(); yield return PlayerOnly(CrewRole.Gunner); Turret.Ammo.SetPermission(AmmoType.Heat, CrewUse.Yes); Turret.Ammo.SetPermission(AmmoType.HighExplosive, CrewUse.No); Turret.Ammo.Select(AmmoType.Heat); var full = Turret.Ammo.Count(AmmoType.Heat); Turret.Ammo.TryUse(AmmoType.Heat);
+            Health.Equip(Health.Build); Assert.AreEqual(full, Turret.Ammo.Count(AmmoType.Heat), "new shells"); Assert.AreEqual(CrewUse.Yes, Turret.Ammo.Permission(AmmoType.Heat)); Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.HighExplosive)); Assert.AreEqual(AmmoType.Heat, Turret.Ammo.Loaded);
         }
 
         [UnityTest] public IEnumerator Site_put_on_the_map_later_is_driven_around()
