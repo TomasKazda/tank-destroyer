@@ -45,4 +45,4 @@ Plynulá věž výkon nezměnila, po úpravách etapy 7 bylo na Plné naměřeno
 
 ## Zkouška balíčku
 
-Rozbalený balíček jsem spustil s ruštinou, hra naběhla rusky a sama se zavřela. Záznam vznikl česky. Balíček neobsahuje postup, nastavení ani záznamy.
+Rozbalený balíček jsem spustil s ruštinou, hra naběhla rusky a po zavření okna se řádně ukončila. Záznam vznikl česky. Balíček neobsahuje postup, nastavení ani záznamy.
