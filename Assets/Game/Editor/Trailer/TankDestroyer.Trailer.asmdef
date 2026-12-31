@@ -1,0 +1,17 @@
+{
+    "name": "TankDestroyer.Trailer",
+    "rootNamespace": "TankDestroyer.Trailer",
+    "references": [
+        "TankDestroyer.Core",
+        "TankDestroyer.Game",
+        "Unity.Cinemachine",
+        "Unity.InputSystem",
+        "Unity.Recorder",
+        "Unity.Recorder.Base",
+        "Unity.Recorder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

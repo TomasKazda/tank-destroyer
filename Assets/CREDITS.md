@@ -115,3 +115,7 @@ Model tanku (`ArtSource/tank.blend`), stožár periskopu (`Mast.fbx`), textury t
 Písmo Liberation Sans patří k balíčku TextMesh Pro (SIL Open Font License).
 
 Ikonu hry (`Game/Pictures/Icon`, předloha `docs/tankdestroyer.svg`) dodal majitel hry.
+
+## Trailer
+
+Hudbu traileru (`TankDestroyerTrailer-1.mp3`) vytvořil majitel hry 31. 12. 2026 v Everbot.ai (https://everbot.ai). Podle majitele smí být použita v jeho projektech. Ve hře není a původní soubor není v repozitáři.
