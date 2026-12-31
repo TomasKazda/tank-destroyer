@@ -1,0 +1,18 @@
+{
+  "name": "tank-destroyer-trailer",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "node check-cut.ts && remotion render Trailer ../../Builds/Trailer/master.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.553",
+    "@remotion/media": "4.0.553",
+    "@types/react": "19.3.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.553",
+    "typescript": "5.9.3"
+  }
+}
