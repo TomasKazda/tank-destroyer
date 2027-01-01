@@ -69,8 +69,11 @@ namespace TankDestroyer.Game
             return Ui.Fill(rect, color);
         }
 
-        public void Show()
+        /// <param name="covered">A hint or a piece of advice has the place.</param>
+        public void Show(bool covered)
         {
+            gameObject.SetActive(!covered);
+            if (covered) return;
             var t = _station.Texts;
             _title.text = $"<b>{t.Get("enemies.title")}</b>";
             _sorted.Clear();

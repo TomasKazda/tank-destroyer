@@ -536,7 +536,7 @@ lesson.drive.3;Zastav v kruhu
 lesson.drive.3.text;Těžký tank po uvolnění plynu ještě chvíli dojíždí. Brzdou ho zastavíš dřív.
 lesson.drive.3.keys;[Driver/Brake] brzda
 lesson.drive.4;Projeď branou v režimu Výkon
-lesson.drive.4.text;Výkon je nejrychlejší režim, motor se při něm ale zahřívá. Přehřátý motor dočasně zeslábne. Teplotu vidíš vpravo dole.
+lesson.drive.4.text;Výkon je nejrychlejší režim, motor se při něm ale zahřívá. Přehřátý motor dočasně zeslábne. Teplotu vidíš dole uprostřed.
 lesson.drive.4.keys;[Driver/ModeUp] vyšší režim motoru
 lesson.drive.5;Projeď nepozorovaně kolem hlídky
 lesson.drive.5.text;V režimu Tichý chod jede tank pomalu, ale nepřítel si ho všimne až z menší vzdálenosti. Dojeď tak k další bráně.

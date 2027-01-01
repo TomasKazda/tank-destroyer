@@ -91,11 +91,12 @@ namespace TankDestroyer.Game
         }
 
         /// <param name="gun">State of the gun in words.</param>
-        public void Show(bool shown, string gun, bool works)
+        /// <param name="covered">A hint or a piece of advice is over the list of enemies.</param>
+        public void Show(bool shown, string gun, bool works, bool covered)
         {
             _root.gameObject.SetActive(shown);
             if (!shown) return;
-            Enemies.Show();
+            Enemies.Show(covered);
             Ammo.Show(gun, works);
         }
 

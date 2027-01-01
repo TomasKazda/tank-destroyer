@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace TankDestroyer.Core
 {
     /// <summary>A panel of the screen the hint points at.</summary>
-    public enum HintSpot { None, Crew, Ammo, Vehicle, Objective, SmallMap }
+    public enum HintSpot { None, Crew, Ammo, Vehicle, Objective, SmallMap, Drive }
 
     public sealed class LessonStep
     {

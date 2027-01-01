@@ -157,7 +157,7 @@ namespace TankDestroyer.Game
         {
             var place = spot switch
             {
-                HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Table.Shown ? Table.Ammo.Panel : Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
+                HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Table.Shown ? Table.Ammo.Panel : Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Drive => Gauges.Panel, HintSpot.Objective => Objective.Panel, _ => null
             };
             return !place || place.gameObject.activeInHierarchy ? place : Seats.Panel; // another seat has it, and there the seats are changed
         }
@@ -354,7 +354,7 @@ namespace TankDestroyer.Game
             var (works, left) = (_health.Parts.CannonWorks, _turret.Ammo.Count(_turret.Ammo.Loaded));
             var gun = CrewStatus.GunLine(works, left, _turret.ReloadRemaining, Texts);
             Ammo.Show(_station.Role == CrewRole.Gunner, gun, works && left > 0);
-            Table.Show(_station.OnMap, gun, works && left > 0);
+            Table.Show(_station.OnMap, gun, works && left > 0, Hint.IsShown || Tips.IsShown);
             Sight.Show(gun, !works || left == 0 ? GunSign.Out : _turret.ReloadRemaining > 0 ? GunSign.Loading : GunSign.Ready);
             Periscope.Show(AimText);
         }

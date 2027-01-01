@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>What to do now in a lesson: a panel with the keys, a frame around the part of the screen it talks about and a mark on the goal.</summary>
     public sealed class HintPanel : MonoBehaviour
     {
-        const float Width = 496, Margin = 24, Top = 64, KeyHeight = 38, EdgeX = .04f, EdgeBottom = .22f, EdgeTop = .9f, GoalHeight = 3;
+        const float Width = 470, Margin = 24, Top = 64, KeyHeight = 38, EdgeX = .04f, EdgeBottom = .22f, EdgeTop = .9f, GoalHeight = 3;
         static readonly Color Paper = new(.92f, .92f, .89f), Waiting = new(.35f, .38f, .35f);
 
         Hud _hud;
@@ -50,6 +50,9 @@ namespace TankDestroyer.Game
             Hide();
         }
 
+        /// <summary>The navigator has the small map or the ammunition on the right.</summary>
+        bool AtLeft => _station.Role == CrewRole.Navigator;
+
         void OnDestroy() => Controls.Changed -= Forget;
 
         /// <summary>Other keys now, write it again.</summary>
@@ -72,7 +75,7 @@ namespace TankDestroyer.Game
                 return;
             }
             var progress = _lesson.Progress;
-            var now = (progress.Index, progress.Praises, _station.OnPeriscope); // the small map has the right corner of the periscope
+            var now = (progress.Index, progress.Praises, AtLeft);
             _box.gameObject.SetActive(true);
             if (now != _shown)
             {
@@ -103,7 +106,7 @@ namespace TankDestroyer.Game
                 Ui.Fill(Ui.Rect("Step", _content, Vector2.up, new Vector2(24 + i * 34, -y), new Vector2(24, 10)), i < progress.Index || progress.Praises && i == progress.Index ? DamagePanel.Good : i == progress.Index ? Ui.Accent : Waiting);
             y += 30;
             _box.sizeDelta = new Vector2(Width, y);
-            var left = _station.OnPeriscope;
+            var left = AtLeft;
             _box.anchorMin = _box.anchorMax = _box.pivot = left ? Vector2.up : Vector2.one;
             _box.anchoredPosition = left ? new Vector2(Margin, -170) : new Vector2(-Margin, -Top);
 

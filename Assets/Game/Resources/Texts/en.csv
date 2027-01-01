@@ -516,7 +516,7 @@ lesson.drive.3;Stop in the circle
 lesson.drive.3.text;A heavy tank keeps rolling for a while when you let go of the throttle. The brake stops it sooner.
 lesson.drive.3.keys;[Driver/Brake] brake
 lesson.drive.4;Drive through the gate in Power mode
-lesson.drive.4.text;Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom right.
+lesson.drive.4.text;Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom in the middle.
 lesson.drive.4.keys;[Driver/ModeUp] higher engine mode
 lesson.drive.5;Drive past the lookout unnoticed
 lesson.drive.5.text;In Quiet running the tank is slow, but the enemy only notices it from closer up. Drive to the next gate this way.

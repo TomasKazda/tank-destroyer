@@ -75,7 +75,7 @@ namespace TankDestroyer.Tests
         }
 
         /// <summary>Straight to a step, its own preparation included.</summary>
-        IEnumerator Jump(string step) { while (Now != step) { typeof(LessonProgress).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(Progress, new object[] { Progress.Index + 1 }); } yield return Seconds(.3f); Awake(); }
+        IEnumerator Jump(string step) { Time.timeScale = 100; while (Now != step) { typeof(LessonProgress).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(Progress, new object[] { Progress.Index + 1 }); } yield return Seconds(.3f); Awake(); }
         IEnumerator Put(Vector3 place, float yaw) { MissionDirector.PutPlayer(_health, place, yaw); Tank.GetComponent<Rigidbody>().linearVelocity = Vector3.zero; yield return Seconds(1); }
 
         /// <summary>A crew without training has at most 2x: the target must not hide in front of the dark wood or behind anything.</summary>
@@ -152,6 +152,29 @@ namespace TankDestroyer.Tests
         }
         static IEnumerator Ready(float seconds) { for (var until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;) yield return null; }
 
+        static readonly (CrewRole, bool)[] Seats = { (CrewRole.Driver, false), (CrewRole.Gunner, false), (CrewRole.Navigator, false), (CrewRole.Navigator, true) };
+        /// <summary>Slowly: a hundred times faster the enemy of the last lesson wins while the seats are looked at.</summary>
+        IEnumerator Sit(CrewRole role, bool periscope) { Time.timeScale = 1; Station.SwitchTo(role); if (role == CrewRole.Navigator && Station.OnPeriscope != periscope) Station.ToggleNavigatorView(); yield return Frame(); yield return Frame(); }
+
+        [UnityTest] public IEnumerator Frame_is_never_lost()
+        {
+            var framed = 0;
+            foreach (var kind in new[] { LessonKind.Drive, LessonKind.Shoot, LessonKind.Scout, LessonKind.UnderFire })
+            {
+                yield return Open(kind);
+                while (true)
+                {
+                    foreach (var (role, periscope) in Seats)
+                    {
+                        yield return Sit(role, periscope); if (Progress.Praises || Progress.Reminders > 0 || Progress.Current.Spot == HintSpot.None) continue; framed++; Assert.IsNotNull(_hud.Hint.Framed, $"{kind} {Now} {role}"); Assert.IsTrue(_hud.Hint.Framed.gameObject.activeInHierarchy, $"{kind} {Now} {role} {periscope}: {_hud.Hint.Framed.name}");
+                        if (kind == LessonKind.Drive && (Now == "4" || Now == "5")) Assert.AreEqual(role == CrewRole.Driver ? _hud.Gauges.Panel : _hud.Seats.Panel, _hud.Hint.Framed); if (Progress.Current.Spot == HintSpot.Ammo) Assert.AreEqual(role == CrewRole.Gunner ? _hud.Ammo.Panel : Station.OnMap ? _hud.Table.Ammo.Panel : _hud.Seats.Panel, _hud.Hint.Framed);
+                    }
+                    if (Progress.Index == Progress.Count - 1) break; yield return Jump((Progress.Index + 2).ToString());
+                }
+            }
+            Assert.Greater(framed, 30);
+        }
+
         [UnityTest] public IEnumerator Panel_leaves_the_middle_and_the_tank_picture_free([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
         {
             Speak(language); var problems = new System.Collections.Generic.List<string>();
@@ -160,11 +183,11 @@ namespace TankDestroyer.Tests
                 yield return Open(kind);
                 while (true)
                 {
-                    foreach (var periscope in new[] { false, true })
+                    foreach (var (role, periscope) in Seats)
                     {
-                        Station.SwitchTo(periscope ? CrewRole.Navigator : CrewRole.Gunner); if (periscope && !Station.OnPeriscope) Station.ToggleNavigatorView(); yield return Frame(); Canvas.ForceUpdateCanvases(); var panel = _hud.Hint.Panel; Assert.IsTrue(_hud.Hint.IsShown); StringAssert.DoesNotContain("#", _hud.Hint.Text); StringAssert.DoesNotContain("?", _hud.Hint.Text); var size = ((RectTransform)panel.parent).rect.size;
+                        yield return Sit(role, periscope); Canvas.ForceUpdateCanvases(); var panel = _hud.Hint.Panel; Assert.IsTrue(_hud.Hint.IsShown); StringAssert.DoesNotContain("#", _hud.Hint.Text); StringAssert.DoesNotContain("?", _hud.Hint.Text); var size = ((RectTransform)panel.parent).rect.size;
                         var corners = new Vector3[4]; panel.GetLocalCorners(corners); Rect Of(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); var a = panel.parent.InverseTransformPoint(c[0]); var b = panel.parent.InverseTransformPoint(c[2]); return new Rect(a, b - a); }
-                        var box = Of(panel); Assert.IsFalse(box.Overlaps(new Rect(-240, -170, 480, 340)), $"{kind} {Now}: middle"); Assert.IsFalse(box.Overlaps(Of(_hud.Damage.Panel)), $"{kind} {Now}: tank"); Assert.IsFalse(box.Overlaps(Of(_hud.Objective.Panel)), $"{kind} {Now}: objective"); if (periscope) Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("PeriscopeMap").transform)), $"{kind} {Now}: small map"); Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("Crew").transform)), $"{kind} {Now}: crew");
+                        var box = Of(panel); Assert.IsFalse(box.Overlaps(new Rect(-240, -170, 480, 340)), $"{kind} {Now}: middle"); foreach (var other in new[] { _hud.Gauges.Panel, _hud.Ammo.Panel, _hud.Table.Ammo.Panel, _hud.Periscope.ReadoutPanel }) if (other.gameObject.activeInHierarchy) Assert.IsFalse(box.Overlaps(Of(other)), $"{kind} {Now} {role}: {other.name}"); if (Station.OnMap) { Assert.IsFalse(_hud.Table.Enemies.gameObject.activeInHierarchy, "they share the place"); var c2 = new Vector3[4]; panel.GetWorldCorners(c2); Assert.LessOrEqual(c2[2].x, _hud.Table.AreaPixels.xMin); } Assert.IsFalse(box.Overlaps(Of(_hud.Damage.Panel)), $"{kind} {Now}: tank"); Assert.IsFalse(box.Overlaps(Of(_hud.Objective.Panel)), $"{kind} {Now}: objective"); if (periscope) Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("PeriscopeMap").transform)), $"{kind} {Now}: small map"); Assert.IsFalse(box.Overlaps(Of((RectTransform)GameObject.Find("Crew").transform)), $"{kind} {Now}: crew");
                         foreach (var text in panel.GetComponentsInChildren<TMPro.TMP_Text>()) { text.ForceMeshUpdate(); if (text.isTextOverflowing || text.GetRenderedValues(true).x > text.rectTransform.rect.width + 8) problems.Add($"{kind} {Progress.Index + 1}: {text.text}"); }
                     }
                     if (Progress.Index == Progress.Count - 1) break; yield return Jump((Progress.Index + 2).ToString());

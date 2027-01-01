@@ -11,7 +11,7 @@ namespace TankDestroyer.Game
     public sealed class FirstTimeTips : MonoBehaviour
     {
         public const float ApartSeconds = 20, ShownSeconds = 9;
-        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 496, Margin = 24, Top = 64;
+        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 470, Margin = 24, Top = 64;
 
         readonly List<(string tip, float at)> _waiting = new();
         CrewStation _station;
@@ -128,7 +128,7 @@ namespace TankDestroyer.Game
             var shown = Time.time < _until && !covered;
             _box.gameObject.SetActive(shown);
             if (!shown) return;
-            var left = _station.OnPeriscope; // the small map has the right corner
+            var left = _station.Role == CrewRole.Navigator; // the small map or the ammunition has the right side
             _box.anchorMin = _box.anchorMax = _box.pivot = left ? Vector2.up : Vector2.one;
             _box.anchoredPosition = left ? new Vector2(Margin, -190) : new Vector2(-Margin, -Top);
         }
