@@ -118,7 +118,7 @@ namespace TankDestroyer.Game
             }
             Watch();
             _waiting.RemoveAll(w => Time.time - w.at > StaleSeconds);
-            var covered = _hud.HelpOpen && _station.OnPeriscope || _hud.Pause.IsOpen;
+            var covered = _hud.HelpOpen && _station.Role == CrewRole.Navigator || _hud.Pause.IsOpen;
             if (Time.time >= _nextAt && _waiting.Count > 0 && !covered)
             {
                 Show(_waiting[0].tip);

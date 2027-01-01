@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Small pieces the whole provisional screen is put together from.</summary>
+    /// <summary>Colours, the font and small pieces every screen is put together from.</summary>
     static class Ui
     {
         /// <summary>Each colour has one meaning: a bright field is chosen or loaded, orange is damaged, red is out. Yellow belongs to the picture and the map.

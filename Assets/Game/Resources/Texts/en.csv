@@ -56,7 +56,6 @@ mode.power;Power
 engine.off;Engine off
 engine.overheated;Engine overheated
 hud.speed;{0} km/h
-hud.heat;heat {0}%
 hud.ready;Loaded
 hud.reload;Reloading {0:0.0} s
 hud.distance;{0:0} m

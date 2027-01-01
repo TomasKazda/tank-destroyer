@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,6 +33,7 @@ namespace TankDestroyer.Game
             KeepLinesVisible();
         }
 
+        readonly Dictionary<RectTransform, Vector2> _lines = new();
         float _pixel;
 
         /// <summary>A line thinner than one pixel of the screen falls between the pixels and is not drawn at all.</summary>
@@ -43,14 +45,15 @@ namespace TankDestroyer.Game
             foreach (var line in _rect.parent.GetComponentsInChildren<Image>(true))
             {
                 if (line.name is not ("Edge" or "Line")) continue;
-                var size = line.rectTransform.sizeDelta;
-                var least = 1 / line.transform.lossyScale.x;
-                line.rectTransform.sizeDelta = new Vector2(Thin(size.x, least), Thin(size.y, least));
+                var rect = line.rectTransform;
+                if (!_lines.TryGetValue(rect, out var size)) _lines[rect] = size = rect.sizeDelta; // as it was made, not as the last screen needed it
+                var least = 1 / rect.lossyScale.x;
+                rect.sizeDelta = new Vector2(Thin(size.x, least), Thin(size.y, least));
             }
         }
 
         /// <summary>Lines are at most two wide, everything else is their length.</summary>
-        static float Thin(float side, float least) => side is > 0 and < 4 ? Mathf.Max(side > 1.9f && least < 1.5f ? 2 : 1, least) : side;
+        static float Thin(float side, float least) => side is > 0 and < 4 ? Mathf.Max(side, least) : side;
 
         void Fit()
         {

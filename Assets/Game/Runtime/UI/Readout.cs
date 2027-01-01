@@ -36,7 +36,7 @@ namespace TankDestroyer.Game
             {
                 _cells[i] = Ui.Label(Panel, Vector2.zero, 100, 27, Height, align: i == 0 && withSign ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
                 _cells[i].text = "";
-                Ui.Fill(_dividers[i] = Ui.Rect("Divider", Panel, Vector2.zero, Vector2.zero, new Vector2(1, Height)), Ui.Line);
+                Ui.Fill(_dividers[i] = Ui.Rect("Line", Panel, Vector2.zero, Vector2.zero, new Vector2(1, Height)), Ui.Line);
             }
         }
 

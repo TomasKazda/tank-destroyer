@@ -129,7 +129,7 @@ namespace TankDestroyer.Tests
         { yield return Open(LessonKind.Drive); yield return Jump("5"); var lookout = Target; lookout.Health.Parts.Damage(VehiclePart.Cannon, 2); lookout.Health.Parts.Damage(VehiclePart.Engine, 2); yield return Seconds(.2f); Assert.IsFalse(lookout.Alive); _said.Clear(); yield return Put(Places[4], 80); yield return Seconds(9); CollectionAssert.DoesNotContain(_said, "Hlídka tě vidí, přepni motor na Tichý chod"); }
 
         [UnityTest] public IEnumerator Panels_take_the_click_on_the_map_and_stay_under_the_help()
-        { yield return Open(LessonKind.Scout); yield return Tap(Keys.digit3Key); yield return Frame(); var panel = _hud.Hint.Panel; Devices.Set(Mouse.position, (Vector2)panel.TransformPoint(panel.rect.center)); yield return Tap(Mouse.leftButton); Assert.AreEqual(0, Station.Orders.Route.Count); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Hint.IsShown); }
+        { yield return Open(LessonKind.Scout); yield return Tap(Keys.digit3Key); yield return Frame(); var panel = _hud.Hint.Panel; Devices.Set(Mouse.position, (Vector2)panel.TransformPoint(panel.rect.center)); yield return Tap(Mouse.leftButton); Assert.AreEqual(0, Station.Orders.Route.Count); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsFalse(_hud.Hint.IsShown, "the help has the left side on the map"); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Hint.IsShown); Station.SwitchTo(CrewRole.Driver); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Hint.IsShown, "elsewhere they are side by side"); }
 
         [UnityTest] public IEnumerator Helpless_tank_is_mended_and_the_step_goes_on()
         {

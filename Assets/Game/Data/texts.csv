@@ -56,7 +56,6 @@ mode.power;Výkon
 engine.off;Motor vypnutý
 engine.overheated;Motor přehřátý
 hud.speed;{0} km/h
-hud.heat;teplota {0} %
 hud.ready;Nabito
 hud.reload;Nabíjení {0:0.0} s
 hud.distance;{0:0} m

@@ -56,7 +56,6 @@ mode.power;Мощность
 engine.off;Мотор заглушён
 engine.overheated;Перегрев
 hud.speed;{0} км/ч
-hud.heat;нагрев {0} %
 hud.ready;Заряжено
 hud.reload;Заряжание {0:0.0} с
 hud.distance;{0:0} м

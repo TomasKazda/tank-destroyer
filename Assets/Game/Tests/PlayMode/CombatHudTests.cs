@@ -95,8 +95,14 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Thin_lines_do_not_vanish_on_a_small_screen()
         {
-            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1280, 720, "hud"); yield return Screen(CrewRole.Gunner); yield return Frame(); Assert.AreEqual(720, UnityEngine.Screen.height); var lines = _hud.Seats.Panel.GetComponentsInChildren<UnityEngine.UI.Image>().Concat(_hud.Ammo.Panel.GetComponentsInChildren<UnityEngine.UI.Image>()).Where(l => l.name is "Edge" or "Line").ToArray(); Assert.Greater(lines.Length, 20);
-            foreach (var line in lines) { var box = Of(line.rectTransform); Assert.GreaterOrEqual(Mathf.Min(box.width, box.height), .99f, line.transform.parent.name); } UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame(); yield return Frame(); foreach (var line in lines) { var box = Of(line.rectTransform); Assert.LessOrEqual(Mathf.Min(box.width, box.height), 2.1f); }
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1280, 720, "hud"); yield return Screen(CrewRole.Gunner); yield return Frame(); Assert.AreEqual(720, UnityEngine.Screen.height); var lines = _hud.Seats.Panel.GetComponentsInChildren<UnityEngine.UI.Image>().Concat(_hud.Ammo.Panel.GetComponentsInChildren<UnityEngine.UI.Image>()).Concat(_hud.Sight.ReadoutPanel.GetComponentsInChildren<UnityEngine.UI.Image>()).Where(l => Mathf.Min(l.rectTransform.rect.width, l.rectTransform.rect.height) < 4).ToArray(); Assert.AreEqual(3, lines.Count(l => l.transform.parent == _hud.Sight.ReadoutPanel && l.rectTransform.anchorMin == l.rectTransform.anchorMax), "dividers of the readout"); Assert.Greater(lines.Length, 20);
+            foreach (var line in lines) { var box = Of(line.rectTransform); Assert.GreaterOrEqual(Mathf.Min(box.width, box.height), .99f, line.transform.parent.name); } UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame(); yield return Frame(); foreach (var line in lines) { var box = Of(line.rectTransform); Assert.AreEqual(line.transform.parent.name == "Sign" ? 2 : 1, Mathf.Min(box.width, box.height), .05f, "back to the original width"); }
+        }
+
+        [UnityTest] public IEnumerator Shapes_are_drawn_again_for_another_size_of_a_pixel()
+        {
+            yield return Screen(); yield return Frame(); var shapes = _hud.Damage.Panel.GetComponentsInChildren<ShapeGraphic>(); var drawn = new HashSet<ShapeGraphic>(); foreach (var shape in shapes) shape.RegisterDirtyVerticesCallback(() => drawn.Add(shape)); yield return Frame(); Assert.Less(drawn.Count, shapes.Length / 2, "not without a reason");
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1280, 720, "hud"); yield return Frame(); yield return Frame(); Assert.AreEqual(shapes.Length, drawn.Count, "the soft edge is one pixel wide"); UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame();
         }
 
         [UnityTest] public IEnumerator Gunner_has_a_thin_frame_and_a_full_view()

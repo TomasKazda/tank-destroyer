@@ -31,6 +31,7 @@ namespace TankDestroyer.Game
         public bool FrameShown => _frame.gameObject.activeSelf;
         public GunSign Sign { get; private set; }
         public string ReadoutText => _readout.Text;
+        internal RectTransform ReadoutPanel => _readout.Panel;
         /// <summary>At the gun why the barrel does not follow, in the periscope how the precise aim is doing.</summary>
         public string AimText { get; private set; } = "";
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>

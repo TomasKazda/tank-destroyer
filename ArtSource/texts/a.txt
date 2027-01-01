@@ -55,7 +55,6 @@ mode.power~Power~Мощность~Потужність
 engine.off~Engine off~Мотор заглушён~Двигун заглушено
 engine.overheated~Engine overheated~Перегрев~Двигун перегрівся
 hud.speed~{0} km/h~{0} км/ч~{0} км/год
-hud.heat~heat {0}%~нагрев {0} %~нагрів {0} %
 hud.ready~Loaded~Заряжено~Заряджено
 hud.reload~Reloading {0:0.0} s~Заряжание {0:0.0} с~Заряджання {0:0.0} с
 hud.distance~{0:0} m~{0:0} м~{0:0} м

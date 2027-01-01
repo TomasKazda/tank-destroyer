@@ -21,6 +21,7 @@ namespace TankDestroyer.Game
         public float Filled { get; private set; }
         public float Reach { get; private set; }
         public float Lost { get; private set; }
+        public string[] Marks => System.Array.ConvertAll(_marks, m => m.text);
 
         internal static SpeedBar Add(Transform parent, Vector2 corner, Vector2 position, float width)
         {

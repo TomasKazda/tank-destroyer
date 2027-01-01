@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Provisional screen. Only shows state, decides nothing.</summary>
+    /// <summary>The screen of the battle, put together from the panels of the seats. Only shows state, decides nothing.</summary>
     [RequireComponent(typeof(CrewStation), typeof(TankCrew), typeof(PauseController))]
     public sealed class Hud : MonoBehaviour
     {
@@ -26,7 +26,7 @@ namespace TankDestroyer.Game
         GameObject _root, _help;
         TMP_Text _message, _hit, _end, _helpText, _keys;
         RectTransform _keysBox;
-        CanvasGroup _panels;
+        CanvasGroup _panels, _picture;
         GameObject _hitBox, _messageBox, _endBox;
         Image _hitStripe, _messageStripe;
         RawImage _noise;
@@ -69,6 +69,7 @@ namespace TankDestroyer.Game
         public Vector3? LeadPoint => Sight.LeadPoint;
         public string LeadText => Sight.LeadText;
         public float PanelsAlpha => _panels.alpha;
+        public float PictureAlpha => _picture.alpha;
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -218,10 +219,13 @@ namespace TankDestroyer.Game
             _noise = Noise(_root.transform);
             Periscope = _root.AddComponent<PeriscopeView>();
             Periscope.Init(_station);
-            Targets = _root.AddComponent<TargetMarkers>();
+            var signs = Ui.Rect("Signs", _root.transform, Vector2.zero, Vector2.zero, Vector2.zero); // what is drawn over the view of the optics
+            signs.anchorMax = Vector2.one;
+            _picture = signs.gameObject.AddComponent<CanvasGroup>();
+            Targets = signs.gameObject.AddComponent<TargetMarkers>();
             Targets.Init(_station);
             _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
-            Sight = _root.AddComponent<SightView>();
+            Sight = signs.gameObject.AddComponent<SightView>();
             Sight.Init(_station);
 
             var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
@@ -315,7 +319,7 @@ namespace TankDestroyer.Game
         void LateUpdate()
         {
             Objective.Covered = HelpOpen;
-            _panels.alpha = SettingsScreen.Shown ? 0 : 1; // two headings over each other could not be read
+            _panels.alpha = _picture.alpha = SettingsScreen.Shown ? 0 : 1; // two headings over each other could not be read
             ShowCrew();
             ShowBattle();
             ShowOptics();
