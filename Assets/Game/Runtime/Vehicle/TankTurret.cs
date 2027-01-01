@@ -34,6 +34,9 @@ namespace TankDestroyer.Game
         public AmmoType LastFired { get; private set; }
         public AmmoRack Ammo => _ammo ??= new AmmoRack(Weapons.Stock);
         public float ReloadRemaining { get; private set; }
+        /// <summary>How much of the loading is done, 1 = ready.</summary>
+        public float ReloadShare => ReloadRemaining > 0 && _reloadWhole > 0 ? 1 - ReloadRemaining / _reloadWhole : 1;
+        float _reloadWhole;
         /// <summary>Angle between the barrel and where it should point; 180 when nothing is aimed at.</summary>
         public float AimErrorDeg { get; private set; } = 180;
         /// <summary>Something solid keeps the barrel from pointing where it should.</summary>
@@ -79,7 +82,7 @@ namespace TankDestroyer.Game
         {
             var before = Ammo.Loaded;
             change();
-            if (Ammo.Loaded != before) ReloadRemaining = ReloadSeconds;
+            if (Ammo.Loaded != before) ReloadRemaining = _reloadWhole = ReloadSeconds;
         }
 
         float ReloadSeconds => Weapons.ReloadSeconds * DelayFactor * DamageReload;
@@ -163,7 +166,7 @@ namespace TankDestroyer.Game
 
         void FireCannon(in Shot shot)
         {
-            ReloadRemaining = ReloadSeconds;
+            ReloadRemaining = _reloadWhole = ReloadSeconds;
             LastFired = shot.Ammo;
             var direction = Scatter(Weapons.SpreadDeg * DamageSpread);
             var barrel = _sockets.Muzzle.position - _sockets.Gun.position;

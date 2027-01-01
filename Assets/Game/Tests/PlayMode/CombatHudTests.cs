@@ -93,6 +93,25 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Only_the_driver_has_dials_and_only_the_others_the_bar()
         { yield return Screen(); foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); Assert.AreEqual(role == CrewRole.Driver, _hud.Gauges.Panel.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Damage.Speed.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Ammo.Panel.gameObject.activeInHierarchy); } }
 
+        [UnityTest] public IEnumerator Gunner_has_a_thin_frame_and_a_full_view()
+        {
+            yield return Screen(CrewRole.Gunner); Assert.IsTrue(_hud.Sight.FrameShown); Assert.IsFalse(_hud.Periscope.IsOpen); Assert.LessOrEqual(SightView.Rim, 12);
+            Station.SwitchTo(CrewRole.Navigator); yield return Frame(); Assert.IsFalse(_hud.Sight.FrameShown); Station.ToggleNavigatorView(); yield return Frame(); Assert.IsFalse(_hud.Sight.FrameShown); Assert.IsTrue(_hud.Periscope.IsOpen); Station.SwitchTo(CrewRole.Driver); yield return Frame(); Assert.IsFalse(_hud.Sight.FrameShown);
+        }
+
+        [UnityTest] public IEnumerator Readout_says_whether_the_gun_can_fire()
+        {
+            yield return Screen(CrewRole.Gunner); yield return Frame(); Assert.AreEqual(GunSign.Ready, _hud.Sight.Sign); StringAssert.StartsWith("Nabito", _hud.Sight.ReadoutText); Assert.AreEqual(1, _hud.Ammo.Loaded);
+            Time.timeScale = 1; Devices.Press(Mouse.leftButton); yield return Until(() => Turret.ReloadRemaining > 0, 1, "a shot"); Devices.Release(Mouse.leftButton); yield return Frame(); Assert.AreEqual(GunSign.Loading, _hud.Sight.Sign); StringAssert.StartsWith("Nabíjení", _hud.Sight.ReadoutText); Assert.Less(_hud.Ammo.Loaded, .5f); Time.timeScale = 100; yield return Seconds(Turret.ReloadRemaining + .5f); yield return Frame(); Assert.AreEqual(GunSign.Ready, _hud.Sight.Sign); Assert.AreEqual(1, _hud.Ammo.Loaded);
+            Health.Parts.Damage(VehiclePart.Cannon, 2); yield return Frame(); Assert.AreEqual(GunSign.Out, _hud.Sight.Sign); StringAssert.StartsWith("Kanón vyřazen", _hud.Sight.ReadoutText); Assert.AreEqual(0, _hud.Ammo.Loaded);
+        }
+
+        [UnityTest] public IEnumerator Readout_has_distance_shell_and_zoom()
+        {
+            yield return Screen(CrewRole.Gunner); var rig = Station.GetComponent<CameraRig>(); rig.LookAt(new Vector3(0, 0, 100)); yield return Frame(); StringAssert.IsMatch(@"\d+ m \| Průbojná \| 1×$", _hud.Sight.ReadoutText); yield return Tap(Keys.eKey); yield return Frame(); StringAssert.Contains("| Kumulativní |", _hud.Sight.ReadoutText);
+            rig.LookAt(new Vector3(0, 500, 100)); yield return Frame(); StringAssert.Contains("| ---- |", _hud.Sight.ReadoutText);
+        }
+
         [UnityTest] public IEnumerator Faults_are_listed_worst_first()
         {
             yield return Screen(); yield return Frame(); Assert.AreEqual("Bez závad", _hud.Damage.Faults[0]); foreach (var part in new[] { VehiclePart.LeftTrack, VehiclePart.RightTrack, VehiclePart.Engine, VehiclePart.TurretDrive, VehiclePart.MachineGun }) Health.Parts.Damage(part, 1); Health.Parts.Damage(VehiclePart.Optics, 2); yield return Frame();
@@ -116,8 +135,8 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Ammunition_row_shows_type_and_count()
         {
-            yield return Screen(CrewRole.Gunner); StringAssert.Contains("Průbojná\n<b>30", _hud.Ammo.Text); Assert.AreEqual(AmmoType.ArmorPiercing, _hud.Ammo.Highlighted); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.Heat, _hud.Ammo.Highlighted);
-            Turret.Ammo.TryUse(AmmoType.Heat); yield return Frame(); StringAssert.Contains("Kumulativní\n<b>7", _hud.Ammo.Text); StringAssert.Contains("Kulomet\n<b>1500", _hud.Ammo.Text);
+            yield return Screen(CrewRole.Gunner); StringAssert.Contains("Průbojná<size=28>\n<b>30", _hud.Ammo.Text); Assert.AreEqual(AmmoType.ArmorPiercing, _hud.Ammo.Highlighted); yield return Tap(Keys.eKey); Assert.AreEqual(AmmoType.Heat, _hud.Ammo.Highlighted);
+            Turret.Ammo.TryUse(AmmoType.Heat); yield return Frame(); StringAssert.Contains("Kumulativní<size=28>\n<b>7", _hud.Ammo.Text); StringAssert.Contains("Kulomet<size=28>\n<b>1500", _hud.Ammo.Text);
         }
 
         [UnityTest] public IEnumerator Every_ammunition_says_what_it_is_for()

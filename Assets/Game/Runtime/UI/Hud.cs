@@ -18,16 +18,13 @@ namespace TankDestroyer.Game
         TankInput _input;
         TankChassis _chassis;
         TankTurret _turret;
-        TankSockets _sockets;
         AutoGunner _gunner;
         AutoNavigator _navigator;
         CameraRig _rig;
         PauseController _pause;
 
-        GameObject _root, _help, _crosshair;
-        RectTransform _gunMarker, _leadMarker;
-        TMP_Text _aim, _lead;
-        TMP_Text _distance, _message, _hit, _end, _helpText, _keys;
+        GameObject _root, _help;
+        TMP_Text _message, _hit, _end, _helpText, _keys;
         RectTransform _keysBox;
         GameObject _hitBox, _messageBox, _endBox;
         Image _hitStripe, _messageStripe;
@@ -64,10 +61,11 @@ namespace TankDestroyer.Game
         public PeriscopeMap SmallMap { get; private set; }
         public TargetMarkers Targets { get; private set; }
         public PauseScreen Pause { get; private set; }
-        public string AimText => _aim.text;
+        public SightView Sight { get; private set; }
+        public string AimText => Sight.AimText;
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
-        public Vector3? LeadPoint { get; private set; }
-        public string LeadText => _lead.text;
+        public Vector3? LeadPoint => Sight.LeadPoint;
+        public string LeadText => Sight.LeadText;
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -78,7 +76,6 @@ namespace TankDestroyer.Game
             _input = GetComponent<TankInput>();
             _chassis = GetComponent<TankChassis>();
             _turret = GetComponent<TankTurret>();
-            _sockets = GetComponent<TankSockets>();
             _gunner = GetComponent<AutoGunner>();
             _navigator = GetComponent<AutoNavigator>();
             _rig = GetComponent<CameraRig>();
@@ -125,6 +122,8 @@ namespace TankDestroyer.Game
             Seats.NameAll();
             Damage.NameAll();
             Gauges.NameAll();
+            Ammo.NameAll();
+            Sight.NameAll();
         }
 
         public HintPanel Hint { get; private set; }
@@ -219,7 +218,8 @@ namespace TankDestroyer.Game
             Targets = _root.AddComponent<TargetMarkers>();
             Targets.Init(_station);
             _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
-            BuildSight(_root.transform);
+            Sight = _root.AddComponent<SightView>();
+            Sight.Init(_station);
 
             var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
             SmallMap = panels.AddComponent<PeriscopeMap>();
@@ -262,29 +262,6 @@ namespace TankDestroyer.Game
             Pause = _root.AddComponent<PauseScreen>();
             Pause.Init(_station);
             Explain(canvas);
-        }
-
-        void BuildSight(Transform picture)
-        {
-            _crosshair = Ui.Rect("Crosshair", picture, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
-            foreach (var (position, size) in new[]
-                     {
-                         (new Vector2(-34, 0), new Vector2(44, 2)), (new Vector2(34, 0), new Vector2(44, 2)), (new Vector2(0, -34), new Vector2(2, 44))
-                     })
-                Ui.Fill(Ui.Rect("Line", _crosshair.transform, new Vector2(.5f, .5f), position, size), Ui.Bright);
-            _distance = Ui.Label(_crosshair.transform, new Vector2(150, -44), 200, 24, 32, new Vector2(.5f, .5f));
-            _aim = Ui.Label(_crosshair.transform, new Vector2(150, -76), 360, 22, 32, new Vector2(.5f, .5f));
-            _aim.rectTransform.pivot = new Vector2(.28f, .5f); // same left edge as the distance
-            _aim.color = Ui.Accent;
-            _leadMarker = Ui.Rect("LeadMarker", picture, Vector2.zero, Vector2.zero, new Vector2(26, 26));
-            _leadMarker.pivot = new Vector2(.5f, .5f);
-            foreach (var (position, size) in new[] { (new Vector2(0, 12), new Vector2(26, 2)), (new Vector2(0, -12), new Vector2(26, 2)), (new Vector2(-12, 0), new Vector2(2, 26)), (new Vector2(12, 0), new Vector2(2, 26)) })
-                Ui.Fill(Ui.Rect("Side", _leadMarker, new Vector2(.5f, .5f), position, size), Color.white);
-            _lead = Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
-            _gunMarker = Ui.Rect("GunMarker", picture, Vector2.zero, Vector2.zero, new Vector2(12, 12));
-            _gunMarker.pivot = new Vector2(.5f, .5f);
-            _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
-            Ui.Fill(_gunMarker, Ui.Accent);
         }
 
         /// <summary>The box is as wide as what it says, the stripe tells how bad it is.</summary>
@@ -367,7 +344,10 @@ namespace TankDestroyer.Game
             var (speed, driving) = (Speed, _station.Role == CrewRole.Driver);
             Damage.Show(speed, !driving);
             Gauges.Show(driving, speed, _chassis.SpeedKmh, LoadedText);
-            Ammo.Panel.gameObject.SetActive(!driving);
+            var (works, left) = (_health.Parts.CannonWorks, _turret.Ammo.Count(_turret.Ammo.Loaded));
+            var gun = CrewStatus.GunLine(works, left, _turret.ReloadRemaining, Texts);
+            Ammo.Show(!driving, gun, works && left > 0);
+            Sight.Show(gun, !works || left == 0 ? GunSign.Out : _turret.ReloadRemaining > 0 ? GunSign.Loading : GunSign.Ready);
         }
 
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
@@ -404,43 +384,6 @@ namespace TankDestroyer.Game
             _noise.gameObject.SetActive(disturbed);
             _noise.color = new Color(1, 1, 1, _health.Parts.Works(VehiclePart.Optics) ? .6f : .95f);
             if (disturbed) _noise.uvRect = new Rect(Chance.value, Chance.value, Screen.width / 384f, Screen.height / 384f);
-            _crosshair.SetActive(_rig.InOptics);
-            ShowPreciseAim();
-            var aiming = _station.Role == CrewRole.Gunner;
-            var camera = Camera.main;
-            _gunMarker.gameObject.SetActive(aiming && camera);
-            if (!_rig.InOptics) return;
-            _distance.text = (_rig.MeasuredDistance is { } metres ? Texts.Get("hud.distance", metres) + ", " : "") + Texts.Get("hud.magnification", _rig.Magnification);
-            if (!aiming || !camera) return;
-
-            // Where a shot would land now. It meets the cross once the turret has caught up.
-            var distance = Vector3.Distance(_sockets.Gun.position, _rig.AimPoint);
-            var drop = TurretMath.DropCompensationDeg(distance, _turret.Weapons.MuzzleSpeed);
-            var landing = Quaternion.AngleAxis(drop, _sockets.Gun.right) * _sockets.Gun.forward;
-            var view = camera.WorldToViewportPoint(_sockets.Gun.position + landing * distance);
-            _gunMarker.gameObject.SetActive(view.z > 0);
-            _gunMarker.anchorMin = _gunMarker.anchorMax = new Vector2(view.x, view.y);
-        }
-
-        /// <summary>In the periscope how the aim is doing, at the gun where to point for a hit.</summary>
-        void ShowPreciseAim()
-        {
-            const float stuckDeg = 2;
-            var aimed = _navigator.PreciseAim;
-            var id = aimed.Last;
-            _aim.text = _station.OnPeriscope && id is { } held ? Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held)))
-                : _station.Role == CrewRole.Gunner && _turret.BarrelBlocked && _turret.AimErrorDeg > stuckDeg ? Texts.Get("hud.barrel_stuck") : "";
-
-            LeadPoint = null;
-            if (_station.Role == CrewRole.Gunner && _navigator.TryLead(_sockets.Gun.position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance))
-            {
-                LeadPoint = lead;
-                _lead.text = Texts.Get("hud.distance", distance);
-            }
-            var camera = Camera.main;
-            var view = LeadPoint is { } point && camera ? camera.WorldToViewportPoint(point) : Vector3.back;
-            _leadMarker.gameObject.SetActive(view.z > 0);
-            _leadMarker.anchorMin = _leadMarker.anchorMax = new Vector2(view.x, view.y);
         }
 
         void ShowHelp()

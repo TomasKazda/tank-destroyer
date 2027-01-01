@@ -71,15 +71,18 @@ namespace TankDestroyer.Core
             : spotted > 0 ? t.Get("navigator.reports", spotted) : t.Get("gunner.watching");
 
         /// <summary>What is in the gun, or why it cannot fire.</summary>
-        public static string LoadedLine(bool cannonWorks, AmmoType loaded, int count, float reloadSeconds, TextTable t)
+        public static string LoadedLine(bool cannonWorks, AmmoType loaded, int count, float reloadSeconds, TextTable t) =>
+            cannonWorks && count > 0 && reloadSeconds <= 0 ? t.Get("hud.loaded", t.Get("ammo." + loaded.ToString().ToLowerInvariant()), count) : GunLine(cannonWorks, count, reloadSeconds, t);
+
+        /// <summary>The same without the shell, where the shell is written next to it.</summary>
+        public static string GunLine(bool cannonWorks, int count, float reloadSeconds, TextTable t)
         {
             if (!cannonWorks)
             {
                 var broken = PartName(VehiclePart.Cannon, "disabled", t);
                 return char.ToUpper(broken[0]) + broken[1..];
             }
-            return count == 0 ? t.Get("hud.no_shells") : reloadSeconds > 0 ? t.Get("hud.reload", reloadSeconds)
-                : t.Get("hud.loaded", t.Get("ammo." + loaded.ToString().ToLowerInvariant()), count);
+            return count == 0 ? t.Get("hud.no_shells") : reloadSeconds > 0 ? t.Get("hud.reload", reloadSeconds) : t.Get("hud.ready");
         }
 
         static string DriverKey(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn, DriveOrderKind ended)
