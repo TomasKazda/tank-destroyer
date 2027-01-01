@@ -55,9 +55,9 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Panels_over_the_map_take_the_mouse_and_add_no_waypoint()
         {
-            Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("Palba: zakázaná"); Assert.AreEqual(FireMode.Defend, Gunner.Mode); yield return ClickOn("Tříštivá"); Assert.IsTrue(hud.Crew.IsOpen);
+            Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("volná"); Assert.AreEqual(FireMode.FreeFire, Gunner.Mode); yield return ClickOn("zakázaná"); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); yield return Tap(Keys.fKey); Assert.AreEqual(FireMode.Defend, Gunner.Mode); Assert.AreEqual(0, Route.Count); yield return ClickOn("Tříštivá"); Assert.IsTrue(hud.Crew.IsOpen);
             var panel = GameObject.Find("CrewPanel").GetComponentInChildren<TMPro.TMP_Text>(); panel.ForceMeshUpdate(); var line = panel.textInfo.lineInfo[2]; Devices.Set(Mouse.position, (Vector2)panel.rectTransform.TransformPoint(new Vector3(panel.rectTransform.rect.xMin + 60, (line.ascender + line.descender) / 2))); yield return null; yield return Tap(Mouse.leftButton);
-            Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(0, Route.Count); yield return ClickOn("0 km/h"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.f1Key); yield return ClickOn("Tab periskop"); Assert.AreEqual(0, Route.Count); yield return ClickOn("2 Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
+            Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(CrewRole.Driver, Station.Role, "the whole row is the seat"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.digit3Key); yield return Frame(); yield return ClickOn("km/h"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.f1Key); yield return ClickOn("Tab periskop"); Assert.AreEqual(0, Route.Count); yield return ClickOn("Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
         }
 
         [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()

@@ -50,9 +50,6 @@ gunner.no_clear_shot;Can't fire: the target is behind an obstacle
 gunner.barrel_stuck;Can't fire: an obstacle blocks the barrel
 hud.barrel_stuck;An obstacle blocks the barrel
 gunner.reloading;Has a target, reloading
-fire.hold;Fire: forbidden
-fire.defend;Fire: in defence only
-fire.free;Fire: at will
 mode.quiet;Quiet running
 mode.normal;Normal
 mode.power;Power
@@ -726,7 +723,7 @@ note.workshop;Armour, add-ons, crew training and higher vehicle tiers.
 note.difficulty;The map and the objective stay the same, the number, weapons and behaviour of the enemies change.
 note.difficulty.done;You have completed this difficulty. Playing it again earns half the reward.
 note.difficulty.locked;Unlocks when you complete this mission on a lower difficulty.
-note.tank;The tank from above. Green means fine, orange damaged, red disabled.
+note.tank;The tank from above. An outline means fine, orange damaged, red disabled.
 note.crew;Training levels. They apply to the roles you are not playing.
 note.repair;You can't set out on a mission until you repair the tank. After a failure repairs cost half.
 note.refill;Shaped-charge and high-explosive shells cost money. Armour-piercing shells and machine gun rounds are restocked for free.
@@ -737,7 +734,7 @@ note.role.navigator;The navigator plans the route, looks for targets with the pe
 note.holdfire;The gunner won't fire even in defence. Good for moving unnoticed.
 note.defend;The gunner fires at marked targets and at enemies that shoot or aim at the tank.
 note.freefire;The gunner fires at every enemy the crew can see.
-note.vehicle;The tank from above: armour around the edge, important parts inside. Green means fine, orange damaged, red disabled.
+note.vehicle;The tank from above: armour around the edge, important parts inside. An outline means fine, orange damaged, red disabled.
 note.objective;The objective of the mission and how it is going.
 note.crew_use;The gunner may use it: {0}
 note.workshop.mass;Weight of the whole tank. The heavier it is, the slower it gets.
@@ -775,3 +772,17 @@ navigator.reports;Reporting enemies: {0}
 navigator.map;You set the route and targets
 navigator.periscope;You search with the periscope
 hud.loaded;Loaded: {0}, {1}
+crew.you;{0} – you
+fire.title;Fire
+fire.hold.short;forbidden
+fire.defend.short;in defence
+fire.free.short;at will
+hud.kmh;km/h
+hud.no_faults;No damage
+hud.more;and {0} more
+fault.armor.weak;Armour weakened: {0}
+fault.armor.bad;Armour very weak: {0}
+fault.engine.hot;Engine heating up
+mode.quiet.mark;Q
+mode.normal.mark;N
+mode.power.mark;P

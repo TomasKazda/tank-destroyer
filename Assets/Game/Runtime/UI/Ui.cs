@@ -7,8 +7,9 @@ namespace TankDestroyer.Game
     /// <summary>Small pieces the whole provisional screen is put together from.</summary>
     static class Ui
     {
-        /// <summary>Each colour has one meaning: a bright field is chosen or loaded, orange is damaged, red is out. Yellow belongs to the picture and the map.</summary>
-        public static readonly Color Panel = Hex(0x10140F, .93f), Desk = Hex(0x161B15), Bright = Hex(0xE3E8DC), Dim = Hex(0x98A392), Outline = Hex(0xA9B8A2), Line = Hex(0x4A5347),
+        /// <summary>Each colour has one meaning: a bright field is chosen or loaded, orange is damaged, red is out. Yellow belongs to the picture and the map.
+        /// The panel is nearly solid: light adds up in linear space, so a bright meadow shines through more than the number says.</summary>
+        public static readonly Color Panel = Hex(0x10140F, .985f), Desk = Hex(0x161B15), Bright = Hex(0xE3E8DC), Dim = Hex(0x98A392), Outline = Hex(0xA9B8A2), Line = Hex(0x4A5347),
             Warn = Hex(0xF0AE3C), Bad = Hex(0xFF5F4D), Mark = Hex(0xFFD933), Own = Hex(0x8CD9FF), Ink = Hex(0x10140F), Accent = Mark;
 
         static TMP_FontAsset _font;
@@ -51,6 +52,34 @@ namespace TankDestroyer.Game
             Fill(rect, Panel);
             return rect;
         }
+
+        /// <summary>A panel of the new screen: a box with a thin edge.</summary>
+        public static RectTransform Pane(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
+        {
+            var rect = Box(name, parent, corner, position, size);
+            Border(rect, Line);
+            return rect;
+        }
+
+        /// <summary>Four thin lines inside the edges; they follow the size of the rectangle.</summary>
+        public static Image[] Border(RectTransform rect, Color color, float width = 1)
+        {
+            var lines = new Image[4];
+            for (var i = 0; i < 4; i++)
+            {
+                var line = Rect("Edge", rect, Vector2.zero, Vector2.zero, Vector2.zero);
+                (line.anchorMin, line.anchorMax) = i switch { 0 => (Vector2.zero, Vector2.right), 1 => (Vector2.up, Vector2.one), 2 => (Vector2.zero, Vector2.up), _ => (Vector2.right, Vector2.one) };
+                line.pivot = line.anchorMin;
+                line.sizeDelta = i < 2 ? new Vector2(0, width) : new Vector2(width, 0);
+                if (i == 1) line.pivot = Vector2.up;
+                if (i == 3) line.pivot = Vector2.right;
+                lines[i] = Fill(line, color);
+            }
+            return lines;
+        }
+
+        public static bool Contains(Component place, Vector2 pixel) =>
+            place && place.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)place.transform, pixel, null);
 
         public static TMP_Text Label(Transform parent, Vector2 position, float width, float fontSize, float height = 32,
             Vector2 corner = default, TextAlignmentOptions align = TextAlignmentOptions.Left)

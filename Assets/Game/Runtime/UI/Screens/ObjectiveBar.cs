@@ -7,6 +7,8 @@ namespace TankDestroyer.Game
     /// <summary>Upper left corner: what the mission wants and how it goes.</summary>
     public sealed class ObjectiveBar : MonoBehaviour
     {
+        const float Width = 470;
+
         MissionDirector _director;
         LessonDirector _lesson;
         CrewStation _station;
@@ -22,8 +24,8 @@ namespace TankDestroyer.Game
         public void Init(CrewStation station)
         {
             _station = station;
-            _box = Ui.Box("Objective", transform, Vector2.up, new Vector2(24, -60), new Vector2(496, 60));
-            _text = Ui.Label(_box, new Vector2(16, -12), 470, 22, 100, Vector2.up, TextAlignmentOptions.TopLeft);
+            _box = Ui.Pane("Objective", transform, Vector2.up, new Vector2(24, -24), new Vector2(Width, 60));
+            _text = Ui.Label(_box, new Vector2(16, -12), Width - 28, 22, 100, Vector2.up, TextAlignmentOptions.TopLeft);
             _text.lineSpacing = 8;
             _text.text = "";
             _box.gameObject.SetActive(false);
@@ -60,7 +62,7 @@ namespace TankDestroyer.Game
         {
             var height = _text.GetPreferredValues(_text.text, _text.rectTransform.sizeDelta.x, 0).y;
             _text.rectTransform.sizeDelta = new Vector2(_text.rectTransform.sizeDelta.x, height);
-            _box.sizeDelta = new Vector2(496, height + 24);
+            _box.sizeDelta = new Vector2(Width, height + 24);
         }
 
         string MainTankKey()

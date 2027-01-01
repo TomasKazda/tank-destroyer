@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using TankDestroyer.Core;
 using TankDestroyer.Game;
@@ -58,6 +59,41 @@ namespace TankDestroyer.Tests
             for (var i = 0; i < 5; i++) Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); Assert.AreEqual(DamagePanel.Bad, panel.ColorOf(ArmorZone.HullLeft));
             Health.Parts.Damage(VehiclePart.Engine, 1); Health.Parts.Damage(VehiclePart.Optics, 2); yield return Frame(); Assert.AreEqual(DamagePanel.Worse, panel.ColorOf(VehiclePart.Engine)); Assert.AreEqual(DamagePanel.Bad, panel.ColorOf(VehiclePart.Optics));
             StringAssert.Contains("Motor poškozen", panel.Text); StringAssert.Contains("Optika vyřazena", panel.Text); StringAssert.Contains("Sady 2", panel.Text);
+        }
+
+        [UnityTest] public IEnumerator Every_seat_says_what_it_does()
+        {
+            yield return Screen(); yield return Frame(); StringAssert.Contains("Řidič – ty", _hud.Seats.Text); StringAssert.DoesNotContain("Střelec – ty", _hud.Seats.Text); Assert.AreEqual("Hlídá okolí", _hud.Seats.LineOf(CrewRole.Navigator)); Assert.AreEqual(_hud.DriverText, _hud.Seats.LineOf(CrewRole.Driver));
+            Enemy("EnemyTank", new Vector3(0, 0, 200)).Passive = true; Enemy("EnemyTank", new Vector3(20, 0, 200)).Passive = true; yield return Seconds(1); yield return Frame(); Assert.AreEqual("Hlásí nepřátele: 2", _hud.Seats.LineOf(CrewRole.Navigator)); yield return Tap(Keys.digit2Key); yield return Frame(); StringAssert.Contains("Střelec – ty", _hud.Seats.Text);
+        }
+
+        [UnityTest] public IEnumerator Speed_bar_follows_the_mode_and_the_damage()
+        {
+            yield return Screen(CrewRole.Gunner); yield return Frame(); var bar = _hud.Damage.Speed; Assert.AreEqual(.75f * .65f * 55 / 60, bar.Reach, .01f); Assert.AreEqual(0, bar.Lost); Assert.AreEqual(0, bar.Filled, .02f);
+            Health.Parts.Damage(VehiclePart.LeftTrack, 1); yield return Frame(); Assert.AreEqual(.75f * .65f * 55 / 60 / 2, bar.Reach, .01f); Assert.AreEqual(.75f * 55 / 60 / 2, bar.Lost, .01f); Health.Parts.Damage(VehiclePart.LeftTrack, 1); yield return Frame(); Assert.AreEqual(0, bar.Reach); Assert.AreEqual(.75f * 55 / 60, bar.Lost, .01f);
+        }
+
+        [UnityTest] public IEnumerator Player_at_the_wheel_is_not_held_back_by_training() { yield return Screen(); Assert.AreEqual(41.25f, _hud.Speed.Reach, .1f); yield return Tap(Keys.digit3Key); yield return Frame(); Assert.Less(_hud.Speed.Reach, 41); }
+
+        [UnityTest] public IEnumerator Faults_are_listed_worst_first()
+        {
+            yield return Screen(); yield return Frame(); Assert.AreEqual("Bez závad", _hud.Damage.Faults[0]); foreach (var part in new[] { VehiclePart.LeftTrack, VehiclePart.RightTrack, VehiclePart.Engine, VehiclePart.TurretDrive, VehiclePart.MachineGun }) Health.Parts.Damage(part, 1); Health.Parts.Damage(VehiclePart.Optics, 2); yield return Frame();
+            CollectionAssert.AreEqual(new[] { "Optika vyřazena", "Levý pás poškozen", "Pravý pás poškozen", "Motor poškozen", "a další 2" }, _hud.Damage.Faults);
+        }
+
+        [UnityTest] public IEnumerator Worn_armor_is_named()
+        { yield return Screen(); for (var i = 0; i < 5; i++) Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); CollectionAssert.Contains(_hud.Damage.Faults, "Pancíř zeslaben: levý bok"); for (var i = 0; i < 5; i++) Health.OnHit(Hit(new Vector3(-1.8f, 1.3f, 0), Vector3.left, 10)); yield return Frame(); CollectionAssert.Contains(_hud.Damage.Faults, "Pancíř velmi slabý: levý bok"); }
+
+        static Rect Of(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); return new Rect(c[0], c[2] - c[0]); }
+
+        [UnityTest] public IEnumerator Picture_and_list_stay_in_place()
+        { yield return Screen(); Vector3? place = null; foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); place ??= _hud.Damage.PicturePlace; Assert.Less(Vector3.Distance(place.Value, _hud.Damage.PicturePlace), .1f, role.ToString()); } }
+
+        [UnityTest] public IEnumerator Panels_do_not_overlap([Values(1920, 1728, 1440, 2560)] int width)
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, 1080, "hud"); yield return Screen();
+            foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); yield return Frame(); Assert.AreEqual(width, UnityEngine.Screen.width); var panels = _hud.ShownPanels.ToArray(); Assert.GreaterOrEqual(panels.Length, 3); foreach (var a in panels) { var box = Of(a); Assert.GreaterOrEqual(box.xMin, 0); Assert.LessOrEqual(box.xMax, width); foreach (var b in panels) if (a != b) Assert.IsFalse(box.Overlaps(Of(b)), $"{role}: {a.name} {b.name}"); } }
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame();
         }
 
         [UnityTest] public IEnumerator Ammunition_row_shows_type_and_count()

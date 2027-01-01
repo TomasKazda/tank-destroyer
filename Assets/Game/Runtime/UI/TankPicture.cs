@@ -115,6 +115,7 @@ namespace TankDestroyer.Game
             foreach (var line in piece.Lines) piece.Graphic.Line(well ? Ui.Outline : Ui.Ink, LineWidth, false, line);
         }
 
+        internal Vector3 Place => _hull.position;
         internal Color FillOf(ArmorZone zone) => _zones[zone][0].Fill;
         internal Color FillOf(VehiclePart part) => _parts[part][0].Fill;
 

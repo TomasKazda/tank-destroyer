@@ -26,7 +26,7 @@ namespace TankDestroyer.Tests
         { yield return Field(); var site = Enemy("EnemyLauncher", new Vector3(0, 0, 700)); yield return Seconds(.5f); for (var i = 0; i < 2000; i++) site.Health.OnHit(new HitInfo { Shot = new Shot { Ammo = AmmoType.MachineGun, PenetrationMm = 12 } }); yield return Seconds(.1f); Assert.IsTrue(site.Alive); Assert.AreEqual(0, site.Health.StructureDamage); }
 
         [UnityTest] public IEnumerator Empty_gun_is_not_called_loaded()
-        { Ground(); yield return PlayerOnly(CrewRole.Driver); for (var i = 0; i < 20; i++) Turret.Ammo.Lose(.9f); yield return Seconds(1); yield return Frame(); StringAssert.Contains("Bez střel", Station.GetComponent<Hud>().Damage.Text); StringAssert.DoesNotContain("Nabito", Station.GetComponent<Hud>().Damage.Text); }
+        { Ground(); yield return PlayerOnly(CrewRole.Driver); for (var i = 0; i < 20; i++) Turret.Ammo.Lose(.9f); yield return Seconds(1); yield return Frame(); Assert.AreEqual("Bez střel", Station.GetComponent<Hud>().LoadedText); }
 
         [UnityTest] public IEnumerator Hull_stays_when_the_stuck_gun_may_not_or_cannot_fire()
         {

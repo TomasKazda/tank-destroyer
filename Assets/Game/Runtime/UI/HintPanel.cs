@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>What to do now in a lesson: a panel with the keys, a frame around the part of the screen it talks about and a mark on the goal.</summary>
     public sealed class HintPanel : MonoBehaviour
     {
-        const float Width = 496, Margin = 24, KeyHeight = 38, EdgeX = .04f, EdgeBottom = .22f, EdgeTop = .9f, GoalHeight = 3;
+        const float Width = 496, Margin = 24, Top = 64, KeyHeight = 38, EdgeX = .04f, EdgeBottom = .22f, EdgeTop = .9f, GoalHeight = 3;
         static readonly Color Paper = new(.92f, .92f, .89f), Waiting = new(.35f, .38f, .35f);
 
         Hud _hud;
@@ -31,7 +31,7 @@ namespace TankDestroyer.Game
             _station = station;
             _hud = hud;
             Controls.Changed += Forget;
-            _box = Ui.Box("Hint", transform, Vector2.one, new Vector2(-Margin, -Margin), new Vector2(Width, 200));
+            _box = Ui.Pane("Hint", transform, Vector2.one, new Vector2(-Margin, -Top), new Vector2(Width, 200));
             _box.GetComponent<Image>().color = new Color(.05f, .06f, .05f, .92f);
             _frame = Ui.Rect("Frame", transform, Vector2.zero, Vector2.zero, Vector2.zero);
             foreach (var (from, to, size) in new[] { (Vector2.zero, Vector2.right, new Vector2(0, 4)), (Vector2.up, Vector2.one, new Vector2(0, 4)), (Vector2.zero, Vector2.up, new Vector2(4, 0)), (Vector2.right, Vector2.one, new Vector2(4, 0)) })
@@ -105,7 +105,7 @@ namespace TankDestroyer.Game
             _box.sizeDelta = new Vector2(Width, y);
             var left = _station.OnPeriscope;
             _box.anchorMin = _box.anchorMax = _box.pivot = left ? Vector2.up : Vector2.one;
-            _box.anchoredPosition = left ? new Vector2(Margin, -170) : new Vector2(-Margin, -Margin);
+            _box.anchoredPosition = left ? new Vector2(Margin, -170) : new Vector2(-Margin, -Top);
 
             void Line(string text, float size, Color color)
             {

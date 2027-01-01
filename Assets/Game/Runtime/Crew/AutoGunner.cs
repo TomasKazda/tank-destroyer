@@ -56,6 +56,7 @@ namespace TankDestroyer.Game
 
         void OnFired() => _changedSinceShot = false;
 
+        public void Choose(FireMode mode) => Mode = mode;
         public void CycleMode() => Mode = (FireMode)(((int)Mode + 1) % 3);
 
         /// <summary>The player took the seat.</summary>

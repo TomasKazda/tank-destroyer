@@ -50,9 +50,6 @@ gunner.no_clear_shot;Nemůže střílet: cíl je za překážkou
 gunner.barrel_stuck;Nemůže střílet: hlaveň blokuje překážka
 hud.barrel_stuck;Hlaveň blokuje překážka
 gunner.reloading;Má cíl, nabíjí
-fire.hold;Palba: zakázaná
-fire.defend;Palba: jen v obraně
-fire.free;Palba: volná
 mode.quiet;Tichý chod
 mode.normal;Normální
 mode.power;Výkon
@@ -746,7 +743,7 @@ note.workshop;Pancíř, doplňky, výcvik posádky a vyšší stupně vozidla.
 note.difficulty;Mapa i cíl mise zůstávají, mění se počet, výzbroj a chování nepřátel.
 note.difficulty.done;Tuto obtížnost máš splněnou. Opakování vynese polovinu odměny.
 note.difficulty.locked;Odemkne se po splnění této mise na nižší obtížnost.
-note.tank;Tank při pohledu shora. Zelená znamená v pořádku, oranžová poškozené, červená vyřazené.
+note.tank;Tank při pohledu shora. Obrys znamená v pořádku, oranžová poškozené, červená vyřazené.
 note.crew;Úrovně výcviku. Projeví se v rolích, které právě nehraješ.
 note.repair;Dokud tank neopravíš, na misi nevyrazíš. Po neúspěchu stojí oprava polovinu.
 note.refill;Kumulativní a tříštivé střely se kupují. Průbojné střely a náboje do kulometu doplní základna zdarma.
@@ -757,7 +754,7 @@ note.role.navigator;Navigátor plánuje trasu, hledá cíle periskopem a označu
 note.holdfire;Střelec nevystřelí ani na obranu. Hodí se při nepozorovaném přesunu.
 note.defend;Střelec pálí na označené cíle a na nepřátele, kteří na tank střílejí nebo míří.
 note.freefire;Střelec pálí na všechny nepřátele, které posádka vidí.
-note.vehicle;Tank při pohledu shora: po obvodu pancíř, uvnitř důležité části. Zelená znamená v pořádku, oranžová poškozené, červená vyřazené.
+note.vehicle;Tank při pohledu shora: po obvodu pancíř, uvnitř důležité části. Obrys znamená v pořádku, oranžová poškozené, červená vyřazené.
 note.objective;Cíl mise a její průběh.
 note.crew_use;Střelec ji smí použít: {0}
 note.workshop.mass;Hmotnost celého tanku. Čím je těžší, tím je pomalejší.
@@ -800,3 +797,17 @@ navigator.reports;Hlásí nepřátele: {0}
 navigator.map;Zadáváš trasu a cíle
 navigator.periscope;Hledáš cíle periskopem
 hud.loaded;Nabito: {0}, {1}
+crew.you;{0} – ty
+fire.title;Palba
+fire.hold.short;zakázaná
+fire.defend.short;jen v obraně
+fire.free.short;volná
+hud.kmh;km/h
+hud.no_faults;Bez závad
+hud.more;a další {0}
+fault.armor.weak;Pancíř zeslaben: {0}
+fault.armor.bad;Pancíř velmi slabý: {0}
+fault.engine.hot;Motor se zahřívá
+mode.quiet.mark;T
+mode.normal.mark;N
+mode.power.mark;V

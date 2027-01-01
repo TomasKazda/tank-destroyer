@@ -11,7 +11,7 @@ namespace TankDestroyer.Game
     public sealed class FirstTimeTips : MonoBehaviour
     {
         public const float ApartSeconds = 20, ShownSeconds = 9;
-        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 496, Margin = 24;
+        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 496, Margin = 24, Top = 64;
 
         readonly List<(string tip, float at)> _waiting = new();
         CrewStation _station;
@@ -44,7 +44,7 @@ namespace TankDestroyer.Game
             _turret = station.GetComponent<TankTurret>();
             _chassis = station.GetComponent<TankChassis>();
             _gunner = station.GetComponent<AutoGunner>();
-            _box = Ui.Box("Tip", transform, Vector2.one, new Vector2(-Margin, -Margin), new Vector2(Width, 120));
+            _box = Ui.Pane("Tip", transform, Vector2.one, new Vector2(-Margin, -Top), new Vector2(Width, 120));
             _box.GetComponent<Image>().color = new Color(.05f, .06f, .05f, .9f);
             _title = Ui.Label(_box, new Vector2(24, -14), Width - 48, 25, 34, Vector2.up, TextAlignmentOptions.TopLeft);
             _title.color = Ui.Accent;
@@ -130,7 +130,7 @@ namespace TankDestroyer.Game
             if (!shown) return;
             var left = _station.OnPeriscope; // the small map has the right corner
             _box.anchorMin = _box.anchorMax = _box.pivot = left ? Vector2.up : Vector2.one;
-            _box.anchoredPosition = left ? new Vector2(Margin, -190) : new Vector2(-Margin, -Margin);
+            _box.anchoredPosition = left ? new Vector2(Margin, -190) : new Vector2(-Margin, -Top);
         }
 
         void Show(string tip)

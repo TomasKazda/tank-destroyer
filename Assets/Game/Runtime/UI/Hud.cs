@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using TankDestroyer.Core;
 using TMPro;
 using UnityEngine;
@@ -25,10 +27,10 @@ namespace TankDestroyer.Game
         GameObject _root, _help, _crosshair;
         RectTransform _gunMarker, _leadMarker;
         TMP_Text _aim, _lead;
-        TMP_Text _driver, _gunnerLine, _fireMode, _distance, _message, _hit, _end, _helpText, _keys;
-        readonly TMP_Text[] _roles = new TMP_Text[3];
-        RectTransform _crewBox;
+        TMP_Text _distance, _message, _hit, _end, _helpText, _keys;
+        RectTransform _keysBox;
         GameObject _hitBox, _messageBox, _endBox;
+        Image _hitStripe, _messageStripe;
         RawImage _noise;
         VehicleHealth _health;
         MissionDirector _director;
@@ -37,14 +39,22 @@ namespace TankDestroyer.Game
         int _shownEnds;
         float _endUntil, _messageUntil, _keepUntil = float.NegativeInfinity, _hitUntil;
 
-        public string DriverText => _driver.text;
-        public string GunnerText => _gunnerLine.text;
+        public string DriverText => Seats.LineOf(CrewRole.Driver);
+        public string GunnerText => Seats.LineOf(CrewRole.Gunner);
         public string MessageText => _message.text;
         public string HitText => _hit.text;
         public string EndText => _end.text;
         public float NoiseStrength => NoiseVisible ? _noise.color.a : 0;
         public bool NoiseVisible => _noise.gameObject.activeSelf;
         public DamagePanel Damage { get; private set; }
+        public CrewBox Seats { get; private set; }
+        /// <summary>What is in the gun, or why it cannot fire.</summary>
+        public string LoadedText => CrewStatus.LoadedLine(_health.Parts.CannonWorks, _turret.Ammo.Loaded, _turret.Ammo.Count(_turret.Ammo.Loaded), _turret.ReloadRemaining, Texts);
+        /// <summary>The scale of this tank in the chosen mode, with its damage and with whoever drives it now.</summary>
+        public SpeedScale Speed => SpeedScale.Of(_chassis.Spec, _chassis.MassKg, _chassis.EngineBoost, _chassis.Engine.Mode, _chassis.CanMove ? _chassis.SpeedFactor : 0,
+            _station.Role == CrewRole.Driver ? 1 : CrewSkills.At(_station.Skills.DriverSpeed, _station.Skills.DriverLevel));
+        /// <summary>The large panels seen now.</summary>
+        internal IEnumerable<RectTransform> ShownPanels => new[] { Seats.Panel, Ammo.Panel, Damage.Panel, Objective.Panel }.Where(p => p.gameObject.activeInHierarchy);
         public AmmoBar Ammo { get; private set; }
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
@@ -103,22 +113,16 @@ namespace TankDestroyer.Game
             if (_root) Destroy(_root);
         }
 
-        readonly string[] _seatKeys = new string[3];
-
+        /// <summary>Names that do not change while playing. Again after a change of the keys or of the language.</summary>
         void NameKeys()
         {
             _keys.text = Texts.Get("hud.keys");
+            var width = Mathf.Ceil(_keys.GetPreferredValues(_keys.text, 1000, 0).x);
+            _keys.rectTransform.sizeDelta = new Vector2(width, _keys.rectTransform.sizeDelta.y);
+            _keysBox.sizeDelta = new Vector2(width + 20, _keysBox.sizeDelta.y);
             _messageUntil = _hitUntil = 0; // what stands there may be in another language
-            for (var i = 0; i < _seatKeys.Length; i++) _seatKeys[i] = Controls.Name("Common/Role" + (i + 1), Texts);
-            var x = 20f;
-            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++) // side by side, however long they are in this language
-            {
-                var label = _roles[(int)role];
-                var width = Mathf.Ceil(label.GetPreferredValues($"<b>{_seatKeys[(int)role]} {Texts.Get("role." + role.ToString().ToLowerInvariant())}</b>", 1000, 0).x) + 4;
-                label.rectTransform.anchoredPosition = new Vector2(x, label.rectTransform.anchoredPosition.y);
-                label.rectTransform.sizeDelta = new Vector2(width, label.rectTransform.sizeDelta.y);
-                x += width + 22;
-            }
+            Seats.NameAll();
+            Damage.NameAll();
         }
 
         public HintPanel Hint { get; private set; }
@@ -132,9 +136,13 @@ namespace TankDestroyer.Game
             for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
             {
                 var key = "note.role." + role.ToString().ToLowerInvariant();
-                Tooltip.On(_roles[(int)role], () => Texts.Get(key));
+                Tooltip.On(Seats.Place(role), () => Texts.Get(key));
             }
-            Tooltip.On(_fireMode, () => Texts.Get("note." + _gunner.Mode.ToString().ToLowerInvariant()));
+            for (var mode = FireMode.HoldFire; mode <= FireMode.FreeFire; mode++)
+            {
+                var key = "note." + mode.ToString().ToLowerInvariant();
+                Tooltip.On(Seats.Fire.Place((int)mode), () => Texts.Get(key));
+            }
             Tooltip.On(Damage.Panel, () => Texts.Get("note.vehicle"));
             Tooltip.On(Objective.Panel, () => Texts.Get("note.objective"));
             foreach (var (place, type) in Ammo.Columns) Tooltip.On(place, () => $"{AmmoBar.Describe(type, Texts)}\n{Texts.Get("note.crew_use", Texts.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant()).ToLowerInvariant())}");
@@ -143,7 +151,7 @@ namespace TankDestroyer.Game
         /// <summary>The part of the screen a hint talks about.</summary>
         internal RectTransform Spot(HintSpot spot) => spot switch
         {
-            HintSpot.Crew => _crewBox, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
+            HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
         };
 
         void ToggleHelp() => _help.SetActive(!_help.activeSelf);
@@ -151,16 +159,10 @@ namespace TankDestroyer.Game
         /// <summary>A click on the map view that belongs to a panel over it: roles, fire mode and ammunition.</summary>
         public bool TakesClick(Vector2 pixel)
         {
-            bool On(Component c) => c.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)c.transform, pixel, null);
-            for (var i = 0; i < _roles.Length; i++)
-                if (On(_roles[i]))
-                {
-                    _station.SwitchTo((CrewRole)i);
-                    return true;
-                }
-            if (On(_fireMode)) _gunner.CycleMode();
-            else if (On(Ammo.Panel)) Crew.Toggle();
-            else return Crew.TakesClick(pixel) || On(_crewBox) || On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(Hint.Panel) || On(Tips.Panel) || On(_help.transform);
+            bool On(Component c) => Ui.Contains(c, pixel);
+            if (Crew.TakesClick(pixel) || Seats.TakesClick(pixel)) return true;
+            if (!On(Ammo.Panel)) return On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(Hint.Panel) || On(Tips.Panel) || On(_help.transform);
+            Crew.Toggle();
             return true;
         }
 
@@ -168,28 +170,29 @@ namespace TankDestroyer.Game
         {
             if (Time.time < _keepUntil && !_station.IsImportant) return;
             if (_station.IsImportant) _keepUntil = Time.time + ImportantSeconds;
-            _message.text = text;
+            Put(_messageBox, _message, text);
+            _messageStripe.color = _station.IsImportant ? Ui.Warn : Ui.Dim;
             _messageUntil = Time.time + MessageSeconds;
         }
 
         void OnOwnHit(HitReport hit)
         {
             if (hit.Ammo == AmmoType.MachineGun) return; // ten a second and never any harm
-            ShowHit(Game.HitText.Own(hit, _health.Parts, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? DamagePanel.Bad : Ui.Bright);
+            ShowHit(Game.HitText.Own(hit, _health.Parts, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Bad : Ui.Dim);
         }
 
         void OnTargetHit(IBattleTarget target, HitReport hit)
         {
             if (hit.ShooterId == _turret.OwnerId && hit.Ammo != AmmoType.MachineGun)
-                ShowHit(Game.HitText.OnTarget(hit, target.Condition, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Accent : Ui.Bright);
+                ShowHit(Game.HitText.OnTarget(hit, target.Condition, Texts), hit.Armor.Outcome == HitOutcome.Penetrated ? Ui.Bright : Ui.Dim);
         }
 
-        void OnKnockOut(IBattleTarget target) => ShowHit(Texts.Get("target.out"), Ui.Accent);
+        void OnKnockOut(IBattleTarget target) => ShowHit(Texts.Get("target.out"), Ui.Bright);
 
         void ShowHit(string text, Color color)
         {
-            _hit.text = text;
-            _hit.color = color;
+            Put(_hitBox, _hit, text);
+            _hitStripe.color = color;
             _hitUntil = Time.time + MessageSeconds;
         }
 
@@ -209,35 +212,53 @@ namespace TankDestroyer.Game
             Periscope.Init(_station);
             Targets = _root.AddComponent<TargetMarkers>();
             Targets.Init(_station);
-            SmallMap = _root.AddComponent<PeriscopeMap>();
-            SmallMap.Init(_station);
             _noise.transform.SetAsFirstSibling(); // grain is in the glass, not on the mask
-            var left = _crewBox = Ui.Box("Crew", _root.transform, Vector2.zero, new Vector2(24, 24), new Vector2(620, 172));
-            foreach (var (role, x, width) in new[] { (CrewRole.Driver, 20, 115), (CrewRole.Gunner, 150, 145), (CrewRole.Navigator, 310, 200) }) _roles[(int)role] = Ui.Label(left, new Vector2(x, 122), width, 28, 36);
-            _driver = Ui.Label(left, new Vector2(20, 82), 580, 24);
-            _gunnerLine = Ui.Label(left, new Vector2(20, 48), 580, 24);
-            _fireMode = Ui.Label(left, new Vector2(20, 14), 580, 24);
+            BuildSight(_root.transform);
 
-            Damage = _root.AddComponent<DamagePanel>();
+            var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
+            SmallMap = panels.AddComponent<PeriscopeMap>();
+            SmallMap.Init(_station);
+            Seats = panels.AddComponent<CrewBox>();
+            Seats.Init(_station);
+            Damage = panels.AddComponent<DamagePanel>();
             Damage.Init(_station);
-            Ammo = _root.AddComponent<AmmoBar>();
+            Ammo = panels.AddComponent<AmmoBar>();
             Ammo.Init(_station);
-            Repair = _root.AddComponent<RepairMenu>();
+            Repair = panels.AddComponent<RepairMenu>();
             Repair.Init(_station);
-            Crew = _root.AddComponent<CrewPanel>();
+            Crew = panels.AddComponent<CrewPanel>();
             Crew.Init(_station, Repair);
 
             var top = new Vector2(.5f, 1);
-            (_hitBox, _hit) = Banner("Hit", top, -64, 860, 50, 30);
-            (_messageBox, _message) = Banner("Message", top, -120, 860, 38, 24);
-            (_endBox, _end) = Banner("End", new Vector2(.5f, .5f), 170, 900, 100, 28);
+            (_hitBox, _hit, _hitStripe) = Banner("Hit", panels.transform, top, -64, 860, 50, 26);
+            (_messageBox, _message, _messageStripe) = Banner("Message", panels.transform, top, -122, 860, 42, 22);
+            (_endBox, _end, _) = Banner("End", panels.transform, new Vector2(.5f, .5f), 170, 900, 100, 28);
 
-            _keys = Ui.Label(Ui.Box("Keys", _root.transform, Vector2.up, new Vector2(24, -20), new Vector2(240, 30)), new Vector2(10, -3), 224, 18, 26, Vector2.up);
-            _keys.color = new Color(1, 1, 1, .8f);
+            _keysBox = Ui.Box("Keys", panels.transform, Vector2.one, new Vector2(-24, -24), new Vector2(240, 30));
+            _keys = Ui.Label(_keysBox, new Vector2(10, -2), 220, 18, 26, Vector2.up);
             NameKeys();
             Controls.Changed += NameKeys;
 
-            _crosshair = Ui.Rect("Crosshair", _root.transform, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
+            Objective = panels.AddComponent<ObjectiveBar>();
+            Objective.Init(_station);
+            _help = Ui.Pane("Help", panels.transform, Vector2.up, new Vector2(24, -24), new Vector2(496, 520)).gameObject;
+            _helpText = Ui.Label(_help.transform, new Vector2(16, 14), 470, 21, 492);
+            _helpText.alignment = TextAlignmentOptions.TopLeft;
+            _helpText.lineSpacing = 12;
+            _help.SetActive(false);
+
+            Hint = panels.AddComponent<HintPanel>();
+            Hint.Init(_station, this);
+            Tips = panels.AddComponent<FirstTimeTips>();
+            Tips.Init(_station, this);
+            Pause = _root.AddComponent<PauseScreen>();
+            Pause.Init(_station);
+            Explain(canvas);
+        }
+
+        void BuildSight(Transform picture)
+        {
+            _crosshair = Ui.Rect("Crosshair", picture, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero).gameObject;
             foreach (var (position, size) in new[]
                      {
                          (new Vector2(-34, 0), new Vector2(44, 2)), (new Vector2(34, 0), new Vector2(44, 2)), (new Vector2(0, -34), new Vector2(2, 44))
@@ -247,40 +268,32 @@ namespace TankDestroyer.Game
             _aim = Ui.Label(_crosshair.transform, new Vector2(150, -76), 360, 22, 32, new Vector2(.5f, .5f));
             _aim.rectTransform.pivot = new Vector2(.28f, .5f); // same left edge as the distance
             _aim.color = Ui.Accent;
-            _leadMarker = Ui.Rect("LeadMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(26, 26));
+            _leadMarker = Ui.Rect("LeadMarker", picture, Vector2.zero, Vector2.zero, new Vector2(26, 26));
             _leadMarker.pivot = new Vector2(.5f, .5f);
             foreach (var (position, size) in new[] { (new Vector2(0, 12), new Vector2(26, 2)), (new Vector2(0, -12), new Vector2(26, 2)), (new Vector2(-12, 0), new Vector2(2, 26)), (new Vector2(12, 0), new Vector2(2, 26)) })
                 Ui.Fill(Ui.Rect("Side", _leadMarker, new Vector2(.5f, .5f), position, size), Color.white);
             _lead = Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
-            _gunMarker = Ui.Rect("GunMarker", _root.transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
+            _gunMarker = Ui.Rect("GunMarker", picture, Vector2.zero, Vector2.zero, new Vector2(12, 12));
             _gunMarker.pivot = new Vector2(.5f, .5f);
             _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
             Ui.Fill(_gunMarker, Ui.Accent);
-
-            Objective = _root.AddComponent<ObjectiveBar>();
-            Objective.Init(_station);
-            _help = Ui.Box("Help", _root.transform, Vector2.up, new Vector2(24, -60), new Vector2(496, 520)).gameObject;
-            _helpText = Ui.Label(_help.transform, new Vector2(16, 14), 470, 21, 492);
-            _helpText.alignment = TextAlignmentOptions.TopLeft;
-            _helpText.lineSpacing = 12;
-            _help.SetActive(false);
-
-            Hint = _root.AddComponent<HintPanel>();
-            Hint.Init(_station, this);
-            Tips = _root.AddComponent<FirstTimeTips>();
-            Tips.Init(_station, this);
-            Pause = _root.AddComponent<PauseScreen>();
-            Pause.Init(_station);
-            Explain(canvas);
         }
 
-        (GameObject box, TMP_Text text) Banner(string name, Vector2 corner, float y, float width, float height, float fontSize)
+        /// <summary>The box is as wide as what it says, the stripe tells how bad it is.</summary>
+        static (GameObject box, TMP_Text text, Image stripe) Banner(string name, Transform parent, Vector2 corner, float y, float width, float height, float fontSize)
         {
-            var box = Ui.Box(name, _root.transform, corner, new Vector2(0, y), new Vector2(width, height));
-            box.GetComponent<Image>().color = new Color(0, 0, 0, .75f);
+            var box = Ui.Pane(name, parent, corner, new Vector2(0, y), new Vector2(width, height));
             var text = Ui.Label(box, Vector2.zero, width - 20, fontSize, height, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
             text.text = "";
-            return (box.gameObject, text);
+            var stripe = Ui.Rect("Stripe", box, Vector2.zero, Vector2.zero, new Vector2(8, height));
+            return (box.gameObject, text, Ui.Fill(stripe, Ui.Dim));
+        }
+
+        static void Put(GameObject box, TMP_Text label, string text)
+        {
+            label.text = text;
+            var rect = (RectTransform)box.transform;
+            rect.sizeDelta = new Vector2(Mathf.Min(label.rectTransform.sizeDelta.x + 20, label.GetPreferredValues(text, 10000, 0).x + 52), rect.sizeDelta.y);
         }
 
         /// <summary>Grey grain over the optics when they are damaged.</summary>
@@ -323,13 +336,6 @@ namespace TankDestroyer.Game
 
         void ShowCrew()
         {
-            for (var role = CrewRole.Driver; role <= CrewRole.Navigator; role++)
-            {
-                var name = $"{_seatKeys[(int)role]} {Texts.Get("role." + role.ToString().ToLowerInvariant())}";
-                _roles[(int)role].text = _station.Role == role ? $"<b>{name}</b>" : name;
-                _roles[(int)role].color = _station.Role == role ? Ui.Accent : Ui.Dim;
-            }
-
             var orders = _station.Orders;
             if (orders.EndCount != _shownEnds)
             {
@@ -337,19 +343,20 @@ namespace TankDestroyer.Game
                 _endUntil = Time.time + MessageSeconds;
             }
             var end = Time.time < _endUntil ? orders.LastEnd : OrderEndReason.None;
-            _driver.text = CrewStatus.DriverLine(_crew.Source, orders.Kind, end, _chassis.Engine.IsOn, Texts, orders.LastEndedKind, _crew.RepairState);
+            var driver = CrewStatus.DriverLine(_crew.Source, orders.Kind, end, _chassis.Engine.IsOn, Texts, orders.LastEndedKind, _crew.RepairState);
 
-            _gunnerLine.text = _crew.TurretRepair.Part is { } mended && _crew.Source == ChassisSource.Repair && _crew.Repair.Requested
+            var gunner = _crew.TurretRepair.Part is { } mended && _crew.Source == ChassisSource.Repair && _crew.Repair.Requested
                 ? Texts.Get("driver.repair", CrewStatus.PartName(mended, "of", Texts), Mathf.CeilToInt(_crew.TurretRepair.SecondsLeft))
                 : _station.Role == CrewRole.Gunner
                 ? Texts.Get("gunner.player")
                 : CrewStatus.GunnerLine(_gunner.Mode, _gunner.CurrentTarget.HasValue, _turret.ReloadRemaining > 0, Texts, _gunner.Block);
-            if (_crew.Abandoned) (_driver.text, _gunnerLine.text) = (Texts.Get("crew.abandoned"), "");
-            _fireMode.text = Texts.Get(_gunner.Mode switch
-            {
-                FireMode.HoldFire => "fire.hold", FireMode.FreeFire => "fire.free", _ => "fire.defend"
-            });
-            _fireMode.color = Ui.Dim;
+            var spotted = 0;
+            foreach (var target in BattleRegistry.Active.Targets)
+                if (_navigator.IsSpotted(target.Id)) spotted++;
+            var navigator = CrewStatus.NavigatorLine(_station.OnMap, _station.OnPeriscope, _health.Parts.Works(VehiclePart.Optics), spotted, Texts);
+            if (_crew.Abandoned) (driver, gunner, navigator) = (Texts.Get("crew.abandoned"), "", "");
+            Seats.Show(driver, gunner, navigator);
+            Damage.Show(Speed, _station.Role != CrewRole.Driver);
         }
 
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>
