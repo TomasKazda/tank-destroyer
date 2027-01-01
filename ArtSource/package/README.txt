@@ -26,6 +26,7 @@ The game sends nothing to the internet. It writes a record of each session, in C
 
 LICENCES
 Licences/CREDITS.md            authors and sources of surfaces, trees, sky and sounds
-Licences/LiberationSans-OFL.txt    licence of the font
+Licences/RobotoCondensed-OFL.txt   licence of the font
+Licences/LiberationSans-OFL.txt    licence of the font of the arrows
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 Pixabay Content License: https://pixabay.com/service/license-summary/

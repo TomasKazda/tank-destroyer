@@ -24,6 +24,7 @@ Cizí kód, který neupravujeme: `Assets/TextMesh Pro`.
 - `docs/superpowers/specs/2027-01-01-hud-design.md`: vzhled obrazovky boje, platí před návrhem hry.
 - `docs/superpowers/plans/`: plán každé z devíti etap.
 - `docs/etapa-*/rozhodnuti.md`: co se při stavbě rozhodlo jinak a proč. Mají je etapy 3 až 9.
+- `docs/vydani/`: postup a texty pro vydání na itch.io.
 - `docs/etapa-*/zpetna-vazba.md`: připomínky hráčů a co se podle nich změnilo.
 
 Když se dokumenty liší, platí novější rozhodnutí nebo zpětná vazba před návrhem a návrh před plánem. Čísla v návrhu jsou výchozí bod pro vyvažování, platné hodnoty jsou v `Assets/Game/Data`.
@@ -96,4 +97,4 @@ Skript z `AgentScripts` se spouští takto:
 unity command script run --file AgentScripts/BuildPlayer.cs --entry BuildPlayer.Run --timeout 550
 ```
 
-`BuildPlayer` sestaví hru do `Builds/Konecna` a `python AgentScripts/pack.py` z ní udělá balíček. Po `BuildLessons` se spouští i `BuildMissionMap`, protože scéna odkazuje na prefaby lekcí.
+`BuildPlayer` sestaví hru do `Builds/Konecna` a `python AgentScripts/pack.py` z ní udělá zip a instalátor do `Builds/Release`, verzi přečte ze sestavené hry. Instalátor popisuje `ArtSource/package/setup.iss` a potřebuje Inno Setup. Instaluje se jen pro aktuálního uživatele, protože hra si vedle sebe píše záznamy. `AppId` se nesmí změnit, jinak by nová verze nenahradila starou. Po `BuildLessons` se spouští i `BuildMissionMap`, protože scéna odkazuje na prefaby lekcí.
