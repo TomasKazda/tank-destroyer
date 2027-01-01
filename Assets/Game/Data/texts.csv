@@ -814,3 +814,16 @@ mode.power.mark;V
 gauge.speed;Rychlost
 gauge.heat;Teplota motoru
 gauge.mode;Režim motoru
+map.view.map;Mapa
+map.view.periscope;Periskop
+map.view.switch;[Common/ToggleView] přepne pohled
+map.left;levé tlačítko
+map.left.text;označí cíl, jinde přidá bod trasy
+map.right;pravé tlačítko
+map.right.text;odebere poslední bod trasy
+map.clear;[Map/ClearRoute]
+map.clear.text;zruší celou trasu
+enemies.title;Spatření nepřátelé
+enemies.none;Zatím žádní
+enemies.marked;označený
+enemies.last_seen;{0}, naposledy viděný

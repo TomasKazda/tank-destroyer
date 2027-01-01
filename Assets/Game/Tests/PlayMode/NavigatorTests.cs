@@ -55,10 +55,45 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Panels_over_the_map_take_the_mouse_and_add_no_waypoint()
         {
-            Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("volná"); Assert.AreEqual(FireMode.FreeFire, Gunner.Mode); yield return ClickOn("zakázaná"); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); yield return Tap(Keys.fKey); Assert.AreEqual(FireMode.Defend, Gunner.Mode); Assert.AreEqual(0, Route.Count); yield return ClickOn("Tříštivá"); Assert.IsTrue(hud.Crew.IsOpen);
+            Ground(); yield return Map(); yield return Frame(); var hud = Station.GetComponent<Hud>(); yield return ClickOn("volná"); Assert.AreEqual(FireMode.FreeFire, Gunner.Mode); yield return ClickOn("zakázaná"); Assert.AreEqual(FireMode.HoldFire, Gunner.Mode); yield return Tap(Keys.fKey); Assert.AreEqual(FireMode.Defend, Gunner.Mode); Assert.AreEqual(0, Route.Count); var allowed = Turret.Ammo.Permission(AmmoType.HighExplosive); yield return ClickOn("Tříštivá"); Assert.AreEqual((CrewUse)(((int)allowed + 1) % 3), Turret.Ammo.Permission(AmmoType.HighExplosive)); Assert.IsFalse(hud.Crew.IsOpen); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.cKey); Assert.IsTrue(hud.Crew.IsOpen);
             var panel = GameObject.Find("CrewPanel").GetComponentInChildren<TMPro.TMP_Text>(); panel.ForceMeshUpdate(); var line = panel.textInfo.lineInfo[2]; Devices.Set(Mouse.position, (Vector2)panel.rectTransform.TransformPoint(new Vector3(panel.rectTransform.rect.xMin + 60, (line.ascender + line.descender) / 2))); yield return null; yield return Tap(Mouse.leftButton);
             Assert.AreEqual(CrewUse.No, Turret.Ammo.Permission(AmmoType.Heat)); yield return ClickOn("Stojí, čeká na povel"); Assert.AreEqual(CrewRole.Driver, Station.Role, "the whole row is the seat"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.digit3Key); yield return Frame(); yield return ClickOn("km/h"); Assert.AreEqual(0, Route.Count); yield return Tap(Keys.f1Key); yield return ClickOn("Tab periskop"); Assert.AreEqual(0, Route.Count); yield return ClickOn("Střelec"); Assert.AreEqual(CrewRole.Gunner, Station.Role); Assert.AreEqual(0, Route.Count);
         }
+
+        Hud Hud => Station.GetComponent<Hud>();
+        Rect Area => Hud.Table.AreaPixels;
+        IEnumerator ClickAt(Vector2 pixel) { Devices.Set(Mouse.position, pixel); yield return null; yield return Tap(Mouse.leftButton); }
+
+        [UnityTest] public IEnumerator Map_has_its_own_rectangle([Values(1920, 1440, 2560)] int width)
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, 1080, "hud"); SmallGround(); yield return Map(); yield return Frame(); yield return Frame(); Assert.AreEqual(width, Screen.width); var start = Tank.transform.position; Assert.Greater(Area.width, width * .35f); Assert.Less(Area.height, 1000);
+            Assert.Less(Vector2.Distance(Area.center, _map.WorldToScreen(Tank.transform.position)), 2); Assert.IsTrue(Area.Contains(_map.WorldToScreen(new Vector3(0, 0, 138))), "the goal of the first lesson"); foreach (var panel in Hud.ShownPanels) { var c = new Vector3[4]; panel.GetWorldCorners(c); Assert.IsFalse(new Rect(c[0], c[2] - c[0]).Overlaps(Area), panel.name); }
+            yield return Click(new Vector3(30, 0, 40)); Assert.AreEqual(1, Route.Count); Assert.Less(Flat(Route[0], new Vector3(30, 0, 40)), 2); UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame(); yield return Frame(); Assert.Less(Vector2.Distance(Area.center, _map.WorldToScreen(start)), 2, "a change of the resolution while it is open"); yield return Click(new Vector3(-30, 0, 40)); Assert.Less(Flat(Route[^1], new Vector3(-30, 0, 40)), 2);
+        }
+
+        [UnityTest] public IEnumerator Click_outside_the_map_adds_no_waypoint()
+        { SmallGround(); yield return Map(); yield return Frame(); var a = Area; foreach (var at in new[] { new Vector2(a.xMin - 6, a.center.y), new Vector2(a.xMax + 6, a.center.y), new Vector2(a.center.x, a.yMin - 6), new Vector2(a.center.x, a.yMax + 6) }) { yield return ClickAt(at); Assert.AreEqual(0, Route.Count, at.ToString()); } yield return ClickAt(new Vector2(a.xMin + 20, a.center.y)); Assert.AreEqual(1, Route.Count); }
+
+        [UnityTest] public IEnumerator List_shows_what_the_map_shows()
+        {
+            SmallGround(); Box("Wall", new Vector3(0, 4, 40), new Vector3(60, 8, 1)); yield return Map(); var hidden = Target(new Vector3(0, 0, 80)); var far = Target(new Vector3(120, 0, 0)); var near = Target(new Vector3(-50, 0, 0), kind: TargetKind.Light); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var list = Hud.Table.Enemies;
+            CollectionAssert.AreEqual(new[] { near.Id, far.Id }, list.Ids, "the nearest first"); CollectionAssert.AreEquivalent(_map.ShownEnemies, list.Ids); StringAssert.Contains("Lehké vozidlo", list.TextOf(near.Id)); StringAssert.IsMatch(@"(49|50) m", list.TextOf(near.Id)); CollectionAssert.DoesNotContain(list.Ids, hidden.Id);
+            far.transform.position = new Vector3(0, 1.25f, 60); Physics.SyncTransforms(); yield return Seconds(1); yield return Frame(); yield return Frame(); CollectionAssert.Contains(_map.RememberedEnemies, far.Id); Assert.AreEqual(far.Id, list.Ids[^1]); StringAssert.Contains("naposledy viděný", list.TextOf(far.Id)); StringAssert.DoesNotMatch(@"\d m", list.TextOf(far.Id));
+        }
+
+        [UnityTest] public IEnumerator Click_on_a_row_marks_the_target()
+        {
+            SmallGround(); yield return Map(); var target = Target(new Vector3(50, 0, 50)); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var at = Hud.Table.Enemies.PlaceOf(target.Id); yield return ClickAt(at); Assert.IsTrue(Station.Marks.IsMarked(target.Id)); yield return Frame(); StringAssert.Contains("označený", Hud.Table.Enemies.TextOf(target.Id)); yield return ClickAt(at); Assert.IsFalse(Station.Marks.IsMarked(target.Id)); Assert.AreEqual(0, Route.Count);
+        }
+
+        [UnityTest] public IEnumerator Row_of_a_target_gone_in_this_picture_is_harmless()
+        { SmallGround(); yield return Map(); var target = Target(new Vector3(50, 0, 50)); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var list = Hud.Table.Enemies; var at = list.PlaceOf(target.Id); var id = target.Id; Object.DestroyImmediate(target.gameObject); Assert.IsTrue(list.TakesClick(at)); Assert.IsFalse(Station.Marks.IsMarked(id)); yield return ClickAt(at); Assert.AreEqual(0, Route.Count); CollectionAssert.DoesNotContain(list.Ids, id); }
+
+        [UnityTest] public IEnumerator Nine_enemies_take_eight_rows()
+        { SmallGround(); yield return Map(); Assert.AreEqual("Zatím žádní", Hud.Table.Enemies.Rest); for (var i = 0; i < 9; i++) Target(new Vector3(-80 + i * 20, 0, 60 + i)); yield return Seconds(.5f); yield return Frame(); yield return Frame(); Assert.AreEqual(7, Hud.Table.Enemies.Ids.Count); Assert.AreEqual("a další 2", Hud.Table.Enemies.Rest); }
+
+        [UnityTest] public IEnumerator Heading_switches_to_the_periscope()
+        { SmallGround(); yield return Map(); yield return Frame(); yield return ClickOn("Periskop"); Assert.IsTrue(Station.OnPeriscope); yield return Frame(); Assert.IsFalse(Hud.Table.Shown); Assert.AreEqual(0, Route.Count); }
 
         [UnityTest] public IEnumerator Unspotted_enemy_is_not_on_map()
         {

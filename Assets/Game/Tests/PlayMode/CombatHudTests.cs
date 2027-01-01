@@ -91,7 +91,7 @@ namespace TankDestroyer.Tests
         { yield return Screen(); yield return Frame(); Assert.AreEqual("Normální", _hud.Gauges.ModeText); Tank.Engine.Toggle(); yield return Frame(); Assert.AreEqual("Motor vypnutý", _hud.Gauges.ModeText); Tank.Engine.Toggle(); Tank.Engine.ShiftMode(1); Tank.Engine.Tick(30, 1); yield return Frame(); Assert.AreEqual("Motor přehřátý", _hud.Gauges.ModeText); CollectionAssert.Contains(_hud.Damage.Faults, "Motor přehřátý"); }
 
         [UnityTest] public IEnumerator Only_the_driver_has_dials_and_only_the_others_the_bar()
-        { yield return Screen(); foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); Assert.AreEqual(role == CrewRole.Driver, _hud.Gauges.Panel.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Damage.Speed.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Ammo.Panel.gameObject.activeInHierarchy); } }
+        { yield return Screen(); foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); Assert.AreEqual(role == CrewRole.Driver, _hud.Gauges.Panel.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Damage.Speed.gameObject.activeInHierarchy); Assert.AreEqual(role == CrewRole.Gunner, _hud.Ammo.Panel.gameObject.activeInHierarchy); } }
 
         [UnityTest] public IEnumerator Gunner_has_a_thin_frame_and_a_full_view()
         {
@@ -129,7 +129,7 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Panels_do_not_overlap([Values(1920, 1728, 1440, 2560)] int width)
         {
             UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, 1080, "hud"); yield return Screen();
-            foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); yield return Frame(); Assert.AreEqual(width, UnityEngine.Screen.width); var panels = _hud.ShownPanels.ToArray(); Assert.GreaterOrEqual(panels.Length, 3); foreach (var a in panels) { var box = Of(a); Assert.GreaterOrEqual(box.xMin, 0); Assert.LessOrEqual(box.xMax, width); foreach (var b in panels) if (a != b) Assert.IsFalse(box.Overlaps(Of(b)), $"{role}: {a.name} {b.name}"); } }
+            foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); yield return Frame(); Assert.AreEqual(width, UnityEngine.Screen.width); var panels = _hud.ShownPanels.ToArray(); Assert.GreaterOrEqual(panels.Length, 2); foreach (var a in panels) { var box = Of(a); Assert.GreaterOrEqual(box.xMin, 0); Assert.LessOrEqual(box.xMax, width); foreach (var b in panels) if (a != b) Assert.IsFalse(box.Overlaps(Of(b)), $"{role}: {a.name} {b.name}"); } }
             UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame();
         }
 

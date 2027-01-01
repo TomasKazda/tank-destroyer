@@ -89,7 +89,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Notes_work_on_the_map_and_not_in_the_gun_sight()
         {
-            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); var hud = station.GetComponent<Hud>(); station.SwitchTo(CrewRole.Navigator); yield return Frame(); var heat = (RectTransform)hud.Ammo.Columns.ElementAt(1).place.transform; Point(heat); yield return Wait(.7f); Assert.IsTrue(hud.Notes.IsShown); StringAssert.Contains("na silný pancíř", hud.Notes.Text); StringAssert.Contains("jen na označené cíle", hud.Notes.Text); station.SwitchTo(CrewRole.Gunner); yield return Wait(.7f); if (Cursor.lockState == CursorLockMode.Locked) Assert.IsFalse(hud.Notes.IsShown);
+            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); var hud = station.GetComponent<Hud>(); station.SwitchTo(CrewRole.Navigator); yield return Frame(); var heat = (RectTransform)hud.Table.Ammo.Columns.ElementAt(1).place.transform; Point(heat); yield return Wait(.7f); Assert.IsTrue(hud.Notes.IsShown); StringAssert.Contains("na silný pancíř", hud.Notes.Text); StringAssert.Contains("jen na označené cíle", hud.Notes.Text); station.SwitchTo(CrewRole.Gunner); yield return Wait(.7f); if (Cursor.lockState == CursorLockMode.Locked) Assert.IsFalse(hud.Notes.IsShown);
         }
 
         [UnityTest] public IEnumerator Every_briefing_fits([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)

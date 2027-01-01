@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Full screen map for the navigator: route planning and marking of spotted enemies.</summary>
+    /// <summary>Map for the navigator in the middle of the desk: route planning and marking of spotted enemies.</summary>
     [RequireComponent(typeof(CrewStation), typeof(AutoNavigator), typeof(AutoDriver))]
     public sealed class MapView : MonoBehaviour
     {
@@ -20,6 +20,7 @@ namespace TankDestroyer.Game
         GameObject _root;
         Camera _camera;
         RawImage _image;
+        RectTransform _frame;
         MapPainter _painter;
         Hud _hud;
         Camera _hidden;
@@ -35,8 +36,9 @@ namespace TankDestroyer.Game
         public IReadOnlyList<int> RememberedEnemies => _painter.Remembered;
         public int CameraMask => _camera.cullingMask;
 
-        static Vector2 ScreenSize => new(Screen.width, Screen.height);
-        static float Aspect => (float)Screen.width / Screen.height;
+        /// <summary>The free rectangle of the desk, in pixels. Picture, signs and clicks all live in it.</summary>
+        Rect Area => _hud.Table.AreaPixels;
+        float Aspect => Area.width / Area.height;
         static float PixelScale => Mathf.Max(1, Screen.height / 1080f);
 
         void Awake()
@@ -50,8 +52,12 @@ namespace TankDestroyer.Game
             _root = new GameObject("Map");
             var canvas = _root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _image = FullScreen<RawImage>("Picture");
-            _painter = new MapPainter(_station, FullScreen<MapOverlay>("Markers"));
+            _frame = new GameObject("Area").AddComponent<RectTransform>();
+            _frame.SetParent(_root.transform, false);
+            _frame.anchorMin = _frame.anchorMax = _frame.pivot = Vector2.zero;
+            _frame.gameObject.AddComponent<RectMask2D>(); // signs outside the map would lie on the desk
+            _image = Fitted<RawImage>("Picture");
+            _painter = new MapPainter(_station, Fitted<MapOverlay>("Markers"));
 
             _camera = NewCamera(_root.transform);
             _root.SetActive(false);
@@ -87,11 +93,11 @@ namespace TankDestroyer.Game
             camera.transform.SetPositionAndRotation(new Vector3(projection.Center.x, height + CameraHeight, projection.Center.y), Quaternion.Euler(90, 0, 0));
         }
 
-        T FullScreen<T>(string name) where T : Graphic
+        T Fitted<T>(string name) where T : Graphic
         {
             var graphic = new GameObject(name).AddComponent<T>();
             var rect = graphic.rectTransform;
-            rect.SetParent(_root.transform, false);
+            rect.SetParent(_frame, false);
             rect.anchorMin = rect.pivot = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
@@ -132,7 +138,7 @@ namespace TankDestroyer.Game
             Refresh();
         }
 
-        /// <summary>The map covers the whole screen, so nothing has to be drawn behind it.</summary>
+        /// <summary>The map and the desk cover the whole screen, so nothing has to be drawn behind it.</summary>
         void HideWorld(bool hide)
         {
             if (hide && !_hidden && Camera.main is { } camera && camera)
@@ -147,17 +153,17 @@ namespace TankDestroyer.Game
             }
         }
 
-        public Vector2 WorldToScreen(Vector3 world) => _projection.WorldToView(world, Aspect) * ScreenSize;
+        public Vector2 WorldToScreen(Vector3 world) => Area.min + _projection.WorldToView(world, Aspect) * Area.size;
 
         void OnSelect(Vector2 pixel)
         {
-            if (!IsOpen || _hud.TakesClick(pixel)) return;
+            if (!IsOpen || _hud.TakesClick(pixel) || !Area.Contains(pixel)) return;
             if (EnemyAt(pixel) is { } id)
             {
                 _station.Marks.Toggle(id);
                 return;
             }
-            if (!_driver.TryAddWaypoint(_projection.ViewToWorld(pixel / ScreenSize, Aspect))) _station.Announce("map.unreachable");
+            if (!_driver.TryAddWaypoint(_projection.ViewToWorld((pixel - Area.min) / Area.size, Aspect))) _station.Announce("map.unreachable");
         }
 
         int? EnemyAt(Vector2 pixel)
@@ -188,20 +194,22 @@ namespace TankDestroyer.Game
 
         void Refresh()
         {
+            var area = Area;
+            (_frame.anchoredPosition, _frame.sizeDelta) = (area.min, area.size);
             if (!Picture(_camera, _image, _projection, Aspect))
             {
-                MatchTextureToScreen();
+                MatchTexture(Mathf.Max(1, Mathf.RoundToInt(area.width)), Mathf.Max(1, Mathf.RoundToInt(area.height)));
                 Place(_camera, _projection, transform.position.y);
             }
-            _painter.Draw(_projection, ScreenSize, PixelScale);
+            _painter.Draw(_projection, area.size, PixelScale);
         }
 
-        void MatchTextureToScreen()
+        void MatchTexture(int width, int height)
         {
             var texture = _camera.targetTexture;
-            if (texture && _image.texture == texture && texture.width == Screen.width && texture.height == Screen.height) return;
+            if (texture && _image.texture == texture && texture.width == width && texture.height == height) return;
             ReleaseTexture();
-            _camera.targetTexture = new RenderTexture(Screen.width, Screen.height, 24) { name = "Map" };
+            _camera.targetTexture = new RenderTexture(width, height, 24) { name = "Map" };
             _image.texture = _camera.targetTexture;
         }
 

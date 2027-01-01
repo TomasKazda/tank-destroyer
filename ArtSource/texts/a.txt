@@ -182,7 +182,7 @@ hud.precise_aim~Precise aim, lasts {0} s~Точный прицел, ещё {0} �
 gunner.turret_stuck~Turret turns by hand, [Common/Repair] to repair~Башня только вручную, ремонт: [Common/Repair]~Башта лише вручну, ремонт: [Common/Repair]
 gunner.turret_stuck.choose~Turret turns by hand: hold [Common/Repair], pick turret drive~Башня вручную: держи [Common/Repair], выбери привод башни~Башта вручну: тримай [Common/Repair], вибери привід башти
 gunner.turret_stuck.no_kit~Turret turns by hand, no repair kit~Башня только вручную, нет ремкомплекта~Башта лише вручну, немає ремкомплекту
-gunner.no_optics~The optics are disabled, the magnified picture is badly disturbed~Оптика не работает, при увеличении сильные помехи~Оптика не працює, при збільшенні сильні завади
+gunner.no_optics~The optics are disabled, static when magnified~Оптика разбита, при увеличении помехи~Оптику розбито, при збільшенні завади
 hit.ammo_lost~part of the ammunition destroyed~часть боекомплекта уничтожена~частину боєкомплекту знищено
 driver.aim_hull~Turning the tank to aim at the target~Поворачивает танк, чтобы навести пушку на цель~Повертає танк, щоб навести гармату на ціль
 crew.helpless~The tank is helpless, another penetration will finish it~Танк беспомощен, следующее пробитие его добьёт~Танк беззахисний, наступне пробиття його доб’є
@@ -399,3 +399,16 @@ mode.power.mark~P~М~П
 gauge.speed~Speed~Скорость~Швидкість
 gauge.heat~Engine heat~Нагрев двигателя~Нагрів двигуна
 gauge.mode~Engine mode~Режим двигателя~Режим двигуна
+map.view.map~Map~Карта~Карта
+map.view.periscope~Periscope~Перископ~Перископ
+map.view.switch~[Common/ToggleView] switches the view~[Common/ToggleView] меняет вид~[Common/ToggleView] змінює вигляд
+map.left~left button~левая кнопка~ліва кнопка
+map.left.text~marks a target, elsewhere adds a route point~отмечает цель, в другом месте добавляет точку~позначає ціль, в іншому місці додає точку
+map.right~right button~правая кнопка~права кнопка
+map.right.text~removes the last route point~удаляет последнюю точку~видаляє останню точку
+map.clear~[Map/ClearRoute]~[Map/ClearRoute]~[Map/ClearRoute]
+map.clear.text~deletes the whole route~удаляет весь маршрут~видаляє весь маршрут
+enemies.title~Enemies in sight~Обнаруженные противники~Виявлені противники
+enemies.none~None yet~Пока нет~Поки немає
+enemies.marked~marked~отмечен~позначено
+enemies.last_seen~{0}, last seen~{0}, последнее место~{0}, останнє місце

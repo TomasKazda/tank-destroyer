@@ -11,7 +11,7 @@ namespace TankDestroyer.Game
     [RequireComponent(typeof(CrewStation), typeof(TankCrew), typeof(PauseController))]
     public sealed class Hud : MonoBehaviour
     {
-        const float MessageSeconds = 6, ImportantSeconds = 2;
+        const float MessageSeconds = 6, ImportantSeconds = 2, HitY = -64, MessageY = -122;
 
         CrewStation _station;
         TankCrew _crew;
@@ -46,6 +46,7 @@ namespace TankDestroyer.Game
         public DamagePanel Damage { get; private set; }
         public CrewBox Seats { get; private set; }
         public DriverGauges Gauges { get; private set; }
+        public MapTable Table { get; private set; }
         /// <summary>What is in the gun, or why it cannot fire.</summary>
         public string LoadedText => CrewStatus.LoadedLine(_health.Parts.CannonWorks, _turret.Ammo.Loaded, _turret.Ammo.Count(_turret.Ammo.Loaded), _turret.ReloadRemaining, Texts);
         /// <summary>The scale of this tank in the chosen mode, with its damage and with whoever drives it now.</summary>
@@ -123,6 +124,7 @@ namespace TankDestroyer.Game
             Damage.NameAll();
             Gauges.NameAll();
             Ammo.NameAll();
+            Table.NameAll();
             Sight.NameAll();
         }
 
@@ -146,7 +148,7 @@ namespace TankDestroyer.Game
             }
             Tooltip.On(Damage.Panel, () => Texts.Get("note.vehicle"));
             Tooltip.On(Objective.Panel, () => Texts.Get("note.objective"));
-            foreach (var (place, type) in Ammo.Columns) Tooltip.On(place, () => $"{AmmoBar.Describe(type, Texts)}\n{Texts.Get("note.crew_use", Texts.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant()).ToLowerInvariant())}");
+            foreach (var (place, type) in Ammo.Columns.Concat(Table.Ammo.Columns)) Tooltip.On(place, () => $"{AmmoBar.Describe(type, Texts)}\n{Texts.Get("note.crew_use", Texts.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant()).ToLowerInvariant())}");
         }
 
         /// <summary>The part of the screen a hint talks about.</summary>
@@ -154,21 +156,19 @@ namespace TankDestroyer.Game
         {
             var place = spot switch
             {
-                HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
+                HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Table.Shown ? Table.Ammo.Panel : Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
             };
             return !place || place.gameObject.activeInHierarchy ? place : Seats.Panel; // another seat has it, and there the seats are changed
         }
 
         void ToggleHelp() => _help.SetActive(!_help.activeSelf);
 
-        /// <summary>A click on the map view that belongs to a panel over it: roles, fire mode and ammunition.</summary>
+        /// <summary>A click on the map view that belongs to a panel over it: roles, fire mode, enemies and ammunition.</summary>
         public bool TakesClick(Vector2 pixel)
         {
             bool On(Component c) => Ui.Contains(c, pixel);
             if (Crew.TakesClick(pixel) || Seats.TakesClick(pixel)) return true;
-            if (!On(Ammo.Panel)) return On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(Hint.Panel) || On(Tips.Panel) || On(_help.transform);
-            Crew.Toggle();
-            return true;
+            return On(Damage.Panel) || On(Repair.Panel) || On(Objective.Panel) || On(Hint.Panel) || On(Tips.Panel) || On(_help.transform) || Table.TakesClick(pixel);
         }
 
         void ShowMessage(string text)
@@ -222,6 +222,8 @@ namespace TankDestroyer.Game
             Sight.Init(_station);
 
             var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
+            Table = panels.AddComponent<MapTable>();
+            Table.Init(_station);
             SmallMap = panels.AddComponent<PeriscopeMap>();
             SmallMap.Init(_station);
             Seats = panels.AddComponent<CrewBox>();
@@ -238,8 +240,8 @@ namespace TankDestroyer.Game
             Crew.Init(_station, Repair);
 
             var top = new Vector2(.5f, 1);
-            (_hitBox, _hit, _hitStripe) = Banner("Hit", panels.transform, top, -64, 860, 50, 26);
-            (_messageBox, _message, _messageStripe) = Banner("Message", panels.transform, top, -122, 860, 42, 22);
+            (_hitBox, _hit, _hitStripe) = Banner("Hit", panels.transform, top, HitY, 860, 50, 26);
+            (_messageBox, _message, _messageStripe) = Banner("Message", panels.transform, top, MessageY, 860, 42, 22);
             (_endBox, _end, _) = Banner("End", panels.transform, new Vector2(.5f, .5f), 170, 900, 100, 28);
 
             _keysBox = Ui.Box("Keys", panels.transform, Vector2.one, new Vector2(-24, -24), new Vector2(240, 30));
@@ -313,6 +315,9 @@ namespace TankDestroyer.Game
             ShowOptics();
             if (Time.time >= _messageUntil) _message.text = "";
             if (Time.time >= _hitUntil) _hit.text = "";
+            var lower = _station.OnMap ? 40 : 0; // the heading of the map is there
+            ((RectTransform)_hitBox.transform).anchoredPosition = new Vector2(0, HitY - lower);
+            ((RectTransform)_messageBox.transform).anchoredPosition = new Vector2(0, MessageY - lower);
             _messageBox.SetActive(_message.text != "" && !_pause.IsPaused);
             _hitBox.SetActive(_hit.text != "" && !_pause.IsPaused);
             _endBox.SetActive(_end.text != "" && !_pause.IsPaused);
@@ -346,7 +351,8 @@ namespace TankDestroyer.Game
             Gauges.Show(driving, speed, _chassis.SpeedKmh, LoadedText);
             var (works, left) = (_health.Parts.CannonWorks, _turret.Ammo.Count(_turret.Ammo.Loaded));
             var gun = CrewStatus.GunLine(works, left, _turret.ReloadRemaining, Texts);
-            Ammo.Show(!driving, gun, works && left > 0);
+            Ammo.Show(_station.Role == CrewRole.Gunner, gun, works && left > 0);
+            Table.Show(_station.OnMap, gun, works && left > 0);
             Sight.Show(gun, !works || left == 0 ? GunSign.Out : _turret.ReloadRemaining > 0 ? GunSign.Loading : GunSign.Ready);
         }
 
