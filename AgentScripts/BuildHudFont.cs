@@ -31,6 +31,7 @@ public static class BuildHudFont
         font.atlasPopulationMode = AtlasPopulationMode.Static;
         font.material.SetFloat(ShaderUtilities.ID_FaceDilate, Weight);
         font.fallbackFontAssetTable = new List<TMP_FontAsset> { AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset") };
+        font.boldSpacing = 1; // the letters are narrow, wide gaps tear the words apart
         EditorUtility.SetDirty(font);
         EditorUtility.SetDirty(font.material);
         AssetDatabase.SaveAssets();

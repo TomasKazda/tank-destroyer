@@ -28,6 +28,12 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Zone_is_chosen_in_the_picture_too() { yield return Workshop(3000); yield return Click("Zone_HullRear"); StringAssert.Contains("Záď 45 mm", Shown); StringAssert.Contains("Koupit za 90", Label("Do")); }
 
+        [UnityTest] public IEnumerator Corner_outside_a_zone_does_not_choose_it()
+        {
+            yield return Workshop(3000); var front = (RectTransform)Find("Zone_HullFront").transform; var corner = new Vector3(front.rect.xMin + 1, front.rect.yMax - 1); Devices.Set(Mouse.position, (Vector2)front.TransformPoint(corner)); yield return null; Devices.Press(Mouse.leftButton); yield return null; Devices.Release(Mouse.leftButton); yield return Ready(); StringAssert.DoesNotContain("Čelo 45 mm", Shown); StringAssert.DoesNotContain("Čelo 90 mm", Shown);
+            var shown = Shown; Devices.Set(Mouse.position, (Vector2)front.TransformPoint(front.rect.center)); yield return null; Devices.Press(Mouse.leftButton); yield return null; Devices.Release(Mouse.leftButton); yield return Ready(); Assert.AreNotEqual(shown, Shown, "its middle does");
+        }
+
         [UnityTest] public IEnumerator Reason_is_written_where_the_button_does_not_work()
         {
             yield return Workshop(450); yield return Click("TurretFront_3"); StringAssert.Contains("Nejdřív kup předchozí tloušťku", Label("Do")); Assert.IsFalse(Find("Do").interactable); yield return Click("Material_Composite"); StringAssert.Contains("Až od stupně vozidla 3", Label("Do")); yield return Click("Tab_Crew"); StringAssert.Contains("Stojí 500, chybí ti 50", Label("Do")); yield return Click("Tab_Vehicle"); StringAssert.Contains("Stojí 1200, chybí ti 750", Label("Do")); Assert.AreEqual(450, C.Money);

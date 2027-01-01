@@ -35,6 +35,16 @@ namespace TankDestroyer.Game
             return image;
         }
 
+        /// <summary>An empty drawing; the middle of its rectangle is zero.</summary>
+        public static ShapeGraphic Shape(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
+        {
+            var rect = Rect(name, parent, corner, position, size);
+            rect.pivot = new Vector2(.5f, .5f);
+            var shape = rect.gameObject.AddComponent<ShapeGraphic>();
+            shape.raycastTarget = false;
+            return shape;
+        }
+
         public static RectTransform Box(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
         {
             var rect = Rect(name, parent, corner, position, size);
