@@ -7,8 +7,14 @@ namespace TankDestroyer.Game
     /// <summary>Small pieces the whole provisional screen is put together from.</summary>
     static class Ui
     {
-        public static readonly Color Panel = new(0, 0, 0, .68f), Bright = Color.white, Dim = new(1, 1, 1, .5f), Accent = new(1f, .85f, .2f),
-            Ink = new(.08f, .08f, .06f); // on the accent colour
+        /// <summary>Each colour has one meaning: a bright field is chosen or loaded, orange is damaged, red is out. Yellow belongs to the picture and the map.</summary>
+        public static readonly Color Panel = Hex(0x10140F, .93f), Desk = Hex(0x161B15), Bright = Hex(0xE3E8DC), Dim = Hex(0x98A392), Outline = Hex(0xA9B8A2), Line = Hex(0x4A5347),
+            Warn = Hex(0xF0AE3C), Bad = Hex(0xFF5F4D), Mark = Hex(0xFFD933), Own = Hex(0x8CD9FF), Ink = Hex(0x10140F), Accent = Mark;
+
+        static TMP_FontAsset _font;
+        public static TMP_FontAsset Font => _font ? _font : _font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF");
+
+        static Color Hex(int rgb, float alpha = 1) => new((rgb >> 16) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
 
         /// <summary>Anchor and pivot are the same corner, so position is always measured from it.</summary>
         public static RectTransform Rect(string name, Transform parent, Vector2 corner, Vector2 position, Vector2 size)
@@ -40,6 +46,7 @@ namespace TankDestroyer.Game
             Vector2 corner = default, TextAlignmentOptions align = TextAlignmentOptions.Left)
         {
             var text = Rect("Text", parent, corner, position, new Vector2(width, height)).gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = Font;
             text.fontSize = fontSize;
             text.color = Bright;
             text.alignment = align;

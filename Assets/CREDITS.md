@@ -114,6 +114,8 @@ Domy, most, zátarasy, nepřátelská vozidla (`ArtSource/scripts/build_building
 Model tanku (`ArtSource/tank.blend`), stožár periskopu (`Mast.fbx`), textury tanku a zřícenina (`Ruin.fbx`) vznikly v tomto projektu.
 Písmo Liberation Sans patří k balíčku TextMesh Pro (SIL Open Font License).
 
+Písmo Roboto Condensed (`Game/Fonts/RobotoCondensed.ttf`), The Roboto Project Authors, SIL Open Font License 1.1, https://github.com/google/fonts/tree/main/ofl/robotocondensed. Stažené 1. 1. 2027 beze změny, znění licence je vedle něj.
+
 Ikonu hry (`Game/Pictures/Icon`, předloha `docs/tankdestroyer.svg`) dodal majitel hry.
 
 ## Trailer

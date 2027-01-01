@@ -18,6 +18,7 @@ public static class BuildPlayer
         File.Copy("ArtSource/package/README.txt", Folder + "README.txt", true);
         File.Copy("Assets/CREDITS.md", Folder + "Licences/CREDITS.md", true);
         File.Copy("Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt", Folder + "Licences/LiberationSans-OFL.txt", true);
+        File.Copy("Assets/Game/Fonts/RobotoCondensed - OFL.txt", Folder + "Licences/RobotoCondensed-OFL.txt", true);
         return $"{report.summary.result}, errors {report.summary.totalErrors}, {report.summary.totalSize / 1048576} MB";
     }
 }

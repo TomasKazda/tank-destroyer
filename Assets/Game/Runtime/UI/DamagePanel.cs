@@ -8,7 +8,7 @@ namespace TankDestroyer.Game
     /// <summary>Tank from above in the lower right corner: armor zones, parts, speed and engine.</summary>
     public sealed class DamagePanel : MonoBehaviour
     {
-        public static readonly Color Good = new(.48f, .76f, .45f), Worse = new(.95f, .65f, .2f), Bad = new(1f, .36f, .3f);
+        public static readonly Color Good = new(.48f, .76f, .45f), Worse = Ui.Warn, Bad = Ui.Bad; // green only for what is done or bought
         internal static readonly VehiclePart[] Listed =
         {
             VehiclePart.LeftTrack, VehiclePart.RightTrack, VehiclePart.Engine, VehiclePart.Cannon, VehiclePart.TurretDrive,
