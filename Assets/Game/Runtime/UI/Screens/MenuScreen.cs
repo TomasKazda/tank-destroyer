@@ -47,7 +47,7 @@ namespace TankDestroyer.Game
             Part(0, 0, 880, 330, "about.look", "Poly Haven (polyhaven.com), CC0", "Amal Kumar, Rob Tuytel, Dario Barresi, Rico Cilliers, Greg Zaal, Jarod Guest, Jenelle van Heerden, Kless Gyzen, Dimitrios Savva");
             Part(910, 0, 890, 330, "about.sounds", "Pixabay Content License", "qubodup, KieranKeegan, u_3rdmeaw7un, DennisH18, Kave_msri, chlund, ElGeorgia, ibirdfilm, SamsterBirdies, Bird_man, BBQGiraffe, aust_paul, Rickplayer, midimagician, caculo, Freesound Community");
             Part(910, 350, 890, 230, "about.sounds", "OpenGameArt (opengameart.org), CC0", "rubberduck, Luke.RUSTLTD, TinyWorlds");
-            Part(0, 350, 880, 230, "about.font", "Liberation Sans, SIL Open Font License 1.1", "Unity 6, TextMesh Pro, Blender");
+            Part(0, 350, 880, 230, "about.font", "Roboto Condensed, Liberation Sans, SIL Open Font License 1.1", "Unity 6, TextMesh Pro, Blender");
             BaseScreens.Label(page, s.Text("about.files"), 60, 800, 1800, 22, Ui.Dim, lines: 2);
             s.Button(page, "Back", s.Text("settings.back"), 60, 910, 300, () => s.Show(BaseScreens.Page.Menu), true);
 

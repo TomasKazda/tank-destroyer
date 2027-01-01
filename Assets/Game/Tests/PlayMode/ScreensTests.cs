@@ -103,5 +103,21 @@ namespace TankDestroyer.Tests
             Assert.IsEmpty(problems, string.Join("\n", problems.Distinct()));
             Assert.AreEqual(CanvasScaler.ScreenMatchMode.Expand, Object.FindAnyObjectByType<CanvasScaler>().screenMatchMode, "the drawing area of 1920 x 1080 fits any screen shape");
         }
+
+        static Rect Of(Component c) { var v = new Vector3[4]; ((RectTransform)c.transform).GetWorldCorners(v); return new Rect(v[0], v[2] - v[0]); }
+
+        [UnityTest] public IEnumerator Version_is_in_the_corner_of_every_page_and_covers_nothing([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)
+        {
+            Speak(language); yield return Open(); yield return Click("NewGame"); var word = Screens.Texts.Get("menu.version", GameVersion.Number); StringAssert.IsMatch(@"\d+\.\d+\.\d+$", word); var tank = VehicleCondition.Fresh(new[] { 30, 8, 8, 1500, 0 }); GameSession.Campaign.Begin(Screens.Missions[0].Mission); GameSession.Campaign.Finish(new MissionResult { End = MissionEnd.NoWeapon }, tank);
+            foreach (BaseScreens.Page page in System.Enum.GetValues(typeof(BaseScreens.Page)))
+            {
+                Screens.Show(page); yield return null; yield return null; Canvas.ForceUpdateCanvases(); Assert.AreEqual(word, Screens.Version.text, page.ToString()); var box = Of(Screens.Version); Assert.IsTrue(Screens.Version.gameObject.activeInHierarchy); Assert.Less(box.yMax, Screen.height * .05f); Assert.Greater(box.xMin, Screen.width * .8f); Assert.LessOrEqual(box.xMax, Screen.width); Assert.GreaterOrEqual(box.yMin, 0);
+                foreach (var button in Object.FindObjectsByType<UnityEngine.UI.Button>()) Assert.IsFalse(Of(button).Overlaps(box), $"{page}: {button.name}"); foreach (var text in Object.FindObjectsByType<TMP_Text>()) { if (text == Screens.Version || text.text == "") continue; text.ForceMeshUpdate(); var b = text.textBounds; var low = text.transform.TransformPoint(b.min); var high = text.transform.TransformPoint(b.max); Assert.IsFalse(new Rect(low, high - low).Overlaps(box), $"{page}: {text.text}"); }
+            }
+            Screens.Show(BaseScreens.Page.Settings); Speak(language == Language.English ? Language.Czech : Language.English); yield return null; yield return null; Assert.AreNotEqual(word, Screens.Version.text, "in the new language at once");
+        }
+
+        [UnityTest] public IEnumerator Version_is_not_shown_in_a_mission()
+        { yield return Open(); yield return Click("NewGame"); var word = Screens.Version.text; yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); yield return Frame(); StringAssert.DoesNotContain(word, Shown); }
     }
 }

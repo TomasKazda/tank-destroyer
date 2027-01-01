@@ -38,6 +38,8 @@ namespace TankDestroyer.Game
         public RectTransform Area { get; private set; }
         public int Selected { get; private set; }
         public TooltipLayer Notes { get; private set; }
+        /// <summary>So a player who reports something can say what he played.</summary>
+        public TMP_Text Version { get; private set; }
         internal TextTable Texts => _texts ??= Languages.Open(TextSource);
         internal CampaignState Campaign => GameSession.Campaign;
         public Difficulty Difficulty { get; private set; }
@@ -66,7 +68,16 @@ namespace TankDestroyer.Game
             fill.aspectRatio = 1920f / 1080;
             Notes = TooltipLayer.Add(canvas);
             Area = Ui.Rect("Area", canvas.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1920, 1080));
+            Version = Ui.OverPicture(Ui.Label(canvas.transform, new Vector2(-24, 8), 300, 18, 26, Vector2.right, TextAlignmentOptions.Right)); // over every page, in the corner of the screen
+            Version.color = Ui.Soft;
+            NameVersion();
+            Controls.Changed += NameVersion;
         }
+
+        void OnDestroy() => Controls.Changed -= NameVersion;
+
+        /// <summary>Again after a change of the language.</summary>
+        void NameVersion() => Version.text = Text("menu.version", GameVersion.Number);
 
         void Start()
         {

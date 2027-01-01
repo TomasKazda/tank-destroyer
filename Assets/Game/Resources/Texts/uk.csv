@@ -801,3 +801,4 @@ enemies.title;Виявлені противники
 enemies.none;Поки немає
 enemies.marked;позначено
 enemies.last_seen;{0}, не видно
+menu.version;Версія {0}

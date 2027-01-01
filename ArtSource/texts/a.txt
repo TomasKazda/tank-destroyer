@@ -411,3 +411,4 @@ enemies.title~Spotted enemies~Обнаруженные противники~Ви
 enemies.none~None yet~Пока нет~Поки немає
 enemies.marked~marked~отметка~позначено
 enemies.last_seen~{0}, out of sight~{0}, вне видимости~{0}, не видно
+menu.version~Version {0}~Версия {0}~Версія {0}

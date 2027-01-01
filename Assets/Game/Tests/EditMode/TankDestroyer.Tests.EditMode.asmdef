@@ -4,6 +4,7 @@
     "references": [
         "TankDestroyer.Core",
         "TankDestroyer.Game",
+        "TankDestroyer.Editor",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework",
         "Unity.AI.Navigation",

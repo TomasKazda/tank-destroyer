@@ -801,3 +801,4 @@ enemies.title;Spotted enemies
 enemies.none;None yet
 enemies.marked;marked
 enemies.last_seen;{0}, out of sight
+menu.version;Version {0}

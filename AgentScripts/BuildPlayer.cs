@@ -9,6 +9,21 @@ public static class BuildPlayer
 
     public static string Run()
     {
+        var before = PlayerSettings.bundleVersion;
+        var version = PlayerSettings.bundleVersion = TankDestroyer.Editor.GitVersion.Of(".") ?? before;
+        try
+        {
+            return $"version {version}, {Build()}";
+        }
+        finally // the number belongs to the build, in the project it would change with every commit
+        {
+            PlayerSettings.bundleVersion = before;
+            AssetDatabase.SaveAssets();
+        }
+    }
+
+    static string Build()
+    {
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes), locationPathName = Folder + "TankDestroyer.exe",
