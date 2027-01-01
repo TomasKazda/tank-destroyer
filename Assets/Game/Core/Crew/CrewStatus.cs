@@ -63,6 +63,25 @@ namespace TankDestroyer.Core
             : block == GunnerBlock.NoAllowedAmmo ? "gunner.no_ammo"
             : mode == FireMode.FreeFire ? "gunner.searching" : "gunner.watching");
 
+        /// <param name="spotted">How many enemies the crew sees now.</param>
+        public static string NavigatorLine(bool playerOnMap, bool playerOnPeriscope, bool opticsWork, int spotted, TextTable t) =>
+            (playerOnMap || playerOnPeriscope) && !opticsWork ? t.Get("navigator.no_optics")
+            : playerOnMap ? t.Get("navigator.map")
+            : playerOnPeriscope ? t.Get("navigator.periscope")
+            : spotted > 0 ? t.Get("navigator.reports", spotted) : t.Get("gunner.watching");
+
+        /// <summary>What is in the gun, or why it cannot fire.</summary>
+        public static string LoadedLine(bool cannonWorks, AmmoType loaded, int count, float reloadSeconds, TextTable t)
+        {
+            if (!cannonWorks)
+            {
+                var broken = PartName(VehiclePart.Cannon, "disabled", t);
+                return char.ToUpper(broken[0]) + broken[1..];
+            }
+            return count == 0 ? t.Get("hud.no_shells") : reloadSeconds > 0 ? t.Get("hud.reload", reloadSeconds)
+                : t.Get("hud.loaded", t.Get("ammo." + loaded.ToString().ToLowerInvariant()), count);
+        }
+
         static string DriverKey(ChassisSource source, DriveOrderKind order, OrderEndReason lastEnd, bool engineOn, DriveOrderKind ended)
         {
             var waiting = order switch

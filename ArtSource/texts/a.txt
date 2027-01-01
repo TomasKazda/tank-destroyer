@@ -381,3 +381,7 @@ item.aps~Active protection (APS)~Активная защита (КАЗ)~Акти
 item.camouflage~Camouflage~Маскировка~Маскування
 item.training~{0}, level {1}~{0}, уровень {1}~{0}, рівень {1}
 item.level~Vehicle tier {0}~Уровень машины {0}~Рівень машини {0}
+navigator.reports~Reporting enemies: {0}~Докладывает о противниках: {0}~Доповідає про противників: {0}
+navigator.map~You set the route and targets~Ты задаёшь маршрут и цели~Ти задаєш маршрут і цілі
+navigator.periscope~You search with the periscope~Ты ищешь цели в перископ~Ти шукаєш цілі в перископ
+hud.loaded~Loaded: {0}, {1}~Заряжено: {0}, {1}~Заряджено: {0}, {1}

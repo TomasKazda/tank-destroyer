@@ -65,6 +65,18 @@ namespace TankDestroyer.Tests
                 Check(CrewStatus.GunnerLine(mode, target, reloading, Texts), $"{mode} {target} {reloading}");
         }
 
+        [Test] public void Navigator_says_what_he_does()
+        {
+            Assert.AreEqual("Hlídá okolí", CrewStatus.NavigatorLine(false, false, true, 0, Texts)); Assert.AreEqual("Hlásí nepřátele: 2", CrewStatus.NavigatorLine(false, false, true, 2, Texts)); Assert.AreEqual("Zadáváš trasu a cíle", CrewStatus.NavigatorLine(true, false, true, 2, Texts));
+            Assert.AreEqual("Hledáš cíle periskopem", CrewStatus.NavigatorLine(false, true, true, 2, Texts)); Assert.AreEqual(Texts.Get("navigator.no_optics"), CrewStatus.NavigatorLine(true, false, false, 2, Texts));
+        }
+
+        [Test] public void What_is_in_the_gun_is_said_honestly()
+        {
+            Assert.AreEqual("Nabito: Kumulativní, 7", CrewStatus.LoadedLine(true, AmmoType.Heat, 7, 0, Texts)); Assert.AreEqual("Nabíjení 3,1 s", CrewStatus.LoadedLine(true, AmmoType.Heat, 7, 3.1f, Texts));
+            Assert.AreEqual("Bez střel", CrewStatus.LoadedLine(true, AmmoType.Heat, 0, 3.1f, Texts)); Assert.AreEqual("Kanón vyřazen", CrewStatus.LoadedLine(false, AmmoType.Heat, 0, 3.1f, Texts));
+        }
+
         static void Check(string text, string what) { Assert.IsNotEmpty(text, what); StringAssert.DoesNotContain("#", text, what); }
 
         [Test] public void Font_can_show_every_character()

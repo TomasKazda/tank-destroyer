@@ -11,6 +11,9 @@ namespace TankDestroyer.Core
         public float QuietSpeed = .35f, NormalSpeed = .75f, PowerSpeed = 1f;
         public float QuietPower = .5f, NormalPower = .8f, PowerPower = 1f;
         public float HeatSeconds = 25f, CoolSeconds = 40f, OverheatedPower = .6f, RecoverHeat = .5f;
+
+        /// <summary>Share of the top speed a mode allows.</summary>
+        public float SpeedLimit(DriveMode mode) => mode switch { DriveMode.Quiet => QuietSpeed, DriveMode.Normal => NormalSpeed, _ => PowerSpeed };
     }
 
     public sealed class EngineModel
@@ -39,12 +42,7 @@ namespace TankDestroyer.Core
             }
         }
 
-        public float SpeedLimitFactor => Mode switch
-        {
-            DriveMode.Quiet => _tuning.QuietSpeed,
-            DriveMode.Normal => _tuning.NormalSpeed,
-            _ => _tuning.PowerSpeed
-        };
+        public float SpeedLimitFactor => _tuning.SpeedLimit(Mode);
 
         public void Toggle() => IsOn = !IsOn;
 

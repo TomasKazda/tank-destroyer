@@ -9,11 +9,7 @@ namespace TankDestroyer.Game
     public sealed class DamagePanel : MonoBehaviour
     {
         public static readonly Color Good = new(.48f, .76f, .45f), Worse = Ui.Warn, Bad = Ui.Bad; // green only for what is done or bought
-        internal static readonly VehiclePart[] Listed =
-        {
-            VehiclePart.LeftTrack, VehiclePart.RightTrack, VehiclePart.Engine, VehiclePart.Cannon, VehiclePart.TurretDrive,
-            VehiclePart.Optics, VehiclePart.MachineGun, VehiclePart.Aps, VehiclePart.AmmoRack
-        };
+        internal static VehiclePart[] Listed => FaultList.Parts;
 
         VehicleHealth _health;
         TankTurret _turret;

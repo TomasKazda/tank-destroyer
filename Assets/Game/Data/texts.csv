@@ -796,3 +796,7 @@ about.look;Povrchy, stromy a obloha
 about.sounds;Zvuky
 about.font;Písmo a nástroje
 about.files;Úplný seznam souborů a licencí je ve složce se hrou.
+navigator.reports;Hlásí nepřátele: {0}
+navigator.map;Zadáváš trasu a cíle
+navigator.periscope;Hledáš cíle periskopem
+hud.loaded;Nabito: {0}, {1}

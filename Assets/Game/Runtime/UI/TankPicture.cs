@@ -139,7 +139,7 @@ namespace TankDestroyer.Game
 
         public static Color Of(float condition) => condition switch { > FineAbove => DamagePanel.Good, > WeakAbove => DamagePanel.Worse, _ => DamagePanel.Bad };
         public static Color Of(PartStatus status) => status switch { PartStatus.Ok => DamagePanel.Good, PartStatus.Damaged => DamagePanel.Worse, _ => DamagePanel.Bad };
-        const float FineAbove = .8f, WeakAbove = .6f;
+        const float FineAbove = FaultList.WeakBelow, WeakAbove = FaultList.BadBelow;
 
         public void Show(Func<ArmorZone, float> condition, Func<VehiclePart, PartStatus> status, bool hasAps, float turretYaw)
         {

@@ -771,3 +771,7 @@ about.look;Surfaces, trees and sky
 about.sounds;Sounds
 about.font;Font and tools
 about.files;The full list of files and licences is in the game folder.
+navigator.reports;Reporting enemies: {0}
+navigator.map;You set the route and targets
+navigator.periscope;You search with the periscope
+hud.loaded;Loaded: {0}, {1}

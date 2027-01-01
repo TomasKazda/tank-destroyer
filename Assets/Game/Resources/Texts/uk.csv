@@ -771,3 +771,7 @@ about.look;Поверхні, дерева й небо
 about.sounds;Звуки
 about.font;Шрифт та інструменти
 about.files;Повний список файлів і ліцензій лежить у теці з грою.
+navigator.reports;Доповідає про противників: {0}
+navigator.map;Ти задаєш маршрут і цілі
+navigator.periscope;Ти шукаєш цілі в перископ
+hud.loaded;Заряджено: {0}, {1}
