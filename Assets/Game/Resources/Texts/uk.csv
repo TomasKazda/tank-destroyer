@@ -786,3 +786,6 @@ fault.engine.hot;Двигун нагрівається
 mode.quiet.mark;Т
 mode.normal.mark;З
 mode.power.mark;П
+gauge.speed;Швидкість
+gauge.heat;Нагрів двигуна
+gauge.mode;Режим двигуна

@@ -25,6 +25,6 @@ namespace TankDestroyer.Tests
         { var texts = Texts; foreach (var key in texts.Keys) { StringAssert.DoesNotMatch(@"\[[A-Z]\w*/", texts.Get(key), key); foreach (var id in KeyNames.In(texts.Raw(key))) { var name = Controls.Name(id, texts); Assert.AreNotEqual("?", name, $"{key}: {id}"); StringAssert.DoesNotContain("#", name, $"{key}: {id}"); } } Assert.Greater(texts.Keys.Count(k => KeyNames.In(texts.Raw(k)).Any()), 15); }
 
         [Test] public void No_text_names_a_changeable_key_itself()
-        { var texts = Texts; var bad = texts.Keys.Where(k => !k.StartsWith("key.") && !k.StartsWith("settings.") && System.Text.RegularExpressions.Regex.IsMatch(texts.Raw(k), @"(^|[ (|,])([XHFTRCGWSADQE]|Tab|F1|mezerník)([ ,|)]|$)")).Select(k => $"{k}: {texts.Raw(k)}").ToArray(); CollectionAssert.IsEmpty(bad); }
+        { var texts = Texts; var bad = texts.Keys.Where(k => !k.StartsWith("key.") && !k.StartsWith("settings.") && !k.EndsWith(".mark") /* letters on a scale */ && System.Text.RegularExpressions.Regex.IsMatch(texts.Raw(k), @"(^|[ (|,])([XHFTRCGWSADQE]|Tab|F1|mezerník)([ ,|)]|$)")).Select(k => $"{k}: {texts.Raw(k)}").ToArray(); CollectionAssert.IsEmpty(bad); }
     }
 }

@@ -13,7 +13,7 @@ namespace TankDestroyer.Tests
     {
         Hud _hud; readonly List<string> _said = new();
 
-        IEnumerator Screen(CrewRole role = CrewRole.Driver) { Ground(); yield return PlayerOnly(role); _hud = Station.GetComponent<Hud>(); _said.Clear(); Station.Announced += _said.Add; }
+        IEnumerator Screen(CrewRole role = CrewRole.Driver) { Ground(); yield return PlayerOnly(role); _hud = Station.GetComponent<Hud>(); _said.Clear(); Station.Announced += _said.Add; yield return Frame(); /* the first picture after a compilation is longer than a message lasts */ }
 
         HitInfo Hit(Vector3 place, Vector3 normal, float mm, float angle = 0, int shooter = 5) => new()
         {
@@ -74,6 +74,24 @@ namespace TankDestroyer.Tests
         }
 
         [UnityTest] public IEnumerator Player_at_the_wheel_is_not_held_back_by_training() { yield return Screen(); Assert.AreEqual(41.25f, _hud.Speed.Reach, .1f); yield return Tap(Keys.digit3Key); yield return Frame(); Assert.Less(_hud.Speed.Reach, 41); }
+
+        [UnityTest] public IEnumerator Dial_points_at_the_speed()
+        {
+            yield return Screen(); var dial = _hud.Gauges.Dial; yield return Frame(); Assert.AreEqual(-125, dial.NeedleDeg, 1); dial.Show(_hud.Speed, DriveMode.Normal, 30); Assert.AreEqual(0, dial.NeedleDeg, .1f); dial.Show(_hud.Speed, DriveMode.Normal, -30); Assert.AreEqual(0, dial.NeedleDeg, .1f); dial.Show(_hud.Speed, DriveMode.Normal, 99); Assert.AreEqual(125, dial.NeedleDeg, .1f);
+            StringAssert.Contains("99", dial.Text);
+        }
+
+        [UnityTest] public IEnumerator Dial_keeps_its_scale_when_the_mode_changes()
+        { yield return Screen(); yield return Frame(); var dial = _hud.Gauges.Dial; var numbers = dial.Numbers; CollectionAssert.AreEqual(new[] { "0", "10", "20", "30", "40", "50", "60" }, numbers); Assert.AreEqual("N", dial.Chosen); yield return Tap(Keys.eKey); yield return Frame(); CollectionAssert.AreEqual(numbers, dial.Numbers); Assert.AreEqual("V", dial.Chosen); Assert.AreEqual("Výkon", _hud.Gauges.ModeText); }
+
+        [UnityTest] public IEnumerator Dial_of_a_lighter_tank_ends_elsewhere()
+        { Ground(); var light = new VehicleBuild { Material = ArmorMaterial.Alloy }; yield return PlayerOnly(CrewRole.Driver, light); _hud = Station.GetComponent<Hud>(); yield return Frame(); Assert.Greater(_hud.Speed.Power, 56); Assert.AreEqual("70", _hud.Gauges.Dial.Numbers[^1]); }
+
+        [UnityTest] public IEnumerator Engine_off_and_overheated_replace_the_mode()
+        { yield return Screen(); yield return Frame(); Assert.AreEqual("Normální", _hud.Gauges.ModeText); Tank.Engine.Toggle(); yield return Frame(); Assert.AreEqual("Motor vypnutý", _hud.Gauges.ModeText); Tank.Engine.Toggle(); Tank.Engine.ShiftMode(1); Tank.Engine.Tick(30, 1); yield return Frame(); Assert.AreEqual("Motor přehřátý", _hud.Gauges.ModeText); CollectionAssert.Contains(_hud.Damage.Faults, "Motor přehřátý"); }
+
+        [UnityTest] public IEnumerator Only_the_driver_has_dials_and_only_the_others_the_bar()
+        { yield return Screen(); foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); Assert.AreEqual(role == CrewRole.Driver, _hud.Gauges.Panel.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Damage.Speed.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Ammo.Panel.gameObject.activeInHierarchy); } }
 
         [UnityTest] public IEnumerator Faults_are_listed_worst_first()
         {

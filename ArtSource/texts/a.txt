@@ -396,3 +396,6 @@ fault.engine.hot~Engine heating up~Двигатель нагревается~Д�
 mode.quiet.mark~Q~Т~Т
 mode.normal.mark~N~О~З
 mode.power.mark~P~М~П
+gauge.speed~Speed~Скорость~Швидкість
+gauge.heat~Engine heat~Нагрев двигателя~Нагрів двигуна
+gauge.mode~Engine mode~Режим двигателя~Режим двигуна

@@ -811,3 +811,6 @@ fault.engine.hot;Motor se zahřívá
 mode.quiet.mark;T
 mode.normal.mark;N
 mode.power.mark;V
+gauge.speed;Rychlost
+gauge.heat;Teplota motoru
+gauge.mode;Režim motoru

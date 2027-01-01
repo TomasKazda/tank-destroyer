@@ -30,7 +30,7 @@ namespace TankDestroyer.Tests
         [Test] public void Font_is_baked_and_borrows_only_the_arrows()
         {
             var font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF"); Assert.IsNotNull(font, "run AgentScripts/BuildHudFont.cs"); Assert.AreEqual(AtlasPopulationMode.Static, font.atlasPopulationMode);
-            foreach (var c in "ĚščřžŮҐєЇыЭ0°×") Assert.IsTrue(font.HasCharacter(c), c.ToString()); foreach (var c in "←↑→↓") { Assert.IsFalse(font.HasCharacter(c)); Assert.IsTrue(font.HasCharacter(c, true), c.ToString()); }
+            foreach (var c in "ĚščřžŮҐєЇыЭ0°×") Assert.IsTrue(font.HasCharacter(c), c.ToString()); foreach (var c in "←↑→↓") { Assert.IsFalse(font.characterTable.Any(x => x.unicode == c), "HasCharacter remembers what was once found in the other font"); Assert.IsTrue(font.HasCharacter(c, true), c.ToString()); }
         }
 
         [Test] public void Numbers_are_written_as_the_language_does()

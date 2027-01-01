@@ -48,13 +48,14 @@ namespace TankDestroyer.Game
         public bool NoiseVisible => _noise.gameObject.activeSelf;
         public DamagePanel Damage { get; private set; }
         public CrewBox Seats { get; private set; }
+        public DriverGauges Gauges { get; private set; }
         /// <summary>What is in the gun, or why it cannot fire.</summary>
         public string LoadedText => CrewStatus.LoadedLine(_health.Parts.CannonWorks, _turret.Ammo.Loaded, _turret.Ammo.Count(_turret.Ammo.Loaded), _turret.ReloadRemaining, Texts);
         /// <summary>The scale of this tank in the chosen mode, with its damage and with whoever drives it now.</summary>
         public SpeedScale Speed => SpeedScale.Of(_chassis.Spec, _chassis.MassKg, _chassis.EngineBoost, _chassis.Engine.Mode, _chassis.CanMove ? _chassis.SpeedFactor : 0,
             _station.Role == CrewRole.Driver ? 1 : CrewSkills.At(_station.Skills.DriverSpeed, _station.Skills.DriverLevel));
         /// <summary>The large panels seen now.</summary>
-        internal IEnumerable<RectTransform> ShownPanels => new[] { Seats.Panel, Ammo.Panel, Damage.Panel, Objective.Panel }.Where(p => p.gameObject.activeInHierarchy);
+        internal IEnumerable<RectTransform> ShownPanels => new[] { Seats.Panel, Gauges.Panel, Ammo.Panel, Damage.Panel, Objective.Panel }.Where(p => p.gameObject.activeInHierarchy);
         public AmmoBar Ammo { get; private set; }
         public CrewPanel Crew { get; private set; }
         public RepairMenu Repair { get; private set; }
@@ -123,6 +124,7 @@ namespace TankDestroyer.Game
             _messageUntil = _hitUntil = 0; // what stands there may be in another language
             Seats.NameAll();
             Damage.NameAll();
+            Gauges.NameAll();
         }
 
         public HintPanel Hint { get; private set; }
@@ -149,10 +151,14 @@ namespace TankDestroyer.Game
         }
 
         /// <summary>The part of the screen a hint talks about.</summary>
-        internal RectTransform Spot(HintSpot spot) => spot switch
+        internal RectTransform Spot(HintSpot spot)
         {
-            HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
-        };
+            var place = spot switch
+            {
+                HintSpot.Crew => Seats.Panel, HintSpot.Ammo => Ammo.Panel, HintSpot.Vehicle => Damage.Panel, HintSpot.Objective => Objective.Panel, _ => null
+            };
+            return !place || place.gameObject.activeInHierarchy ? place : Seats.Panel; // another seat has it, and there the seats are changed
+        }
 
         void ToggleHelp() => _help.SetActive(!_help.activeSelf);
 
@@ -220,6 +226,8 @@ namespace TankDestroyer.Game
             SmallMap.Init(_station);
             Seats = panels.AddComponent<CrewBox>();
             Seats.Init(_station);
+            Gauges = panels.AddComponent<DriverGauges>();
+            Gauges.Init(_station);
             Damage = panels.AddComponent<DamagePanel>();
             Damage.Init(_station);
             Ammo = panels.AddComponent<AmmoBar>();
@@ -356,7 +364,10 @@ namespace TankDestroyer.Game
             var navigator = CrewStatus.NavigatorLine(_station.OnMap, _station.OnPeriscope, _health.Parts.Works(VehiclePart.Optics), spotted, Texts);
             if (_crew.Abandoned) (driver, gunner, navigator) = (Texts.Get("crew.abandoned"), "", "");
             Seats.Show(driver, gunner, navigator);
-            Damage.Show(Speed, _station.Role != CrewRole.Driver);
+            var (speed, driving) = (Speed, _station.Role == CrewRole.Driver);
+            Damage.Show(speed, !driving);
+            Gauges.Show(driving, speed, _chassis.SpeedKmh, LoadedText);
+            Ammo.Panel.gameObject.SetActive(!driving);
         }
 
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>

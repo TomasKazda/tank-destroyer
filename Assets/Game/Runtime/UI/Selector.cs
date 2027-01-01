@@ -8,7 +8,7 @@ namespace TankDestroyer.Game
     /// <summary>All the possibilities next to each other, the chosen one is a bright field.</summary>
     sealed class Selector
     {
-        const float Side = 11;
+        const float Side = 9;
 
         readonly List<(RectTransform box, Image back, TMP_Text text)> _options = new();
         readonly RectTransform _panel;

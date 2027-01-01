@@ -14,7 +14,7 @@ namespace TankDestroyer.Game
         public static readonly Color Good = new(.48f, .76f, .45f), Worse = Ui.Warn, Bad = Ui.Bad;
         internal static VehiclePart[] Listed => FaultList.Parts;
 
-        const float Width = 400, Side = 16, WithSpeed = 480, WithoutSpeed = 428, RowHeight = 24, ListBottom = 56, PictureAt = 307, PictureScale = .85f;
+        const float Width = 400, Side = 16, WithSpeed = 480, WithoutSpeed = 428, RowHeight = 24, ListBottom = 56, PictureAt = 290, PictureScale = .82f;
 
         readonly List<Fault> _faults = new();
         readonly (Image sign, TMP_Text text)[] _rows = new (Image, TMP_Text)[FaultList.Rows];

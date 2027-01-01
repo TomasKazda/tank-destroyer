@@ -786,3 +786,6 @@ fault.engine.hot;Engine heating up
 mode.quiet.mark;Q
 mode.normal.mark;N
 mode.power.mark;P
+gauge.speed;Speed
+gauge.heat;Engine heat
+gauge.mode;Engine mode
