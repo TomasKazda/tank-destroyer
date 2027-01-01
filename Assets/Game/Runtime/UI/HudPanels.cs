@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
@@ -25,7 +26,31 @@ namespace TankDestroyer.Game
             return rect;
         }
 
-        void Update() => Fit();
+        void Update()
+        {
+            Fit();
+            KeepLinesVisible();
+        }
+
+        float _pixel;
+
+        /// <summary>A line thinner than one pixel of the screen falls between the pixels and is not drawn at all.</summary>
+        void KeepLinesVisible()
+        {
+            var pixel = _rect.lossyScale.x;
+            if (Mathf.Approximately(pixel, _pixel) || pixel <= 0) return;
+            _pixel = pixel;
+            foreach (var line in _rect.parent.GetComponentsInChildren<Image>(true))
+            {
+                if (line.name is not ("Edge" or "Line")) continue;
+                var size = line.rectTransform.sizeDelta;
+                var least = 1 / line.transform.lossyScale.x;
+                line.rectTransform.sizeDelta = new Vector2(Thin(size.x, least), Thin(size.y, least));
+            }
+        }
+
+        /// <summary>Lines are at most two wide, everything else is their length.</summary>
+        static float Thin(float side, float least) => side is > 0 and < 4 ? Mathf.Max(side > 1.9f && least < 1.5f ? 2 : 1, least) : side;
 
         void Fit()
         {

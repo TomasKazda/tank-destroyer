@@ -93,6 +93,12 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Only_the_driver_has_dials_and_only_the_others_the_bar()
         { yield return Screen(); foreach (var role in new[] { CrewRole.Driver, CrewRole.Gunner, CrewRole.Navigator }) { Station.SwitchTo(role); yield return Frame(); Assert.AreEqual(role == CrewRole.Driver, _hud.Gauges.Panel.gameObject.activeInHierarchy); Assert.AreEqual(role != CrewRole.Driver, _hud.Damage.Speed.gameObject.activeInHierarchy); Assert.AreEqual(role == CrewRole.Gunner, _hud.Ammo.Panel.gameObject.activeInHierarchy); } }
 
+        [UnityTest] public IEnumerator Thin_lines_do_not_vanish_on_a_small_screen()
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1280, 720, "hud"); yield return Screen(CrewRole.Gunner); yield return Frame(); Assert.AreEqual(720, UnityEngine.Screen.height); var lines = _hud.Seats.Panel.GetComponentsInChildren<UnityEngine.UI.Image>().Concat(_hud.Ammo.Panel.GetComponentsInChildren<UnityEngine.UI.Image>()).Where(l => l.name is "Edge" or "Line").ToArray(); Assert.Greater(lines.Length, 20);
+            foreach (var line in lines) { var box = Of(line.rectTransform); Assert.GreaterOrEqual(Mathf.Min(box.width, box.height), .99f, line.transform.parent.name); } UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame(); yield return Frame(); foreach (var line in lines) { var box = Of(line.rectTransform); Assert.LessOrEqual(Mathf.Min(box.width, box.height), 2.1f); }
+        }
+
         [UnityTest] public IEnumerator Gunner_has_a_thin_frame_and_a_full_view()
         {
             yield return Screen(CrewRole.Gunner); Assert.IsTrue(_hud.Sight.FrameShown); Assert.IsFalse(_hud.Periscope.IsOpen); Assert.LessOrEqual(SightView.Rim, 12);

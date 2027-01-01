@@ -791,7 +791,7 @@ gauge.heat;Нагрів двигуна
 gauge.mode;Режим двигуна
 map.view.map;Карта
 map.view.periscope;Перископ
-map.view.switch;[Common/ToggleView] змінює вигляд
+map.view.switch;[Common/ToggleView] змінює вид
 map.left;ліва кнопка
 map.left.text;позначає ціль, в іншому місці додає точку
 map.right;права кнопка
@@ -801,4 +801,4 @@ map.clear.text;видаляє весь маршрут
 enemies.title;Виявлені противники
 enemies.none;Поки немає
 enemies.marked;позначено
-enemies.last_seen;{0}, останнє місце
+enemies.last_seen;{0}, не видно

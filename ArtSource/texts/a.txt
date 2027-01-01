@@ -401,14 +401,14 @@ gauge.heat~Engine heat~Нагрев двигателя~Нагрів двигун
 gauge.mode~Engine mode~Режим двигателя~Режим двигуна
 map.view.map~Map~Карта~Карта
 map.view.periscope~Periscope~Перископ~Перископ
-map.view.switch~[Common/ToggleView] switches the view~[Common/ToggleView] меняет вид~[Common/ToggleView] змінює вигляд
+map.view.switch~[Common/ToggleView] switches the view~[Common/ToggleView] меняет вид~[Common/ToggleView] змінює вид
 map.left~left button~левая кнопка~ліва кнопка
 map.left.text~marks a target, elsewhere adds a route point~отмечает цель, в другом месте добавляет точку~позначає ціль, в іншому місці додає точку
 map.right~right button~правая кнопка~права кнопка
 map.right.text~removes the last route point~удаляет последнюю точку~видаляє останню точку
 map.clear~[Map/ClearRoute]~[Map/ClearRoute]~[Map/ClearRoute]
 map.clear.text~deletes the whole route~удаляет весь маршрут~видаляє весь маршрут
-enemies.title~Enemies in sight~Обнаруженные противники~Виявлені противники
+enemies.title~Spotted enemies~Обнаруженные противники~Виявлені противники
 enemies.none~None yet~Пока нет~Поки немає
-enemies.marked~marked~отмечен~позначено
-enemies.last_seen~{0}, last seen~{0}, последнее место~{0}, останнє місце
+enemies.marked~marked~отметка~позначено
+enemies.last_seen~{0}, out of sight~{0}, вне видимости~{0}, не видно

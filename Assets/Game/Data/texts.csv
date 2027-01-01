@@ -825,5 +825,5 @@ map.clear;[Map/ClearRoute]
 map.clear.text;zruší celou trasu
 enemies.title;Spatření nepřátelé
 enemies.none;Zatím žádní
-enemies.marked;označený
-enemies.last_seen;{0}, naposledy viděný
+enemies.marked;označeno
+enemies.last_seen;{0}, mimo dohled

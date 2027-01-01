@@ -78,12 +78,12 @@ namespace TankDestroyer.Tests
         {
             SmallGround(); Box("Wall", new Vector3(0, 4, 40), new Vector3(60, 8, 1)); yield return Map(); var hidden = Target(new Vector3(0, 0, 80)); var far = Target(new Vector3(120, 0, 0)); var near = Target(new Vector3(-50, 0, 0), kind: TargetKind.Light); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var list = Hud.Table.Enemies;
             CollectionAssert.AreEqual(new[] { near.Id, far.Id }, list.Ids, "the nearest first"); CollectionAssert.AreEquivalent(_map.ShownEnemies, list.Ids); StringAssert.Contains("Lehké vozidlo", list.TextOf(near.Id)); StringAssert.IsMatch(@"(49|50) m", list.TextOf(near.Id)); CollectionAssert.DoesNotContain(list.Ids, hidden.Id);
-            far.transform.position = new Vector3(0, 1.25f, 60); Physics.SyncTransforms(); yield return Seconds(1); yield return Frame(); yield return Frame(); CollectionAssert.Contains(_map.RememberedEnemies, far.Id); Assert.AreEqual(far.Id, list.Ids[^1]); StringAssert.Contains("naposledy viděný", list.TextOf(far.Id)); StringAssert.DoesNotMatch(@"\d m", list.TextOf(far.Id));
+            far.transform.position = new Vector3(0, 1.25f, 60); Physics.SyncTransforms(); yield return Seconds(1); yield return Frame(); yield return Frame(); CollectionAssert.Contains(_map.RememberedEnemies, far.Id); Assert.AreEqual(far.Id, list.Ids[^1]); StringAssert.Contains("mimo dohled", list.TextOf(far.Id)); StringAssert.DoesNotMatch(@"\d m", list.TextOf(far.Id));
         }
 
         [UnityTest] public IEnumerator Click_on_a_row_marks_the_target()
         {
-            SmallGround(); yield return Map(); var target = Target(new Vector3(50, 0, 50)); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var at = Hud.Table.Enemies.PlaceOf(target.Id); yield return ClickAt(at); Assert.IsTrue(Station.Marks.IsMarked(target.Id)); yield return Frame(); StringAssert.Contains("označený", Hud.Table.Enemies.TextOf(target.Id)); yield return ClickAt(at); Assert.IsFalse(Station.Marks.IsMarked(target.Id)); Assert.AreEqual(0, Route.Count);
+            SmallGround(); yield return Map(); var target = Target(new Vector3(50, 0, 50)); yield return Seconds(.5f); yield return Frame(); yield return Frame(); var at = Hud.Table.Enemies.PlaceOf(target.Id); yield return ClickAt(at); Assert.IsTrue(Station.Marks.IsMarked(target.Id)); yield return Frame(); StringAssert.Contains("označeno", Hud.Table.Enemies.TextOf(target.Id)); yield return ClickAt(at); Assert.IsFalse(Station.Marks.IsMarked(target.Id)); Assert.AreEqual(0, Route.Count);
         }
 
         [UnityTest] public IEnumerator Row_of_a_target_gone_in_this_picture_is_harmless()

@@ -798,7 +798,7 @@ map.right;right button
 map.right.text;removes the last route point
 map.clear;[Map/ClearRoute]
 map.clear.text;deletes the whole route
-enemies.title;Enemies in sight
+enemies.title;Spotted enemies
 enemies.none;None yet
 enemies.marked;marked
-enemies.last_seen;{0}, last seen
+enemies.last_seen;{0}, out of sight

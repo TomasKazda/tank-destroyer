@@ -800,5 +800,5 @@ map.clear;[Map/ClearRoute]
 map.clear.text;удаляет весь маршрут
 enemies.title;Обнаруженные противники
 enemies.none;Пока нет
-enemies.marked;отмечен
-enemies.last_seen;{0}, последнее место
+enemies.marked;отметка
+enemies.last_seen;{0}, вне видимости

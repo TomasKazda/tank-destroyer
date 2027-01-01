@@ -7,7 +7,8 @@ namespace TankDestroyer.Game
     /// <summary>The speed as a row of fields over the scale of this tank. For the seats without the dial.</summary>
     public sealed class SpeedBar : MonoBehaviour
     {
-        const float KmhPerField = 2, Gap = 2, Height = 20, BarLeft = 116;
+        public const float UnitWidth = 57;
+        const float KmhPerField = 2, Gap = 2, Height = 20, BarLeft = 124;
         static readonly Color Free = new(.49f, .55f, .455f), Gone = new(.54f, .227f, .188f), Beyond = new(.149f, .176f, .141f);
 
         ShapeGraphic _bar;
@@ -26,8 +27,8 @@ namespace TankDestroyer.Game
             var rect = Ui.Rect("Speed", parent, corner, position, new Vector2(width, 46));
             var bar = rect.gameObject.AddComponent<SpeedBar>();
             bar._width = width - BarLeft;
-            bar._number = Ui.Label(rect, new Vector2(0, 4), 62, 42, 44, align: TextAlignmentOptions.Right);
-            bar._unit = Ui.Label(rect, new Vector2(68, 6), 48, 18, 26);
+            bar._number = Ui.Label(rect, new Vector2(0, 4), 60, 42, 44, align: TextAlignmentOptions.Right);
+            bar._unit = Ui.Label(rect, new Vector2(65, 6), UnitWidth, 18, 26);
             bar._unit.color = Ui.Dim;
             bar._bar = Ui.Shape("Bar", rect, Vector2.one, new Vector2(-bar._width / 2, -Height / 2), new Vector2(bar._width, Height));
             for (var i = 0; i < 3; i++) bar._marks[i] = Ui.Label(rect, Vector2.zero, 30, 15, 20, align: TextAlignmentOptions.Center);
