@@ -21,8 +21,9 @@ Cizí kód, který neupravujeme: `Assets/TextMesh Pro`.
 
 - `docs/superpowers/specs/2026-12-27-tank-destroyer-design.md`: schválený návrh hry. Říká, jak se má hra chovat.
 - `docs/superpowers/specs/2026-12-27-periskop-a-priblizeni-design.md`: doplněk o periskopu a přiblížení.
-- `docs/superpowers/plans/`: plán každé z osmi etap.
-- `docs/etapa-*/rozhodnuti.md`: co se při stavbě rozhodlo jinak a proč. Mají je etapy 3 až 8.
+- `docs/superpowers/specs/2027-01-01-hud-design.md`: vzhled obrazovky boje, platí před návrhem hry.
+- `docs/superpowers/plans/`: plán každé z devíti etap.
+- `docs/etapa-*/rozhodnuti.md`: co se při stavbě rozhodlo jinak a proč. Mají je etapy 3 až 9.
 - `docs/etapa-*/zpetna-vazba.md`: připomínky hráčů a co se podle nich změnilo.
 
 Když se dokumenty liší, platí novější rozhodnutí nebo zpětná vazba před návrhem a návrh před plánem. Čísla v návrhu jsou výchozí bod pro vyvažování, platné hodnoty jsou v `Assets/Game/Data`.
