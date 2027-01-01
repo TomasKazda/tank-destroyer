@@ -7,18 +7,20 @@ using UnityEditor;
 namespace TankDestroyer.Editor
 {
     /// <summary>
-    /// The version 0.X.Y counted from the history, so nobody has to remember to raise it: X = branches merged into main,
-    /// Y = commits since the last of them. A branch goes on from the version main had where the branch left it.
+    /// The version 0.X.Y counted from the history, so nobody has to remember to raise it: X = branches merged into main
+    /// that changed the game, Y = all commits since the last of them. Tools, tests and documents alone make no new X. A branch goes on from the version main had where the branch left it.
     /// </summary>
     public static class GitVersion
     {
+        const string TheGame = "-- Assets Packages ProjectSettings \":(exclude)Assets/Game/Editor\" \":(exclude)Assets/Game/Tests\"";
+
         /// <summary>null = no git or no history here.</summary>
         public static string Of(string folder)
         {
             if (Git(folder, "rev-parse HEAD") is not { } head) return null;
             var main = Git(folder, "rev-parse --verify -q refs/heads/main") ?? Git(folder, "rev-parse --verify -q refs/remotes/origin/main") ?? head;
             var start = Git(folder, $"merge-base {main} HEAD") ?? head;
-            var merges = (Git(folder, $"rev-list --first-parent --merges {start}") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).ToArray();
+            var merges = (Git(folder, $"rev-list --first-parent --merges {start} {TheGame}") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).ToArray();
             var commits = Git(folder, "rev-list --count " + (merges.Length == 0 ? "HEAD" : merges[0] + "..HEAD"));
             return commits == null ? null : $"0.{merges.Length}.{commits}";
         }

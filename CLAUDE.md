@@ -69,7 +69,7 @@ Když se dokumenty liší, platí novější rozhodnutí nebo zpětná vazba př
 
 - Kód, komentáře a zprávy commitů jsou anglicky, dokumentace a původní texty hry česky.
 - Komentář říká proč, ne co.
-- Verze hry je `0.X.Y` a počítá se sama z gitu (`GitVersion.cs`): X je počet větví sloučených do `main`, Y počet commitů od posledního sloučení. Proto se slučuje vždy s `git merge --no-ff`, číslo v nastavení projektu se nemění.
+- Verze hry je `0.X.Y` a počítá se sama z gitu (`GitVersion.cs`): X je počet větví sloučených do `main`, které změnily hru, Y počet všech commitů od posledního takového sloučení. Větev, která mění jen nástroje, testy (`Assets/Game/Editor`, `Assets/Game/Tests`, `AgentScripts`, `ArtSource`) nebo dokumentaci, X nezvýší. Proto se slučuje vždy s `git merge --no-ff`, číslo v nastavení projektu se nemění.
 - Změny se dělají ve větvi. Do `main` se slučuje jen s výslovným souhlasem majitele.
 
 ## Záměrné chování, není to chyba
