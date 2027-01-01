@@ -57,7 +57,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Lost_ammunition_is_mentioned_every_time()
         {
-            Ground(); yield return PlayerOnly(CrewRole.Driver); var hud = Station.GetComponent<Hud>(); for (var i = 0; i < 3; i++) { ShootAt(Tank, new Vector3(0, 1.95f, -20), new Vector3(0, 1.95f, -1.8f)); yield return Seconds(.3f); yield return Frame(); StringAssert.EndsWith("část munice zničena", hud.HitText); }
+            Ground(); yield return PlayerOnly(CrewRole.Driver); Time.timeScale = 10; /* a slow picture must not skip the six seconds of a message */ var hud = Station.GetComponent<Hud>(); for (var i = 0; i < 3; i++) { ShootAt(Tank, new Vector3(0, 1.95f, -20), new Vector3(0, 1.95f, -1.8f)); yield return Seconds(.3f); yield return Frame(); StringAssert.EndsWith("část munice zničena", hud.HitText); }
         }
 
         [UnityTest] public IEnumerator Stuck_turret_gives_advice_that_works()
