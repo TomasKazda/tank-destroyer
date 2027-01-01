@@ -16,6 +16,11 @@ namespace TankDestroyer.Tests
             CollectionAssert.IsEmpty(missing);
         }
 
+        [Test] public void Font_of_the_screen_has_its_licence()
+        { StringAssert.Contains("Roboto Condensed", File.ReadAllText("Assets/CREDITS.md")); Assert.IsTrue(File.Exists("Assets/Game/Fonts/RobotoCondensed - OFL.txt")); StringAssert.Contains("RobotoCondensed", File.ReadAllText("AgentScripts/BuildPlayer.cs")); }
+
         [Test] public void Original_recordings_are_not_in_the_project() => Assert.IsEmpty(Directory.GetFiles("Assets", "*.mp3", SearchOption.AllDirectories));
+
+        [Test] public void No_screen_uses_the_old_yellow() => CollectionAssert.IsEmpty(Directory.GetFiles("Assets/Game/Runtime", "*.cs", SearchOption.AllDirectories).Where(f => File.ReadAllText(f).Contains("Accent")));
     }
 }

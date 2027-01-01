@@ -26,8 +26,8 @@ namespace TankDestroyer.Tests
         [UnityTest] public IEnumerator Two_tips_keep_their_distance_and_an_old_one_is_dropped()
         { yield return Start(); Health.Parts.Damage(LeftTrack, 2); Health.Parts.Damage(Engine, 2); yield return Frame(); StringAssert.Contains("Pás je vyřazený", _hud.Tips.Text); yield return Seconds(FirstTimeTips.ApartSeconds + 1); yield return Frame(); Assert.IsFalse(_hud.Tips.IsShown, "too late for the engine"); CollectionAssert.DoesNotContain(SettingsFile.Current.Seen, "kit"); Health.Parts.RepairToDamaged(Engine); Health.Parts.Damage(Engine, 2); yield return Frame(); StringAssert.Contains("Důležitá část je vyřazená", _hud.Tips.Text); }
 
-        [UnityTest] public IEnumerator Open_help_does_not_swallow_a_tip()
-        { yield return Start(CrewRole.Navigator); Station.ToggleNavigatorView(); yield return Tap(Keys.f1Key); Health.Parts.Damage(LeftTrack, 2); yield return Seconds(1); yield return Frame(); CollectionAssert.IsEmpty(SettingsFile.Current.Seen, "both have the left side in the periscope"); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown); }
+        [UnityTest] public IEnumerator Open_help_does_not_swallow_a_tip([Values(false, true)] bool periscope)
+        { yield return Start(CrewRole.Navigator); if (periscope) Station.ToggleNavigatorView(); yield return Tap(Keys.f1Key); Health.Parts.Damage(LeftTrack, 2); yield return Seconds(1); yield return Frame(); CollectionAssert.IsEmpty(SettingsFile.Current.Seen, "both have the left side at the navigator"); yield return Tap(Keys.f1Key); yield return Frame(); Assert.IsTrue(_hud.Tips.IsShown); }
 
         [UnityTest] public IEnumerator Saving_gunner_and_a_stuck_barrel_have_their_tips()
         {
@@ -89,7 +89,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Notes_work_on_the_map_and_not_in_the_gun_sight()
         {
-            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); var hud = station.GetComponent<Hud>(); station.SwitchTo(CrewRole.Navigator); yield return Frame(); var heat = (RectTransform)hud.Ammo.Columns.ElementAt(1).place.transform; Point(heat); yield return Wait(.7f); Assert.IsTrue(hud.Notes.IsShown); StringAssert.Contains("na silný pancíř", hud.Notes.Text); StringAssert.Contains("jen na označené cíle", hud.Notes.Text); station.SwitchTo(CrewRole.Gunner); yield return Wait(.7f); if (Cursor.lockState == CursorLockMode.Locked) Assert.IsFalse(hud.Notes.IsShown);
+            yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); var hud = station.GetComponent<Hud>(); station.SwitchTo(CrewRole.Navigator); yield return Frame(); var heat = (RectTransform)hud.Table.Ammo.Columns.ElementAt(1).place.transform; Point(heat); yield return Wait(.7f); Assert.IsTrue(hud.Notes.IsShown); StringAssert.Contains("na silný pancíř", hud.Notes.Text); StringAssert.Contains("jen na označené cíle", hud.Notes.Text); station.SwitchTo(CrewRole.Gunner); yield return Wait(.7f); if (Cursor.lockState == CursorLockMode.Locked) Assert.IsFalse(hud.Notes.IsShown);
         }
 
         [UnityTest] public IEnumerator Every_briefing_fits([Values(Language.Czech, Language.English, Language.Russian, Language.Ukrainian)] Language language)

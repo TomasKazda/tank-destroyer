@@ -13,8 +13,8 @@ namespace TankDestroyer.Tests
     {
         [UnityTest] public IEnumerator Precise_aim_keeps_a_distant_standing_enemy_in_sight_for_20_s()
         {
-            yield return Field(CrewRole.Navigator); Health.Build.Camouflage = true; var enemy = Enemy("EnemyTank", new Vector3(0, 0, 450)); enemy.Spec = Object.Instantiate(enemy.Spec); enemy.Spec.SpotRange = 1; Station.ToggleNavigatorView(); yield return Seconds(.5f);
-            var navigator = Station.GetComponent<AutoNavigator>(); Assert.IsTrue(navigator.IsSpotted(enemy.Id)); Station.Marks.Toggle(enemy.Id); yield return Seconds(2); Assert.IsTrue(navigator.PreciseAim.Has(enemy.Id)); Station.SwitchTo(CrewRole.Gunner); yield return Seconds(15); yield return Frame();
+            yield return Field(CrewRole.Navigator); Health.Build.Camouflage = true; var enemy = Enemy("EnemyTank", new Vector3(0, 0, 450)); enemy.Spec = Object.Instantiate(enemy.Spec); enemy.Spec.SpotRange = 1; Time.timeScale = 1; Station.ToggleNavigatorView(); yield return Frame(); Time.timeScale = 100; /* the first picture of a view is slow, a hundred times faster it would skip half a minute */ yield return Seconds(.5f);
+            var navigator = Station.GetComponent<AutoNavigator>(); Assert.IsTrue(navigator.IsSpotted(enemy.Id)); Station.Marks.Toggle(enemy.Id); yield return Seconds(2); Assert.IsTrue(navigator.PreciseAim.Has(enemy.Id)); Time.timeScale = 1; Station.SwitchTo(CrewRole.Gunner); yield return Frame(); Time.timeScale = 100; yield return Seconds(15); yield return Frame();
             Assert.IsTrue(navigator.IsSpotted(enemy.Id)); Assert.IsNotNull(Station.GetComponent<Hud>().LeadPoint); yield return Seconds(7); yield return Frame(); Assert.IsFalse(navigator.IsSpotted(enemy.Id)); Assert.IsNull(Station.GetComponent<Hud>().LeadPoint);
         }
 
@@ -51,13 +51,13 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Disabled_optics_are_worse_than_damaged_ones_at_the_gun()
         {
-            Ground(); yield return PlayerOnly(CrewRole.Gunner); var hud = Station.GetComponent<Hud>(); var said = new List<string>(); Station.Announced += said.Add; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); var damaged = hud.NoiseStrength; Assert.Greater(damaged, 0);
-            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika je vyřazená, obraz zaměřovače je silně rušený" }, said);
+            Ground(); yield return PlayerOnly(CrewRole.Gunner); var hud = Station.GetComponent<Hud>(); var said = new List<string>(); Station.Announced += said.Add; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Tap(Mouse.rightButton); yield return Frame(); var damaged = hud.NoiseStrength; Assert.Greater(damaged, 0);
+            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika je vyřazená, při přiblížení je obraz silně rušený" }, said);
         }
 
         [UnityTest] public IEnumerator Lost_ammunition_is_mentioned_every_time()
         {
-            Ground(); yield return PlayerOnly(CrewRole.Driver); var hud = Station.GetComponent<Hud>(); for (var i = 0; i < 3; i++) { ShootAt(Tank, new Vector3(0, 1.95f, -20), new Vector3(0, 1.95f, -1.8f)); yield return Seconds(.3f); yield return Frame(); StringAssert.EndsWith("část munice zničena", hud.HitText); }
+            Ground(); yield return PlayerOnly(CrewRole.Driver); Time.timeScale = 10; /* a slow picture must not skip the six seconds of a message */ var hud = Station.GetComponent<Hud>(); for (var i = 0; i < 3; i++) { ShootAt(Tank, new Vector3(0, 1.95f, -20), new Vector3(0, 1.95f, -1.8f)); yield return Seconds(.3f); yield return Frame(); StringAssert.EndsWith("část munice zničena", hud.HitText); }
         }
 
         [UnityTest] public IEnumerator Stuck_turret_gives_advice_that_works()

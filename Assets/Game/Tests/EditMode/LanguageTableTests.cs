@@ -24,7 +24,13 @@ namespace TankDestroyer.Tests
 
         [Test] public void Font_has_every_letter([Values(null, "en", "ru", "uk")] string file)
         {
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"); var table = file == null ? Czech : Table(file); var letters = new HashSet<char>(table.Keys.SelectMany(table.Raw).Concat(Languages.All.SelectMany(l => l.name))); CollectionAssert.IsEmpty(letters.Where(c => c >= ' ' && !font.HasCharacter(c)));
+            var font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF"); Assert.IsNotNull(font, "run AgentScripts/BuildHudFont.cs"); var table = file == null ? Czech : Table(file); var letters = new HashSet<char>(table.Keys.SelectMany(table.Raw).Concat(Languages.All.SelectMany(l => l.name))); CollectionAssert.IsEmpty(letters.Where(c => c >= ' ' && !font.HasCharacter(c, true)));
+        }
+
+        [Test] public void Font_is_baked_and_borrows_only_the_arrows()
+        {
+            var font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF"); Assert.IsNotNull(font, "run AgentScripts/BuildHudFont.cs"); Assert.AreEqual(AtlasPopulationMode.Static, font.atlasPopulationMode);
+            foreach (var c in "ĚščřžŮҐєЇыЭ0°×") Assert.IsTrue(font.HasCharacter(c), c.ToString()); foreach (var c in "←↑→↓") { Assert.IsFalse(font.characterTable.Any(x => x.unicode == c), "HasCharacter remembers what was once found in the other font"); Assert.IsTrue(font.HasCharacter(c, true), c.ToString()); }
         }
 
         [Test] public void Numbers_are_written_as_the_language_does()

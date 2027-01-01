@@ -17,10 +17,10 @@ namespace TankDestroyer.Game
         static Button Cell(BaseScreens s, Transform box, string name, float x, float y, float width, float height, Item item, int step, bool filled)
         {
             var chosen = s.Workshop.Item.Equals(item) && s.Workshop.Step == step;
-            if (chosen) Ui.Fill(Ui.Rect("Frame", box, Vector2.up, new Vector2(x - 3, 3 - y), new Vector2(width + 6, height + 6)), Ui.Accent);
+            if (chosen) Ui.Fill(Ui.Rect("Frame", box, Vector2.up, new Vector2(x - 3, 3 - y), new Vector2(width + 6, height + 6)), Ui.Bright);
             var button = s.Button(box, name, "", x, y, width, () => WorkshopScreen.Choose(s, item, step), height: height);
             s.Explain(button, item.Kind switch { ItemKind.Material => "note.material." + ((ArmorMaterial)item.Index).ToString().ToLowerInvariant(), ItemKind.Training => "note.training." + ((CrewRole)item.Index).ToString().ToLowerInvariant(), _ => "note.item." + item.Kind.ToString().ToLowerInvariant() });
-            button.targetGraphic.color = filled ? Ui.Accent : WorkshopScreen.Row;
+            button.targetGraphic.color = filled ? Ui.Bright : WorkshopScreen.Row;
             return button;
         }
 
@@ -28,9 +28,9 @@ namespace TankDestroyer.Game
         static (string, Color) State(BaseScreens s, Item item, bool worn)
         {
             var garage = s.Campaign.Garage;
-            if (worn) return (s.Text("workshop.state.worn"), Ui.Accent);
+            if (worn) return (s.Text("workshop.state.worn"), Ui.Bright);
             if (garage.Level < garage.NeededLevel(item)) return (s.Text("workshop.state.level", garage.NeededLevel(item)), DamagePanel.Worse);
-            return garage.Owns(item) ? (s.Text("workshop.state.owned"), DamagePanel.Good) : (s.Text("workshop.state.price", garage.Price(item)), Ui.Accent);
+            return garage.Owns(item) ? (s.Text("workshop.state.owned"), DamagePanel.Good) : (s.Text("workshop.state.price", garage.Price(item)), Ui.Bright);
         }
 
         /// <summary>Name of the chosen thing with its price.</summary>
@@ -75,7 +75,7 @@ namespace TankDestroyer.Game
                     var cell = Cell(s, box, $"{Zones[i]}_{step}", 240 + 150 * (step - 1), y, 138, 44, item, step, worn).transform;
                     BaseScreens.Label(cell, s.Text("workshop.mm", s.Combat.Of(Zones[i]).Thickness(step) * build.ThicknessScale), 0, 6, 138, 21, worn ? Ui.Ink : step <= garage.Data.Thickness[i] ? Ui.Bright : Ui.Dim, TextAlignmentOptions.Top);
                 }
-                BaseScreens.Label(box, garage.Owns(item) ? s.Text("workshop.state.all") : s.Text("workshop.next", garage.Price(item)), 690, y + 8, 180, 19, garage.Owns(item) ? DamagePanel.Good : Ui.Accent, TextAlignmentOptions.TopRight);
+                BaseScreens.Label(box, garage.Owns(item) ? s.Text("workshop.state.all") : s.Text("workshop.next", garage.Price(item)), 690, y + 8, 180, 19, garage.Owns(item) ? DamagePanel.Good : Ui.Bright, TextAlignmentOptions.TopRight);
             }
         }
 
@@ -140,13 +140,13 @@ namespace TankDestroyer.Game
                 var key = role.ToString().ToLowerInvariant();
                 BaseScreens.Label(card, $"<b>{s.Text("role." + key)}</b>", 20, 10, 300, 27);
                 var owned = s.Campaign.Garage.Owns(item);
-                BaseScreens.Label(card, owned ? s.Text("workshop.state.all") : s.Text("workshop.next", s.Campaign.Garage.Price(item)), 560, 16, 260, 20, owned ? DamagePanel.Good : Ui.Accent, TextAlignmentOptions.TopRight);
+                BaseScreens.Label(card, owned ? s.Text("workshop.state.all") : s.Text("workshop.next", s.Campaign.Garage.Price(item)), 560, 16, 260, 20, owned ? DamagePanel.Good : Ui.Bright, TextAlignmentOptions.TopRight);
                 for (var level = 1; level <= GarageRules.TopTraining; level++)
                 {
                     var x = 20 + 268 * (level - 1);
                     var now = training[(int)role] == level;
                     var step = Ui.Rect("Level", card, Vector2.up, new Vector2(x, -56), new Vector2(256, 112));
-                    Ui.Fill(step, now ? Ui.Accent : new Color(.15f, .17f, .15f, 1));
+                    Ui.Fill(step, now ? Ui.Bright : Ui.PlateOff);
                     var ink = now ? Ui.Ink : level < training[(int)role] ? Ui.Bright : WorkshopScreen.Grey;
                     BaseScreens.Label(step, $"<b>{s.Text("workshop.crew.level", level)}</b>", 12, 4, 236, 18, ink);
                     var rows = string.Join("\n", Skill(s, role, level, level).Select(r => $"{r.name}: {r.before}"));
@@ -164,13 +164,13 @@ namespace TankDestroyer.Game
             {
                 var now = level == garage.Level;
                 var row = Ui.Rect("Level_" + level, box, Vector2.up, new Vector2(30, -96 - 148 * (level - 1)), new Vector2(840, 134));
-                Ui.Fill(row, now ? Ui.Accent : WorkshopScreen.Row);
+                Ui.Fill(row, now ? Ui.Bright : WorkshopScreen.Row);
                 var ink = now ? Ui.Ink : level < garage.Level ? Ui.Bright : WorkshopScreen.Grey;
                 BaseScreens.Label(row, $"<b>{s.Text("workshop.level", level)}</b>", 20, 10, 300, 26, ink);
                 BaseScreens.Label(row, s.Text("workshop.level.numbers", s.Combat.CapacityKg[level - 1] / 1000, s.Prices.EnginePower[level - 1] * 100, s.Weapons.PenetrationMm[0] * s.Prices.Penetration[level - 1]), 20, 54, 800, 20, ink);
                 BaseScreens.Label(row, s.Text("workshop.battle.level." + level), 20, 90, 800, 19, ink);
                 var price = level == garage.Level + 1 ? s.Text("workshop.state.price", garage.Price(new Item(ItemKind.Level))) : now ? s.Text("workshop.state.worn") : null;
-                if (price != null) BaseScreens.Label(row, $"<b>{price}</b>", 540, 14, 280, 21, now ? Ui.Ink : Ui.Accent, TextAlignmentOptions.TopRight);
+                if (price != null) BaseScreens.Label(row, $"<b>{price}</b>", 540, 14, 280, 21, now ? Ui.Ink : Ui.Bright, TextAlignmentOptions.TopRight);
             }
         }
 

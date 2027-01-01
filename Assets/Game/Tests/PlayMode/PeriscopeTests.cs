@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using TankDestroyer.Core;
 using TankDestroyer.Game;
@@ -64,6 +65,25 @@ namespace TankDestroyer.Tests
         {
             yield return Seat(CrewRole.Navigator); var target = Target(new Vector3(4, 0, 300)); yield return Seconds(.5f); Station.Marks.Toggle(target.Id); yield return Seconds(2); target.SpeedKmh = 36; target.Path = new[] { new Vector3(400, 0, 300) }; yield return Seconds(1); Station.SwitchTo(CrewRole.Gunner); Time.timeScale = .1f; yield return Frame(); yield return Frame();
             StringAssert.IsMatch(@"^(29|30)\d m", _hud.LeadText); var lead = _hud.LeadPoint.Value; Assert.AreEqual(target.AimPoint.x + 10 * 300 / 900f, lead.x, .8f); Station.Marks.Toggle(target.Id); yield return Frame(); Assert.IsNull(_hud.LeadPoint);
+        }
+
+        static Rect Of(Component c) { var v = new Vector3[4]; ((RectTransform)c.transform).GetWorldCorners(v); return new Rect(v[0], v[2] - v[0]); }
+
+        [UnityTest] public IEnumerator Readout_shows_distance_zoom_and_aim()
+        {
+            yield return Seat(CrewRole.Navigator); var target = Target(new Vector3(0, 0, 250)); _rig.LookAt(new Vector3(0, 0, 100)); yield return Frame(); StringAssert.IsMatch(@"^\d+ m \| 1×$", _hud.Periscope.ReadoutText); yield return Tap(Mouse.rightButton); yield return Frame(); StringAssert.IsMatch(@"\| [2-9]+×$", _hud.Periscope.ReadoutText);
+            _rig.LookAt(new Vector3(0, 500, 100)); yield return Frame(); StringAssert.StartsWith("---- |", _hud.Periscope.ReadoutText); _rig.LookAt(target.AimPoint); Station.Marks.Toggle(target.Id); for (var i = 0; i < 20; i++) { _rig.LookAt(target.AimPoint); yield return Seconds(.1f); } yield return Frame(); StringAssert.Contains("| Přesně zaměřeno", _hud.Periscope.ReadoutText);
+        }
+
+        [UnityTest] public IEnumerator Direction_dial_stays()
+        {
+            yield return Seat(CrewRole.Navigator); _rig.LookAt(Tank.transform.position + Quaternion.Euler(0, -120, 0) * Tank.transform.forward * 200 + Vector3.up * 3); yield return Frame(); Assert.IsTrue(_hud.Periscope.Dial.gameObject.activeInHierarchy); Assert.AreEqual(120, _hud.Periscope.HullBearing, 3, "beyond the end of the tape"); Assert.AreEqual(240, _hud.Periscope.Dial.localEulerAngles.z, 3);
+        }
+
+        [UnityTest] public IEnumerator Mask_and_panels_fit_every_screen([Values(1440, 1728, 1920, 2560)] int width)
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, 1080, "hud"); yield return Seat(CrewRole.Navigator); yield return Frame(); Assert.AreEqual(width, Screen.width); var mask = _hud.Periscope.MaskParts.Select(Of).ToArray(); foreach (var corner in new[] { new Vector2(1, 1), new Vector2(width - 1, 1), new Vector2(1, 1079), new Vector2(width - 1, 1079), new Vector2(width / 2f, 1) }) Assert.IsTrue(mask.Any(m => m.Contains(corner)), corner.ToString());
+            var map = Of(GameObject.Find("PeriscopeMap").transform); Assert.IsFalse(map.Overlaps(Of(_hud.Damage.Panel))); Assert.IsFalse(Of(_hud.Periscope.ReadoutPanel).Overlaps(Of(_hud.Seats.Panel))); Assert.IsFalse(Of(_hud.Periscope.ReadoutPanel).Overlaps(Of(_hud.Damage.Panel))); UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); yield return Frame();
         }
     }
 }

@@ -28,7 +28,7 @@ namespace TankDestroyer.Game
             _health = station.GetComponent<VehicleHealth>();
             _crew = station.GetComponent<TankCrew>();
             _input = station.GetComponent<TankInput>();
-            _panel = Ui.Box("RepairMenu", transform, new Vector2(.5f, .5f), new Vector2(0, -170), new Vector2(560, 100));
+            _panel = Ui.Pane("RepairMenu", transform, new Vector2(.5f, .5f), new Vector2(0, -170), new Vector2(560, 100));
             _text = Ui.Label(_panel, new Vector2(20, 10), 520, 24, 80);
             _text.rectTransform.anchorMax = new Vector2(0, 1);
             _text.rectTransform.sizeDelta = new Vector2(520, -20);
@@ -99,7 +99,7 @@ namespace TankDestroyer.Game
                 var part = _broken[i];
                 var note = !FieldRepair.NeedsKit(part) ? "repair.free" : _crew.FreeKitsFor(part) > 0 ? "repair.with_kit" : "repair.missing_kit";
                 var line = $"{Ui.Capital(CrewStatus.PartName(part, null, t))}<pos=50%>{t.Get(note)}";
-                lines.AppendLine(i == Wrapped ? Ui.Tint(line, Ui.Accent) : line);
+                lines.AppendLine(i == Wrapped ? $"<b>{Ui.Tint(line, Ui.Bright)}</b>" : Ui.Tint(line, Ui.Dim));
             }
             lines.Append($"<size=18><alpha=#99>{t.Get("repair.keys")}");
             _text.text = lines.ToString();

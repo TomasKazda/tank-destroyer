@@ -23,13 +23,13 @@ namespace TankDestroyer.Game
                 Goal = Places[1];
                 Keep(Object.Instantiate(Director.Prefab("LessonRing"), Ground(Places[1]) + Vector3.up * .05f, Quaternion.identity).transform);
             }),
-            Step("4", () => Near(Places[2], GateWidth) && Tank.Engine.Mode == DriveMode.Power, () => GateAt(2, Places[1]), HintSpot.Vehicle),
+            Step("4", () => Near(Places[2], GateWidth) && Tank.Engine.Mode == DriveMode.Power, () => GateAt(2, Places[1]), HintSpot.Drive),
             Step("5", () => Near(Places[4], GateWidth) && Tank.Engine.Mode == DriveMode.Quiet, () =>
             {
                 GateAt(4, Places[2]);
                 var way = Places[4] - Places[3];
                 _spotter = Dummy("EnemyScout", Places[3], Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
-            }, HintSpot.Vehicle),
+            }, HintSpot.Drive),
             Step("6", () => _alone >= AloneSeconds, () =>
             {
                 Clear();

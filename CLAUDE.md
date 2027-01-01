@@ -21,8 +21,9 @@ Cizí kód, který neupravujeme: `Assets/TextMesh Pro`.
 
 - `docs/superpowers/specs/2026-12-27-tank-destroyer-design.md`: schválený návrh hry. Říká, jak se má hra chovat.
 - `docs/superpowers/specs/2026-12-27-periskop-a-priblizeni-design.md`: doplněk o periskopu a přiblížení.
-- `docs/superpowers/plans/`: plán každé z osmi etap.
-- `docs/etapa-*/rozhodnuti.md`: co se při stavbě rozhodlo jinak a proč. Mají je etapy 3 až 8.
+- `docs/superpowers/specs/2027-01-01-hud-design.md`: vzhled obrazovky boje, platí před návrhem hry.
+- `docs/superpowers/plans/`: plán každé z devíti etap.
+- `docs/etapa-*/rozhodnuti.md`: co se při stavbě rozhodlo jinak a proč. Mají je etapy 3 až 9.
 - `docs/etapa-*/zpetna-vazba.md`: připomínky hráčů a co se podle nich změnilo.
 
 Když se dokumenty liší, platí novější rozhodnutí nebo zpětná vazba před návrhem a návrh před plánem. Čísla v návrhu jsou výchozí bod pro vyvažování, platné hodnoty jsou v `Assets/Game/Data`.
@@ -67,6 +68,7 @@ Když se dokumenty liší, platí novější rozhodnutí nebo zpětná vazba př
 
 - Kód, komentáře a zprávy commitů jsou anglicky, dokumentace a původní texty hry česky.
 - Komentář říká proč, ne co.
+- Verze hry je `0.X.Y` a počítá se sama z gitu (`GitVersion.cs`): X je počet větví sloučených do `main`, Y počet commitů od posledního sloučení. Proto se slučuje vždy s `git merge --no-ff`, číslo v nastavení projektu se nemění.
 - Změny se dělají ve větvi. Do `main` se slučuje jen s výslovným souhlasem majitele.
 
 ## Záměrné chování, není to chyba

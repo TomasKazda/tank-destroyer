@@ -11,13 +11,13 @@ namespace TankDestroyer.Game
     /// </summary>
     static class WorkshopScreen
     {
-        internal static readonly Color Row = new(.24f, .26f, .24f, 1), Grey = new(.75f, .78f, .75f);
+        internal static readonly Color Row = Ui.Plate, Grey = Ui.Soft;
 
         public static void Build(BaseScreens s, Transform page)
         {
             var c = s.Campaign;
             BaseScreens.Label(page, $"<b>{s.Text("workshop.title")}</b>", 60, 36, 800, 54);
-            BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 36, 800, 34, Ui.Accent, TextAlignmentOptions.TopRight);
+            BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 36, 800, 34, Ui.Bright, TextAlignmentOptions.TopRight);
             s.Explain(BaseScreens.Label(page, s.Text("workshop.reserve", c.SafeReserve), 1460, 88, 400, 21, c.Money < c.SafeReserve ? DamagePanel.Worse : Grey, TextAlignmentOptions.TopRight), "note.reserve");
             var stored = c.Garage.Stored.Count;
             for (var tab = WorkshopTab.Armor; tab <= WorkshopTab.Store; tab++)
@@ -52,9 +52,9 @@ namespace TankDestroyer.Game
             const int notes = 3;
             var (x, y) = s.Tour switch { 1 => (380f, 360f), 2 => (1010f, 560f), _ => (1010f, 240f) };
             var frame = Ui.Rect("TourFrame", page, Vector2.up, new Vector2(x - 4, 4 - y), new Vector2(608, 238));
-            Ui.Fill(frame, Ui.Accent);
+            Ui.Fill(frame, Ui.Bright);
             var box = BaseScreens.Box(page, "Tour", x, y, 600, 230, 1);
-            BaseScreens.Label(box, $"<b>{s.Text("workshop.tour." + s.Tour)}</b>", 24, 14, 480, 26, Ui.Accent);
+            BaseScreens.Label(box, $"<b>{s.Text("workshop.tour." + s.Tour)}</b>", 24, 14, 480, 26, Ui.Bright);
             BaseScreens.Label(box, s.Text("lesson.of", s.Tour, notes), 480, 20, 96, 18, Ui.Dim, TextAlignmentOptions.TopRight);
             BaseScreens.Label(box, s.Text($"workshop.tour.{s.Tour}.text"), 24, 58, 552, 21, lines: 3);
             s.Button(box, "TourNext", s.Text(s.Tour < notes ? "workshop.tour.next" : "workshop.tour.end"), 24, 164, 260, () =>
@@ -94,7 +94,7 @@ namespace TankDestroyer.Game
             }
 
             BaseScreens.Label(box, $"<b>{s.Text(offer.Changes ? "workshop.now_and_then" : "workshop.now")}</b>", 410, 20, 430, 26);
-            BaseScreens.Label(box, WorkshopTabs.Title(s), 410, 60, 430, 21, Ui.Accent);
+            BaseScreens.Label(box, WorkshopTabs.Title(s), 410, 60, 430, 21, Ui.Bright);
             var y = 106f;
             foreach (var (name, before, after, better) in Numbers(s, now, offer))
             {
@@ -105,7 +105,7 @@ namespace TankDestroyer.Game
                 y += 44;
             }
 
-            Ui.Fill(Ui.Rect("Line", box, Vector2.up, new Vector2(20, -426), new Vector2(830, 2)), new Color(.47f, .49f, .47f));
+            Ui.Fill(Ui.Rect("Line", box, Vector2.up, new Vector2(20, -426), new Vector2(830, 2)), Ui.Line);
             BaseScreens.Label(box, $"<b>{s.Text("workshop.battle")}</b>", 30, 442, 800, 24);
             y = 482;
             foreach (var (text, color) in Battle(s, now, offer))

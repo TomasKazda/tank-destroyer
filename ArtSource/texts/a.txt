@@ -49,16 +49,12 @@ gunner.no_clear_shot~Can't fire: the target is behind an obstacle~Не може�
 gunner.barrel_stuck~Can't fire: an obstacle blocks the barrel~Не может стрелять: ствол упёрся в препятствие~Не може стріляти: ствол уперся в перешкоду
 hud.barrel_stuck~An obstacle blocks the barrel~Ствол упёрся в препятствие~Ствол уперся в перешкоду
 gunner.reloading~Has a target, reloading~Цель есть, заряжает~Ціль є, заряджає
-fire.hold~Fire: forbidden~Огонь: запрещён~Вогонь: заборонено
-fire.defend~Fire: in defence only~Огонь: только в обороне~Вогонь: лише в обороні
-fire.free~Fire: at will~Огонь: свободный~Вогонь: вільний
 mode.quiet~Quiet running~Тихий ход~Тихий хід
 mode.normal~Normal~Обычный~Звичайний
 mode.power~Power~Мощность~Потужність
 engine.off~Engine off~Мотор заглушён~Двигун заглушено
 engine.overheated~Engine overheated~Перегрев~Двигун перегрівся
 hud.speed~{0} km/h~{0} км/ч~{0} км/год
-hud.heat~heat {0}%~нагрев {0} %~нагрів {0} %
 hud.ready~Loaded~Заряжено~Заряджено
 hud.reload~Reloading {0:0.0} s~Заряжание {0:0.0} с~Заряджання {0:0.0} с
 hud.distance~{0:0} m~{0:0} м~{0:0} м
@@ -185,7 +181,7 @@ hud.precise_aim~Precise aim, lasts {0} s~Точный прицел, ещё {0} �
 gunner.turret_stuck~Turret turns by hand, [Common/Repair] to repair~Башня только вручную, ремонт: [Common/Repair]~Башта лише вручну, ремонт: [Common/Repair]
 gunner.turret_stuck.choose~Turret turns by hand: hold [Common/Repair], pick turret drive~Башня вручную: держи [Common/Repair], выбери привод башни~Башта вручну: тримай [Common/Repair], вибери привід башти
 gunner.turret_stuck.no_kit~Turret turns by hand, no repair kit~Башня только вручную, нет ремкомплекта~Башта лише вручну, немає ремкомплекту
-gunner.no_optics~The optics are disabled, the sight is full of static~Оптика разбита, в прицеле сильные помехи~Оптику розбито, у прицілі сильні завади
+gunner.no_optics~The optics are disabled, static when magnified~Оптика разбита, при увеличении помехи~Оптику розбито, при збільшенні завади
 hit.ammo_lost~part of the ammunition destroyed~часть боекомплекта уничтожена~частину боєкомплекту знищено
 driver.aim_hull~Turning the tank to aim at the target~Поворачивает танк, чтобы навести пушку на цель~Повертає танк, щоб навести гармату на ціль
 crew.helpless~The tank is helpless, another penetration will finish it~Танк беспомощен, следующее пробитие его добьёт~Танк беззахисний, наступне пробиття його доб’є
@@ -381,3 +377,38 @@ item.aps~Active protection (APS)~Активная защита (КАЗ)~Акти
 item.camouflage~Camouflage~Маскировка~Маскування
 item.training~{0}, level {1}~{0}, уровень {1}~{0}, рівень {1}
 item.level~Vehicle tier {0}~Уровень машины {0}~Рівень машини {0}
+navigator.reports~Reporting enemies: {0}~Докладывает о противниках: {0}~Доповідає про противників: {0}
+navigator.map~You set the route and targets~Ты задаёшь маршрут и цели~Ти задаєш маршрут і цілі
+navigator.periscope~You search with the periscope~Ты ищешь цели в перископ~Ти шукаєш цілі в перископ
+hud.loaded~Loaded: {0}, {1}~Заряжено: {0}, {1}~Заряджено: {0}, {1}
+crew.you~{0} – you~{0} – ты~{0} – ти
+fire.title~Fire~Огонь~Вогонь
+fire.hold.short~forbidden~запрещён~заборонено
+fire.defend.short~in defence~в обороне~в обороні
+fire.free.short~at will~свободный~вільний
+hud.kmh~km/h~км/ч~км/год
+hud.no_faults~No damage~Повреждений нет~Пошкоджень немає
+hud.more~and {0} more~и ещё {0}~і ще {0}
+fault.armor.weak~Armour weakened: {0}~Броня ослаблена: {0}~Броню ослаблено: {0}
+fault.armor.bad~Armour very weak: {0}~Броня очень слабая: {0}~Броня дуже слабка: {0}
+fault.engine.hot~Engine heating up~Двигатель нагревается~Двигун нагрівається
+mode.quiet.mark~Q~Т~Т
+mode.normal.mark~N~О~З
+mode.power.mark~P~М~П
+gauge.speed~Speed~Скорость~Швидкість
+gauge.heat~Engine heat~Нагрев двигателя~Нагрів двигуна
+gauge.mode~Engine mode~Режим двигателя~Режим двигуна
+map.view.map~Map~Карта~Карта
+map.view.periscope~Periscope~Перископ~Перископ
+map.view.switch~[Common/ToggleView] switches the view~[Common/ToggleView] меняет вид~[Common/ToggleView] змінює вид
+map.left~left button~левая кнопка~ліва кнопка
+map.left.text~marks a target, elsewhere adds a route point~отмечает цель, в другом месте добавляет точку~позначає ціль, в іншому місці додає точку
+map.right~right button~правая кнопка~права кнопка
+map.right.text~removes the last route point~удаляет последнюю точку~видаляє останню точку
+map.clear~[Map/ClearRoute]~[Map/ClearRoute]~[Map/ClearRoute]
+map.clear.text~deletes the whole route~удаляет весь маршрут~видаляє весь маршрут
+enemies.title~Spotted enemies~Обнаруженные противники~Виявлені противники
+enemies.none~None yet~Пока нет~Поки немає
+enemies.marked~marked~отметка~позначено
+enemies.last_seen~{0}, out of sight~{0}, вне видимости~{0}, не видно
+menu.version~Version {0}~Версия {0}~Версія {0}

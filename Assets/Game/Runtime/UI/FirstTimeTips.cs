@@ -11,7 +11,7 @@ namespace TankDestroyer.Game
     public sealed class FirstTimeTips : MonoBehaviour
     {
         public const float ApartSeconds = 20, ShownSeconds = 9;
-        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 496, Margin = 24;
+        const float StaleSeconds = 12, BarrelSeconds = 3, Width = 470, Margin = 24, Top = 64;
 
         readonly List<(string tip, float at)> _waiting = new();
         CrewStation _station;
@@ -44,10 +44,9 @@ namespace TankDestroyer.Game
             _turret = station.GetComponent<TankTurret>();
             _chassis = station.GetComponent<TankChassis>();
             _gunner = station.GetComponent<AutoGunner>();
-            _box = Ui.Box("Tip", transform, Vector2.one, new Vector2(-Margin, -Margin), new Vector2(Width, 120));
-            _box.GetComponent<Image>().color = new Color(.05f, .06f, .05f, .9f);
+            _box = Ui.Pane("Tip", transform, Vector2.one, new Vector2(-Margin, -Top), new Vector2(Width, 120));
             _title = Ui.Label(_box, new Vector2(24, -14), Width - 48, 25, 34, Vector2.up, TextAlignmentOptions.TopLeft);
-            _title.color = Ui.Accent;
+            _title.color = Ui.Bright;
             _text = Ui.Label(_box, new Vector2(24, -52), Width - 48, 20, 60, Vector2.up, TextAlignmentOptions.TopLeft);
             _text.lineSpacing = 6;
             _box.gameObject.SetActive(false);
@@ -119,7 +118,7 @@ namespace TankDestroyer.Game
             }
             Watch();
             _waiting.RemoveAll(w => Time.time - w.at > StaleSeconds);
-            var covered = _hud.HelpOpen && _station.OnPeriscope || _hud.Pause.IsOpen;
+            var covered = _hud.HelpOpen && _station.Role == CrewRole.Navigator || _hud.Pause.IsOpen;
             if (Time.time >= _nextAt && _waiting.Count > 0 && !covered)
             {
                 Show(_waiting[0].tip);
@@ -128,9 +127,9 @@ namespace TankDestroyer.Game
             var shown = Time.time < _until && !covered;
             _box.gameObject.SetActive(shown);
             if (!shown) return;
-            var left = _station.OnPeriscope; // the small map has the right corner
+            var left = _station.Role == CrewRole.Navigator; // the small map or the ammunition has the right side
             _box.anchorMin = _box.anchorMax = _box.pivot = left ? Vector2.up : Vector2.one;
-            _box.anchoredPosition = left ? new Vector2(Margin, -190) : new Vector2(-Margin, -Margin);
+            _box.anchoredPosition = left ? new Vector2(Margin, -190) : new Vector2(-Margin, -Top);
         }
 
         void Show(string tip)

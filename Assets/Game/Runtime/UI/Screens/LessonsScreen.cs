@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     static class LessonsScreen
     {
         const float CardWidth = 435, CardStep = 455;
-        static readonly Color Grey = new(.75f, .78f, .75f);
+        static readonly Color Grey = Ui.Soft;
 
         static int Left(BaseScreens s) => s.Lessons.Where(l => !s.Campaign.IsLessonDone(l.Lesson.TextKey)).Sum(l => l.Lesson.Reward);
 
@@ -17,7 +17,7 @@ namespace TankDestroyer.Game
         {
             var c = s.Campaign;
             BaseScreens.Label(page, $"<b>{s.Text("lessons.title")}</b>", 60, 36, 800, 54);
-            BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 48, 800, 34, Ui.Accent, TextAlignmentOptions.TopRight);
+            BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1060, 48, 800, 34, Ui.Bright, TextAlignmentOptions.TopRight);
             BaseScreens.Label(page, s.Text("lessons.subtitle"), 60, 116, 1500, 23, Grey);
             var next = System.Array.FindIndex(s.Lessons, l => !c.IsLessonDone(l.Lesson.TextKey));
             for (var i = 0; i < s.Lessons.Length; i++) Card(s, page, i, i == next);
@@ -37,14 +37,14 @@ namespace TankDestroyer.Game
             var lesson = s.Lessons[index].Lesson;
             var done = s.Campaign.IsLessonDone(lesson.TextKey);
             var x = 60 + CardStep * index;
-            Ui.Fill(Ui.Rect("Frame", page, Vector2.up, new Vector2(x, -170), new Vector2(CardWidth, 520)), next ? Ui.Accent : new Color(.35f, .38f, .35f));
+            Ui.Fill(Ui.Rect("Frame", page, Vector2.up, new Vector2(x, -170), new Vector2(CardWidth, 520)), next ? Ui.Bright : Ui.Line);
             var card = Ui.Rect("Card", page, Vector2.up, new Vector2(x + 3, -173), new Vector2(CardWidth - 6, 514));
-            Ui.Fill(card, new Color(.06f, .075f, .06f, 1));
+            Ui.Fill(card, Ui.Desk);
             BaseScreens.Label(card, $"<b>{s.Text(lesson.TextKey + ".title")}</b>", 21, 12, 390, 31);
             var picture = Ui.Rect("Picture", card, Vector2.up, new Vector2(21, -69), new Vector2(387, 170)).gameObject.AddComponent<RawImage>();
             picture.texture = s.Lessons[index].Picture;
             picture.raycastTarget = false;
-            BaseScreens.Label(card, $"<b>{s.Text(lesson.TextKey + ".role")}</b>", 21, 250, 390, 24, Ui.Accent);
+            BaseScreens.Label(card, $"<b>{s.Text(lesson.TextKey + ".role")}</b>", 21, 250, 390, 24, Ui.Bright);
             BaseScreens.Label(card, s.Text(lesson.TextKey + ".short"), 21, 292, 390, 21, lines: 2);
             BaseScreens.Label(card, done ? s.Text("lessons.length.paid") : s.Text("lessons.length", lesson.Reward), 21, 378, 300, 19, Grey);
             if (done) BaseScreens.Label(card, $"<b>{s.Text("base.done")}</b>", 250, 378, 158, 19, DamagePanel.Good, TextAlignmentOptions.TopRight);

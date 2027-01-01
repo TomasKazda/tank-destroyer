@@ -8,7 +8,7 @@ namespace TankDestroyer.Game
     /// <summary>Small map in the corner of the periscope: where we are, where we look, who is where and whom the gunner has.</summary>
     public sealed class PeriscopeMap : MonoBehaviour
     {
-        const float Side = 380, MetersShown = 900;
+        const float Side = 330, MetersShown = 900;
 
         CrewStation _station;
         CameraRig _rig;
@@ -25,7 +25,7 @@ namespace TankDestroyer.Game
         {
             _station = station;
             _rig = station.GetComponent<CameraRig>();
-            var frame = Ui.Box("PeriscopeMap", transform, Vector2.one, new Vector2(-24, -24), Vector2.one * (Side + 6));
+            var frame = Ui.Pane("PeriscopeMap", transform, Vector2.one, new Vector2(-24, -64), Vector2.one * (Side + 6));
             _root = frame.gameObject;
             var area = Ui.Rect("Area", frame, Vector2.zero, Vector2.one * 3, Vector2.one * Side);
             area.gameObject.AddComponent<RectMask2D>();

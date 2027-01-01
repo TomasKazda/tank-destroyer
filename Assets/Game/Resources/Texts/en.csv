@@ -50,16 +50,12 @@ gunner.no_clear_shot;Can't fire: the target is behind an obstacle
 gunner.barrel_stuck;Can't fire: an obstacle blocks the barrel
 hud.barrel_stuck;An obstacle blocks the barrel
 gunner.reloading;Has a target, reloading
-fire.hold;Fire: forbidden
-fire.defend;Fire: in defence only
-fire.free;Fire: at will
 mode.quiet;Quiet running
 mode.normal;Normal
 mode.power;Power
 engine.off;Engine off
 engine.overheated;Engine overheated
 hud.speed;{0} km/h
-hud.heat;heat {0}%
 hud.ready;Loaded
 hud.reload;Reloading {0:0.0} s
 hud.distance;{0:0} m
@@ -186,7 +182,7 @@ hud.precise_aim;Precise aim, lasts {0} s
 gunner.turret_stuck;Turret turns by hand, [Common/Repair] to repair
 gunner.turret_stuck.choose;Turret turns by hand: hold [Common/Repair], pick turret drive
 gunner.turret_stuck.no_kit;Turret turns by hand, no repair kit
-gunner.no_optics;The optics are disabled, the sight is full of static
+gunner.no_optics;The optics are disabled, static when magnified
 hit.ammo_lost;part of the ammunition destroyed
 driver.aim_hull;Turning the tank to aim at the target
 crew.helpless;The tank is helpless, another penetration will finish it
@@ -519,7 +515,7 @@ lesson.drive.3;Stop in the circle
 lesson.drive.3.text;A heavy tank keeps rolling for a while when you let go of the throttle. The brake stops it sooner.
 lesson.drive.3.keys;[Driver/Brake] brake
 lesson.drive.4;Drive through the gate in Power mode
-lesson.drive.4.text;Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom right.
+lesson.drive.4.text;Power is the fastest mode, but the engine heats up in it. An overheated engine gets weaker for a while. The heat is shown at the bottom in the middle.
 lesson.drive.4.keys;[Driver/ModeUp] higher engine mode
 lesson.drive.5;Drive past the lookout unnoticed
 lesson.drive.5.text;In Quiet running the tank is slow, but the enemy only notices it from closer up. Drive to the next gate this way.
@@ -726,7 +722,7 @@ note.workshop;Armour, add-ons, crew training and higher vehicle tiers.
 note.difficulty;The map and the objective stay the same, the number, weapons and behaviour of the enemies change.
 note.difficulty.done;You have completed this difficulty. Playing it again earns half the reward.
 note.difficulty.locked;Unlocks when you complete this mission on a lower difficulty.
-note.tank;The tank from above. Green means fine, orange damaged, red disabled.
+note.tank;The tank from above. An outline means fine, orange damaged, red disabled.
 note.crew;Training levels. They apply to the roles you are not playing.
 note.repair;You can't set out on a mission until you repair the tank. After a failure repairs cost half.
 note.refill;Shaped-charge and high-explosive shells cost money. Armour-piercing shells and machine gun rounds are restocked for free.
@@ -737,7 +733,7 @@ note.role.navigator;The navigator plans the route, looks for targets with the pe
 note.holdfire;The gunner won't fire even in defence. Good for moving unnoticed.
 note.defend;The gunner fires at marked targets and at enemies that shoot or aim at the tank.
 note.freefire;The gunner fires at every enemy the crew can see.
-note.vehicle;The tank from above: armour around the edge, important parts inside. Green means fine, orange damaged, red disabled.
+note.vehicle;The tank from above: armour around the edge, important parts inside. An outline means fine, orange damaged, red disabled.
 note.objective;The objective of the mission and how it is going.
 note.crew_use;The gunner may use it: {0}
 note.workshop.mass;Weight of the whole tank. The heavier it is, the slower it gets.
@@ -771,3 +767,38 @@ about.look;Surfaces, trees and sky
 about.sounds;Sounds
 about.font;Font and tools
 about.files;The full list of files and licences is in the game folder.
+navigator.reports;Reporting enemies: {0}
+navigator.map;You set the route and targets
+navigator.periscope;You search with the periscope
+hud.loaded;Loaded: {0}, {1}
+crew.you;{0} – you
+fire.title;Fire
+fire.hold.short;forbidden
+fire.defend.short;in defence
+fire.free.short;at will
+hud.kmh;km/h
+hud.no_faults;No damage
+hud.more;and {0} more
+fault.armor.weak;Armour weakened: {0}
+fault.armor.bad;Armour very weak: {0}
+fault.engine.hot;Engine heating up
+mode.quiet.mark;Q
+mode.normal.mark;N
+mode.power.mark;P
+gauge.speed;Speed
+gauge.heat;Engine heat
+gauge.mode;Engine mode
+map.view.map;Map
+map.view.periscope;Periscope
+map.view.switch;[Common/ToggleView] switches the view
+map.left;left button
+map.left.text;marks a target, elsewhere adds a route point
+map.right;right button
+map.right.text;removes the last route point
+map.clear;[Map/ClearRoute]
+map.clear.text;deletes the whole route
+enemies.title;Spotted enemies
+enemies.none;None yet
+enemies.marked;marked
+enemies.last_seen;{0}, out of sight
+menu.version;Version {0}

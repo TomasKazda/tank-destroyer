@@ -7,7 +7,7 @@ namespace TankDestroyer.Game
     /// <summary>How the mission ended, why, and what to try next time.</summary>
     static class DebriefScreen
     {
-        static readonly Color Panel = new(1, 1, 1, .03f), Grey = new(.75f, .78f, .75f);
+        static readonly Color Panel = new(1, 1, 1, .03f), Grey = Ui.Soft;
 
         public static void Build(BaseScreens s, Transform page)
         {
@@ -19,7 +19,7 @@ namespace TankDestroyer.Game
             BaseScreens.Label(box, $"{s.Text(r.Mission.TextKey + ".title")}, {s.Text("difficulty." + r.Difficulty.ToString().ToLowerInvariant()).ToLowerInvariant()}", 50, 24, 1300, 28, Ui.Dim);
             BaseScreens.Label(box, $"<b>{s.Text(r.Success ? "debrief.success" : "debrief.failure")}</b>", 50, 60, 1300, 60, r.Success ? DamagePanel.Good : DamagePanel.Bad);
             BaseScreens.Label(box, $"<b>{s.Text("mission.end." + end)}</b>", 50, 156, 1300, 32);
-            BaseScreens.Label(box, s.Text("mission.advice." + end), 50, 206, 1300, 24, Ui.Accent);
+            BaseScreens.Label(box, s.Text("mission.advice." + end), 50, 206, 1300, 24, Ui.Bright);
 
             var goals = Part(box, "Goals", 50, 270, 620, 230, s.Text("debrief.goals"));
             Row(goals, 0, s.Text(r.Mission.TextKey + ".goal"), s.Text(r.Success ? "debrief.yes" : "debrief.no"), r.Success ? DamagePanel.Good : DamagePanel.Bad);
@@ -31,7 +31,7 @@ namespace TankDestroyer.Game
             var needsRepair = c.Tank.NeedsRepair;
             Row(money, 0, s.Text("debrief.reward"), r.Reward.ToString(), Ui.Bright);
             Row(money, 1, s.Text(r.Success ? "debrief.repair" : "debrief.repair.half"), c.RepairPrice.ToString(), needsRepair ? DamagePanel.Worse : Ui.Bright);
-            Row(money, 2, s.Text("debrief.account"), c.Money.ToString(), Ui.Accent);
+            Row(money, 2, s.Text("debrief.account"), c.Money.ToString(), Ui.Bright);
 
             var damage = Part(box, "Damage", 705, 270, 645, 470, s.Text("debrief.damage"));
             BaseScreens.Picture(damage, c.Tank, 145, 250, .98f);

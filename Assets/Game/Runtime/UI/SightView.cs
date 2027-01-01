@@ -1,0 +1,165 @@
+using TankDestroyer.Core;
+using TMPro;
+using UnityEngine;
+
+namespace TankDestroyer.Game
+{
+    public enum GunSign { Ready, Loading, Out }
+
+    /// <summary>
+    /// What lies in the picture of the optics: the cross, where the gun points, where to aim at a target that moves, and at the gun
+    /// a thin frame and one line with the state of the gun, the distance, the shell and the magnification. Nothing darkens the view of the gunner.
+    /// </summary>
+    public sealed class SightView : MonoBehaviour
+    {
+        /// <summary>How far the frame reaches into the picture.</summary>
+        public const float Rim = 10;
+        const float Corner = 34, RimStroke = 40, ReadoutY = -262;
+        static readonly Color RimColor = new(.024f, .031f, .024f), Shade = new(0, 0, 0, .6f);
+
+        CrewStation _station;
+        CameraRig _rig;
+        AutoNavigator _navigator;
+        TankTurret _turret;
+        TankSockets _sockets;
+        ShapeGraphic _frame, _cross, _smallCross;
+        RectTransform _picture, _gunMarker, _leadMarker;
+        Readout _readout;
+        TMP_Text _lead;
+        Vector2 _framed;
+
+        public bool FrameShown => _frame.gameObject.activeSelf;
+        public GunSign Sign { get; private set; }
+        public string ReadoutText => _readout.Text;
+        internal RectTransform ReadoutPanel => _readout.Panel;
+        /// <summary>At the gun why the barrel does not follow, in the periscope how the precise aim is doing.</summary>
+        public string AimText { get; private set; } = "";
+        /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
+        public Vector3? LeadPoint { get; private set; }
+        public string LeadText => _lead.text;
+
+        public void Init(CrewStation station)
+        {
+            _station = station;
+            _rig = station.GetComponent<CameraRig>();
+            _navigator = station.GetComponent<AutoNavigator>();
+            _turret = station.GetComponent<TankTurret>();
+            _sockets = station.GetComponent<TankSockets>();
+            _picture = (RectTransform)transform;
+            var centre = new Vector2(.5f, .5f);
+
+            _frame = Ui.Shape("SightFrame", transform, centre, Vector2.zero, Vector2.zero);
+            _cross = Ui.Shape("Cross", transform, centre, Vector2.zero, Vector2.one * 600);
+            foreach (var (color, more) in new[] { (Shade, 3f), (Ui.Bright, 0f) }) // a dark edge, or it gets lost in the sky
+            {
+                _cross.Line(color, 2 + more, false, new Vector2(-300, 0), new Vector2(-50, 0));
+                _cross.Line(color, 2 + more, false, new Vector2(50, 0), new Vector2(300, 0));
+                _cross.Line(color, 2 + more, false, new Vector2(0, -50), new Vector2(0, -225));
+                for (var i = 2; i <= 5; i++)
+                {
+                    var half = i % 2 == 0 ? 11 : 6;
+                    foreach (var side in new[] { -1, 1 }) _cross.Line(color, 2 + more, false, new Vector2(side * i * 50, -half), new Vector2(side * i * 50, half));
+                    if (i < 5) _cross.Line(color, 2 + more, false, new Vector2(-half, -i * 50), new Vector2(half, -i * 50));
+                }
+            }
+            _smallCross = Ui.Shape("SmallCross", transform, centre, Vector2.zero, Vector2.one * 120);
+            foreach (var (from, to) in new[] { (new Vector2(-56, 0), new Vector2(-12, 0)), (new Vector2(12, 0), new Vector2(56, 0)), (new Vector2(0, -12), new Vector2(0, -56)) }) _smallCross.Line(Ui.Bright, 2, false, from, to);
+            _readout = new Readout("Readout", transform, centre, new Vector2(0, ReadoutY), 4, true);
+
+            _leadMarker = Ui.Rect("LeadMarker", transform, Vector2.zero, Vector2.zero, new Vector2(26, 26));
+            _leadMarker.pivot = centre;
+            Ui.Border(_leadMarker, Color.white, 2);
+            _lead = Ui.OverPicture(Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, centre, TextAlignmentOptions.Center));
+            _gunMarker = Ui.Rect("GunMarker", transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
+            _gunMarker.pivot = centre;
+            _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
+            Ui.Fill(_gunMarker, Ui.Mark);
+            NameAll();
+        }
+
+        public void NameAll()
+        {
+            var t = _station.Texts;
+            _readout.Reserve(0, t.Get("hud.ready"), t.Get("hud.reload", 88.8f), t.Get("hud.no_shells"));
+            _readout.Reserve(1, t.Get("hud.distance", 8888));
+            _readout.Reserve(2, System.Array.ConvertAll(AmmoBar.Shown, a => AmmoBar.Name(a, t)));
+            _readout.Reserve(3, t.Get("hud.magnification", 88));
+        }
+
+        /// <param name="gun">State of the gun in words.</param>
+        public void Show(string gun, GunSign sign)
+        {
+            var aiming = _station.Role == CrewRole.Gunner;
+            _frame.gameObject.SetActive(aiming);
+            _cross.gameObject.SetActive(aiming);
+            _readout.Panel.gameObject.SetActive(aiming);
+            _smallCross.gameObject.SetActive(_station.OnPeriscope);
+            if (aiming) FitFrame();
+            ShowPreciseAim(aiming);
+            var camera = Camera.main;
+            _gunMarker.gameObject.SetActive(aiming && camera);
+            if (!aiming) return;
+            var t = _station.Texts;
+            Sign = AimText != "" ? GunSign.Out : sign;
+            _readout.Show(Sign);
+            _readout.Write(AimText != "" ? AimText : gun, DistanceText(_rig, t), AmmoBar.Name(_turret.Ammo.Loaded, t), t.Get("hud.magnification", _rig.Magnification));
+            if (camera) PointGun(camera);
+        }
+
+        /// <summary>Dashes when the cross points at nothing.</summary>
+        internal static string DistanceText(CameraRig rig, TextTable t) => rig.MeasuredDistance is { } metres ? t.Get("hud.distance", metres) : "----";
+
+        /// <summary>One thick rounded line around the picture: its inner edge is the frame, the rest is off the screen.</summary>
+        void FitFrame()
+        {
+            var size = _picture.rect.size;
+            if (size == _framed) return;
+            _framed = size;
+            _frame.Clear();
+            _frame.Line(RimColor, RimStroke, true, Rounded(size / 2 - Vector2.one * (Rim - RimStroke / 2), Corner + RimStroke / 2));
+            _frame.Line(Ui.Dim, 1.6f, true, Rounded(size / 2 - Vector2.one * (Rim + 1), Corner - 1));
+        }
+
+        static Vector2[] Rounded(Vector2 half, float radius)
+        {
+            const int steps = 10;
+            var points = new Vector2[4 * (steps + 1)];
+            for (var corner = 0; corner < 4; corner++)
+            {
+                var middle = new Vector2(corner is 0 or 1 ? half.x - radius : radius - half.x, corner is 0 or 3 ? half.y - radius : radius - half.y);
+                for (var i = 0; i <= steps; i++) points[corner * (steps + 1) + i] = middle + ShapeGraphic.OnCircle(radius, corner * 90 + i * 90f / steps);
+            }
+            return points;
+        }
+
+        /// <summary>Where a shot would land now. It meets the cross once the turret has caught up.</summary>
+        void PointGun(Camera camera)
+        {
+            var distance = Vector3.Distance(_sockets.Gun.position, _rig.AimPoint);
+            var drop = TurretMath.DropCompensationDeg(distance, _turret.Weapons.MuzzleSpeed);
+            var landing = Quaternion.AngleAxis(drop, _sockets.Gun.right) * _sockets.Gun.forward;
+            var view = camera.WorldToViewportPoint(_sockets.Gun.position + landing * distance);
+            _gunMarker.gameObject.SetActive(view.z > 0);
+            _gunMarker.anchorMin = _gunMarker.anchorMax = new Vector2(view.x, view.y);
+        }
+
+        void ShowPreciseAim(bool aiming)
+        {
+            const float stuckDeg = 2;
+            var aimed = _navigator.PreciseAim;
+            AimText = _station.OnPeriscope && aimed.Last is { } held ? _station.Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held)))
+                : aiming && _turret.BarrelBlocked && _turret.AimErrorDeg > stuckDeg ? _station.Texts.Get("hud.barrel_stuck") : "";
+
+            LeadPoint = null;
+            if (aiming && _navigator.TryLead(_sockets.Gun.position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance))
+            {
+                LeadPoint = lead;
+                _lead.text = _station.Texts.Get("hud.distance", distance);
+            }
+            var camera = Camera.main;
+            var view = LeadPoint is { } point && camera ? camera.WorldToViewportPoint(point) : Vector3.back;
+            _leadMarker.gameObject.SetActive(view.z > 0);
+            _leadMarker.anchorMin = _leadMarker.anchorMax = new Vector2(view.x, view.y);
+        }
+    }
+}

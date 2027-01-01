@@ -1,30 +1,37 @@
-using System.Text;
+using System.Collections.Generic;
+using System.Linq;
 using TankDestroyer.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
-    /// <summary>Tank from above in the lower right corner: armor zones, parts, speed and engine.</summary>
+    /// <summary>Lower right corner: speed, the tank from above, what is wrong with it in words, and repair kits. The picture and the list are in every seat on the same place.</summary>
     public sealed class DamagePanel : MonoBehaviour
     {
-        public static readonly Color Good = new(.48f, .76f, .45f), Worse = new(.95f, .65f, .2f), Bad = new(1f, .36f, .3f);
-        internal static readonly VehiclePart[] Listed =
-        {
-            VehiclePart.LeftTrack, VehiclePart.RightTrack, VehiclePart.Engine, VehiclePart.Cannon, VehiclePart.TurretDrive,
-            VehiclePart.Optics, VehiclePart.MachineGun, VehiclePart.Aps, VehiclePart.AmmoRack
-        };
+        /// <summary>Green is only for what is done or bought, a healthy tank is an outline.</summary>
+        public static readonly Color Good = new(.48f, .76f, .45f), Worse = Ui.Warn, Bad = Ui.Bad;
+        internal static VehiclePart[] Listed => FaultList.Parts;
 
+        const float Width = 400, Side = 16, WithSpeed = 480, WithoutSpeed = 428, RowHeight = 24, ListBottom = 56, PictureAt = 290, PictureScale = .82f;
+
+        readonly List<Fault> _faults = new();
+        readonly (Image sign, TMP_Text text)[] _rows = new (Image, TMP_Text)[FaultList.Rows];
         VehicleHealth _health;
         TankTurret _turret;
         ActiveProtection _protection;
         CrewStation _station;
         TankChassis _chassis;
         TankPicture _picture;
-        TMP_Text _damage, _supplies, _drive;
+        TMP_Text _supplies;
 
         public RectTransform Panel { get; private set; }
-        public string Text => _damage.text + "\n" + _supplies.text + "\n" + _drive.text;
+        public SpeedBar Speed { get; private set; }
+        public string[] Faults => _rows.Where(r => r.text.text != "").Select(r => r.text.text).ToArray();
+        public string Text => string.Join("\n", Faults) + "\n" + _supplies.text;
+        internal TMP_Text Row(int i) => _rows[i].text;
+        internal Vector3 PicturePlace => _picture.Place;
 
         public void Init(CrewStation station)
         {
@@ -34,37 +41,56 @@ namespace TankDestroyer.Game
             _chassis = station.GetComponent<TankChassis>();
             _protection = station.GetComponent<ActiveProtection>();
 
-            var panel = Panel = Ui.Box("Vehicle", transform, Vector2.right, new Vector2(-24, 24), new Vector2(360, 470));
-            _picture = new TankPicture(panel, new Vector2(.5f, 1), new Vector2(0, -135), 1);
+            Panel = Ui.Pane("Vehicle", transform, Vector2.right, new Vector2(-24, 24), new Vector2(Width, WithSpeed));
+            _picture = new TankPicture(Panel, new Vector2(.5f, 0), new Vector2(0, PictureAt), PictureScale);
+            Speed = SpeedBar.Add(Panel, Vector2.up, new Vector2(Side, -12), Width - 2 * Side);
 
-            _damage = Ui.Label(panel, new Vector2(20, 122), 244, 17, 100);
-            _damage.alignment = TextAlignmentOptions.BottomLeft;
-            _supplies = Ui.Label(panel, new Vector2(-16, 122), 130, 18, 100, Vector2.right, TextAlignmentOptions.BottomRight);
-            _drive = Ui.Label(panel, new Vector2(20, 8), 330, 22, 112);
+            foreach (var y in new[] { ListBottom - 8, ListBottom + RowHeight * FaultList.Rows + 6 })
+                Ui.Fill(Ui.Rect("Line", Panel, Vector2.zero, new Vector2(Side, y), new Vector2(Width - 2 * Side, 1)), Ui.Line);
+            for (var i = 0; i < _rows.Length; i++)
+            {
+                var y = ListBottom + RowHeight * (_rows.Length - 1 - i);
+                var sign = Ui.Fill(Ui.Rect("Sign", Panel, Vector2.zero, new Vector2(Side, y + 7), new Vector2(10, 10)), Ui.Warn);
+                _rows[i] = (sign, Ui.Label(Panel, new Vector2(Side + 20, y), Width - 2 * Side - 20, 19, RowHeight));
+            }
+            _supplies = Ui.Label(Panel, new Vector2(Side, 12), Width - 2 * Side, 19, 28);
+            NameAll();
         }
 
         public Color ColorOf(ArmorZone zone) => TankPicture.Of(_health.Armor.Condition(zone));
         public Color ColorOf(VehiclePart part) => TankPicture.Of(_health.Parts[part]);
 
-        void LateUpdate()
+        public void NameAll() => Speed.Name(_station.Texts);
+
+        /// <param name="withSpeed">The driver has the dial.</param>
+        public void Show(in SpeedScale scale, bool withSpeed)
         {
-            _picture.Show(_health.Armor.Condition, part => _health.Parts[part], _health.Build.Aps, _turret.TurretYaw);
-
-            var texts = _station.Texts;
-            var lines = new StringBuilder();
-            foreach (var part in Listed)
-                if (_health.Parts[part] != PartStatus.Ok)
-                    lines.AppendLine(Ui.Tint(Ui.Capital(CrewStatus.PartName(part, _health.Parts.Works(part) ? "damaged" : "disabled", texts)), ColorOf(part)));
-            _damage.text = lines.ToString().TrimEnd();
-            _supplies.text = (_health.Build.Aps ? texts.Get("hud.aps", _protection.Charges) + "\n" : "") + texts.Get("hud.kits", _health.Kits);
-
+            Panel.sizeDelta = new Vector2(Width, withSpeed ? WithSpeed : WithoutSpeed);
+            Speed.gameObject.SetActive(withSpeed);
             var engine = _chassis.Engine;
-            var mode = !engine.IsOn ? "engine.off" : engine.Overheated ? "engine.overheated" : "mode." + engine.Mode.ToString().ToLowerInvariant();
-            _drive.text = $"<size=38>{texts.Get("hud.speed", Mathf.RoundToInt(Mathf.Abs(_chassis.SpeedKmh)))}</size>\n"
-                          + $"{texts.Get(mode)}, {texts.Get("hud.heat", Mathf.RoundToInt(engine.Heat * 100))}\n"
-                          + (!_health.Parts.CannonWorks ? Ui.Capital(CrewStatus.PartName(VehiclePart.Cannon, "disabled", texts))
-                              : _turret.Ammo.Count(_turret.Ammo.Loaded) == 0 ? texts.Get("hud.no_shells")
-                              : _turret.ReloadRemaining > 0 ? texts.Get("hud.reload", _turret.ReloadRemaining) : texts.Get("hud.ready"));
+            if (withSpeed) Speed.Show(scale, engine.Mode, _chassis.SpeedKmh);
+
+            _picture.Show(_health.Armor.Condition, part => _health.Parts[part], _health.Build.Aps, _turret.TurretYaw);
+            var t = _station.Texts;
+            FaultList.Collect(_health.Parts, _health.Armor.Condition, _health.Build.Aps, engine.Heat, engine.Overheated, _faults);
+            var shown = FaultList.Shown(_faults.Count);
+            for (var i = 0; i < _rows.Length; i++)
+            {
+                var (sign, text) = _rows[i];
+                sign.gameObject.SetActive(i < shown);
+                text.rectTransform.anchoredPosition = new Vector2(i < shown ? Side + 20 : Side, text.rectTransform.anchoredPosition.y);
+                text.text = i < shown ? Describe(_faults[i], t) : i == 0 ? t.Get("hud.no_faults") : i == shown && shown < _faults.Count ? t.Get("hud.more", _faults.Count - shown) : "";
+                text.color = i >= shown ? Ui.Dim : sign.color = _faults[i].Severe ? Ui.Bad : Ui.Warn;
+            }
+            _supplies.text = t.Get("hud.kits", _health.Kits) + (_health.Build.Aps ? "      " + t.Get("hud.aps", _protection.Charges) : "");
         }
+
+        static string Describe(in Fault fault, TextTable t) => fault.Kind switch
+        {
+            FaultKind.Part => Ui.Capital(CrewStatus.PartName(fault.Part, fault.Severe ? "disabled" : "damaged", t)),
+            FaultKind.EngineOverheated => t.Get("engine.overheated"),
+            FaultKind.EngineHot => t.Get("fault.engine.hot"),
+            _ => t.Get(fault.Severe ? "fault.armor.bad" : "fault.armor.weak", t.Get("zone." + fault.Zone.ToString().ToLowerInvariant()))
+        };
     }
 }
