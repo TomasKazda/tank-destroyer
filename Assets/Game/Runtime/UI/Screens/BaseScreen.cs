@@ -10,13 +10,13 @@ namespace TankDestroyer.Game
     static class BaseScreen
     {
         const float CardWidth = 380, CardStep = 395;
-        static readonly Color Row = new(.24f, .26f, .24f, 1), Locked = new(.12f, .13f, .12f, 1), Grey = new(.75f, .78f, .75f);
+        static readonly Color Row = Ui.Plate, Locked = Ui.PlateOff, Grey = Ui.Soft;
 
         public static void Build(BaseScreens s, Transform page)
         {
             var c = s.Campaign;
             BaseScreens.Label(page, $"<b>{s.Text("base.title")}</b>", 60, 40, 800, 54);
-            s.Explain(BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1460, 52, 400, 34, Ui.Accent, TextAlignmentOptions.TopRight), "note.money");
+            s.Explain(BaseScreens.Label(page, $"<b>{s.Text("base.money", c.Money)}</b>", 1460, 52, 400, 34, Ui.Bright, TextAlignmentOptions.TopRight), "note.money");
             if (GameSession.Notice != null) BaseScreens.Label(page, s.Text(GameSession.Notice), 420, 62, 900, 20, DamagePanel.Worse, lines: 2);
             for (var i = 0; i < s.Missions.Length; i++) Card(s, page, i, 60 + CardStep * i);
             Tank(s, page);
@@ -44,9 +44,9 @@ namespace TankDestroyer.Game
         {
             var mission = s.Missions[index].Mission;
             var frame = Ui.Rect("Frame", page, Vector2.up, new Vector2(x, -140), new Vector2(CardWidth, 560));
-            Ui.Fill(frame, index == s.Selected ? Ui.Accent : new Color(.35f, .38f, .35f));
+            Ui.Fill(frame, index == s.Selected ? Ui.Bright : Ui.Line);
             var card = Ui.Rect("Card", page, Vector2.up, new Vector2(x + 3, -143), new Vector2(CardWidth - 6, 554));
-            Ui.Fill(card, new Color(.06f, .075f, .06f, 1));
+            Ui.Fill(card, Ui.Desk);
 
             string T(string part) => s.Text($"{mission.TextKey}.{part}");
             BaseScreens.Label(card, $"<b>{T("title")}</b>", 20, 14, 340, 31);
@@ -68,7 +68,7 @@ namespace TankDestroyer.Game
             var name = $"Card_{mission.name}" + (difficulty == Difficulty.Easy ? "" : "_" + difficulty);
             var button = s.Button(card, name, "", 20, y, 334, () => s.Choose(index, difficulty));
             s.Explain(button, open ? c.IsDone(mission, difficulty) ? "note.difficulty.done" : "note.difficulty" : "note.difficulty.locked");
-            button.targetGraphic.color = chosen ? Ui.Accent : open ? Row : Locked;
+            button.targetGraphic.color = chosen ? Ui.Bright : open ? Row : Locked;
             var ink = chosen ? Ui.Ink : open ? Ui.Bright : Ui.Dim;
             BaseScreens.Label(button.transform, $"<b>{s.Text("difficulty." + Key(difficulty))}</b>", 16, 4, 180, 22, ink);
             BaseScreens.Label(button.transform, s.Text("base.reward", c.RewardFor(mission, difficulty)), 16, 34, 180, 17, ink);

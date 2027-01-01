@@ -47,6 +47,9 @@ namespace TankDestroyer.Tests
             yield return Ready(); yield return Click("Mode"); yield return Click("Apply"); yield return Click("KeepYes"); Assert.IsFalse(SettingsFile.Current.FullScreen); SettingsFile.Forget(); Assert.IsFalse(SettingsFile.Current.FullScreen, "on the disk");
         }
 
+        [UnityTest] public IEnumerator Panels_do_not_shine_through_the_settings()
+        { yield return Open(); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); var hud = Director.Player.GetComponent<Hud>(); yield return Frame(); Assert.AreEqual(1, hud.PanelsAlpha); yield return Tap(Keys.escapeKey); yield return Ready(); yield return Click("Settings"); Assert.AreEqual(0, hud.PanelsAlpha); yield return Click("Back"); yield return Ready(); Assert.AreEqual(1, hud.PanelsAlpha); }
+
         [UnityTest] public IEnumerator Seats_on_the_screen_carry_the_player_s_keys()
         { yield return Open(); yield return Click("Settings"); yield return Click("Key_Common/Role2"); yield return Tap(Keys.vKey); yield return Ready(); yield return Click("Key_Driver/Drive:up"); yield return Tap(Keys.upArrowKey); yield return Ready(); StringAssert.Contains("vyměnit ji nejde", Shown); StringAssert.Contains("ovládání panelů", Shown); yield return Click("Back"); yield return Click("NewGame"); yield return Click("ToBase"); yield return StartMission("Card_FindAndDestroy"); yield return Frame(); StringAssert.Contains("V|<b>Střelec", string.Join("|", GameObject.Find("Crew").GetComponentsInChildren<TMP_Text>().Select(t => t.text))); }
 

@@ -54,7 +54,7 @@ namespace TankDestroyer.Game
             void Part(float x, float y, float width, float height, string title, string source, string names)
             {
                 var box = BaseScreens.Box(page, "Part", 60 + x, 200 + y, width, height, .85f);
-                BaseScreens.Label(box, $"<b>{s.Text(title)}</b>", 30, 18, width - 60, 27, Ui.Accent);
+                BaseScreens.Label(box, $"<b>{s.Text(title)}</b>", 30, 18, width - 60, 27, Ui.Bright);
                 BaseScreens.Label(box, source, 30, 64, width - 60, 22);
                 BaseScreens.Label(box, names, 30, 104, width - 60, 20, Ui.Dim, lines: height > 300 ? 5 : 3);
             }

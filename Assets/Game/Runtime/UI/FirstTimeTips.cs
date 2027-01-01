@@ -45,9 +45,8 @@ namespace TankDestroyer.Game
             _chassis = station.GetComponent<TankChassis>();
             _gunner = station.GetComponent<AutoGunner>();
             _box = Ui.Pane("Tip", transform, Vector2.one, new Vector2(-Margin, -Top), new Vector2(Width, 120));
-            _box.GetComponent<Image>().color = new Color(.05f, .06f, .05f, .9f);
             _title = Ui.Label(_box, new Vector2(24, -14), Width - 48, 25, 34, Vector2.up, TextAlignmentOptions.TopLeft);
-            _title.color = Ui.Accent;
+            _title.color = Ui.Bright;
             _text = Ui.Label(_box, new Vector2(24, -52), Width - 48, 20, 60, Vector2.up, TextAlignmentOptions.TopLeft);
             _text.lineSpacing = 6;
             _box.gameObject.SetActive(false);

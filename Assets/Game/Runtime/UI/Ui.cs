@@ -10,7 +10,8 @@ namespace TankDestroyer.Game
         /// <summary>Each colour has one meaning: a bright field is chosen or loaded, orange is damaged, red is out. Yellow belongs to the picture and the map.
         /// The panel is nearly solid: light adds up in linear space, so a bright meadow shines through more than the number says.</summary>
         public static readonly Color Panel = Hex(0x10140F, .985f), Desk = Hex(0x161B15), Bright = Hex(0xE3E8DC), Dim = Hex(0x98A392), Outline = Hex(0xA9B8A2), Line = Hex(0x4A5347),
-            Warn = Hex(0xF0AE3C), Bad = Hex(0xFF5F4D), Mark = Hex(0xFFD933), Own = Hex(0x8CD9FF), Ink = Hex(0x10140F), Accent = Mark;
+            Warn = Hex(0xF0AE3C), Bad = Hex(0xFF5F4D), Mark = Hex(0xFFD933), Own = Hex(0x8CD9FF), Ink = Hex(0x10140F),
+            Soft = Hex(0xC0C8BA), Plate = Hex(0x2B322A), PlateOff = Hex(0x1C221B); // second words and buttons on the other screens, where a picture shines through
 
         static TMP_FontAsset _font;
         public static TMP_FontAsset Font => _font ? _font : _font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF");

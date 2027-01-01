@@ -26,6 +26,7 @@ namespace TankDestroyer.Game
         GameObject _root, _help;
         TMP_Text _message, _hit, _end, _helpText, _keys;
         RectTransform _keysBox;
+        CanvasGroup _panels;
         GameObject _hitBox, _messageBox, _endBox;
         Image _hitStripe, _messageStripe;
         RawImage _noise;
@@ -67,6 +68,7 @@ namespace TankDestroyer.Game
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
         public Vector3? LeadPoint => Sight.LeadPoint;
         public string LeadText => Sight.LeadText;
+        public float PanelsAlpha => _panels.alpha;
         public bool HelpOpen => _help.activeSelf;
         TextTable Texts => _station.Texts;
 
@@ -223,6 +225,7 @@ namespace TankDestroyer.Game
             Sight.Init(_station);
 
             var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
+            _panels = panels.AddComponent<CanvasGroup>();
             Periscope.AddReadout(panels.transform);
             Table = panels.AddComponent<MapTable>();
             Table.Init(_station);
@@ -312,6 +315,7 @@ namespace TankDestroyer.Game
         void LateUpdate()
         {
             Objective.Covered = HelpOpen;
+            _panels.alpha = SettingsScreen.Shown ? 0 : 1; // two headings over each other could not be read
             ShowCrew();
             ShowBattle();
             ShowOptics();

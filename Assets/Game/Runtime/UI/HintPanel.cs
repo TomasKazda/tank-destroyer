@@ -10,7 +10,7 @@ namespace TankDestroyer.Game
     public sealed class HintPanel : MonoBehaviour
     {
         const float Width = 470, Margin = 24, Top = 64, KeyHeight = 38, EdgeX = .04f, EdgeBottom = .22f, EdgeTop = .9f, GoalHeight = 3;
-        static readonly Color Paper = new(.92f, .92f, .89f), Waiting = new(.35f, .38f, .35f);
+        static readonly Color Paper = Ui.Bright, Waiting = Ui.Line;
 
         Hud _hud;
         CrewStation _station;
@@ -32,21 +32,20 @@ namespace TankDestroyer.Game
             _hud = hud;
             Controls.Changed += Forget;
             _box = Ui.Pane("Hint", transform, Vector2.one, new Vector2(-Margin, -Top), new Vector2(Width, 200));
-            _box.GetComponent<Image>().color = new Color(.05f, .06f, .05f, .92f);
             _frame = Ui.Rect("Frame", transform, Vector2.zero, Vector2.zero, Vector2.zero);
             foreach (var (from, to, size) in new[] { (Vector2.zero, Vector2.right, new Vector2(0, 4)), (Vector2.up, Vector2.one, new Vector2(0, 4)), (Vector2.zero, Vector2.up, new Vector2(4, 0)), (Vector2.right, Vector2.one, new Vector2(4, 0)) })
             {
                 var line = Ui.Rect("Line", _frame, new Vector2(.5f, .5f), Vector2.zero, size);
                 (line.anchorMin, line.anchorMax, line.pivot, line.sizeDelta, line.anchoredPosition) = (from, to, new Vector2(.5f, .5f), size, Vector2.zero);
-                Ui.Fill(line, Ui.Accent);
+                Ui.Fill(line, Ui.Mark);
             }
             _goal = Ui.Rect("Goal", transform, Vector2.zero, Vector2.zero, new Vector2(18, 18));
             _goal.pivot = new Vector2(.5f, .5f);
             var diamond = Ui.Rect("Diamond", _goal, new Vector2(.5f, .5f), Vector2.zero, new Vector2(18, 18));
             diamond.localRotation = Quaternion.Euler(0, 0, 45);
-            Ui.Fill(diamond, Ui.Accent);
+            Ui.Fill(diamond, Ui.Mark);
             _goalText = Ui.Label(_goal, new Vector2(0, 30), 160, 22, 30, new Vector2(.5f, .5f), TextAlignmentOptions.Center);
-            _goalText.color = Ui.Accent;
+            _goalText.color = Ui.Mark;
             Hide();
         }
 
@@ -93,7 +92,7 @@ namespace TankDestroyer.Game
             var texts = _station.Texts;
             var key = $"{_lesson.Lesson.TextKey}.{progress.Current.Key}";
             var y = 14f;
-            Line($"<b>{texts.Get(progress.Praises ? "lesson.done" : key)}</b>", 28, progress.Praises ? DamagePanel.Good : Ui.Accent);
+            Line($"<b>{texts.Get(progress.Praises ? "lesson.done" : key)}</b>", 28, progress.Praises ? DamagePanel.Good : Ui.Bright);
             if (!progress.Praises)
             {
                 Line(texts.Get(key + ".text"), 21, Ui.Bright);
@@ -103,7 +102,7 @@ namespace TankDestroyer.Game
             }
             y += 6;
             for (var i = 0; i < progress.Count; i++)
-                Ui.Fill(Ui.Rect("Step", _content, Vector2.up, new Vector2(24 + i * 34, -y), new Vector2(24, 10)), i < progress.Index || progress.Praises && i == progress.Index ? DamagePanel.Good : i == progress.Index ? Ui.Accent : Waiting);
+                Ui.Fill(Ui.Rect("Step", _content, Vector2.up, new Vector2(24 + i * 34, -y), new Vector2(24, 10)), i < progress.Index || progress.Praises && i == progress.Index ? DamagePanel.Good : i == progress.Index ? Ui.Bright : Waiting);
             y += 30;
             _box.sizeDelta = new Vector2(Width, y);
             var left = AtLeft;
@@ -155,7 +154,7 @@ namespace TankDestroyer.Game
             _frame.position = corners[0] - new Vector3(around, around) * scale;
             _frame.sizeDelta = (Vector2)(corners[2] - corners[0]) / scale + Vector2.one * (2 * around);
             var glow = .55f + .45f * Mathf.Cos(Time.unscaledTime * 4);
-            foreach (var line in _frame.GetComponentsInChildren<Image>()) line.color = new Color(Ui.Accent.r, Ui.Accent.g, Ui.Accent.b, glow);
+            foreach (var line in _frame.GetComponentsInChildren<Image>()) line.color = new Color(Ui.Mark.r, Ui.Mark.g, Ui.Mark.b, glow);
         }
 
         /// <summary>On the goal, or at the edge of the picture on the side where it is.</summary>

@@ -155,10 +155,10 @@ namespace TankDestroyer.Game
             if (Tour == 0) Tooltip.On(place, () => Text(key, args));
         }
 
-        internal static RectTransform Box(Transform parent, string name, float x, float y, float width, float height, float dark = .8f)
+        internal static RectTransform Box(Transform parent, string name, float x, float y, float width, float height, float dark = .94f)
         {
             var rect = Ui.Rect(name, parent, Vector2.up, new Vector2(x, -y), new Vector2(width, height));
-            Ui.Fill(rect, new Color(.04f, .05f, .04f, dark));
+            Ui.Fill(rect, new Color(Ui.Panel.r, Ui.Panel.g, Ui.Panel.b, Mathf.Max(dark, .94f)));
             return rect;
         }
 
@@ -167,7 +167,7 @@ namespace TankDestroyer.Game
             var label = Ui.Label(parent, new Vector2(x, -y), width, size, size * 1.45f * lines, Vector2.up, align);
             label.text = text;
             label.color = color ?? Ui.Bright;
-            if (color == Ui.Ink) label.fontStyle = FontStyles.Bold; // thin dark letters get lost on yellow
+            if (color == Ui.Ink) label.fontStyle = FontStyles.Bold; // thin dark letters get lost on a bright field
             return label;
         }
 

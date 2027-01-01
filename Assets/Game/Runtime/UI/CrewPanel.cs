@@ -71,8 +71,8 @@ namespace TankDestroyer.Game
             for (var i = 0; i < AmmoBar.Shown.Length; i++)
             {
                 var type = AmmoBar.Shown[i];
-                var line = $"{AmmoBar.Name(type, t)}<pos=37%>← {t.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant())} →";
-                lines.AppendLine(i == _row ? Ui.Tint(line, Ui.Accent) : line);
+                var line = $"{(i == _row ? "<b>" : "")}{AmmoBar.Name(type, t)}<pos=37%>← {t.Get("use." + _turret.Ammo.Permission(type).ToString().ToLowerInvariant())} →";
+                lines.AppendLine(Ui.Tint(line, i == _row ? Ui.Bright : Ui.Dim) + (i == _row ? "</b>" : ""));
             }
             lines.AppendLine($"<size=18>{AmmoBar.Describe(AmmoBar.Shown[_row], t)}");
             lines.Append($"<size=18><alpha=#99>{t.Get("panel.keys")}");

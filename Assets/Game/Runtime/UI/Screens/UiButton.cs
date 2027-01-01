@@ -7,14 +7,14 @@ namespace TankDestroyer.Game
 {
     static class UiButton
     {
-        static readonly Color Plain = new(.24f, .26f, .24f, .95f), Off = new(.17f, .18f, .17f, .9f);
+        static readonly Color Plain = Ui.Plate, Off = Ui.PlateOff;
 
         /// <param name="corner">Upper left = (0, 1); the position is measured from it.</param>
         public static Button Add(Transform parent, string name, string text, Vector2 position, Vector2 size, bool main, bool enabled, Action click)
         {
             var rect = Ui.Rect(name, parent, Vector2.up, position, size);
             var image = rect.gameObject.AddComponent<Image>();
-            image.color = !enabled ? Off : main ? Ui.Accent : Plain;
+            image.color = !enabled ? Off : main ? Ui.Bright : Plain;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.interactable = enabled;

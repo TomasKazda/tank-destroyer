@@ -15,7 +15,7 @@ namespace TankDestroyer.Game
     public sealed class SettingsScreen : MonoBehaviour
     {
         const float IgnoreClicksSeconds = .3f, KeepSeconds = 10;
-        static readonly Color Row = new(.24f, .26f, .24f, 1), Grey = new(.75f, .78f, .75f);
+        static readonly Color Row = Ui.Plate, Grey = Ui.Soft;
 
         TextTable _texts;
         Action _closed;
@@ -169,9 +169,9 @@ namespace TankDestroyer.Game
             var rect = Ui.Rect("Slider_" + name, box, Vector2.up, new Vector2(left, -y), new Vector2(width, 38));
             rect.gameObject.AddComponent<Image>().color = Color.clear; // takes the mouse anywhere along the bar
             var bar = Ui.Rect("Bar", rect, new Vector2(0, .5f), Vector2.zero, new Vector2(width, 8));
-            Ui.Fill(bar, new Color(.35f, .38f, .35f));
+            Ui.Fill(bar, Ui.Line);
             var fill = Ui.Rect("Fill", bar, Vector2.zero, Vector2.zero, Vector2.zero);
-            Ui.Fill(fill, Ui.Accent);
+            Ui.Fill(fill, Ui.Bright);
             var room = Ui.Rect("Room", rect, Vector2.zero, Vector2.zero, new Vector2(width, 38));
             var handle = Ui.Rect("Handle", room, new Vector2(.5f, .5f), Vector2.zero, new Vector2(16, 0));
             Ui.Fill(handle, Color.white);
@@ -198,7 +198,7 @@ namespace TankDestroyer.Game
                 var id = Controls.Changeable[i].id;
                 float x = 30 + 425 * (i / column), y = 66 + 55 * (i % column);
                 var waits = _listening == id;
-                BaseScreens.Label(box, T(NameOf(id)), x, y + 8, 260, 19, waits ? Ui.Accent : Ui.Bright);
+                BaseScreens.Label(box, T(NameOf(id)), x, y + 8, 260, 19, waits ? Ui.Bright : Ui.Bright);
                 var button = Button(box, "Key_" + id, "", x + 262, y, 145, () =>
                 {
                     (_listening, _note) = (id, null);

@@ -70,8 +70,8 @@ namespace TankDestroyer.Game
             marker.Frame = Ui.Rect("Frame", marker.Root, centre, Vector2.zero, Vector2.zero);
             foreach (var corner in new[] { Vector2.zero, Vector2.right, Vector2.up, Vector2.one })
             {
-                marker.Corners.Add(Ui.Fill(Ui.Rect("Corner", marker.Frame, corner, Vector2.zero, new Vector2(Corner, 3)), Ui.Accent));
-                marker.Corners.Add(Ui.Fill(Ui.Rect("Corner", marker.Frame, corner, Vector2.zero, new Vector2(3, Corner)), Ui.Accent));
+                marker.Corners.Add(Ui.Fill(Ui.Rect("Corner", marker.Frame, corner, Vector2.zero, new Vector2(Corner, 3)), Ui.Mark));
+                marker.Corners.Add(Ui.Fill(Ui.Rect("Corner", marker.Frame, corner, Vector2.zero, new Vector2(3, Corner)), Ui.Mark));
             }
             marker.Back = Ui.Fill(Ui.Rect("Back", marker.Root, centre, Vector2.zero, Vector2.zero), new Color(0, 0, 0, .5f));
             marker.Back.rectTransform.pivot = new Vector2(.5f, 0);
@@ -127,7 +127,7 @@ namespace TankDestroyer.Game
             var size = Mathf.Clamp(FrameMetres * perMetre, LeastFrame, MostFrame);
             marker.Frame.gameObject.SetActive(first || precise);
             marker.Frame.sizeDelta = Vector2.one * size;
-            foreach (var corner in marker.Corners) corner.color = first ? Ui.Accent : Color.white;
+            foreach (var corner in marker.Corners) corner.color = first ? Ui.Mark : Color.white;
             var above = Mathf.Max(Top * perMetre, first || precise ? size / 2 : 0) + 16;
             ((RectTransform)marker.Sign.transform.parent).anchoredPosition = new Vector2(0, above);
             marker.Label.rectTransform.anchoredPosition = marker.Back.rectTransform.anchoredPosition = new Vector2(0, above + 14);
@@ -141,8 +141,8 @@ namespace TankDestroyer.Game
             var t = _station.Texts;
             var text = new StringBuilder();
             var atTheGun = _station.Role == CrewRole.Gunner;
-            if (first && !atTheGun) text.Append(Ui.Tint(t.Get(_gunner.CurrentTarget != target.Id ? "target.chosen" : precise ? "target.aimed_precisely" : "target.aimed"), Ui.Accent)).Append('\n');
-            else if (atTheGun && _turret.Ammo.BestShell(target.Kind) is { } shell) text.Append(Ui.Tint(t.Get("target.use", AmmoBar.Name(shell, t)), Ui.Accent)).Append('\n');
+            if (first && !atTheGun) text.Append(Ui.Tint(t.Get(_gunner.CurrentTarget != target.Id ? "target.chosen" : precise ? "target.aimed_precisely" : "target.aimed"), Ui.Mark)).Append('\n');
+            else if (atTheGun && _turret.Ammo.BestShell(target.Kind) is { } shell) text.Append(Ui.Tint(t.Get("target.use", AmmoBar.Name(shell, t)), Ui.Mark)).Append('\n');
             text.Append(t.Get("kind." + target.Kind.ToString().ToLowerInvariant())).Append(", ").Append(Ui.Tint(t.Get("shape." + condition.Shape.ToString().ToLowerInvariant()), Of(condition.Shape)));
             if (condition.Immobile) text.Append(", ").Append(t.Get("shape.immobile"));
             if (condition.Unarmed) text.Append(", ").Append(t.Get("shape.unarmed"));

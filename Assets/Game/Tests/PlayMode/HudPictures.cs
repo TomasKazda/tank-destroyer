@@ -26,6 +26,14 @@ namespace TankDestroyer.Tests
             health.Parts.Damage(VehiclePart.RightTrack, 1); health.Parts.Damage(VehiclePart.Cannon, 2); health.Parts.Damage(VehiclePart.Optics, 1); station.SwitchTo(CrewRole.Driver); yield return new WaitForSeconds(1); yield return Save(name + "-poskozeny"); station.SwitchTo(CrewRole.Gunner); yield return new WaitForSeconds(.5f); yield return Save(name + "-poskozeny-strelec");
         }
 
+        [UnityTest] public IEnumerator Pages()
+        {
+            Directory.CreateDirectory("Temp/hud"); PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "hud"); Speak(Language.Czech); yield return Open(); yield return Save("s-menu"); yield return Click("NewGame"); GameSession.Campaign.Spend(-3000);
+            foreach (BaseScreens.Page page in System.Enum.GetValues(typeof(BaseScreens.Page))) { if (page.ToString() is "Debriefing" or "Settings") continue; Screens.Show(page); yield return Save("s-" + page); }
+            foreach (WorkshopTab tab in System.Enum.GetValues(typeof(WorkshopTab))) { Screens.Workshop.Open(tab); Screens.Show(BaseScreens.Page.Workshop); yield return Save("s-dilna-" + tab); }
+            Screens.Show(BaseScreens.Page.Base); yield return Ready(); yield return StartMission("Card_HoldTheBridge"); Time.timeScale = 1; var station = Director.Player.GetComponent<CrewStation>(); yield return Tap(Keys.cKey); yield return Tap(Keys.f1Key); yield return Save("s-napoveda"); yield return Tap(Keys.f1Key); Director.Player.Parts.Damage(VehiclePart.LeftTrack, 2); Director.Player.Parts.Damage(VehiclePart.Optics, 2); Devices.Press(Keys.rKey); yield return new WaitForSeconds(.8f); yield return Save("s-oprava"); Devices.Release(Keys.rKey); yield return null; yield return Tap(Keys.escapeKey); yield return Ready(); yield return Save("s-pauza"); yield return Click("Settings"); yield return Save("s-nastaveni");
+        }
+
         [UnityTest] public IEnumerator Czech() { yield return Seats("cs"); }
         [UnityTest] public IEnumerator Languages([Values(Language.English, Language.Russian, Language.Ukrainian)] Language language) { yield return Seats(language.ToString().ToLowerInvariant(), language); }
         [UnityTest] public IEnumerator Sizes([Values(1728, 1440, 2560)] int width) { yield return Seats("sirka-" + width, width: width); }
