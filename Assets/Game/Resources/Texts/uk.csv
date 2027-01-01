@@ -183,7 +183,7 @@ hud.precise_aim;Точний приціл, ще {0} с
 gunner.turret_stuck;Башта лише вручну, ремонт: [Common/Repair]
 gunner.turret_stuck.choose;Башта вручну: тримай [Common/Repair], вибери привід башти
 gunner.turret_stuck.no_kit;Башта лише вручну, немає ремкомплекту
-gunner.no_optics;Оптику розбито, у прицілі сильні завади
+gunner.no_optics;Оптика не працює, при збільшенні сильні завади
 hit.ammo_lost;частину боєкомплекту знищено
 driver.aim_hull;Повертає танк, щоб навести гармату на ціль
 crew.helpless;Танк беззахисний, наступне пробиття його доб’є

@@ -183,7 +183,7 @@ hud.precise_aim;Точный прицел, ещё {0} с
 gunner.turret_stuck;Башня только вручную, ремонт: [Common/Repair]
 gunner.turret_stuck.choose;Башня вручную: держи [Common/Repair], выбери привод башни
 gunner.turret_stuck.no_kit;Башня только вручную, нет ремкомплекта
-gunner.no_optics;Оптика разбита, в прицеле сильные помехи
+gunner.no_optics;Оптика не работает, при увеличении сильные помехи
 hit.ammo_lost;часть боекомплекта уничтожена
 driver.aim_hull;Поворачивает танк, чтобы навести пушку на цель
 crew.helpless;Танк беспомощен, следующее пробитие его добьёт

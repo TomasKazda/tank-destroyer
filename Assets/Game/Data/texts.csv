@@ -183,7 +183,7 @@ hud.precise_aim;Přesně zaměřeno, platí {0} s
 gunner.turret_stuck;Věž se otáčí jen ručně, [Common/Repair] ji opraví
 gunner.turret_stuck.choose;Věž se otáčí jen ručně, podrž [Common/Repair] a vyber pohon věže
 gunner.turret_stuck.no_kit;Věž se otáčí jen ručně, chybí opravná sada
-gunner.no_optics;Optika je vyřazená, obraz zaměřovače je silně rušený
+gunner.no_optics;Optika je vyřazená, při přiblížení je obraz silně rušený
 hit.ammo_lost;část munice zničena
 driver.aim_hull;Natáčí tank, aby kanón mířil na cíl
 crew.helpless;Tank je bezbranný, další průraz ho vyřadí

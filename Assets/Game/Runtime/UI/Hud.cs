@@ -380,7 +380,8 @@ namespace TankDestroyer.Game
 
         void ShowOptics()
         {
-            var disturbed = _rig.InOptics && _health.Parts[VehiclePart.Optics] != PartStatus.Ok;
+            // without magnification the gunner looks out with his own eyes, the periscope is a device always
+            var disturbed = (_station.OnPeriscope || _station.Role == CrewRole.Gunner && _rig.Magnification > 1) && _health.Parts[VehiclePart.Optics] != PartStatus.Ok;
             _noise.gameObject.SetActive(disturbed);
             _noise.color = new Color(1, 1, 1, _health.Parts.Works(VehiclePart.Optics) ? .6f : .95f);
             if (disturbed) _noise.uvRect = new Rect(Chance.value, Chance.value, Screen.width / 384f, Screen.height / 384f);

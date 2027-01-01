@@ -51,8 +51,8 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Disabled_optics_are_worse_than_damaged_ones_at_the_gun()
         {
-            Ground(); yield return PlayerOnly(CrewRole.Gunner); var hud = Station.GetComponent<Hud>(); var said = new List<string>(); Station.Announced += said.Add; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); var damaged = hud.NoiseStrength; Assert.Greater(damaged, 0);
-            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika je vyřazená, obraz zaměřovače je silně rušený" }, said);
+            Ground(); yield return PlayerOnly(CrewRole.Gunner); var hud = Station.GetComponent<Hud>(); var said = new List<string>(); Station.Announced += said.Add; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Tap(Mouse.rightButton); yield return Frame(); var damaged = hud.NoiseStrength; Assert.Greater(damaged, 0);
+            Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(hud.NoiseVisible); Assert.Greater(hud.NoiseStrength, damaged); CollectionAssert.AreEqual(new[] { "Optika je vyřazená, při přiblížení je obraz silně rušený" }, said);
         }
 
         [UnityTest] public IEnumerator Lost_ammunition_is_mentioned_every_time()

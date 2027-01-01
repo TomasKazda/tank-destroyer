@@ -32,7 +32,7 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Grain_of_damaged_optics_does_not_touch_the_random_numbers_of_the_rules()
         {
-            yield return Screen(CrewRole.Gunner); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.AreNotEqual(PartStatus.Ok, Health.Parts[VehiclePart.Optics]);
+            yield return Screen(CrewRole.Gunner); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Tap(Mouse.rightButton); yield return Frame(); Assert.IsTrue(_hud.NoiseVisible);
             Random.InitState(5); var expected = Random.value; Random.InitState(5); yield return Frame(); Assert.AreEqual(expected, Random.value);
         }
 
@@ -190,8 +190,14 @@ namespace TankDestroyer.Tests
 
         [UnityTest] public IEnumerator Damaged_optics_disturb_the_picture()
         {
-            yield return Screen(CrewRole.Navigator); Station.ToggleNavigatorView(); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(_hud.NoiseVisible);
+            yield return Screen(CrewRole.Navigator); Station.ToggleNavigatorView(); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.IsTrue(_hud.NoiseVisible, "the periscope is a device at any magnification"); Assert.AreEqual(1, Station.GetComponent<CameraRig>().Magnification);
             Station.SwitchTo(CrewRole.Driver); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible);
+        }
+
+        [UnityTest] public IEnumerator Gunner_sees_the_grain_only_when_magnified()
+        {
+            yield return Screen(CrewRole.Gunner); Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.AreEqual(1, Station.GetComponent<CameraRig>().Magnification); Assert.IsFalse(_hud.NoiseVisible, "at 1× the gunner needs no device"); yield return Tap(Mouse.rightButton); yield return Frame(); Assert.AreEqual(2, Station.GetComponent<CameraRig>().Magnification); Assert.IsTrue(_hud.NoiseVisible);
+            var damaged = _hud.NoiseStrength; Health.Parts.Damage(VehiclePart.Optics, 1); yield return Frame(); Assert.Greater(_hud.NoiseStrength, damaged); yield return Tap(Mouse.rightButton); yield return Frame(); Assert.IsFalse(_hud.NoiseVisible);
         }
 
         [UnityTest] public IEnumerator Lost_engine_without_a_kit_offers_a_new_battle()

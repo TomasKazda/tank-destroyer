@@ -183,7 +183,7 @@ hud.precise_aim;Precise aim, lasts {0} s
 gunner.turret_stuck;Turret turns by hand, [Common/Repair] to repair
 gunner.turret_stuck.choose;Turret turns by hand: hold [Common/Repair], pick turret drive
 gunner.turret_stuck.no_kit;Turret turns by hand, no repair kit
-gunner.no_optics;The optics are disabled, the sight is full of static
+gunner.no_optics;The optics are disabled, the magnified picture is badly disturbed
 hit.ammo_lost;part of the ammunition destroyed
 driver.aim_hull;Turning the tank to aim at the target
 crew.helpless;The tank is helpless, another penetration will finish it
