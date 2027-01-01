@@ -9,7 +9,7 @@ namespace TankDestroyer.Game
     /// <summary>The enemies of the map in words, the nearest first. Exactly those the map shows, so it gives nothing away. A click marks one for the gunner.</summary>
     public sealed class EnemyList : MonoBehaviour
     {
-        public const float NameWidth = 300, MarkWidth = 78;
+        public const float NameWidth = 296, MarkWidth = 84;
         const float Width = 470, RowHeight = 42, Title = 38;
         const int Rows = 8;
         static readonly Color Enemy = new(.95f, .3f, .2f), Faint = new(.95f, .3f, .2f, .45f);

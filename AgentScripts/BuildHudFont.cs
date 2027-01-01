@@ -9,7 +9,7 @@ using UnityEngine.TextCore.LowLevel;
 /// <summary>The font of the screen: every letter the game uses baked once, the arrows come from Liberation Sans.</summary>
 public static class BuildHudFont
 {
-    const string Source = "Assets/Game/Fonts/RobotoCondensed.ttf", Target = "Assets/Game/Resources/Fonts/Hud SDF.asset";
+    const string Source = "Assets/Game/Fonts/RobotoCondensed.ttf", Target = "Assets/Game/Resources/Fonts/Hud SDF.asset", Shade = "Assets/Game/Resources/Fonts/Hud SDF Shade.mat";
     const string Extra = "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ„“–—…°×·•÷±≥≤€\u00a0²³«»№’ʼ”";
     const string Cyrillic = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяҐґЄєІіЇї";
     const float Weight = .08f; // the file holds the regular weight, the screen wants a little more
@@ -32,6 +32,13 @@ public static class BuildHudFont
         font.material.SetFloat(ShaderUtilities.ID_FaceDilate, Weight);
         font.fallbackFontAssetTable = new List<TMP_FontAsset> { AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset") };
         font.boldSpacing = 1; // the letters are narrow, wide gaps tear the words apart
+        var shade = new Material(font.material) { name = "Hud SDF Shade" }; // for words straight on the picture; as a file, or the build leaves its shader out
+        shade.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+        shade.SetColor(ShaderUtilities.ID_UnderlayColor, Color.black);
+        shade.SetFloat(ShaderUtilities.ID_UnderlayDilate, 1);
+        shade.SetFloat(ShaderUtilities.ID_UnderlaySoftness, .15f);
+        AssetDatabase.DeleteAsset(Shade);
+        AssetDatabase.CreateAsset(shade, Shade);
         EditorUtility.SetDirty(font);
         EditorUtility.SetDirty(font.material);
         AssetDatabase.SaveAssets();

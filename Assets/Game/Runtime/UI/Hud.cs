@@ -126,6 +126,7 @@ namespace TankDestroyer.Game
             Ammo.NameAll();
             Table.NameAll();
             Sight.NameAll();
+            Periscope.NameAll();
         }
 
         public HintPanel Hint { get; private set; }
@@ -222,6 +223,7 @@ namespace TankDestroyer.Game
             Sight.Init(_station);
 
             var panels = HudPanels.Add(_root.transform).gameObject; // over the picture
+            Periscope.AddReadout(panels.transform);
             Table = panels.AddComponent<MapTable>();
             Table.Init(_station);
             SmallMap = panels.AddComponent<PeriscopeMap>();
@@ -354,6 +356,7 @@ namespace TankDestroyer.Game
             Ammo.Show(_station.Role == CrewRole.Gunner, gun, works && left > 0);
             Table.Show(_station.OnMap, gun, works && left > 0);
             Sight.Show(gun, !works || left == 0 ? GunSign.Out : _turret.ReloadRemaining > 0 ? GunSign.Loading : GunSign.Ready);
+            Periscope.Show(AimText);
         }
 
         /// <summary>The battle is won, or cannot be finished any more. Either way a new one is offered.</summary>

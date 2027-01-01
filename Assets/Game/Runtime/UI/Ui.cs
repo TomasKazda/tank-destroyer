@@ -15,6 +15,15 @@ namespace TankDestroyer.Game
         static TMP_FontAsset _font;
         public static TMP_FontAsset Font => _font ? _font : _font = Resources.Load<TMP_FontAsset>("Fonts/Hud SDF");
 
+        static Material _shaded;
+
+        /// <summary>Words straight on the picture, without a panel: a dark glow keeps them readable on the sky too.</summary>
+        public static TMP_Text OverPicture(TMP_Text label)
+        {
+            label.fontSharedMaterial = _shaded ? _shaded : _shaded = Resources.Load<Material>("Fonts/Hud SDF Shade");
+            return label;
+        }
+
         static Color Hex(int rgb, float alpha = 1) => new((rgb >> 16) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
 
         /// <summary>Anchor and pivot are the same corner, so position is always measured from it.</summary>

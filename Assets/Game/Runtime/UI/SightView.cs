@@ -1,7 +1,6 @@
 using TankDestroyer.Core;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace TankDestroyer.Game
 {
@@ -15,7 +14,7 @@ namespace TankDestroyer.Game
     {
         /// <summary>How far the frame reaches into the picture.</summary>
         public const float Rim = 10;
-        const float Corner = 34, RimStroke = 40, ReadoutY = -262, ReadoutHeight = 52, CellSide = 22, SignSize = 18;
+        const float Corner = 34, RimStroke = 40, ReadoutY = -262;
         static readonly Color RimColor = new(.024f, .031f, .024f), Shade = new(0, 0, 0, .6f);
 
         CrewStation _station;
@@ -24,21 +23,16 @@ namespace TankDestroyer.Game
         TankTurret _turret;
         TankSockets _sockets;
         ShapeGraphic _frame, _cross, _smallCross;
-        RectTransform _picture, _gunMarker, _leadMarker, _readout;
-        Image _sign;
-        Image[] _signBorder;
-        readonly TMP_Text[] _cells = new TMP_Text[4];
-        readonly RectTransform[] _dividers = new RectTransform[3];
-        readonly float[] _widths = new float[4];
-        TMP_Text _distance, _lead;
+        RectTransform _picture, _gunMarker, _leadMarker;
+        Readout _readout;
+        TMP_Text _lead;
         Vector2 _framed;
 
         public bool FrameShown => _frame.gameObject.activeSelf;
         public GunSign Sign { get; private set; }
-        public string ReadoutText => string.Join(" | ", System.Array.ConvertAll(_cells, c => c.text));
+        public string ReadoutText => _readout.Text;
         /// <summary>At the gun why the barrel does not follow, in the periscope how the precise aim is doing.</summary>
         public string AimText { get; private set; } = "";
-        internal TMP_Text Aim { get; private set; }
         /// <summary>Precisely aimed target as seen by the player at the gun: where to point the cross.</summary>
         public Vector3? LeadPoint { get; private set; }
         public string LeadText => _lead.text;
@@ -69,22 +63,12 @@ namespace TankDestroyer.Game
             }
             _smallCross = Ui.Shape("SmallCross", transform, centre, Vector2.zero, Vector2.one * 120);
             foreach (var (from, to) in new[] { (new Vector2(-56, 0), new Vector2(-12, 0)), (new Vector2(12, 0), new Vector2(56, 0)), (new Vector2(0, -12), new Vector2(0, -56)) }) _smallCross.Line(Ui.Bright, 2, false, from, to);
-            _distance = Ui.Label(_smallCross.transform, new Vector2(150, -44), 200, 24, 32, centre);
-            Aim = Ui.Label(_smallCross.transform, new Vector2(150, -76), 360, 22, 32, centre);
-            Aim.rectTransform.pivot = new Vector2(.28f, .5f); // same left edge as the distance
-            Aim.color = Ui.Mark;
-
-            _readout = Ui.Pane("Readout", transform, centre, new Vector2(0, ReadoutY), new Vector2(600, ReadoutHeight));
-            var sign = Ui.Rect("Sign", _readout, new Vector2(0, .5f), new Vector2(CellSide, 0), Vector2.one * SignSize);
-            _sign = Ui.Fill(sign, Ui.Bright);
-            _signBorder = Ui.Border(sign, Ui.Bright, 2);
-            for (var i = 0; i < _cells.Length; i++) _cells[i] = Ui.Label(_readout, Vector2.zero, 100, 27, ReadoutHeight, align: i == 0 ? TextAlignmentOptions.Left : TextAlignmentOptions.Center);
-            for (var i = 0; i < _dividers.Length; i++) Ui.Fill(_dividers[i] = Ui.Rect("Divider", _readout, Vector2.zero, Vector2.zero, new Vector2(1, ReadoutHeight)), Ui.Line);
+            _readout = new Readout("Readout", transform, centre, new Vector2(0, ReadoutY), 4, true);
 
             _leadMarker = Ui.Rect("LeadMarker", transform, Vector2.zero, Vector2.zero, new Vector2(26, 26));
             _leadMarker.pivot = centre;
             Ui.Border(_leadMarker, Color.white, 2);
-            _lead = Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, centre, TextAlignmentOptions.Center);
+            _lead = Ui.OverPicture(Ui.Label(_leadMarker, new Vector2(0, 26), 200, 22, 30, centre, TextAlignmentOptions.Center));
             _gunMarker = Ui.Rect("GunMarker", transform, Vector2.zero, Vector2.zero, new Vector2(12, 12));
             _gunMarker.pivot = centre;
             _gunMarker.localRotation = Quaternion.Euler(0, 0, 45);
@@ -92,20 +76,13 @@ namespace TankDestroyer.Game
             NameAll();
         }
 
-        /// <summary>Every cell is as wide as the longest thing it says, so the line does not jump about.</summary>
         public void NameAll()
         {
             var t = _station.Texts;
-            float Widest(int cell, params string[] texts)
-            {
-                var widest = 0f;
-                foreach (var text in texts) widest = Mathf.Max(widest, _cells[cell].GetPreferredValues(text, 1000, 0).x);
-                return Mathf.Ceil(widest);
-            }
-            _widths[0] = Widest(0, t.Get("hud.ready"), t.Get("hud.reload", 88.8f), t.Get("hud.no_shells"));
-            _widths[1] = Widest(1, t.Get("hud.distance", 8888));
-            _widths[2] = Widest(2, System.Array.ConvertAll(AmmoBar.Shown, a => AmmoBar.Name(a, t)));
-            _widths[3] = Widest(3, t.Get("hud.magnification", 88));
+            _readout.Reserve(0, t.Get("hud.ready"), t.Get("hud.reload", 88.8f), t.Get("hud.no_shells"));
+            _readout.Reserve(1, t.Get("hud.distance", 8888));
+            _readout.Reserve(2, System.Array.ConvertAll(AmmoBar.Shown, a => AmmoBar.Name(a, t)));
+            _readout.Reserve(3, t.Get("hud.magnification", 88));
         }
 
         /// <param name="gun">State of the gun in words.</param>
@@ -114,41 +91,22 @@ namespace TankDestroyer.Game
             var aiming = _station.Role == CrewRole.Gunner;
             _frame.gameObject.SetActive(aiming);
             _cross.gameObject.SetActive(aiming);
-            _readout.gameObject.SetActive(aiming);
+            _readout.Panel.gameObject.SetActive(aiming);
             _smallCross.gameObject.SetActive(_station.OnPeriscope);
             if (aiming) FitFrame();
             ShowPreciseAim(aiming);
             var camera = Camera.main;
             _gunMarker.gameObject.SetActive(aiming && camera);
-            if (!_rig.InOptics) return;
-            var t = _station.Texts;
-            var distance = _rig.MeasuredDistance is { } metres ? t.Get("hud.distance", metres) : null;
-            var zoom = t.Get("hud.magnification", _rig.Magnification);
-            _distance.text = distance == null ? zoom : $"{distance}, {zoom}";
             if (!aiming) return;
+            var t = _station.Texts;
             Sign = AimText != "" ? GunSign.Out : sign;
-            Write(AimText != "" ? AimText : gun, distance ?? "----", AmmoBar.Name(_turret.Ammo.Loaded, t), zoom);
+            _readout.Show(Sign);
+            _readout.Write(AimText != "" ? AimText : gun, DistanceText(_rig, t), AmmoBar.Name(_turret.Ammo.Loaded, t), t.Get("hud.magnification", _rig.Magnification));
             if (camera) PointGun(camera);
         }
 
-        void Write(string gun, string distance, string shell, string zoom)
-        {
-            _sign.color = Sign switch { GunSign.Ready => Ui.Bright, GunSign.Out => Ui.Bad, _ => Color.clear };
-            foreach (var line in _signBorder) line.color = Sign == GunSign.Out ? Ui.Bad : Ui.Bright;
-            if (_cells[0].text == gun && _cells[1].text == distance && _cells[2].text == shell && _cells[3].text == zoom) return;
-            (_cells[0].text, _cells[1].text, _cells[2].text, _cells[3].text) = (gun, distance, shell, zoom);
-            var x = CellSide + SignSize + 12;
-            for (var i = 0; i < _cells.Length; i++)
-            {
-                var width = i == 0 ? Mathf.Max(_widths[0], Mathf.Ceil(_cells[0].GetPreferredValues(gun, 1000, 0).x)) : _widths[i];
-                _cells[i].rectTransform.anchoredPosition = new Vector2(x, 0);
-                _cells[i].rectTransform.sizeDelta = new Vector2(width + 2, ReadoutHeight);
-                x += width + CellSide;
-                if (i < _dividers.Length) _dividers[i].anchoredPosition = new Vector2(x, 0);
-                if (i < _cells.Length - 1) x += CellSide;
-            }
-            _readout.sizeDelta = new Vector2(x, ReadoutHeight);
-        }
+        /// <summary>Dashes when the cross points at nothing.</summary>
+        internal static string DistanceText(CameraRig rig, TextTable t) => rig.MeasuredDistance is { } metres ? t.Get("hud.distance", metres) : "----";
 
         /// <summary>One thick rounded line around the picture: its inner edge is the frame, the rest is off the screen.</summary>
         void FitFrame()
@@ -190,7 +148,6 @@ namespace TankDestroyer.Game
             var aimed = _navigator.PreciseAim;
             AimText = _station.OnPeriscope && aimed.Last is { } held ? _station.Texts.Get("hud.precise_aim", Mathf.CeilToInt(aimed.SecondsLeft(held)))
                 : aiming && _turret.BarrelBlocked && _turret.AimErrorDeg > stuckDeg ? _station.Texts.Get("hud.barrel_stuck") : "";
-            Aim.text = AimText;
 
             LeadPoint = null;
             if (aiming && _navigator.TryLead(_sockets.Gun.position, _turret.Weapons.MuzzleSpeed, out var lead, out var distance))
